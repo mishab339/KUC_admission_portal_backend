@@ -1,0 +1,62 @@
+[
+  {
+    "name_of_applicant": "Akhil Suresh",
+    "religion": "Hindu",
+    "category": "SEBC-Hindu",
+    "whether_creamy_layer": "Non Creamy Layer",
+    "caste": "Nair",
+    "pwbd": "No",
+    "oec": "No",
+    "do_you_belong_to_non_reservation_category": "No",
+    "ews": "No",
+    "are_you_eligible_for_community_reservation": "Yes"
+  },
+  {
+    "name_of_applicant": "Meera Krishnan",
+    "religion": "Hindu",
+    "category": "SEBC-Hindu",
+    "whether_creamy_layer": "Creamy Layer",
+    "caste": "Menon",
+    "pwbd": "No",
+    "oec": "No",
+    "do_you_belong_to_non_reservation_category": "No",
+    "ews": "No",
+    "are_you_eligible_for_community_reservation": "Yes"
+  },
+  {
+    "name_of_applicant": "Arunima Bose",
+    "religion": "Hindu",
+    "category": "SC",
+    "whether_creamy_layer": "Not Applicable",
+    "caste": "Namasudra",
+    "pwbd": "Yes",
+    "oec": "No",
+    "do_you_belong_to_non_reservation_category": "No",
+    "ews": "Yes",
+    "are_you_eligible_for_community_reservation": "Yes"
+  },
+  {
+    "name_of_applicant": "Rahul Dev",
+    "religion": "Hindu",
+    "category": "General/OEC",
+    "whether_creamy_layer": "Creamy Layer",
+    "caste": "Nair",
+    "pwbd": "No",
+    "oec": "No",
+    "do_you_belong_to_non_reservation_category": "Yes",
+    "ews": "No",
+    "are_you_eligible_for_community_reservation": "No"
+  },
+  {
+    "name_of_applicant": "Nisha K",
+    "religion": "Islam",
+    "category": "SEBC-Muslim",
+    "whether_creamy_layer": "Non Creamy Layer",
+    "caste": "Muslim",
+    "pwbd": "Yes",
+    "oec": "Yes",
+    "do_you_belong_to_non_reservation_category": "No",
+    "ews": "Yes",
+    "are_you_eligible_for_community_reservation": "Yes"
+  }
+]

@@ -1,0 +1,68 @@
+[
+    {
+    "name_of_applicant": "MISHAB",
+    "whether_creamy_layer": "Non Creamy Layer",
+    "religion": "Muslim",
+    "are_you_eligible_for_community_reservation": "Yes",
+    "category": "SEBC-Muslim",
+    "caste": "Mappila",
+    "is_pwbd": "No",
+    "is_oec": "No",
+    "is_economically_weaker_section": "No"
+  },
+  {
+    "name_of_applicant": "Arjun Kumar",
+    "whether_creamy_layer": "Non Creamy Layer",
+    "religion": "Hindu",
+    "are_you_eligible_for_community_reservation": "Yes",
+    "category": "SEBC-Hindu",
+    "caste": "Nair",
+    "is_pwbd": "No",
+    "is_oec": "No",
+    "is_economically_weaker_section": "No"
+  },
+  {
+    "name_of_applicant": "Anjali Menon",
+    "whether_creamy_layer": "Not Applicable",
+    "religion": "Hindu",
+    "are_you_eligible_for_community_reservation": "Yes",
+    "category": "SC",
+    "caste": "Pulaya",
+    "is_pwbd": "No",
+    "is_oec": "No",
+    "is_economically_weaker_section": "Yes"
+  },
+  {
+    "name_of_applicant": "Rahul Das",
+    "whether_creamy_layer": "Creamy Layer",
+    "religion": "Hindu",
+    "are_you_eligible_for_community_reservation": "No",
+    "category": "General/OEC",
+    "caste": "Kayastha",
+    "is_pwbd": "No",
+    "is_oec": "No",
+    "is_economically_weaker_section": "No"
+  },
+  {
+    "name_of_applicant": "Sneha Nair",
+    "whether_creamy_layer": "Not Applicable",
+    "religion": "Hindu",
+    "are_you_eligible_for_community_reservation": "Yes",
+    "category": "PWD",
+    "caste": "Nair",
+    "is_pwbd": "Yes",
+    "is_oec": "No",
+    "is_economically_weaker_section": "Yes"
+  },
+  {
+    "name_of_applicant": "Mohammed Faisal",
+    "whether_creamy_layer": "Non Creamy Layer",
+    "religion": "Islam",
+    "are_you_eligible_for_community_reservation": "Yes",
+    "category": "SEBC-Muslim",
+    "caste": "Muslim",
+    "is_pwbd": "No",
+    "is_oec": "Yes",
+    "is_economically_weaker_section": "Yes"
+  }
+]

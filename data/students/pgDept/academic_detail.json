@@ -1,0 +1,72 @@
+[
+  {
+    "name_of_applicant": "Akhil Suresh",
+    "name_of_university": "University of Calicut",
+    "year_of_admission_ug": 2015,
+    "number_of_main_core_courses_studied_ug": "Single",
+    "degree_type": "BSc",
+    "ug_programme": "BSc Physics",
+    "number_of_appearances": 1,
+    "examination_register_number": "15234567",
+    "year_of_passing": 2018,
+    "pattern_of_examination_passed": "Semester",
+    "mark_or_grade_system": "Mark",
+    "mode_of_study": "Regular"
+  },
+  {
+    "name_of_applicant": "Meera Krishnan",
+    "name_of_university": "University of Calicut",
+    "year_of_admission_ug": 2016,
+    "number_of_main_core_courses_studied_ug": "Double",
+    "degree_type": "BA",
+    "ug_programme": "BA Economics",
+    "number_of_appearances": 1,
+    "examination_register_number": "16245678",
+    "year_of_passing": 2019,
+    "pattern_of_examination_passed": "Semester",
+    "mark_or_grade_system": "Mark",
+    "mode_of_study": "Regular"
+  },
+  {
+    "name_of_applicant": "Arunima Bose",
+    "name_of_university": "University of Calcutta",
+    "year_of_admission_ug": 2014,
+    "number_of_main_core_courses_studied_ug": "Single",
+    "degree_type": "LLB",
+    "ug_programme": "Bachelor of Laws",
+    "number_of_appearances": 2,
+    "examination_register_number": "14236789",
+    "year_of_passing": 2019,
+    "pattern_of_examination_passed": "Annual",
+    "mark_or_grade_system": "Grade",
+    "mode_of_study": "Regular"
+  },
+  {
+    "name_of_applicant": "Rahul Dev",
+    "name_of_university": "University of Kerala",
+    "year_of_admission_ug": 2015,
+    "number_of_main_core_courses_studied_ug": "Triple",
+    "degree_type": "BCom",
+    "ug_programme": "BCom Finance",
+    "number_of_appearances": 1,
+    "examination_register_number": "15247890",
+    "year_of_passing": 2018,
+    "pattern_of_examination_passed": "Semester",
+    "mark_or_grade_system": "Mark",
+    "mode_of_study": "Regular"
+  },
+  {
+    "name_of_applicant": "Nisha K",
+    "name_of_university": "Kannur University",
+    "year_of_admission_ug": 2016,
+    "number_of_main_core_courses_studied_ug": "Double",
+    "degree_type": "BA",
+    "ug_programme": "BA English Language and Literature",
+    "number_of_appearances": 2,
+    "examination_register_number": "16258901",
+    "year_of_passing": 2020,
+    "pattern_of_examination_passed": "Semester",
+    "mark_or_grade_system": "Grade",
+    "mode_of_study": "Regular"
+  }
+]

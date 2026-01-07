@@ -1,0 +1,62 @@
+[
+  {
+    "name_of_applicant": "Akhil Suresh",
+    "date_of_birth": "1997-04-15",
+    "mobile_number": "9876543210",
+    "select_gender": "Male",
+    "aadhar_number": "456789123456",
+    "email_address": "akhil.suresh@gmail.com",
+    "password": "Akhil@123",
+    "confirm_password": "Akhil@123",
+    "select_fee_category": "SEBC/General",
+    "are_you_blind_or_deaf": "No"
+  },
+  {
+    "name_of_applicant": "Meera Krishnan",
+    "date_of_birth": "1998-09-21",
+    "mobile_number": "9123456789",
+    "select_gender": "Female",
+    "aadhar_number": "567891234567",
+    "email_address": "meera.krishnan@gmail.com",
+    "password": "Meera@456",
+    "confirm_password": "Meera@456",
+    "select_fee_category": "SEBC/General",
+    "are_you_blind_or_deaf": "No"
+  },
+  {
+    "name_of_applicant": "Arunima Bose",
+    "date_of_birth": "1996-12-03",
+    "mobile_number": "9012345678",
+    "select_gender": "Transwomen",
+    "aadhar_number": "678912345678",
+    "email_address": "arunima.bose@gmail.com",
+    "password": "Arunima@789",
+    "confirm_password": "Arunima@789",
+    "select_fee_category": "SC/ST/PWBD",
+    "are_you_blind_or_deaf": "Yes"
+  },
+  {
+    "name_of_applicant": "Rahul Dev",
+    "date_of_birth": "1997-06-28",
+    "mobile_number": "8899776655",
+    "select_gender": "Transmen",
+    "aadhar_number": "789123456789",
+    "email_address": "rahul.dev@gmail.com",
+    "password": "Rahul@321",
+    "confirm_password": "Rahul@321",
+    "select_fee_category": "SEBC/General",
+    "are_you_blind_or_deaf": "No"
+  },
+  {
+    "name_of_applicant": "Nisha K",
+    "date_of_birth": "1998-02-11",
+    "mobile_number": "9988776655",
+    "select_gender": "Transgender",
+    "aadhar_number": "891234567890",
+    "email_address": "nisha.k@gmail.com",
+    "password": "Nisha@654",
+    "confirm_password": "Nisha@654",
+    "select_fee_category": "SC/ST/PWBD",
+    "are_you_blind_or_deaf": "Yes"
+  }
+]

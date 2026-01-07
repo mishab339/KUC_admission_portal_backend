@@ -1,0 +1,38 @@
+[
+  {
+    "name_of_applicant": "MISHAB",
+    "examination_board": "HSE",
+    "register_number": "7377598",
+    "year_of_passing": 2020
+  },
+  {
+    "name_of_applicant": "Arjun Kumar",
+    "examination_board": "HSE",
+    "register_number": "2123456",
+    "year_of_passing": 2021
+  },
+  {
+    "name_of_applicant": "Anjali Menon",
+    "examination_board": "VHSE",
+    "register_number": "2234567",
+    "year_of_passing": 2022
+  },
+  {
+    "name_of_applicant": "Rahul Das",
+    "examination_board": "CBSE",
+    "register_number": "9876543210",
+    "year_of_passing": 2021
+  },
+  {
+    "name_of_applicant": "Sneha Nair",
+    "examination_board": "ISC",
+    "register_number": "87654321",
+    "year_of_passing": 2022
+  },
+  {
+    "name_of_applicant": "Mohammed Faisal",
+    "examination_board": "NSQF",
+    "register_number": "3456789",
+    "year_of_passing": 2021
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "name_of_applicant": "Akhil Suresh",
+    "select_program": "MSc Physics",
+    "preferred_examination_center": "Kozhikode",
+    "applied_for_mba": "No",
+    "mba_scores": null,
+    "ma_journalism_media_qualification_details": null
+  },
+  {
+    "name_of_applicant": "Meera Krishnan",
+    "select_program": "MSc Computer Science",
+    "preferred_examination_center": "Thrissur",
+    "applied_for_mba": "No",
+    "mba_scores": null,
+    "ma_journalism_media_qualification_details": null
+  },
+  {
+    "name_of_applicant": "Rahul Dev",
+    "select_program": "MCA",
+    "preferred_examination_center": "Thiruvananthapuram",
+    "applied_for_mba": "No",
+    "mba_scores": null,
+    "ma_journalism_media_qualification_details": null
+  },
+  {
+    "name_of_applicant": "Nisha K",
+    "select_program": "MBA",
+    "preferred_examination_center": "Kochi",
+    "applied_for_mba": "Yes",
+    "mba_scores": {
+      "cat_score": 78.5,
+      "cmat_score": 85.2,
+      "kmat_score": 162
+    },
+    "ma_journalism_media_qualification_details": null
+  },
+  {
+    "name_of_applicant": "Arunima Bose",
+    "select_program": "MA Journalism and Media Studies",
+    "preferred_examination_center": "Kozhikode",
+    "applied_for_mba": "No",
+    "mba_scores": null,
+    "ma_journalism_media_qualification_details": {
+      "has_related_qualification": "Yes",
+      "qualification_name": "BA Journalism and Mass Communication",
+      "university": "University of Calcutta",
+      "year_of_passing": 2019
+    }
+  }
+]

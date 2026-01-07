@@ -1,0 +1,57 @@
+[
+  {
+    "name_of_applicant": "Anusha Ramesh",
+    "date_of_birth": "1999-08-12",
+    "mobile_number": "9876543210",
+    "select_gender": "Female",
+    "adhar_number": "456789123456",
+    "email_address": "anusha.ramesh@gmail.com",
+    "password": "Anusha@123",
+    "confirm_password": "Anusha@123",
+    "select_fee_category": "General/SEBC"
+  },
+  {
+    "name_of_applicant": "Rahul Prakash",
+    "date_of_birth": "1998-03-25",
+    "mobile_number": "9123456789",
+    "select_gender": "Male",
+    "adhar_number": "567891234567",
+    "email_address": "rahul.prakash@gmail.com",
+    "password": "Rahul@456",
+    "confirm_password": "Rahul@456",
+    "select_fee_category": "General/SEBC"
+  },
+  {
+    "name_of_applicant": "Sneha Suresh",
+    "date_of_birth": "2000-01-10",
+    "mobile_number": "9012345678",
+    "select_gender": "Female",
+    "adhar_number": "678912345678",
+    "email_address": "sneha.suresh@gmail.com",
+    "password": "Sneha@789",
+    "confirm_password": "Sneha@789",
+    "select_fee_category": "SC/ST"
+  },
+  {
+    "name_of_applicant": "Muhammed Ameen",
+    "date_of_birth": "1999-06-18",
+    "mobile_number": "8899776655",
+    "select_gender": "Male",
+    "adhar_number": "789123456789",
+    "email_address": "ameen.muhammed@gmail.com",
+    "password": "Ameen@321",
+    "confirm_password": "Ameen@321",
+    "select_fee_category": "General/SEBC"
+  },
+  {
+    "name_of_applicant": "Neethu Nair",
+    "date_of_birth": "1998-11-30",
+    "mobile_number": "9988776655",
+    "select_gender": "Female",
+    "adhar_number": "891234567890",
+    "email_address": "neethu.nair@gmail.com",
+    "password": "Neethu@654",
+    "confirm_password": "Neethu@654",
+    "select_fee_category": "SC/ST"
+  }
+]

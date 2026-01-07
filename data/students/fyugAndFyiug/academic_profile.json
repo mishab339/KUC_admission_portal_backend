@@ -1,0 +1,128 @@
+[
+  {
+    "name_of_applicant": "Arjun Kumar",
+    "type_of_examination_passed": "Regular",
+    "board_exam_passed": "HSE",
+    "stream": "Science",
+    "year_of_passing": 2021,
+    "number_of_appearances": 1,
+    "examination_register_number": "2123456",
+    "pre_knowledge_of_arabic_secondary_higher_secondary": "No",
+    "part_1_subject": {
+      "subject_name": "English",
+      "obtained_mark": 156,
+      "maximum_mark": 200
+    },
+    "second_language": {
+      "subject_name": "Malayalam",
+      "obtained_mark": 164,
+      "maximum_mark": 200
+    },
+    "part_3_subjects": [
+      { "subject_name": "Physics", "obtained_mark": 148, "maximum_mark": 200 },
+      { "subject_name": "Chemistry", "obtained_mark": 142, "maximum_mark": 200 },
+      { "subject_name": "Mathematics", "obtained_mark": 160, "maximum_mark": 200 },
+      { "subject_name": "Biology", "obtained_mark": 170, "maximum_mark": 200 }
+    ]
+  },
+  {
+    "name_of_applicant": "Anjali Menon",
+    "type_of_examination_passed": "Regular",
+    "board_exam_passed": "VHSE",
+    "stream": "Commerce",
+    "year_of_passing": 2022,
+    "number_of_appearances": 1,
+    "examination_register_number": "2234567",
+    "pre_knowledge_of_arabic_secondary_higher_secondary": "No",
+    "part_1_subject": {
+      "subject_name": "English",
+      "obtained_mark": 162,
+      "maximum_mark": 200
+    },
+    "second_language": {
+      "subject_name": "Hindi",
+      "obtained_mark": 150,
+      "maximum_mark": 200
+    },
+    "part_3_subjects": [
+      { "subject_name": "Accountancy", "obtained_mark": 168, "maximum_mark": 200 },
+      { "subject_name": "Business Studies", "obtained_mark": 158, "maximum_mark": 200 },
+      { "subject_name": "Economics", "obtained_mark": 154, "maximum_mark": 200 }
+    ]
+  },
+  {
+    "name_of_applicant": "Rahul Das",
+    "type_of_examination_passed": "Regular",
+    "board_exam_passed": "CBSE",
+    "stream": "Science",
+    "year_of_passing": 2021,
+    "number_of_appearances": 2,
+    "examination_register_number": "9876543210",
+    "pre_knowledge_of_arabic_secondary_higher_secondary": "No",
+    "part_1_subject": {
+      "subject_name": "English Core",
+      "obtained_mark": 84,
+      "maximum_mark": 100
+    },
+    "second_language": {
+      "subject_name": "Hindi",
+      "obtained_mark": 72,
+      "maximum_mark": 100
+    },
+    "part_3_subjects": [
+      { "subject_name": "Physics", "obtained_mark": 70, "maximum_mark": 100 },
+      { "subject_name": "Chemistry", "obtained_mark": 68, "maximum_mark": 100 },
+      { "subject_name": "Mathematics", "obtained_mark": 75, "maximum_mark": 100 }
+    ]
+  },
+  {
+    "name_of_applicant": "Sneha Nair",
+    "type_of_examination_passed": "Regular",
+    "board_exam_passed": "ISC",
+    "stream": "Humanities",
+    "year_of_passing": 2022,
+    "number_of_appearances": 1,
+    "examination_register_number": "87654321",
+    "pre_knowledge_of_arabic_secondary_higher_secondary": "No",
+    "part_1_subject": {
+      "subject_name": "English",
+      "obtained_mark": 86,
+      "maximum_mark": 100
+    },
+    "second_language": {
+      "subject_name": "Malayalam",
+      "obtained_mark": 80,
+      "maximum_mark": 100
+    },
+    "part_3_subjects": [
+      { "subject_name": "History", "obtained_mark": 82, "maximum_mark": 100 },
+      { "subject_name": "Political Science", "obtained_mark": 78, "maximum_mark": 100 },
+      { "subject_name": "Psychology", "obtained_mark": 85, "maximum_mark": 100 }
+    ]
+  },
+  {
+    "name_of_applicant": "Mohammed Faisal",
+    "type_of_examination_passed": "Regular",
+    "board_exam_passed": "HSE",
+    "stream": "Humanities",
+    "year_of_passing": 2021,
+    "number_of_appearances": 1,
+    "examination_register_number": "3456789",
+    "pre_knowledge_of_arabic_secondary_higher_secondary": "Yes",
+    "part_1_subject": {
+      "subject_name": "English",
+      "obtained_mark": 148,
+      "maximum_mark": 200
+    },
+    "second_language": {
+      "subject_name": "Arabic",
+      "obtained_mark": 176,
+      "maximum_mark": 200
+    },
+    "part_3_subjects": [
+      { "subject_name": "History", "obtained_mark": 152, "maximum_mark": 200 },
+      { "subject_name": "Economics", "obtained_mark": 158, "maximum_mark": 200 },
+      { "subject_name": "Sociology", "obtained_mark": 162, "maximum_mark": 200 }
+    ]
+  }
+]

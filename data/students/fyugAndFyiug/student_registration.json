@@ -1,0 +1,69 @@
+[
+  {
+    "application_number": "25310003",
+    "name_of_applicant": "MISHAB",
+    "gender": "Male",
+    "adhaar": "123456789012",
+    "fee_category": "General/SEBC",
+    "date_of_birth": "2004-08-15",
+    "email_id": "mishab1441@gmail.com",
+    "password": "Mishab#123",
+    "confirm_password": "Mishab#123",
+    "mobile_number": "1234567890"
+  },
+  {
+    "name_of_applicant": "Arjun Kumar",
+    "gender": "Male",
+    "adhaar": "456789123456",
+    "fee_category": "General/SEBC",
+    "date_of_birth": "2003-05-14",
+    "email_id": "arjun.kumar@gmail.com",
+    "password": "Arjun#123",
+    "confirm_password": "Arjun#123",
+    "mobile_number": "9876543210"
+  },
+  {
+    "name_of_applicant": "Anjali Menon",
+    "gender": "Female",
+    "adhaar": "567891234567",
+    "fee_category": "SC/ST",
+    "date_of_birth": "2004-01-22",
+    "email_id": "anjali.menon@gmail.com",
+    "password": "Anjali#456",
+    "confirm_password": "Anjali#456",
+    "mobile_number": "9123456789"
+  },
+  {
+    "name_of_applicant": "Rahul Das",
+    "gender": "Male",
+    "adhaar": "678912345678",
+    "fee_category": "General/SEBC",
+    "date_of_birth": "2002-09-10",
+    "email_id": "rahul.das@gmail.com",
+    "password": "Rahul@789",
+    "confirm_password": "Rahul@789",
+    "mobile_number": "9012345678"
+  },
+  {
+    "name_of_applicant": "Sneha Nair",
+    "gender": "Female",
+    "adhaar": "789123456789",
+    "fee_category": "PWD",
+    "date_of_birth": "2003-12-05",
+    "email_id": "sneha.nair@gmail.com",
+    "password": "Sneha@321",
+    "confirm_password": "Sneha@321",
+    "mobile_number": "8899776655"
+  },
+  {
+    "name_of_applicant": "Mohammed Faisal",
+    "gender": "Male",
+    "adhaar": "891234567890",
+    "fee_category": "General/SEBC",
+    "date_of_birth": "2004-03-18",
+    "email_id": "faisal.mohammed@gmail.com",
+    "password": "Faisal@654",
+    "confirm_password": "Faisal@654",
+    "mobile_number": "9988776655"
+  }
+]
