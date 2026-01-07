@@ -8,12 +8,11 @@ import envValidation from 'config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 const ENV = process.env.NODE_ENV;
-console.log('Current Environment:', ENV);
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}`,
+      envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
       load: [appConfig, databaseConfig],
       validationSchema:envValidation,
     }),
@@ -32,6 +31,7 @@ console.log('Current Environment:', ENV);
       }),
     }),
   ],
+  controllers:[AppController],
   providers: [AppService],
 })
 export class AppModule {}
