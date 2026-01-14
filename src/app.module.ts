@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import appConfig from 'config/app.config';
-import databaseConfig from 'config/database.config';
-import envValidation from 'config/env.validation';
+import appConfig from './config/app.config';
+import databaseConfig from './config/database.config';
+import envValidation from './config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 const ENV = process.env.NODE_ENV;
@@ -21,7 +21,7 @@ const ENV = process.env.NODE_ENV;
       inject: [ConfigService],
       useFactory: (configService:ConfigService) => ({
         type: 'mysql',
-        host: configService.get('DB_HOST'),
+        host: configService.get('database.host'),
         port: configService.get('database.port'),
         username: configService.get('database.username'),
         password: configService.get('database.password'),
