@@ -6,6 +6,7 @@ import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
 import envValidation from './config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CollegesModule } from './modules/colleges/colleges.module';
 
 const ENV = process.env.NODE_ENV;
 @Module({
@@ -30,6 +31,7 @@ const ENV = process.env.NODE_ENV;
         synchronize: true,
       }),
     }),
+    CollegesModule
   ],
   controllers:[AppController],
   providers: [AppService],
