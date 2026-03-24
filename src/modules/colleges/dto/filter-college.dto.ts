@@ -51,13 +51,13 @@ export class FilterCollegeDto {
   @ApiPropertyOptional({ example: 'true' })
   @IsOptional()
   @IsBoolean()
-  //   @Transform(({ value }) => value === 'true')
+  @Transform(({ value }) => value === 'true')
   isActive?: boolean;
 
   @ApiPropertyOptional({ example: 'true' })
   @IsOptional()
   @IsBoolean()
-  //   @Transform(({ value }) => value === 'true')
+  @Transform(({ value }) => value === 'true')
   isAdmissionOpen?: boolean;
 
   @ApiPropertyOptional({ example: 1, default: 1 })
@@ -88,5 +88,5 @@ export class FilterCollegeDto {
   })
   @IsOptional()
   @IsString()
-  sortOrder?: 'ASC' | 'DSC' = 'DSC';
+  sortOrder?: 'ASC' | 'DESC' = 'DESC';
 }

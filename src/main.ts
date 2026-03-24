@@ -54,8 +54,6 @@ async function bootstrap() {
     )
     .setVersion('1.0')
     .addBearerAuth()
-    .addTag('College', 'college details under KANNUR UNIVERSITY')
-    .addTag('Courses', 'Courses offered by each colleges')
     .build();
 
   const documentFactory = () => SwaggerModule.createDocument(app, config);

@@ -78,7 +78,7 @@ export class CreateCollegeDto {
   @Matches(/^[0-9]{6}$/, { message: 'pincode must be 6 digits' })
   pincode: string;
 
-  @ApiProperty({ example: false, description: 'Is INCAP enabled' })
+  @ApiProperty({ example: "false", description: 'Is INCAP enabled' })
   @IsBoolean()
   isInCap: boolean;
 
