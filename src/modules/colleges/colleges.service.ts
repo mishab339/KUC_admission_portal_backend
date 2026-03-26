@@ -7,12 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { College } from './entities/college.entity';
-import { IsNull, Repository, Unique } from 'typeorm';
+import { IsNull, Not, Repository, Unique } from 'typeorm';
 import { CreateCollegeDto } from './dto/create-college.dto';
 import { FilterCollegeDto } from './dto/filter-college.dto';
-import { isInstance } from 'class-validator';
+import { isInstance, isNumber } from 'class-validator';
 import { UUID } from 'crypto';
 import { isNull } from 'util';
+import { UpdateCollegeDto } from './dto/update-college.dto';
 
 @Injectable()
 export class CollegeService {
@@ -172,16 +173,135 @@ export class CollegeService {
       throw new BadRequestException('Failed to fetch college');
     }
   }
-  // async findByCollegeCode(collegeCode: string): Promise<College> {
-  //   try {
-  //     const college = this.collegeRepository.findOne({
-  //       where: { collegeCode, deletedAt: IsNull() },
-  //     });
-  //     if (!college) {
-  //       throw new NotFoundException(
-  //         `college with college code: ${collegeCode} Not Found`,
-  //       );
-  //     }
-  //   } catch (error) {}
-  // }
+  async findByCollegeCode(collegeCode: string): Promise<College> {
+    try {
+      const college = await this.collegeRepository.findOne({
+        where: { collegeCode, deletedAt: IsNull() },
+      });
+      if (!college) {
+        throw new NotFoundException(
+          `college with college code: ${collegeCode} Not Found`,
+        );
+      }
+      return college;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error('Error fetching college by code: ${error.message}');
+      throw new BadRequestException('Failed to fetch college');
+    }
+  }
+  async updateCollege(
+    id: string,
+    updateCollegeDto: UpdateCollegeDto,
+    userId?: string,
+  ): Promise<College> {
+    try {
+      const college = await this.findOne(id);
+      if (
+        updateCollegeDto.collegeCode &&
+        updateCollegeDto.collegeCode !== college.collegeCode
+      ) {
+        const existingCollege = await this.findByCollegeCode(
+          updateCollegeDto.collegeCode,
+        );
+        if (existingCollege) {
+          throw new ConflictException(
+            `college with code ${updateCollegeDto.collegeCode} Already exist`,
+          );
+        }
+      }
+      Object.assign(college, {
+        ...updateCollegeDto,
+        updatedBy: userId,
+      });
+      console.log(college);
+      const updatedCollege = await this.collegeRepository.save(college);
+      this.logger.log(`college updated with ID:${id}`);
+      return updatedCollege;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      ) {
+        throw error;
+      }
+      this.logger.error(`Error updating college: ${error.message}`);
+      throw new BadRequestException('Failed to update college');
+    }
+  }
+  /**
+   * Soft delete college
+   */
+  async softDeleteCollege(id: string): Promise<{ message: string }> {
+    try {
+      const college = await this.findOne(id);
+      if (college.deletedAt) {
+        throw new BadRequestException('College Already Deleted');
+      }
+      college.deletedAt = new Date();
+      college.isActive = false;
+
+      await this.collegeRepository.save(college);
+      this.logger.log(`college soft deleted with ID: ${id}`);
+      return { message: 'college deleted Successfully' };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error(`Error deleting college: ${error.message}`);
+      throw new BadRequestException(error.message);
+    }
+  }
+  /**
+   * Restore soft deleted college
+   */
+  async restoreCollege(id: string): Promise<College> {
+    try {
+      const college = await this.collegeRepository.findOne({
+        where: { id, deletedAt: Not(IsNull()) },
+      });
+      console.log(college);
+      if (!college) {
+        throw new NotFoundException(
+          `Delete college with ID ${id} is not found`,
+        );
+      }
+      college.deletedAt = null;
+      college.isActive = true;
+
+      const restoredCollege = await this.collegeRepository.save(college);
+      this.logger.log(`college restored with ID: ${id}`);
+      return restoredCollege;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error(`Error restoring college: ${error.message}`);
+      throw new BadRequestException('Failed to restore college');
+    }
+  }
+  /**
+   * Hard delete college (permanent)
+   */
+  async permanentDelete(id: string): Promise<{ message: string }> {
+    try {
+      const college = await this.collegeRepository.findOne({ where: { id } });
+      if (!college) {
+        throw new NotFoundException(`college with ID: ${id} Not Found`);
+      }
+      await this.collegeRepository.remove(college);
+      this.logger.warn(`college permanently deleted with ID: ${id}`);
+      return { message: 'College Permanently deleted' };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error(
+        `Error permanently deleting colleges: ${error.message}`,
+      );
+      throw new BadRequestException('Failed to permanently delete college');
+    }
+  }
 }

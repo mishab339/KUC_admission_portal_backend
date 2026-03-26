@@ -1,11 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   HttpStatus,
   Param,
   ParseBoolPipe,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -14,6 +17,8 @@ import { CollegeService } from './colleges.service';
 import { CreateCollegeDto } from './dto/create-college.dto';
 import { FilterCollegeDto } from './dto/filter-college.dto';
 import { UUID } from 'crypto';
+import { UpdateCollegeDto } from './dto/update-college.dto';
+import path from 'path';
 
 @ApiTags('Colleges')
 @Controller('colleges')
@@ -59,5 +64,80 @@ export class CollegeController {
     console.log(id);
     return this.collegeService.findOne(id);
   }
-  
+
+  @Get('code/:code')
+  @ApiOperation({ summary: 'Get college by college code' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'College retrieved successfully',
+  })
+  async findByCode(@Param('code') code: string) {
+    return this.collegeService.findByCollegeCode(code);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update College' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'college updated successfully',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'College not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'College Already Exist',
+  })
+  async updateCollege(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateCollegeDto: UpdateCollegeDto,
+  ) {
+    return this.collegeService.updateCollege(id, updateCollegeDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'soft delete college' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'college soft deleted successfully',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'College not found',
+  })
+  async softDeleteCollege(@Param('id', ParseUUIDPipe) id: string) {
+    return this.collegeService.softDeleteCollege(id);
+  }
+
+  @Patch(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'restore soft deleted college' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'college restored successfully',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Deleted college not found',
+  })
+  async restoreCollege(@Param('id', ParseUUIDPipe) id: string) {
+    console.log('id:' + id);
+    return this.collegeService.restoreCollege(id);
+  }
+
+  @Delete(':id/permanent')
+  @ApiOperation({summary:"Permanently delete college {irreversible}"})
+  @ApiResponse({
+    status:HttpStatus.OK,
+    description:"College Permanently deleted"
+  })
+  @ApiResponse({
+    status:HttpStatus.NOT_FOUND,
+    description:"College not found"
+  })
+  async permanentDelete(@Param('id',ParseUUIDPipe) id:string){
+    return this.collegeService.permanentDelete(id)
+  }
 }
