@@ -19,11 +19,21 @@ import { FilterCollegeDto } from './dto/filter-college.dto';
 import { UUID } from 'crypto';
 import { UpdateCollegeDto } from './dto/update-college.dto';
 import path from 'path';
+import { BulkUpdateCollegeDto } from './dto/bulk-update-college.dto';
 
 @ApiTags('Colleges')
 @Controller('colleges')
 export class CollegeController {
   constructor(private readonly collegeService: CollegeService) {}
+  @Get('statistics')
+  @ApiOperation({ summary: 'Get college statistics' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Statistics Retrieved successfully',
+  })
+  async getStatistics() {
+    return this.collegeService.getStatistics();
+  }
 
   @Post()
   @ApiOperation({ summary: 'Create new Colleges' })
@@ -89,11 +99,11 @@ export class CollegeController {
     status: HttpStatus.CONFLICT,
     description: 'College Already Exist',
   })
-  async updateCollege(
+  async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCollegeDto: UpdateCollegeDto,
   ) {
-    return this.collegeService.updateCollege(id, updateCollegeDto);
+    return this.collegeService.update(id, updateCollegeDto);
   }
 
   @Delete(':id')
@@ -107,8 +117,8 @@ export class CollegeController {
     status: HttpStatus.NOT_FOUND,
     description: 'College not found',
   })
-  async softDeleteCollege(@Param('id', ParseUUIDPipe) id: string) {
-    return this.collegeService.softDeleteCollege(id);
+  async softDelete(@Param('id', ParseUUIDPipe) id: string) {
+    return this.collegeService.softDelete(id);
   }
 
   @Patch(':id/restore')
@@ -122,22 +132,32 @@ export class CollegeController {
     status: HttpStatus.NOT_FOUND,
     description: 'Deleted college not found',
   })
-  async restoreCollege(@Param('id', ParseUUIDPipe) id: string) {
+  async restore(@Param('id', ParseUUIDPipe) id: string) {
     console.log('id:' + id);
-    return this.collegeService.restoreCollege(id);
+    return this.collegeService.restore(id);
   }
 
   @Delete(':id/permanent')
-  @ApiOperation({summary:"Permanently delete college {irreversible}"})
+  @ApiOperation({ summary: 'Permanently delete college {irreversible}' })
   @ApiResponse({
-    status:HttpStatus.OK,
-    description:"College Permanently deleted"
+    status: HttpStatus.OK,
+    description: 'College Permanently deleted',
   })
   @ApiResponse({
-    status:HttpStatus.NOT_FOUND,
-    description:"College not found"
+    status: HttpStatus.NOT_FOUND,
+    description: 'College not found',
   })
-  async permanentDelete(@Param('id',ParseUUIDPipe) id:string){
-    return this.collegeService.permanentDelete(id)
+  async permanentDelete(@Param('id', ParseUUIDPipe) id: string) {
+    return this.collegeService.permanentDelete(id);
+  }
+
+  @Patch('bulk/update')
+  @ApiOperation({ summary: 'Bulk Update Colleges' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Colleges Updated Successfully',
+  })
+  async bulkUpdate(@Body() body: BulkUpdateCollegeDto) {
+    return this.collegeService.bulkUpdate(body.ids, body.updateData);
   }
 }

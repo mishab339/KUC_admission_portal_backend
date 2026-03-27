@@ -192,7 +192,7 @@ export class CollegeService {
       throw new BadRequestException('Failed to fetch college');
     }
   }
-  async updateCollege(
+  async update(
     id: string,
     updateCollegeDto: UpdateCollegeDto,
     userId?: string,
@@ -234,7 +234,7 @@ export class CollegeService {
   /**
    * Soft delete college
    */
-  async softDeleteCollege(id: string): Promise<{ message: string }> {
+  async softDelete(id: string): Promise<{ message: string }> {
     try {
       const college = await this.findOne(id);
       if (college.deletedAt) {
@@ -257,7 +257,7 @@ export class CollegeService {
   /**
    * Restore soft deleted college
    */
-  async restoreCollege(id: string): Promise<College> {
+  async restore(id: string): Promise<College> {
     try {
       const college = await this.collegeRepository.findOne({
         where: { id, deletedAt: Not(IsNull()) },
@@ -302,6 +302,70 @@ export class CollegeService {
         `Error permanently deleting colleges: ${error.message}`,
       );
       throw new BadRequestException('Failed to permanently delete college');
+    }
+  }
+  /**
+   * Get college statistics
+   */
+  async getStatistics(): Promise<any> {
+    try {
+      const total = await this.collegeRepository.count({
+        where: { deletedAt: IsNull() },
+      });
+      const active = await this.collegeRepository.count({
+        where: { isActive: true, deletedAt: IsNull() },
+      });
+      const isAdmissionOpen = await this.collegeRepository.count({
+        where: { isAdmissionOpen: true, deletedAt: IsNull() },
+      });
+
+      const byCategory = await this.collegeRepository
+        .createQueryBuilder('college')
+        .select('college.collegeCategory', 'category')
+        .addSelect('COUNT(*)', 'count')
+        .where('college.deletedAt IS NULL')
+        .groupBy('college.collegeCategory')
+        .getRawMany();
+
+      const byDistrict = await this.collegeRepository
+        .createQueryBuilder('college')
+        .select('college.district', 'district')
+        .addSelect('COUNT(*)', 'count')
+        .where('college.deletedAt IS NULL')
+        .groupBy('college.district')
+        .orderBy('count', 'DESC')
+        .limit(10)
+        .getRawMany();
+
+      return {
+        total,
+        active,
+        isAdmissionOpen,
+        inActive: total - active,
+        byCategory,
+        topDistrict: byDistrict,
+      };
+    } catch (error) {
+      this.logger.error(`Error fetching statistics: ${error.message}`);
+      throw new BadRequestException('Failed to fetch statistics');
+    }
+  }
+  /**
+   * Bulk update colleges
+   */
+  async bulkUpdate(
+    ids: string[],
+    updateData: Partial<UpdateCollegeDto>,
+  ): Promise<{ updated: number }> {
+    try {
+      const result = await this.collegeRepository.update(ids, updateData);
+
+      this.logger.log(`Bulk updated ${result.affected} colleges`);
+
+      return { updated: result.affected || 0 };
+    } catch (error) {
+      this.logger.error(`Error in bulk update: ${error.message}`);
+      throw new BadRequestException('Failed to bulk Update colleges');
     }
   }
 }
