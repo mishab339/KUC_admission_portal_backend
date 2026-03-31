@@ -3,12 +3,15 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinTable,
+  ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { CollegeCategory } from '../enums/college-category.enum';
 import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
+import { Course } from 'src/modules/courses/entities/course.entity';
 
 @Entity('colleges')
 @Index(['district', 'taluk'])
@@ -46,7 +49,7 @@ export class College {
   @Column({ length: 50 })
   pincode: string;
 
-  @Column({ length: 100, nullable: true, default:"kerala"})
+  @Column({ length: 100, nullable: true, default: 'kerala' })
   state: string;
 
   @Column({ default: false })
@@ -76,6 +79,10 @@ export class College {
 
   @Column({ default: true })
   isActive: boolean;
+
+  @ManyToMany(() => Course, (course) => course.colleges)
+  @JoinTable({ name: 'college_courses' })
+  courses: Course[];
 
   @Column({ default: false })
   isAdmissionOpen: boolean;
