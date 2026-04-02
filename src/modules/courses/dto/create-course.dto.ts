@@ -39,7 +39,7 @@ export class CreateCourseDto {
   @IsEnum(CourseType)
   courseType: CourseType;
 
-  @ApiProperty({ example: 'false', description: 'Is INCAP enabled' })
+  @ApiProperty({ example: 'false', description: 'Is IN CAP enabled' })
   @IsBoolean()
   @Transform(({ value }) => value === ' true')
   isInCap: boolean;
@@ -126,7 +126,7 @@ export class CreateCourseDto {
   @ApiPropertyOptional({ example: ['Mathematics', 'physics', 'Chemistry'] })
   @IsOptional()
   @IsArray()
-  @IsString()
+  @IsString({each:true})
   subjects: string[];
 
   @ApiPropertyOptional({ example: true, description: 'Is course active' })

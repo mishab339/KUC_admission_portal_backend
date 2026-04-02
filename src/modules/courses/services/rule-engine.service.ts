@@ -17,9 +17,9 @@ export interface IndexResult {
   totalIndex: number;
   breakdown: {
     component: string;
-    value: string;
-    weight: string;
-    weightedValue: string;
+    value: number;
+    weight: number;
+    weightedValue: number;
     normalized?: boolean;
   }[];
   maxPossible: number;
@@ -151,7 +151,74 @@ export class RuleEngineService {
       error: passed ? undefined : condition.message || 'condition not met',
     };
   }
+  /**
+   * Calculate index based on calculation rules
+   */
+  calculateIndex(
+    rule: IndexCalculationRule,
+    applicantData: Record<string, any>,
+  ): IndexResult {
+    const result: IndexResult = {
+      totalIndex: 0,
+      breakdown: [],
+      maxPossible: rule.maxIndex || 100,
+    };
 
+    try {
+      let totalWeightedScore = 0;
+      let totalWeight = 0;
+
+      for (const component of rule.components) {
+        const rawValue = this.getNestedValue(applicantData, component.field);
+
+        if (
+          (component.mandatory && rawValue === undefined) ||
+          rawValue === null
+        ) {
+          throw new BadRequestException(
+            `Missing required component: ${component.name}`,
+          );
+        }
+
+        if (rawValue === undefined || rawValue === null) {
+          continue;
+        }
+
+        let normalizedValue = Number(rawValue);
+        if (component.normalizeFrom && component.normalizeTo) {
+          normalizedValue =
+            (normalizedValue / component.normalizeFrom) * component.normalizeTo;
+        }
+
+        const weightedValue = normalizedValue * component.weight;
+
+        totalWeightedScore += weightedValue;
+        totalWeight += component.weight;
+
+        result.breakdown.push({
+          component: component.name,
+          value: Number(rawValue),
+          weight: component.weight,
+          weightedValue: weightedValue,
+          normalized:
+            component.normalizeFrom !== undefined &&
+            component.normalizeTo !== undefined,
+        });
+      }
+      result.totalIndex = totalWeightedScore;
+      if (rule.maxIndex !== undefined) {
+        result.totalIndex = Math.min(result.totalIndex, rule.maxIndex);
+      }
+      if (rule.minIndex !== undefined) {
+        result.totalIndex = Math.max(result.totalIndex, rule.minIndex);
+      }
+      result.totalIndex = Math.round(result.totalIndex * 100) / 100;
+    } catch (error) {
+      this.logger.error(`Error calculating index: ${error.message}`);
+      throw error;
+    }
+    return result;
+  }
   getNestedValue(obj: any, path: string): any {
     return path.split('.').reduce((acc, part) => acc && acc[part], obj);
   }
@@ -182,15 +249,101 @@ export class RuleEngineService {
         if (condition.value === undefined) {
           errors.push(`condition ${idx + 1}: value is required`);
         }
-        if (rule.operator && !['OR', 'AND'].includes(condition.operator)) {
-          errors.push('Operator must be AND or OR');
-        }
       });
+    }
+    if (rule.operator && !['OR', 'AND'].includes(rule.operator)) {
+      errors.push('Operator must be AND or OR');
     }
     return {
       isValid: errors.length === 0,
       errors,
     };
+  }
+  /**
+   * Validate index calculation rule structure
+   */
+  validateIndexRuleStructure(rule: IndexCalculationRule): {
+    isValid: boolean;
+    errors: string[];
+  } {
+    const errors: string[] = [];
+    if (!rule.type) {
+      errors.push('Rule type is required');
+    }
+    if (!rule.components || !Array.isArray(rule.components)) {
+      errors.push('Component must be an array');
+    } else if (rule.components.length === 0) {
+      errors.push('At least one component is required');
+    } else {
+      let totalWeight = 0;
+      rule.components.forEach((component, idx) => {
+        if (!component.name) {
+          errors.push(`Component ${idx + 1}: name is required`);
+        }
+        if (!component.field) {
+          errors.push(`component ${idx + 1}: field is required`);
+        }
+        if (component.weight === undefined) {
+          errors.push(`component ${idx + 1}: weight is required`);
+        } else {
+          totalWeight += component.weight;
+        }
+      });
+      if (rule.type === 'weighted' && Math.abs(totalWeight - 1.0) > 0.01) {
+        errors.push(
+          `Total weight should be 1.0(100%), current total: ${totalWeight} `,
+        );
+      }
+    }
+    return {
+      isValid: error.length === 0,
+      errors,
+    };
+  }
+  /**
+   * Generate human-readable description from rules
+   */
+  generateEligibilityDescription(rule: EligibilityRule): string {
+    const conditions = rule.conditions.map((c, idx) => {
+      let desc = '';
+      switch (c.operator) {
+        case '>':
+          desc = `${c.field} must be greater than ${c.value}`;
+          break;
+        case '<':
+          desc = `${c.field} must be at least ${c.value}`;
+          break;
+        case '>=':
+          desc = `${c.field} must be less than ${c.value}`;
+          break;
+        case '<=':
+          desc = `${c.field} must be at most ${c.value}`;
+          break;
+        case '==':
+          `${c.field} must be ${c.value}`;
+          break;
+        case 'contains':
+          desc = `${c.field} must contain ${c.value}`;
+          break;
+        case 'between':
+          `${c.field} must be between ${c.value[0]} and ${c.value[1]}`;
+          break;
+        default:
+          desc = c.message || `Condition ${idx} + 1`;
+      }
+      return desc;
+    });
+    return conditions.join(rule.operator === 'AND' ? 'AND' : 'OR');
+  }
+  /**
+   * Generate human-readable description from index rules
+   */
+  generateIndexDescription(rule: IndexCalculationRule): string {
+    const components = rule.components.map((c) => {
+      const percentage = (c.weight * 100).toFixed(0);
+      return `${c.name} (${percentage}%)`;
+    });
+    return `Index calculated as ${components.join('+')}`;
   }
 }
 

@@ -7,6 +7,7 @@ import databaseConfig from './config/database.config';
 import envValidation from './config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CollegesModule } from './modules/colleges/colleges.module';
+import { CourseModule } from './modules/courses/courses.module';
 
 const ENV = process.env.NODE_ENV;
 @Module({
@@ -15,12 +16,12 @@ const ENV = process.env.NODE_ENV;
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
       load: [appConfig, databaseConfig],
-      validationSchema:envValidation,
+      validationSchema: envValidation,
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService:ConfigService) => ({
+      useFactory: (configService: ConfigService) => ({
         type: 'mysql',
         host: configService.get('database.host'),
         port: configService.get('database.port'),
@@ -31,9 +32,10 @@ const ENV = process.env.NODE_ENV;
         synchronize: true,
       }),
     }),
-    CollegesModule
+    CollegesModule,
+    CourseModule,
   ],
-  controllers:[AppController],
+  controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}

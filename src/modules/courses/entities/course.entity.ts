@@ -13,14 +13,12 @@ import { IndexCalculationRule } from '../interfaces/index.interface';
 import { College } from 'src/modules/colleges/entities/college.entity';
 
 @Entity('courses')
-@Index(['courseCode'])
 @Index(['courseType'])
 export class Course {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ unique: true, length: 50 })
-  @Index()
   courseCode: string;
 
   @Column({ length: 255 })
@@ -33,14 +31,14 @@ export class Course {
   isInCap: boolean;
 
   // Eligibility Rule stored as JSON
-  @Column({ type: 'jsonb' })
+  @Column({ type: 'json' })
   eligibilityRule: EligibilityRule;
 
   @Column({ type: 'text', nullable: true })
   eligibilityDescription: string;
 
   // Index Calculation Rule stored as JSON
-  @Column({ type: 'jsonb' })
+  @Column({ type: 'json' })
   indexCalculationRule: IndexCalculationRule;
 
   @Column({ type: 'text', nullable: true })
@@ -48,6 +46,7 @@ export class Course {
 
   @ManyToMany(() => College, (College) => College.courses)
   colleges: College[];
+
   // Additional fields
   @Column({ type: 'int', default: 0 })
   duration: number; // in years
@@ -62,9 +61,9 @@ export class Course {
   courseDescription: string;
 
   @Column({ type: 'simple-array', nullable: true })
-  subject: string[];
+  subjects: string[];
 
-  @Column({ type: 'jsonb' })
+  @Column({ type: 'json' })
   metadata: Record<string, any>;
 
   // Status
@@ -94,5 +93,5 @@ export class Course {
   updatedAt: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  deletedAt: Date;
+  deletedAt: Date | null;
 }

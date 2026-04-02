@@ -1,0 +1,296 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Course } from './entities/course.entity';
+import { IsNull, Not, Repository } from 'typeorm';
+import { RuleEngineService } from './services/rule-engine.service';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { FilterCourseDto } from './dto/filter-course.dto';
+import { NotFoundError } from 'rxjs';
+import { CourseType } from './enum/course-type.enum';
+import { UpdateCourseDto } from './dto/update-course.dto';
+
+@Injectable()
+export class CourseService {
+  private readonly logger = new Logger(CourseService.name);
+  constructor(
+    @InjectRepository(Course)
+    private readonly courseRepository: Repository<Course>,
+    private readonly ruleEngineService: RuleEngineService,
+  ) {}
+  async create(
+    createCourseDto: CreateCourseDto,
+    userId?: string,
+  ): Promise<Course> {
+    try {
+      const existingCourse = await this.courseRepository.findOne({
+        where: { courseCode: createCourseDto.courseCode },
+      });
+      
+      if (existingCourse) {
+        throw new ConflictException(
+          `Course with code ${createCourseDto.courseCode} Already exist`,
+        );
+      }
+      const eligibilityValidation =
+        this.ruleEngineService.validateEligibilityRuleStructure(
+          createCourseDto.eligibilityRule,
+        );
+        console.log(eligibilityValidation)
+      if (!eligibilityValidation.isValid) {
+        throw new BadRequestException(
+          `Invalid eligibility rule: ${eligibilityValidation.errors?.join(', ')}`,
+        );
+      }
+      const indexValidation = this.ruleEngineService.validateIndexRuleStructure(
+        createCourseDto.indexCalculationRule,
+      );
+      if (!indexValidation.isValid) {
+        throw new BadRequestException(
+          `Invalid Index calculation rule: ${indexValidation.errors.join(', ')}`,
+        );
+      }
+      if (!createCourseDto.eligibilityDescription) {
+        createCourseDto.eligibilityDescription =
+          this.ruleEngineService.generateEligibilityDescription(
+            createCourseDto.eligibilityRule,
+          );
+      }
+      if (!createCourseDto.indexCalculationDescription) {
+        createCourseDto.indexCalculationDescription =
+          this.ruleEngineService.generateIndexDescription(
+            createCourseDto.indexCalculationRule,
+          );
+      }
+      const course = this.courseRepository.create(createCourseDto);
+    
+      const savedCourse = await this.courseRepository.save(course);
+      this.logger.log(`Course created : ${createCourseDto.courseCode}`);
+      return savedCourse;
+    } catch (error) {
+      if (
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+      this.logger.error(`Error creating course: ${error.message}`);
+      throw new BadRequestException('Failed to Create Course');
+    }
+  }
+  async findAll(filterDto: FilterCourseDto): Promise<{
+    data: Course[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    try {
+      const {
+        search,
+        courseType,
+        isInCap,
+        isActive,
+        isAdmissionOpen,
+        page = 1,
+        limit = 10,
+        sortBy = 'createdAt',
+        sortOrder = 'DESC',
+      } = filterDto;
+      const queryBuilder = this.courseRepository.createQueryBuilder('course');
+      queryBuilder.where('course.deletedAt IS NULL');
+      console.log(filterDto)
+      if (search) {
+        queryBuilder.andWhere(
+          '(course.courseName LIKE :search OR course.courseCode LIKE :search)',
+          { search: `%${search}%` },
+        );
+      }
+      if (courseType) {
+        queryBuilder.andWhere('course.courseType = :courseType', {
+          courseType,
+        });
+      }
+      if (isInCap !== undefined) {
+        queryBuilder.andWhere('course.isInCap = :isInCap', { isInCap });
+      }
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('course.isActive = :isActive', { isActive });
+      }
+      if (isAdmissionOpen !== undefined) {
+        queryBuilder.andWhere('course.isAdmissionOpen = :isAdmissionOpen', {
+          isAdmissionOpen,
+        });
+      }
+      queryBuilder.orderBy(`course.${sortBy}`, sortOrder);
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+      const [data, total] = await queryBuilder.getManyAndCount();
+      return {
+        data,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      };
+    } catch (error) {
+      this.logger.error(`Error fetching courses: ${error.message}`);
+      throw new BadRequestException('Failed to fetch courses');
+    }
+  }
+  async findOne(id: string): Promise<Course> {
+    const course = await this.courseRepository.findOne({
+      where: { id, deletedAt: IsNull() },
+    });
+    if (!course) {
+      throw new NotFoundException(`Course not found`);
+    }
+    return course;
+  }
+  async findByCode(courseCode: string): Promise<Course> {
+    const course = await this.courseRepository.findOne({
+      where: { courseCode, deletedAt: IsNull() },
+    });
+    if (!course) {
+      throw new NotFoundException(
+        `Course with Course code ${courseCode} not found`,
+      );
+    }
+    return course;
+  }
+  async findByType(courseType: CourseType): Promise<Course> {
+    const course = await this.courseRepository.findOne({
+      where: { courseType, deletedAt: IsNull(), isActive: true },
+      order: { courseName: 'ASC' },
+    });
+    if (!course) {
+      throw new NotFoundException('Course not found');
+    }
+    return course;
+  }
+  async update(
+    id: string,
+    updateCourseDto: UpdateCourseDto,
+    userId?: string,
+  ): Promise<Course> {
+    try {
+      const course = await this.findOne(id);
+      if (
+        updateCourseDto.courseCode &&
+        updateCourseDto.courseCode !== course.courseCode
+      ) {
+        const existingCourse = await this.courseRepository.findOne({
+          where: { courseCode: updateCourseDto.courseCode },
+        });
+        if (existingCourse) {
+          throw new ConflictException('Course code Already Exist');
+        }
+      }
+      if (updateCourseDto.eligibilityRule) {
+        const validation =
+          this.ruleEngineService.validateEligibilityRuleStructure(
+            updateCourseDto.eligibilityRule,
+          );
+        if (!validation.isValid) {
+          throw new BadRequestException(
+            `Invalid eligibility rule : ${validation.errors?.join(', ')}`,
+          );
+        }
+      }
+      if (updateCourseDto.indexCalculationRule) {
+        const validation = this.ruleEngineService.validateIndexRuleStructure(
+          updateCourseDto.indexCalculationRule,
+        );
+        if (!validation.isValid) {
+          throw new BadRequestException(
+            `Invalid index calculation rule: ${validation.errors.join(', ')}`,
+          );
+        }
+      }
+      Object.assign(course, {
+        ...updateCourseDto,
+        updatedBy: userId,
+      });
+      const updateCourse = await this.courseRepository.save(course);
+      this.logger.log(`Course updated: ${id}`);
+      return updateCourse;
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      ) {
+        throw error;
+      }
+      this.logger.error(`Error updating course :${error.message}`);
+      throw new BadRequestException('Failed to update course');
+    }
+  }
+  async remove(id: string): Promise<{ message: string }> {
+    const course = await this.findOne(id);
+    course.deletedAt = new Date();
+    course.isActive = false;
+    await this.courseRepository.save(course);
+
+    this.logger.log(`Course soft deleted: ${id}`);
+    return { message: 'Course deleted successfully' };
+  }
+
+  async restore(id: string): Promise<Course> {
+    const course = await this.courseRepository.findOne({
+      where: { id ,deletedAt:Not(IsNull())},
+    });
+    console.log(course,'adasdf')
+    if (!course) {
+      throw new NotFoundException('Course not found');
+    }
+
+    course.deletedAt = null;
+    course.isActive = true;
+
+    const restored = await this.courseRepository.save(course);
+    this.logger.log(`Course restored: ${id}`);
+
+    return restored;
+  }
+  async getStatistics() {
+    try {
+      const total = await this.courseRepository.count({
+        where: { deletedAt: IsNull() },
+      });
+      const active = await this.courseRepository.count({
+        where: { isActive: true, deletedAt: IsNull() },
+      });
+      const isAdmissionOpen = await this.courseRepository.count({
+        where: { isAdmissionOpen: true, deletedAt: IsNull() },
+      });
+      const byType = await this.courseRepository
+        .createQueryBuilder('course')
+        .select('course.courseType', 'type')
+        .addSelect('COUNT(*)', 'count')
+        .where('course.deletedAt IS NULL')
+        .groupBy('course.courseType')
+        .getRawMany();
+      const isInCapCourses = await this.courseRepository.count({
+        where: { isInCap: true, deletedAt: IsNull() },
+      });
+
+      return {
+        total,
+        active,
+        inActive: total - active,
+        isAdmissionOpen,
+        isInCapCourses,
+        byType,
+      };
+    } catch (error) {
+      this.logger.error(`Error fetching statistics: ${error.message}`);
+      throw new BadRequestException('Failed to fetch statistics');
+    }
+  }
+}
