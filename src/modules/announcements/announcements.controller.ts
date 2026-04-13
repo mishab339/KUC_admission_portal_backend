@@ -1,0 +1,305 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import {
+  ApiConsumes,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
+import { AnnouncementsService } from './announcements.service';
+import { CreateAnnouncementDto } from './dto/create-announcement.dto';
+import { FilterAnnouncementDto } from './dto/filter-announcement.dto';
+import { UpdateAnnouncementsDto } from './dto/update-announcement.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { BulkUpdateStatusDto } from './dto/bulk-update.dto';
+
+const storage = diskStorage({
+  destination: './uploads/flash-news',
+  filename: (req, file, callback) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const ext = extname(file.originalname);
+    callback(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
+  },
+});
+
+const fileFilter = (req: any, file: any, callback: any) => {
+  const allowedMimes = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'image/jpeg',
+    'image/png',
+    'image/jpg',
+  ];
+
+  if (allowedMimes.includes(file.mymetype)) {
+    callback(null, true);
+  } else {
+    callback(
+      new BadRequestException(
+        'Invalid file type. ONly PDF, Word, Excel, and Images are allowed',
+      ),
+      false,
+    );
+  }
+};
+@ApiTags('Announcements')
+@Controller('announcements')
+export class AnnouncementsController {
+  constructor(private readonly announcementsService: AnnouncementsService) {}
+
+  // ==================== PUBLIC ENDPOINTS ====================
+  @Get('public')
+  @ApiOperation({ summary: 'Get published news for public view' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Announcements retrieved',
+  })
+  async findPublic(@Query() filterDto: FilterAnnouncementDto) {
+    const result = await this.announcementsService.findPublic(filterDto);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'News retrieved successfully',
+      ...result,
+    };
+  }
+
+  @Get('public/marquee')
+  // @Public()
+  @ApiOperation({ summary: 'Get news for marquee display' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Marquee news retrieved' })
+  async getMarqueeNews() {
+    const news = await this.announcementsService.getMarqueeNews();
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Marquee news retrieved successfully',
+      data: news,
+    };
+  }
+
+  @Get('public/popup')
+  // @Public()
+  @ApiOperation({ summary: 'Get news for popup display' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Popup news retrieved' })
+  async getPopupNews() {
+    const news = await this.announcementsService.getPopupNews();
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Popup news retrieved successfully',
+      data: news,
+    };
+  }
+
+  @Get('public/:id')
+  // @Public()
+  @ApiOperation({ summary: 'Get single news by ID (public)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News retrieved' })
+  async findOnePublic(@Param('id', ParseUUIDPipe) id: string) {
+    const news = await this.announcementsService.findOne(id);
+
+    // Increment view count
+    await this.announcementsService.incrementViewCount(id, 'anonymous');
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'News retrieved successfully',
+      data: news,
+    };
+  }
+
+  @Post('public/:id/click')
+  // @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Track link click' })
+  async trackClick(@Param('id', ParseUUIDPipe) id: string) {
+    await this.announcementsService.incrementClickCount(id);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Click tracked',
+    };
+  }
+  // ==================== ADMIN ENDPOINTS ====================
+
+  @Post(':id/upload')
+  @ApiOperation({ summary: 'Create flash news' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'News created' })
+  async create(@Body() createDto: CreateAnnouncementDto) {
+    const announcement = await this.announcementsService.create(createDto);
+    return {
+      statusCode: HttpStatus.CREATED,
+      message: 'News created successfully',
+      data: announcement,
+    };
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Get all news (admin view)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News retrieved' })
+  async findAll(@Query() filterDto: FilterAnnouncementDto) {
+    const result = await this.announcementsService.findAll(filterDto);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Announcements retrieved successfully',
+      ...result,
+    };
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get news by ID (admin view)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'announcement retrieved' })
+  async findOne(@Param('id', ParseUUIDPipe) id: string) {
+    const announcement = await this.announcementsService.findOne(id);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'News retrieved successfully',
+      data: announcement,
+    };
+  }
+
+  @Get('statistics')
+  @ApiOperation({ summary: 'get Announcement statistics' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Statistics retrieved' })
+  async getStatistics() {
+    const stats = await this.announcementsService.getStatistics();
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Statistics retrieved successfully',
+      data: stats,
+    };
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update news' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News updated' })
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateDto: UpdateAnnouncementsDto,
+  ) {
+    const announcement = await this.announcementsService.update(id, updateDto);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Announcement updated successfully',
+      data: announcement,
+    };
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Soft delete news' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News deleted' })
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
+    await this.announcementsService.remove(id);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'News deleted successfully',
+    };
+  }
+
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Restore deleted news' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News restored' })
+  async restore(@Param('id', ParseUUIDPipe) id: string) {
+    const news = await this.announcementsService.restore(id);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'News restored successfully',
+      data: news,
+    };
+  }
+
+  // ==================== FILE UPLOAD ====================
+  @Post(':id/upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage,
+      fileFilter,
+      limits: { fileSize: 10 * 1024 * 1024 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload attachment to announcements' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'File uploaded' })
+  async uploadFile(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+    const news = await this.announcementsService.uploadAttachment(id, file);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'File uploaded successfully',
+      data: news,
+    };
+  }
+
+  @Delete(':id/attachment/:filename')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete attachment from news' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Attachment deleted' })
+  async deleteAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('filename') filename: string,
+  ) {
+    const announcement = await this.announcementsService.deleteAttachment(
+      id,
+      filename,
+    );
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Attachment deleted successfully',
+      data: filename,
+    };
+  }
+
+  // ==================== BULK OPERATIONS ====================
+  @Patch('bulk/status')
+  @ApiOperation({ summary: 'Bulk update news status' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News updated' })
+  async bulkUpdateStatus(@Body() bulkUpdateDto: BulkUpdateStatusDto) {
+    const result = await this.announcementsService.bulkUpdateStatus(
+      bulkUpdateDto.announcementIds,
+      bulkUpdateDto.status,
+    );
+    return {
+      statusCode: HttpStatus.OK,
+      message: `${result.updated} news updated successfully`,
+      data: result,
+    };
+  }
+
+  @Patch('bulk/delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete news' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'News deleted' })
+  async bulkDelete(@Body('announcementIds') announcementIds: string[]) {
+    const result = await this.announcementsService.bulkDelete(announcementIds);
+    return {
+      statusCode: HttpStatus.OK,
+      message: `${result.deleted} news deleted successfully`,
+      data: result,
+    };
+  }
+}

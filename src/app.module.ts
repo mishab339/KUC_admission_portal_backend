@@ -8,6 +8,7 @@ import envValidation from './config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CollegesModule } from './modules/colleges/colleges.module';
 import { CourseModule } from './modules/courses/courses.module';
+import { AnnouncementModule } from './modules/announcements/announcements.module';
 
 const ENV = process.env.NODE_ENV;
 @Module({
@@ -29,11 +30,12 @@ const ENV = process.env.NODE_ENV;
         password: configService.get('database.password'),
         database: configService.get('database.name'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: true,
+        synchronize: false,
       }),
     }),
     CollegesModule,
     CourseModule,
+    AnnouncementModule
   ],
   controllers: [AppController],
   providers: [AppService],

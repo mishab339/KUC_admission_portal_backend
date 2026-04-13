@@ -75,7 +75,9 @@ export class RuleEngineService {
         });
       }
     } catch (error) {
-      this.logger.error(`Error validating eligibility: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error validating eligibility: ${error.message}`);
+      }
       result.isValid = false;
       result.errors.push('Errors processing eligibility rule');
     }
@@ -143,7 +145,9 @@ export class RuleEngineService {
           passed = false;
       }
     } catch (error) {
-      this.logger.error(`Error Evaluating condition ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error Evaluating condition ${error.message}`);
+      }
       return { passed: false, error: 'Error Evaluating Conditions' };
     }
     return {
@@ -214,7 +218,9 @@ export class RuleEngineService {
       }
       result.totalIndex = Math.round(result.totalIndex * 100) / 100;
     } catch (error) {
-      this.logger.error(`Error calculating index: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error calculating index: ${error.message}`);
+      }
       throw error;
     }
     return result;

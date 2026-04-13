@@ -24,13 +24,13 @@ export class CreateCollegeDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  collegeCode: string;
+  collegeCode!: string;
 
   @ApiProperty({ example: 'Government Arts and Science College' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
-  collegeName: string;
+  collegeName!: string;
 
   @ApiProperty({
     example: '123, Main Road, City Center',
@@ -38,7 +38,7 @@ export class CreateCollegeDto {
   })
   @IsString()
   @IsNotEmpty()
-  collegeAddress: string;
+  collegeAddress!: string;
 
   @ApiProperty({
     enum: CollegeCategory,
@@ -47,7 +47,7 @@ export class CreateCollegeDto {
   })
   @IsEnum(CollegeCategory)
   @IsNotEmpty()
-  collegeCategory: CollegeCategory;
+  collegeCategory!: CollegeCategory;
 
   @ApiProperty({
     enum: CollegeType,
@@ -58,29 +58,29 @@ export class CreateCollegeDto {
   @IsArray()
   @ArrayMinSize(1)
   @IsEnum(CollegeType, { each: true })
-  collegeTypes: CollegeType[];
+  collegeTypes!: CollegeType[];
 
   @ApiProperty({ example: 'kannur', description: 'District name' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  district: string;
+  district!: string;
 
   @ApiProperty({ example: 'kannur', description: 'college taluk name' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  taluk: string;
+  taluk!: string;
 
   @ApiProperty({ example: '234675', description: 'college pin code' })
   @IsString()
   @IsNotEmpty()
   @Matches(/^[0-9]{6}$/, { message: 'pincode must be 6 digits' })
-  pincode: string;
+  pincode!: string;
 
   @ApiProperty({ example: "false", description: 'Is INCAP enabled' })
   @IsBoolean()
-  isInCap: boolean;
+  isInCap!: boolean;
 
   @ApiPropertyOptional({ example: 'kerala', description: 'state of college' })
   @IsOptional()
@@ -100,7 +100,7 @@ export class CreateCollegeDto {
   @ApiProperty({ example: '0484-1234567', description: 'contact number' })
   @IsString()
   @MaxLength(15)
-  contactNumber: string;
+  contactNumber!: string;
 
   @ApiProperty({
     example: 'info@college.edu',
@@ -108,7 +108,7 @@ export class CreateCollegeDto {
   })
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+  email!: string;
 
   @ApiPropertyOptional({
     example: 'https://www.college.edu',
@@ -144,7 +144,7 @@ export class CreateCollegeDto {
 
   @ApiProperty({ example: 'true', description: 'active status' })
   @IsBoolean()
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty({ example: 'true', description: 'admission open status' })
   @IsBoolean()

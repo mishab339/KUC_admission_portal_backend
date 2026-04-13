@@ -9,6 +9,6 @@ import { RuleEngineService } from './services/rule-engine.service';
   imports: [TypeOrmModule.forFeature([Course])],
   controllers: [CourseController],
   providers: [CourseService,RuleEngineService],
-  exports: [CourseService],
+  exports: [CourseService,RuleEngineService],
 })
 export class CourseModule {}

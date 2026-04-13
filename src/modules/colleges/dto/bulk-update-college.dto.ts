@@ -5,9 +5,9 @@ import { UpdateCollegeDto } from './update-college.dto';
 export class BulkUpdateCollegeDto {
   @IsArray()
   @IsUUID('all', { each: true })
-  ids: string[];
+  ids: string[] = [];
 
   @ValidateNested()
-  @Type(() => UpdateCollegeDto) 
-  updateData: UpdateCollegeDto;
+  @Type(() => UpdateCollegeDto)
+  updateData: UpdateCollegeDto = new UpdateCollegeDto;
 }

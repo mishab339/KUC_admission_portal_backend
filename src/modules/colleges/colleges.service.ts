@@ -49,7 +49,9 @@ export class CollegeService {
       if (error instanceof ConflictException) {
         throw error;
       }
-      this.logger.error(`Error creating college: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error creating college: ${error.message}`);
+      }
       throw new BadRequestException('Failed to create college');
     }
   }
@@ -149,7 +151,9 @@ export class CollegeService {
         totalPages: Math.ceil(total / limit),
       };
     } catch (error) {
-      this.logger.error(`Error fetching colleges: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error fetching colleges: ${error.message}`);
+      }
       throw new BadRequestException('Failed to fetch colleges');
     }
   }
@@ -169,7 +173,9 @@ export class CollegeService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      this.logger.error(`Error fetching college: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error fetching college: ${error.message}`);
+      }
       throw new BadRequestException('Failed to fetch college');
     }
   }
@@ -227,7 +233,9 @@ export class CollegeService {
       ) {
         throw error;
       }
-      this.logger.error(`Error updating college: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error updating college: ${error.message}`);
+      }
       throw new BadRequestException('Failed to update college');
     }
   }
@@ -250,8 +258,10 @@ export class CollegeService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      this.logger.error(`Error deleting college: ${error.message}`);
-      throw new BadRequestException(error.message);
+      if (error instanceof Error) {
+        this.logger.error(`Error deleting college: ${error.message}`);
+      }
+      throw new BadRequestException('Failed to soft delete college');
     }
   }
   /**
@@ -278,7 +288,9 @@ export class CollegeService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      this.logger.error(`Error restoring college: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error restoring college: ${error.message}`);
+      }
       throw new BadRequestException('Failed to restore college');
     }
   }
@@ -298,9 +310,11 @@ export class CollegeService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      this.logger.error(
-        `Error permanently deleting colleges: ${error.message}`,
-      );
+      if (error instanceof Error) {
+        this.logger.error(
+          `Error permanently deleting colleges: ${error.message}`,
+        );
+      }
       throw new BadRequestException('Failed to permanently delete college');
     }
   }
@@ -346,7 +360,9 @@ export class CollegeService {
         topDistrict: byDistrict,
       };
     } catch (error) {
-      this.logger.error(`Error fetching statistics: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error fetching statistics: ${error.message}`);
+      }
       throw new BadRequestException('Failed to fetch statistics');
     }
   }
@@ -364,7 +380,9 @@ export class CollegeService {
 
       return { updated: result.affected || 0 };
     } catch (error) {
-      this.logger.error(`Error in bulk update: ${error.message}`);
+      if (error instanceof Error) {
+        this.logger.error(`Error in bulk update: ${error.message}`);
+      }
       throw new BadRequestException('Failed to bulk Update colleges');
     }
   }

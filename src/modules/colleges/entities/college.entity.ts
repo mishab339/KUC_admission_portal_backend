@@ -11,7 +11,7 @@ import {
 import { CollegeCategory } from '../enums/college-category.enum';
 import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { Course } from 'src/modules/courses/entities/course.entity';
+import { Course } from '../../courses/entities/course.entity';
 
 @Entity('colleges')
 @Index(['district', 'taluk'])
@@ -20,90 +20,90 @@ import { Course } from 'src/modules/courses/entities/course.entity';
 @Index(['email'])
 export class College {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ unique: true, length: 50 })
-  collegeCode: string;
+  collegeCode!: string;
 
   @Column({ length: 255 })
   @Index()
-  collegeName: string;
+  collegeName!: string;
 
   @Column({ type: 'text' })
-  collegeAddress: string;
+  collegeAddress!: string;
 
   @Column({ type: 'enum', enum: CollegeCategory })
-  collegeCategory: CollegeCategory;
+  collegeCategory!: CollegeCategory;
 
   @Column({ type: 'simple-array' })
-  collegeTypes: CollegeType[];
+  collegeTypes!: CollegeType[];
 
   @Column({ length: 250 })
   @Index()
-  district: string;
+  district!: string;
 
   @Column({ length: 250 })
   @Index()
-  taluk: string;
+  taluk!: string;
 
   @Column({ length: 50 })
-  pincode: string;
+  pincode!: string;
 
   @Column({ length: 100, nullable: true, default: 'kerala' })
-  state: string;
+  state!: string;
 
   @Column({ default: false })
-  isInCap: boolean;
+  isInCap!: boolean;
 
   @Column({ type: 'enum', enum: CollegeCommunityCategory })
-  communityCategory: CollegeCommunityCategory;
+  communityCategory!: CollegeCommunityCategory;
 
   @Column({ length: 15, nullable: true })
-  contactNumber: string;
+  contactNumber!: string;
 
   @Column({ length: 255, unique: true })
   @Index()
-  email: string;
+  email!: string;
 
   @Column({ type: 'text', nullable: true })
-  websiteUrl: string;
+  websiteUrl!: string;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description!: string;
 
   @Column({ nullable: true })
-  logoUrl: string;
+  logoUrl!: string;
 
   @Column({ nullable: true })
-  imageUrl: string;
+  imageUrl!: string;
 
   @Column({ default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ManyToMany(() => Course, (course) => course.colleges)
   @JoinTable({ name: 'college_courses' })
-  courses: Course[];
+  courses!: Course[];
 
   @Column({ default: false })
-  isAdmissionOpen: boolean;
+  isAdmissionOpen!: boolean;
 
-  admissionStartDate: Date;
+  admissionStartDate!: Date;
 
   @Column({ type: 'date', nullable: true })
-  admissionEndDate: Date;
+  admissionEndDate!: Date;
 
   @Column({ nullable: true })
-  createdBy: string;
+  createdBy!: string;
 
   @Column({ nullable: true })
-  updatedBy: string;
+  updatedBy!: string;
 
   @CreateDateColumn()
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  deletedAt: Date | null;
+  deletedAt!: Date | null;
 }

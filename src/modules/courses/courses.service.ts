@@ -79,7 +79,9 @@ export class CourseService {
       ) {
         throw error;
       }
-      this.logger.error(`Error creating course: ${error.message}`);
+      if(error instanceof Error){
+        this.logger.error(`Error creating course: ${error.message}`);
+      }
       throw new BadRequestException('Failed to Create Course');
     }
   }
@@ -139,7 +141,9 @@ export class CourseService {
         totalPages: Math.ceil(total / limit),
       };
     } catch (error) {
-      this.logger.error(`Error fetching courses: ${error.message}`);
+     if(error instanceof Error){
+       this.logger.error(`Error fetching courses: ${error.message}`);
+     }
       throw new BadRequestException('Failed to fetch courses');
     }
   }
@@ -227,7 +231,9 @@ export class CourseService {
       ) {
         throw error;
       }
-      this.logger.error(`Error updating course :${error.message}`);
+      if(error instanceof Error){
+        this.logger.error(`Error updating course :${error.message}`);
+      }
       throw new BadRequestException('Failed to update course');
     }
   }
@@ -245,7 +251,6 @@ export class CourseService {
     const course = await this.courseRepository.findOne({
       where: { id ,deletedAt:Not(IsNull())},
     });
-    console.log(course,'adasdf')
     if (!course) {
       throw new NotFoundException('Course not found');
     }
@@ -289,7 +294,9 @@ export class CourseService {
         byType,
       };
     } catch (error) {
-      this.logger.error(`Error fetching statistics: ${error.message}`);
+      if(error instanceof Error){
+        this.logger.error(`Error fetching statistics: ${error.message}`);
+      }
       throw new BadRequestException('Failed to fetch statistics');
     }
   }

@@ -21,7 +21,7 @@ export class CreateCourseDto {
   @ApiProperty({ example: 'BSC001', description: 'Unique Course Code' })
   @IsString()
   @IsNotEmpty()
-  courseCode: string;
+  courseCode!: string;
 
   @ApiProperty({
     example: 'Bachelor of science in mathematics',
@@ -29,7 +29,7 @@ export class CreateCourseDto {
   })
   @IsString()
   @IsNotEmpty()
-  courseName: string;
+  courseName!: string;
 
   @ApiProperty({
     enum: CourseType,
@@ -37,12 +37,12 @@ export class CreateCourseDto {
     description: 'Type of course',
   })
   @IsEnum(CourseType)
-  courseType: CourseType;
+  courseType!: CourseType;
 
   @ApiProperty({ example: 'false', description: 'Is IN CAP enabled' })
   @IsBoolean()
   @Transform(({ value }) => value === ' true')
-  isInCap: boolean;
+  isInCap!: boolean;
 
   @ApiProperty({
     description: 'Eligibility rule in JSON format',
@@ -60,7 +60,7 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  eligibilityRule: EligibilityRule;
+  eligibilityRule!: EligibilityRule;
 
   @ApiPropertyOptional({
     example: 'Minimum 60% in 12th standard',
@@ -87,7 +87,7 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  indexCalculationRule: IndexCalculationRule;
+  indexCalculationRule!: IndexCalculationRule;
 
   @ApiPropertyOptional({
     example: '60% from 12th marks + 40% from entrance',
@@ -126,8 +126,8 @@ export class CreateCourseDto {
   @ApiPropertyOptional({ example: ['Mathematics', 'physics', 'Chemistry'] })
   @IsOptional()
   @IsArray()
-  @IsString({each:true})
-  subjects: string[];
+  @IsString({ each: true })
+  subjects!: string[];
 
   @ApiPropertyOptional({ example: true, description: 'Is course active' })
   @IsOptional()
@@ -156,7 +156,7 @@ export class CreateCourseDto {
   })
   @IsOptional()
   @IsString()
-  admissionEndDate: string;
+  admissionEndDate!: string;
 
   @ApiPropertyOptional({
     type: 'object',
@@ -165,5 +165,5 @@ export class CreateCourseDto {
   })
   @IsOptional()
   @IsObject()
-  metadata: Record<string, any>;
+  metadata!: Record<string, any>;
 }

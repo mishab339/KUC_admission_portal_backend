@@ -10,88 +10,88 @@ import {
 import { CourseType } from '../enum/course-type.enum';
 import { EligibilityRule } from '../interfaces/eligibility.interface';
 import { IndexCalculationRule } from '../interfaces/index.interface';
-import { College } from 'src/modules/colleges/entities/college.entity';
+import { College } from '../../colleges/entities/college.entity';
 
 @Entity('courses')
 @Index(['courseType'])
 export class Course {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ unique: true, length: 50 })
-  courseCode: string;
+  courseCode!: string;
 
   @Column({ length: 255 })
-  courseName: string;
+  courseName!: string;
 
   @Column({ type: 'enum', enum: CourseType })
-  courseType: CourseType;
+  courseType!: CourseType;
 
   @Column({ default: false })
-  isInCap: boolean;
+  isInCap!: boolean;
 
   // Eligibility Rule stored as JSON
   @Column({ type: 'json' })
-  eligibilityRule: EligibilityRule;
+  eligibilityRule!: EligibilityRule;
 
   @Column({ type: 'text', nullable: true })
-  eligibilityDescription: string;
+  eligibilityDescription!: string;
 
   // Index Calculation Rule stored as JSON
   @Column({ type: 'json' })
-  indexCalculationRule: IndexCalculationRule;
+  indexCalculationRule!: IndexCalculationRule;
 
   @Column({ type: 'text', nullable: true })
-  indexCalculationDescription: string;
+  indexCalculationDescription!: string;
 
   @ManyToMany(() => College, (College) => College.courses)
-  colleges: College[];
+  colleges!: College[];
 
   // Additional fields
   @Column({ type: 'int', default: 0 })
-  duration: number; // in years
+  duration!: number; // in years
 
   @Column({ type: 'int', default: 0 })
-  totalSeats: number;
+  totalSeats!: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
-  courseFee: number;
+  courseFee!: number;
 
   @Column({ type: 'text', nullable: true })
-  courseDescription: string;
+  courseDescription!: string;
 
   @Column({ type: 'simple-array', nullable: true })
-  subjects: string[];
+  subjects!: string[];
 
   @Column({ type: 'json' })
-  metadata: Record<string, any>;
+  metadata!: Record<string, any>;
 
   // Status
   @Column({ default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @Column({ default: true })
-  isAdmissionOpen: boolean;
+  isAdmissionOpen!: boolean;
 
   @Column({ type: 'date', nullable: true })
-  admissionStartDate: Date;
+  admissionStartDate!: Date;
 
   @Column({ type: 'date', nullable: true })
-  admissionEndDate: Date;
+  admissionEndDate!: Date;
 
   //Audit field
   @Column({ nullable: true })
-  createdBy: string;
+  createdBy!: string;
 
   @Column({ nullable: true })
-  updatedBy: string;
+  updatedBy!: string;
 
   @CreateDateColumn()
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  deletedAt: Date | null;
+  deletedAt!: Date | null;
 }
