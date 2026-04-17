@@ -138,7 +138,7 @@ export class AnnouncementsController {
   }
   // ==================== ADMIN ENDPOINTS ====================
 
-  @Post(':id/upload')
+  @Post()
   @ApiOperation({ summary: 'Create flash news' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'News created' })
   async create(@Body() createDto: CreateAnnouncementDto) {
@@ -163,6 +163,19 @@ export class AnnouncementsController {
     };
   }
 
+  @Get('statistics')
+  @ApiOperation({ summary: 'get Announcement statistics' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Statistics retrieved' })
+  async getStatistics() {
+    const stats = await this.announcementsService.getStatistics();
+    console.log(stats)
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Statistics retrieved successfully',
+      data: stats,
+    };
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get news by ID (admin view)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'announcement retrieved' })
@@ -173,18 +186,6 @@ export class AnnouncementsController {
       statusCode: HttpStatus.OK,
       message: 'News retrieved successfully',
       data: announcement,
-    };
-  }
-
-  @Get('statistics')
-  @ApiOperation({ summary: 'get Announcement statistics' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Statistics retrieved' })
-  async getStatistics() {
-    const stats = await this.announcementsService.getStatistics();
-    return {
-      statusCode: HttpStatus.OK,
-      message: 'Statistics retrieved successfully',
-      data: stats,
     };
   }
 
@@ -215,7 +216,7 @@ export class AnnouncementsController {
     };
   }
 
-  @Post(':id/restore')
+  @Patch(':id/restore')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Restore deleted news' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News restored' })

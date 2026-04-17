@@ -84,7 +84,7 @@ export class Announcements {
 
   //scheduling
   @Column({ type: 'datetime', nullable: true })
-  publishedAt!: Date;
+  publishedAt!: Date | null;
 
   @Column({ type: 'datetime', nullable: true })
   scheduledAt!: Date; //auto-publish at this time

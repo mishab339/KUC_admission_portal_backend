@@ -3,7 +3,6 @@ import {
   IsBoolean,
   IsDateString,
   IsEnum,
-  isEnum,
   IsOptional,
   IsString,
 } from 'class-validator';

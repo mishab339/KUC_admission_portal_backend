@@ -156,7 +156,7 @@ export class CreateAnnouncementDto {
   })
   @IsOptional()
   @IsDateString()
-  publishedAt?: string;
+  publishedAt?: string | null;
 
   @ApiPropertyOptional({
     example: '2024-06-01T10:00:00Z',

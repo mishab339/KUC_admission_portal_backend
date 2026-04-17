@@ -205,10 +205,13 @@ export class AnnouncementsService {
       ...filterDto,
       status: AnnouncementStatus.PUBLISHED,
     };
-
+ 
+    console.log(modifiedFilter)
     const result = await this.findAll(modifiedFilter);
+    console.log(result)
     // Filter out expired news
     result.data = result.data.filter((announcements) => announcements.isActive);
+    // console.log(result)
     result.total = result.data.length;
     return result;
   }
@@ -427,10 +430,11 @@ export class AnnouncementsService {
         where: { status: AnnouncementStatus.SCHEDULED, deletedAt: IsNull() },
       });
 
+      console.log(total,published,draft,scheduled)
       const totalViews = await this.announcementRepository
         .createQueryBuilder('announcements')
         .select('SUM(announcements.viewCount)', 'total')
-        .where('news.deletedAt IS NULL')
+        .where('announcements.deletedAt IS NULL')
         .getRawOne();
       const mostViewed = await this.announcementRepository.find({
         where: { status: AnnouncementStatus.PUBLISHED, deletedAt: IsNull() },
@@ -446,7 +450,12 @@ export class AnnouncementsService {
         totalViews: parseInt(totalViews?.total || '0'),
         mostViewed,
       };
-    } catch (error) {}
+    } catch (error) {
+      if (error instanceof Error) {
+        this.logger.error(`Error in fetching statistics: ${error.message}`);
+      }
+      throw new BadRequestException('Failed to fetch statistics');
+    }
   }
   // ==================== HELPER METHODS ====================
   private generateExcerpt(content: string, maxLength: number = 150): string {
