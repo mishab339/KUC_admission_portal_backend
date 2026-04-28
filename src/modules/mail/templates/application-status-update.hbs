@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Application Status Update – Admission Portal</title>
+  <style>
+    body { margin:0; padding:0; background:#f2f4f7; font-family:Arial,Helvetica,sans-serif; }
+    .wrapper { max-width:600px; margin:32px auto; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    .header { background:#1a3c6e; padding:30px 40px; text-align:center; }
+    .header h1 { color:#fff; margin:0; font-size:20px; }
+    .header p { color:#a8c4e8; margin:6px 0 0; font-size:13px; }
+    .body { padding:36px 40px; font-size:15px; color:#333; line-height:1.75; }
+    .body p { margin:0 0 16px; }
+    .status-badge { display:inline-block; padding:6px 18px; border-radius:20px; font-size:14px; font-weight:bold; margin:4px 0; }
+    .status-badge.approved { background:#d4edda; color:#155724; }
+    .status-badge.rejected { background:#f8d7da; color:#721c24; }
+    .status-badge.pending { background:#fff3cd; color:#856404; }
+    .status-badge.review { background:#cce5ff; color:#004085; }
+    .status-badge.default { background:#e2e3e5; color:#383d41; }
+    .info-box { background:#f8f9fa; border-left:4px solid #1a3c6e; border-radius:4px; padding:16px 20px; margin:22px 0; font-size:14px; }
+    .info-box p { margin:5px 0; }
+    .info-box strong { color:#1a3c6e; }
+    .remarks-box { background:#fffde7; border:1px solid #fff9c4; border-radius:5px; padding:14px 18px; margin:18px 0; font-size:14px; }
+    .remarks-box strong { color:#5c4a00; display:block; margin-bottom:6px; }
+    .btn { display:inline-block; padding:13px 30px; background:#1a3c6e; color:#fff; border-radius:5px; font-size:14px; font-weight:bold; text-decoration:none; margin:20px 0 8px; }
+    .footer { background:#f9f9f9; border-top:1px solid #e8e8e8; padding:22px 40px; text-align:center; font-size:12px; color:#999; }
+    .footer a { color:#1a3c6e; text-decoration:none; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <h1>Application Status Update</h1>
+    <p>There is an update on your application</p>
+  </div>
+
+  <div class="body">
+    <p>Dear <strong>{{applicantName}}</strong>,</p>
+
+    <p>
+      We have an update regarding your application. Please review the details below.
+    </p>
+
+    <div class="info-box">
+      <p><strong>Application Number:</strong> {{applicationNumber}}</p>
+      <p>
+        <strong>Current Status:</strong>&nbsp;
+        {{#if (eq status "Approved")}}
+          <span class="status-badge approved">{{status}}</span>
+        {{else if (eq status "Rejected")}}
+          <span class="status-badge rejected">{{status}}</span>
+        {{else if (eq status "Pending")}}
+          <span class="status-badge pending">{{status}}</span>
+        {{else if (eq status "Under Review")}}
+          <span class="status-badge review">{{status}}</span>
+        {{else}}
+          <span class="status-badge default">{{status}}</span>
+        {{/if}}
+      </p>
+    </div>
+
+    {{#if remarks}}
+    <div class="remarks-box">
+      <strong>Remarks from Admissions Team:</strong>
+      {{remarks}}
+    </div>
+    {{/if}}
+
+    <p>
+      Log in to your dashboard to view the full details of your application
+      and any required actions.
+    </p>
+
+    <a href="{{dashboardUrl}}" class="btn">View My Dashboard</a>
+
+    <p>
+      If you have questions about this update, please contact our admissions
+      team and quote your application number <strong>{{applicationNumber}}</strong>.
+    </p>
+
+    <p>Best regards,<br/><strong>Admission Portal Team</strong></p>
+  </div>
+
+  <div class="footer">
+    <p>&copy; {{currentYear}} Admission Portal. All rights reserved.</p>
+  </div>
+
+</div>
+</body>
+</html>

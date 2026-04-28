@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>New Device Login – Admission Portal</title>
+  <style>
+    body { margin:0; padding:0; background:#f2f4f7; font-family:Arial,Helvetica,sans-serif; }
+    .wrapper { max-width:600px; margin:32px auto; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    .header { background:#1a3c6e; padding:30px 40px; text-align:center; }
+    .header h1 { color:#fff; margin:0; font-size:20px; }
+    .header p { color:#a8c4e8; margin:6px 0 0; font-size:13px; }
+    .body { padding:36px 40px; font-size:15px; color:#333; line-height:1.75; }
+    .body p { margin:0 0 16px; }
+    .info-banner { background:#e8f4fd; border:1px solid #b8d9f5; border-radius:6px; padding:14px 18px; font-size:14px; color:#0a4f8c; margin:0 0 22px; }
+    .detail-box { border:1px solid #e0e8f5; border-radius:6px; overflow:hidden; margin:22px 0; }
+    .detail-box-header { background:#f0f5ff; padding:10px 14px; font-size:13px; font-weight:bold; color:#1a3c6e; }
+    .detail-table { width:100%; border-collapse:collapse; font-size:14px; }
+    .detail-table tr { border-bottom:1px solid #f0f0f0; }
+    .detail-table tr:last-child { border-bottom:none; }
+    .detail-table td { padding:10px 14px; }
+    .detail-table td:first-child { color:#666; width:120px; font-weight:bold; }
+    .alert { background:#fff8e1; border:1px solid #ffe082; border-radius:5px; padding:12px 16px; font-size:13px; color:#7a5c00; margin:18px 0; }
+    .footer { background:#f9f9f9; border-top:1px solid #e8e8e8; padding:22px 40px; text-align:center; font-size:12px; color:#999; }
+    .footer a { color:#1a3c6e; text-decoration:none; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <h1>New Device Login</h1>
+    <p>Your account was accessed from a new device</p>
+  </div>
+
+  <div class="body">
+    <p>Dear <strong>{{staffName}}</strong>,</p>
+
+    <div class="info-banner">
+      📱 We noticed a sign-in to your Admission Portal account from a device we haven't seen before.
+    </div>
+
+    <p>Here are the details of this login:</p>
+
+    <div class="detail-box">
+      <div class="detail-box-header">Device &amp; Session Details</div>
+      <table class="detail-table">
+        <tr>
+          <td>Date &amp; Time</td>
+          <td>{{formatDateTime timestamp}}</td>
+        </tr>
+        <tr>
+          <td>Device</td>
+          <td>{{device}}</td>
+        </tr>
+        <tr>
+          <td>Browser</td>
+          <td>{{browser}}</td>
+        </tr>
+        <tr>
+          <td>Operating System</td>
+          <td>{{os}}</td>
+        </tr>
+        <tr>
+          <td>Location</td>
+          <td>{{location}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <p>
+      <strong>If this was you</strong>, no action is needed. You can safely ignore this email.
+    </p>
+
+    <div class="alert">
+      ⚠️ <strong>If this was not you</strong>, please change your password immediately and contact
+      support. Your account security may be at risk.
+    </div>
+
+    <p>Best regards,<br/><strong>Admission Portal Security Team</strong></p>
+  </div>
+
+  <div class="footer">
+    <p>&copy; {{currentYear}} Admission Portal. All rights reserved.</p>
+    <p>This is an automated security notification. Do not reply to this email.</p>
+  </div>
+
+</div>
+</body>
+</html>

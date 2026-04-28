@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Congratulations – You've Been Admitted!</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #f4f4f4; font-family: Arial, sans-serif; }
+    .wrapper { max-width: 620px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .header { background: linear-gradient(135deg, #1a6e3c, #2ecc71); padding: 36px 40px; text-align: center; }
+    .header img { max-height: 50px; }
+    .header h1 { color: #ffffff; font-size: 22px; margin: 14px 0 4px; }
+    .header p { color: #d4f5e2; font-size: 14px; margin: 0; }
+    .body { padding: 36px 40px; color: #333333; font-size: 15px; line-height: 1.7; }
+    .body p { margin: 0 0 16px; }
+    .info-box { background: #f0fff5; border-left: 4px solid #1a6e3c; border-radius: 4px; padding: 16px 20px; margin: 24px 0; }
+    .info-box p { margin: 4px 0; font-size: 14px; }
+    .info-box strong { color: #1a6e3c; }
+    .steps { counter-reset: step-counter; margin: 0; padding: 0; list-style: none; }
+    .steps li { counter-increment: step-counter; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 14px; }
+    .steps li::before { content: counter(step-counter); min-width: 24px; height: 24px; background: #1a6e3c; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; flex-shrink: 0; }
+    .btn { display: inline-block; margin: 24px 0 8px; padding: 12px 28px; background-color: #1a6e3c; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 14px; font-weight: bold; }
+    .footer { background-color: #f9f9f9; border-top: 1px solid #e8e8e8; padding: 24px 40px; font-size: 12px; color: #888888; text-align: center; }
+    .footer a { color: #1a6e3c; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <div class="header">
+      {{#if logoUrl}}
+        <img src="{{logoUrl}}" alt="{{universityName}} Logo" />
+      {{/if}}
+      <h1>Congratulations, {{applicantName}}!</h1>
+      <p>You have been admitted to {{universityName}}</p>
+    </div>
+
+    <div class="body">
+      <p>Dear {{applicantName}},</p>
+
+      <p>
+        On behalf of <strong>{{universityName}}</strong>, it is our great pleasure to offer you
+        admission to the <strong>{{programName}}</strong> program for the
+        <strong>{{academicYear}}</strong> academic year.
+      </p>
+
+      <p>
+        Your academic achievements, personal statement, and overall profile impressed our admissions
+        committee, and we are confident you will be a valuable addition to our community.
+      </p>
+
+      <div class="info-box">
+        <p><strong>Program:</strong> {{programName}}</p>
+        <p><strong>Department:</strong> {{departmentName}}</p>
+        <p><strong>Start Date:</strong> {{startDate}}</p>
+        <p><strong>Scholarship / Aid:</strong> {{#if scholarshipDetails}}{{scholarshipDetails}}{{else}}Not applicable{{/if}}</p>
+        <p><strong>Offer Deadline:</strong> {{offerDeadline}}</p>
+      </div>
+
+      <p><strong>Next Steps — Please complete the following by {{offerDeadline}}:</strong></p>
+      <ol class="steps">
+        <li>Accept your offer via the applicant portal</li>
+        <li>Pay the enrollment confirmation fee of {{confirmationFee}}</li>
+        <li>Submit any outstanding documents</li>
+      </ol>
+
+      <a href="{{portalLink}}" class="btn">Accept My Offer</a>
+
+      <p>
+        We look forward to welcoming you to {{universityName}}. If you have any questions about
+        your offer or the enrollment process, please contact us at
+        <a href="mailto:{{admissionsEmail}}">{{admissionsEmail}}</a>.
+      </p>
+
+      <p>Congratulations once again!</p>
+
+      <p>Sincerely,<br/>
+      <strong>{{officerName}}</strong><br/>
+      Office of Admissions<br/>
+      {{universityName}}</p>
+    </div>
+
+    <div class="footer">
+      <p>{{universityName}} &bull; {{universityAddress}}</p>
+      <p>
+        <a href="{{websiteUrl}}">Website</a> &bull;
+        <a href="mailto:{{admissionsEmail}}">{{admissionsEmail}}</a> &bull;
+        {{admissionsPhone}}
+      </p>
+    </div>
+
+  </div>
+</body>
+</html>

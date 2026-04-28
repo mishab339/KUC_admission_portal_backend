@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Application Status: Waitlisted – {{universityName}}</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #f4f4f4; font-family: Arial, sans-serif; }
+    .wrapper { max-width: 620px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .header { background-color: #7a5c1e; padding: 32px 40px; text-align: center; }
+    .header img { max-height: 50px; }
+    .header h1 { color: #ffffff; font-size: 20px; margin: 12px 0 4px; }
+    .header p { color: #fdeac0; font-size: 13px; margin: 0; }
+    .body { padding: 36px 40px; color: #333333; font-size: 15px; line-height: 1.7; }
+    .body p { margin: 0 0 16px; }
+    .info-box { background: #fdf7e8; border-left: 4px solid #c47a1e; border-radius: 4px; padding: 16px 20px; margin: 24px 0; font-size: 14px; }
+    .info-box p { margin: 4px 0; }
+    .info-box strong { color: #7a5c1e; }
+    .what-it-means { list-style: disc; padding-left: 20px; margin: 12px 0 16px; font-size: 14px; line-height: 1.9; }
+    .deadline-box { background: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; padding: 12px 16px; font-size: 14px; color: #856404; margin: 16px 0; }
+    .btn { display: inline-block; margin: 20px 0 8px; padding: 12px 28px; background-color: #7a5c1e; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 14px; font-weight: bold; }
+    .footer { background-color: #f9f9f9; border-top: 1px solid #e8e8e8; padding: 24px 40px; font-size: 12px; color: #888888; text-align: center; }
+    .footer a { color: #7a5c1e; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <div class="header">
+      {{#if logoUrl}}
+        <img src="{{universityName}} Logo" />
+      {{/if}}
+      <h1>Application Status Update</h1>
+      <p>{{programName}} — {{academicYear}}</p>
+    </div>
+
+    <div class="body">
+      <p>Dear {{applicantName}},</p>
+
+      <p>
+        Thank you for your patience while we reviewed your application to the
+        <strong>{{programName}}</strong> program at <strong>{{universityName}}</strong>.
+      </p>
+
+      <p>
+        We are writing to inform you that, following a highly competitive selection process, you
+        have been placed on our <strong>waitlist</strong> for the <strong>{{academicYear}}</strong>
+        intake. This means your application was found competitive; however, we are unable to extend
+        a formal offer of admission at this time due to limited available seats.
+      </p>
+
+      <div class="info-box">
+        <p><strong>Application ID:</strong> {{applicationId}}</p>
+        <p><strong>Program:</strong> {{programName}}</p>
+        <p><strong>Waitlist Position (approximate):</strong> #{{waitlistPosition}}</p>
+        <p><strong>Waitlist Movement Period:</strong> {{waitlistFromMonth}} – {{waitlistToMonth}}</p>
+      </div>
+
+      <p><strong>What this means for you:</strong></p>
+      <ul class="what-it-means">
+        <li>You remain an active candidate for admission.</li>
+        <li>If a seat becomes available, we will contact you immediately.</li>
+        <li>Waitlist decisions are typically communicated between {{waitlistFromMonth}} and {{waitlistToMonth}}.</li>
+      </ul>
+
+      <div class="deadline-box">
+        To remain on the waitlist, please confirm your interest by
+        <strong>{{confirmDeadline}}</strong>. Failure to confirm may result in your removal
+        from the waitlist.
+      </div>
+
+      <a href="{{confirmationLink}}" class="btn">Confirm My Waitlist Interest</a>
+
+      <p>
+        We understand this news may be disappointing, and we appreciate your continued interest in
+        <strong>{{universityName}}</strong>. We will keep you updated as the situation evolves.
+      </p>
+
+      <p>Sincerely,<br/>
+      <strong>{{officerName}}</strong><br/>
+      Office of Admissions<br/>
+      {{universityName}}</p>
+    </div>
+
+    <div class="footer">
+      <p>{{universityName}} &bull; {{universityAddress}}</p>
+      <p>
+        <a href="{{websiteUrl}}">Website</a> &bull;
+        <a href="mailto:{{admissionsEmail}}">{{admissionsEmail}}</a> &bull;
+        {{admissionsPhone}}
+      </p>
+    </div>
+
+  </div>
+</body>
+</html>

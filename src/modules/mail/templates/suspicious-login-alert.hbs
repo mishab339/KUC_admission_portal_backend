@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Suspicious Login Detected – Admission Portal</title>
+  <style>
+    body { margin:0; padding:0; background:#f2f4f7; font-family:Arial,Helvetica,sans-serif; }
+    .wrapper { max-width:600px; margin:32px auto; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    .header { background:#b91c1c; padding:30px 40px; text-align:center; }
+    .header h1 { color:#fff; margin:0; font-size:20px; }
+    .header p { color:#fecaca; margin:6px 0 0; font-size:13px; }
+    .body { padding:36px 40px; font-size:15px; color:#333; line-height:1.75; }
+    .body p { margin:0 0 16px; }
+    .alert-banner { background:#fdecea; border:1px solid #f5c6cb; border-radius:6px; padding:14px 18px; font-size:14px; color:#721c24; margin:0 0 22px; font-weight:bold; }
+    .detail-table { width:100%; border-collapse:collapse; font-size:14px; margin:20px 0; }
+    .detail-table tr { border-bottom:1px solid #f0f0f0; }
+    .detail-table tr:last-child { border-bottom:none; }
+    .detail-table td { padding:10px 12px; }
+    .detail-table td:first-child { color:#666; width:130px; font-weight:bold; }
+    .detail-table td:last-child { color:#333; }
+    .detail-box { border:1px solid #f5c6cb; border-radius:6px; overflow:hidden; margin:22px 0; }
+    .detail-box-header { background:#fdecea; padding:10px 14px; font-size:13px; font-weight:bold; color:#721c24; }
+    .btn-danger { display:inline-block; padding:13px 30px; background:#b91c1c; color:#fff; border-radius:5px; font-size:14px; font-weight:bold; text-decoration:none; margin:20px 0 8px; }
+    .footer { background:#f9f9f9; border-top:1px solid #e8e8e8; padding:22px 40px; text-align:center; font-size:12px; color:#999; }
+    .footer a { color:#b91c1c; text-decoration:none; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <h1>⚠️ Suspicious Login Detected</h1>
+    <p>We noticed an unusual sign-in to your account</p>
+  </div>
+
+  <div class="body">
+    <p>Dear <strong>{{staffName}}</strong>,</p>
+
+    <div class="alert-banner">
+      A login attempt was detected on your Admission Portal account that appears suspicious.
+      If this was not you, please secure your account immediately.
+    </div>
+
+    <p>Here are the details of the login attempt:</p>
+
+    <div class="detail-box">
+      <div class="detail-box-header">Login Attempt Details</div>
+      <table class="detail-table">
+        <tr>
+          <td>Date &amp; Time</td>
+          <td>{{formatDateTime timestamp}}</td>
+        </tr>
+        <tr>
+          <td>IP Address</td>
+          <td>{{ipAddress}}</td>
+        </tr>
+        <tr>
+          <td>Location</td>
+          <td>{{location}}</td>
+        </tr>
+        <tr>
+          <td>Device</td>
+          <td>{{device}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <p><strong>If this was you</strong>, you can safely ignore this email.</p>
+
+    <p>
+      <strong>If this was NOT you</strong>, your account may be compromised.
+      Please take immediate action:
+    </p>
+
+    <a href="{{securityUrl}}" class="btn-danger">Secure My Account Now</a>
+
+    <p>
+      You can also contact our support team at
+      <a href="mailto:{{supportEmail}}" style="color:#b91c1c;">{{supportEmail}}</a>
+      for immediate assistance.
+    </p>
+
+    <p>Stay safe,<br/><strong>Admission Portal Security Team</strong></p>
+  </div>
+
+  <div class="footer">
+    <p>&copy; {{currentYear}} Admission Portal. All rights reserved.</p>
+    <p>This is an automated security alert. Do not reply to this email.</p>
+  </div>
+
+</div>
+</body>
+</html>

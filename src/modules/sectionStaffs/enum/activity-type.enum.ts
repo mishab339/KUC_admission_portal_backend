@@ -1,0 +1,15 @@
+export enum ActivityType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  VIEW = 'view',
+  EXPORT = 'export',
+  IMPORT = 'import',
+  EXECUTE = 'execute',
+  APPROVE = 'approve',
+  REJECT = 'reject',
+  LOGIN = 'login',
+  LOGOUT = 'logout',
+  PASSWORD_CHANGE = 'password_change',
+  PERMISSION_CHANGE = 'permission_change',
+}
