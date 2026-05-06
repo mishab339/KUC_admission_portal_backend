@@ -9,6 +9,7 @@ import { MailOptions } from './interfaces/mail-options.interface';
 import * as Handlebars from 'handlebars'
 import { string } from 'joi';
 import { timestamp } from 'rxjs';
+import { mailConfig } from '../../config';
 
 @Injectable()
 export class MailServices {
@@ -129,13 +130,14 @@ export class MailServices {
         subject: options.subject,
         html,
         text: options.text,
-        attachments: options.attachment,
+        attachments: options.attachments,
         cc: options.cc,
         bcc: options.bcc,
         replyTo: options.replyTo,
       };
-
+      console.log(mailOptions)
       const info = await this.transporter.sendMail(mailOptions);
+      console.log(info)
       this.logger.log(
         `Email sent successfully to ${options.to}: ${info.messageId}`,
       );

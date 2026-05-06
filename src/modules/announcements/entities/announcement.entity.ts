@@ -13,7 +13,7 @@ import { UUID } from 'crypto';
 import { AnnouncementAttachment } from '../interfaces/attachment.interface';
 import { ViewerStats } from '../interfaces/viewer-status.interface';
 
-@Entity('Announcements')
+@Entity('announcements')
 @Index(['status', 'publishedAt'])
 @Index(['priority'])
 @Index(['targetAudience'])

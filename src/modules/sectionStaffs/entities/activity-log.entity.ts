@@ -10,29 +10,9 @@ import {
   Column,
   CreateDateColumn,
 } from 'typeorm';
-import { PermissionModule } from './section-staff-permission.entity';
-
-export enum ActivityType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  VIEW = 'view',
-  EXPORT = 'export',
-  IMPORT = 'import',
-  EXECUTE = 'execute',
-  APPROVE = 'approve',
-  REJECT = 'reject',
-  LOGIN = 'login',
-  LOGOUT = 'logout',
-  PASSWORD_CHANGE = 'password_change',
-  PERMISSION_CHANGE = 'permission_change',
-}
-
-export enum ActivityStatus {
-  SUCCESS = 'success',
-  FAILED = 'failed',
-  PARTIAL = 'partial',
-}
+import { ActivityType } from '../enum/activity-type.enum';
+import { ActivityStatus } from '../enum/activity-status.enum';
+import { PermissionModule } from '../enum/permission-module.enum';
 
 @Entity('activity_logs')
 @Index(['staffId', 'performedAt'])
@@ -43,7 +23,6 @@ export class ActivityLog {
   id!: string;
 
   @Column()
-  @Index()
   staffId!: string;
 
   @Column({ length: 255 })
@@ -56,19 +35,17 @@ export class ActivityLog {
     type: 'enum',
     enum: PermissionModule,
   })
-  @Index()
   module!: PermissionModule;
 
   @Column({
     type: 'enum',
     enum: ActivityType,
   })
-  @Index()
   activityType!: ActivityType;
 
   @Column({
     type: 'enum',
-    enum: ActivityStatus,
+    enum: ActivityStatus ,
   })
   status!: ActivityStatus;
 
@@ -114,7 +91,6 @@ export class ActivityLog {
   errorMessage!: string;
 
   @Column({ type: 'datetime' })
-  @Index()
   performedAt!: Date;
 
   @CreateDateColumn()

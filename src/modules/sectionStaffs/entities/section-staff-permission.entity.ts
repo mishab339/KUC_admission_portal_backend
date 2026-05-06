@@ -11,41 +11,8 @@ import {
   Index,
 } from 'typeorm';
 import { SectionStaff } from './section-staff.entity';
-
-// Permission Modules
-export enum PermissionModule {
-  DASHBOARD = 'dashboard',
-  COLLEGES = 'colleges',
-  COURSES = 'courses',
-  STUDENTS = 'students',
-  APPLICATIONS = 'applications',
-  ALLOTMENT = 'allotment',
-  RANK_LIST = 'rank_list',
-  DATABASE = 'database',
-  SYSTEM_LOGS = 'system_logs',
-  STUDENT_VERIFICATION = 'student_verification',
-  REPORTS = 'reports',
-  NOTIFICATIONS = 'notifications',
-  SETTINGS = 'settings',
-  USER_MANAGEMENT = 'user_management',
-  FLASH_NEWS = 'flash_news',
-  DEPARTMENTS = 'departments',
-  PAYMENTS = 'payments',
-  DOCUMENTS = 'documents',
-}
-
-// Permission Actions
-export enum PermissionAction {
-  VIEW = 'view',
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  EXECUTE = 'execute', // For special operations like run allotment
-  EXPORT = 'export',
-  IMPORT = 'import',
-  APPROVE = 'approve',
-  REJECT = 'reject',
-}
+import { PermissionModule } from '../enum/permission-module.enum';
+import { PermissionAction } from '../enum/permission-action.enum';
 
 @Entity('section_staff_permissions')
 @Index(['staffId', 'module'])

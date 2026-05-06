@@ -2,21 +2,22 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import appConfig from './config/app.config';
-import databaseConfig from './config/database.config';
 import envValidation from './config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CollegesModule } from './modules/colleges/colleges.module';
 import { CourseModule } from './modules/courses/courses.module';
 import { AnnouncementModule } from './modules/announcements/announcements.module';
+import { SectionStaffModule } from './modules/sectionStaffs/section-staffs.module';
+import { appConfig, databaseConfig, swaggerConfig } from './config';
 
 const ENV = process.env.NODE_ENV;
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
-      load: [appConfig, databaseConfig],
+      load: [appConfig, databaseConfig, swaggerConfig],
       validationSchema: envValidation,
     }),
     TypeOrmModule.forRootAsync({
@@ -30,12 +31,15 @@ const ENV = process.env.NODE_ENV;
         password: configService.get('database.password'),
         database: configService.get('database.name'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: false,
+        autoLoadEntities:configService.get('database.autoLoadEntities'),
+        namingStrategy: configService.get('database.namingStrategy'),
+        synchronize: process.env.NODE_ENV !== 'production',
       }),
     }),
     CollegesModule,
     CourseModule,
-    AnnouncementModule
+    AnnouncementModule,
+    SectionStaffModule,
   ],
   controllers: [AppController],
   providers: [AppService],

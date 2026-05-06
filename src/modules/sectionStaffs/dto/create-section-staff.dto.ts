@@ -10,7 +10,8 @@ import {
   IsNotEmpty,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SectionName } from '../entities/section-staff.entity';
+import { SectionName } from '../enum/section-name.enum';
+
 
 export class CreateSectionStaffDto {
   @ApiProperty({ example: 'John Doe', description: 'Staff name' })

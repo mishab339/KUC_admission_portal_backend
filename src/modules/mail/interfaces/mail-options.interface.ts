@@ -7,7 +7,7 @@ export interface MailOptions{
     context?:Record<string,any>,
     html?:string,
     text?:string,
-    attachment?:Array<{
+    attachments?:Array<{
         filename:string,
         path?:string,
         content?:string,

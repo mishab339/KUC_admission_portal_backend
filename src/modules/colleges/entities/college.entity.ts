@@ -15,9 +15,6 @@ import { Course } from '../../courses/entities/course.entity';
 
 @Entity('colleges')
 @Index(['district', 'taluk'])
-@Index(['collegeCode'])
-@Index(['collegeName'])
-@Index(['email'])
 export class College {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -62,7 +59,6 @@ export class College {
   contactNumber!: string;
 
   @Column({ length: 255, unique: true })
-  @Index()
   email!: string;
 
   @Column({ type: 'text', nullable: true })

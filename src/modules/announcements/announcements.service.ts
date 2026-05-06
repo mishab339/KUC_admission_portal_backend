@@ -333,7 +333,7 @@ export class AnnouncementsService {
       mimeType: file.mimetype,
       uploadedAt: new Date(),
     };
-
+    console.log(attachments)
     if (!announcement.attachments) {
       announcement.attachments = [];
     }

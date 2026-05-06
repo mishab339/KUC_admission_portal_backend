@@ -18,8 +18,9 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { FilterCourseDto } from './dto/filter-course.dto';
 import { Request } from 'express';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { SWAGGER_TAGS } from '../../swagger/swagger.constants';
 
-@ApiTags('Courses')
+@ApiTags(SWAGGER_TAGS.COURSES)
 @Controller('courses')
 export class CourseController {
   constructor(private readonly coursesService: CourseService) {}

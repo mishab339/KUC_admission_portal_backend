@@ -12,23 +12,25 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { SectionStaff } from './section-staff.entity';
+import { LoginStatus } from '../enum/login-status.enum';
+import { LoginMethod } from '../enum/login-method.enum';
 
 // src/modules/section-staff/entities/login-history.entity.ts
 
-export enum LoginStatus {
-  SUCCESS = 'success',
-  FAILED = 'failed',
-  BLOCKED = 'blocked',
-  TWO_FACTOR_REQUIRED = 'two_factor_required',
-  PASSWORD_CHANGE_REQUIRED = 'password_change_required',
-}
+// export enum LoginStatus {
+//   SUCCESS = 'success',
+//   FAILED = 'failed',
+//   BLOCKED = 'blocked',
+//   TWO_FACTOR_REQUIRED = 'two_factor_required',
+//   PASSWORD_CHANGE_REQUIRED = 'password_change_required',
+// }
 
-export enum LoginMethod {
-  PASSWORD = 'password',
-  TWO_FACTOR = 'two_factor',
-  SSO = 'sso',
-  API_TOKEN = 'api_token',
-}
+// export enum LoginMethod {
+//   PASSWORD = 'password',
+//   TWO_FACTOR = 'two_factor',
+//   SSO = 'sso',
+//   API_TOKEN = 'api_token',
+// }
 
 @Entity('login_history')
 @Index(['staffId', 'loginAt'])
@@ -52,7 +54,6 @@ export class LoginHistory {
     type: 'enum',
     enum: LoginStatus,
   })
-  @Index()
   status!: LoginStatus;
 
   @Column({
@@ -62,7 +63,6 @@ export class LoginHistory {
   method!: LoginMethod;
 
   @Column({ nullable: true })
-  @Index()
   ipAddress!: string;
 
   @Column({ type: 'text', nullable: true })

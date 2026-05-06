@@ -1,4 +1,5 @@
 import { registerAs } from '@nestjs/config';
+import {SnakeNamingStrategy} from 'typeorm-naming-strategies'
 
 export default registerAs('database', () => ({
   type: process.env.DB_TYPE || 'mysql',
@@ -9,4 +10,5 @@ export default registerAs('database', () => ({
   name: process.env.DB_NAME || 'admission_portal',
   synchronize: process.env.DB_SYNC === 'true' ? true : false,
   autoLoadEntities: process.env.AUTO_LOAD_ENTITIES === 'true' ? true : false,
+  namingStrategy: new SnakeNamingStrategy()
 }));

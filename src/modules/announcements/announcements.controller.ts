@@ -50,7 +50,7 @@ const fileFilter = (req: any, file: any, callback: any) => {
     'image/jpg',
   ];
 
-  if (allowedMimes.includes(file.mymetype)) {
+  if (allowedMimes.includes(file.mimetype)) {  
     callback(null, true);
   } else {
     callback(
@@ -168,7 +168,7 @@ export class AnnouncementsController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Statistics retrieved' })
   async getStatistics() {
     const stats = await this.announcementsService.getStatistics();
-    console.log(stats)
+    console.log(stats);
     return {
       statusCode: HttpStatus.OK,
       message: 'Statistics retrieved successfully',
@@ -264,6 +264,7 @@ export class AnnouncementsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('filename') filename: string,
   ) {
+    console.log(id,filename)
     const announcement = await this.announcementsService.deleteAttachment(
       id,
       filename,
@@ -271,7 +272,7 @@ export class AnnouncementsController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Attachment deleted successfully',
-      data: filename,
+      data: announcement,
     };
   }
 
@@ -280,6 +281,7 @@ export class AnnouncementsController {
   @ApiOperation({ summary: 'Bulk update news status' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News updated' })
   async bulkUpdateStatus(@Body() bulkUpdateDto: BulkUpdateStatusDto) {
+    console.log(bulkUpdateDto)
     const result = await this.announcementsService.bulkUpdateStatus(
       bulkUpdateDto.announcementIds,
       bulkUpdateDto.status,

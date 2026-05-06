@@ -9,11 +9,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import {
-  PermissionModule,
-  PermissionAction,
-} from './section-staff-permission.entity';
-import { SectionName } from './section-staff.entity';
+
+import { SectionName } from '../enum/section-name.enum';
+import { PermissionModule } from '../enum/permission-module.enum';
+import { PermissionAction } from '../enum/permission-action.enum';
+
 
 // src/modules/section-staff/entities/permission-preset.entity.ts
 

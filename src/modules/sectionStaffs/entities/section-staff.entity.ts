@@ -15,28 +15,11 @@ import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
 import { SectionStaffPermission } from './section-staff-permission.entity';
 import { LoginHistory } from './login-history.entity';
+import { SectionName } from '../enum/section-name.enum';
+import { SectionStaffStatus } from '../enum/section-staff-status.enum';
 
-// Section Staff Status
-export enum SectionStaffStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  SUSPENDED = 'suspended',
-  PENDING_ACTIVATION = 'pending_activation',
-}
-
-// Section Names
-export enum SectionName {
-  ADMISSION = 'admission',
-  EXAMINATION = 'examination',
-  ACCOUNTS = 'accounts',
-  ACADEMIC = 'academic',
-  IT_SUPPORT = 'it_support',
-  ADMINISTRATION = 'administration',
-  HELPDESK = 'helpdesk',
-}
 
 @Entity('section_staff')
-@Index(['email'])
 @Index(['sectionName', 'status'])
 export class SectionStaff {
   @PrimaryGeneratedColumn('uuid')
@@ -46,7 +29,6 @@ export class SectionStaff {
   staffName!: string;
 
   @Column({ unique: true, length: 255 })
-  @Index()
   email!: string;
 
   @Column()
@@ -57,7 +39,6 @@ export class SectionStaff {
     type: 'enum',
     enum: SectionName,
   })
-  @Index()
   sectionName!: SectionName;
 
   @Column({ length: 100, nullable: true })
@@ -74,7 +55,6 @@ export class SectionStaff {
     enum: SectionStaffStatus,
     default: SectionStaffStatus.PENDING_ACTIVATION,
   })
-  @Index()
   status!: SectionStaffStatus;
 
   @Column({ length: 50, nullable: true })
