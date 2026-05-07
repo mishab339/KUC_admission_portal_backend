@@ -22,7 +22,7 @@ export class ActivityLog {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({nullable:true})
   staffId!: string;
 
   @Column({ length: 255 })

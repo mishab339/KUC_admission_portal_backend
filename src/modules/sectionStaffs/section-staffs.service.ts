@@ -122,7 +122,7 @@ export class SectionStaffServices {
   async grantPermission(
     staffId: string,
     grantDto: GrantPermissionsDto,
-    adminId: string,
+    adminId?: string,
   ): Promise<SectionStaffPermission[]> {
     try {
       const staff = await this.findOne(staffId);
@@ -131,6 +131,7 @@ export class SectionStaffServices {
       if (grantDto.replaceExisting) {
         await this.permissionRepository.delete({ staffId });
       }
+
       const permissions: SectionStaffPermission[] = [];
       for (const perm of grantDto.permissions) {
         for (const action of perm.actions) {
@@ -144,6 +145,7 @@ export class SectionStaffServices {
             description: perm.description,
           });
           const saved = await this.permissionRepository.save(permission);
+          permissions.push(saved)
         }
       }
 
@@ -155,7 +157,7 @@ export class SectionStaffServices {
         staffName: 'Admin',
         staffEmail: 'admin@system',
         module: PermissionModule.USER_MANAGEMENT,
-        activityType: ActivityType.PASSWORD_CHANGE,
+        activityType: ActivityType.PERMISSION_CHANGE,
         status: ActivityStatus.SUCCESS,
         description: `Granted permission to ${staff.staffName}`,
         entityType: 'SectionStaff',
@@ -227,7 +229,7 @@ export class SectionStaffServices {
     });
   }
 
-  async getSuspiciousLogin(): Promise<LoginHistory[]> {
+  async getSuspiciousLogins(): Promise<LoginHistory[]> {
     return await this.loginHistoryRepository.find({
       where: { isSuspicious: true },
       order: { loginAt: 'DESC' },

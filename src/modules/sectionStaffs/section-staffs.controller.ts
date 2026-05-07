@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
@@ -15,6 +16,11 @@ import { CreateSectionStaffDto } from './dto/create-section-staff.dto';
 import { SectionStaff } from './entities/section-staff.entity';
 import { SectionStaffFilterDto } from './dto/section-staff-filter.dto';
 import { UpdateSectionStaffDto } from './dto/update-section-staff.dto';
+import { SectionStaffStatus } from './enum/section-staff-status.enum';
+import { GrantPermissionsDto } from './dto/grand-permission.dto';
+import { PermissionModule } from './enum/permission-module.enum';
+import { PermissionAction } from './enum/permission-action.enum';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @ApiTags('Section Staff Managements')
 @Controller('section-staff')
@@ -76,6 +82,7 @@ export class SectionStaffController {
       data: staff,
     };
   }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update section staff' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Staff updated' })
@@ -88,6 +95,204 @@ export class SectionStaffController {
       statusCode: HttpStatus.OK,
       message: 'Staff updated successfully',
       data: staff,
+    };
+  }
+
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Update staff status' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Status updated' })
+  async updateStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body('status') status: SectionStaffStatus,
+  ) {
+    const staff = await this.sectionStaffServices.updateStatus(id, status);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Status updated successfully',
+      data: staff,
+    };
+  }
+
+  @Post(':id/reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Reset staff password' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'password reset' })
+  async resetPassword(@Param('id', ParseUUIDPipe) id: string) {
+    const adminId = '1';
+    const tempPassword = await this.sectionStaffServices.resetPassword(
+      id,
+      adminId,
+    );
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Password reset successfully. Email sent to staff.',
+      data: { temporaryPassword: tempPassword },
+    };
+  }
+
+  // ==================== PERMISSION MANAGEMENT ====================
+
+  @Post(':id/permissions')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Grant permission to staff' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Permission granted' })
+  async grantPermissions(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() grantDto: GrantPermissionsDto,
+  ) {
+    const permission = await this.sectionStaffServices.grantPermission(
+      id,
+      grantDto,
+    );
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Permission granted successfully',
+      data: permission,
+    };
+  }
+
+  @Get(':id/permissions')
+  @ApiOperation({ summary: 'Get staff permissions' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'permission retrieved' })
+  async getPermissions(@Param('id', ParseUUIDPipe) id: string) {
+    const permission = await this.sectionStaffServices.getStaffPermissions(id);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Permissions retrieved successfully',
+      data: permission,
+    };
+  }
+
+  @Post(':id/check-permission')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Check if staff has specific permission' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Permission checked' })
+  async checkPermission(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body('module') module: PermissionModule,
+    @Body('action') action: PermissionAction,
+  ) {
+    const hasPermission = await this.sectionStaffServices.hasPermission(
+      id,
+      module,
+      action,
+    );
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Permission checked',
+      data: { hasPermission },
+    };
+  }
+
+  // ==================== LOGIN HISTORY ====================
+  @Get(':id/login-history')
+  @ApiOperation({ summary: 'Get staff login history' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Login history retrieved',
+  })
+  async getLoginHistory(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('limit') limit?: number,
+  ) {
+    const history = await this.sectionStaffServices.getLoginHistory(
+      id,
+      limit || 50,
+    );
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Login history retrieved successfully',
+      data: history,
+    };
+  }
+
+  @Get('security/suspicious-logins')
+  @ApiOperation({ summary: 'Get suspicious login attempts' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Suspicious logins retrieved',
+  })
+  async getSuspiciousLogins() {
+    const logins = await this.sectionStaffServices.getSuspiciousLogins();
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Suspicious logins retrieved successfully',
+      data: logins,
+    };
+  }
+
+  // ==================== ACTIVITY LOGS ====================
+
+  @Get('logs/activity')
+  @ApiOperation({ summary: 'Staff log activities' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Staff activity log retrieved',
+  })
+  async getActivityLog(@Query() filters: any) {
+    const logs = await this.sectionStaffServices.getActivityLogs(filters);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Activity logs retrieved successfully',
+      data: logs,
+    };
+  }
+
+  // ==================== STAFF SELF-SERVICE ====================
+  @Post('change-password')
+  @ApiOperation({ summary: 'Change own password (staff)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Password changed' })
+  async changePassword(
+    @Param('id', ParseUUIDPipe) staffId: string,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    await this.sectionStaffServices.changePassword(
+      staffId,
+      changePasswordDto.currentPassword,
+      changePasswordDto.newPassword,
+    );
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Password changed successfully',
+    };
+  }
+
+  @Get('me/permission')
+  @ApiOperation({ summary: 'Get own Permission' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Permissions retrieved' })
+  async getMyPermission(@Param('id', ParseUUIDPipe) staffId: string) {
+    const permissions =
+      await this.sectionStaffServices.getStaffPermissions(staffId);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Permissions retrieved successfully',
+      data: permissions,
+    };
+  }
+
+  @Get('me/login-history')
+  @ApiOperation({ summary: 'Get Own LoginHistory' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Login History retrieved',
+  })
+  async getMyLoginHistory(@Param('id', ParseUUIDPipe) staffId: string) {
+    const history = await this.sectionStaffServices.getLoginHistory(
+      staffId,
+      20,
+    );
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Login history retrieved successfully',
+      data: history,
     };
   }
 }

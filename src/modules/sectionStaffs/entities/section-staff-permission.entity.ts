@@ -63,7 +63,7 @@ export class SectionStaffPermission {
   @Column({ type: 'datetime', nullable: true })
   expiresAt!: Date; // Temporary permissions
 
-  @Column()
+  @Column({nullable:true})
   grantedBy!: string; // Admin who granted this permission
 
   @Column({ nullable: true })
