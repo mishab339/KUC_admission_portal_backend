@@ -13,7 +13,7 @@ import { FilterUserDto } from './dto/filter-user.dto';
 import { UserRole } from './enums/user-role.enum';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserStatus } from './enums/user-status.enum';
-import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class UsersService {
