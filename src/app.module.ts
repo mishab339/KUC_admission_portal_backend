@@ -9,6 +9,8 @@ import { CourseModule } from './modules/courses/courses.module';
 import { AnnouncementModule } from './modules/announcements/announcements.module';
 import { SectionStaffModule } from './modules/sectionStaffs/section-staffs.module';
 import { appConfig, databaseConfig, swaggerConfig } from './config';
+import { AuthModule } from './modules/auth/auth.module';
+import { UserModule } from './modules/users/users.module';
 
 const ENV = process.env.NODE_ENV;
 
@@ -34,8 +36,11 @@ const ENV = process.env.NODE_ENV;
         autoLoadEntities:configService.get('database.autoLoadEntities'),
         namingStrategy: configService.get('database.namingStrategy'),
         synchronize: process.env.NODE_ENV !== 'production',
+        // logging:configService.get('NODE_ENV') === 'development'
       }),
     }),
+    UserModule,
+    AuthModule,
     CollegesModule,
     CourseModule,
     AnnouncementModule,

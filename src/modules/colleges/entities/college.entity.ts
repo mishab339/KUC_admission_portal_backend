@@ -5,6 +5,7 @@ import {
   Index,
   JoinTable,
   ManyToMany,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -12,6 +13,7 @@ import { CollegeCategory } from '../enums/college-category.enum';
 import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
 import { Course } from '../../courses/entities/course.entity';
+import { Department } from './department.entity';
 
 @Entity('colleges')
 @Index(['district', 'taluk'])
@@ -79,6 +81,16 @@ export class College {
   @ManyToMany(() => Course, (course) => course.colleges)
   @JoinTable({ name: 'college_courses' })
   courses!: Course[];
+
+  @ManyToMany(() => Department, (department) => department.colleges, {
+    nullable: true,
+  })
+  @JoinTable({
+    name: 'college_department',
+    joinColumn: { name: 'college_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'department_id', referencedColumnName: 'id' },
+  })
+  departments!: Department[];
 
   @Column({ default: false })
   isAdmissionOpen!: boolean;

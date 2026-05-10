@@ -1,25 +1,27 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConsoleLogger, Logger, ValidationPipe } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
-import * as crypto from 'crypto';
-import { Request, Response, NextFunction } from 'express';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { setupSwagger } from './swagger/swagger.setup';
+import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, {
     logger: new ConsoleLogger({
       prefix: 'KU ADMISSION',
-      // json:true,
-      // colors:true
     }),
   });
+
   const configService = app.get(ConfigService);
   const isProduction = process.env.NODE_ENV === 'production';
+
+  // // Global JWT Authentication Guard
+  const reflector = app.get(Reflector);
+  app.useGlobalGuards(new JwtAuthGuard(reflector));
+
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -37,7 +39,11 @@ async function bootstrap() {
   );
 
   app.use(compression());
+
+    // Global prefix
   app.setGlobalPrefix(configService.get('APP-PREFIX') || 'api/v1');
+  
+  // CORS
   app.enableCors({
     origin: configService.get('FRONTEND_URL'),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -49,6 +55,12 @@ async function bootstrap() {
     ],
     credentials: true,
   });
+
+  //   // Global filters
+  // app.useGlobalFilters(new HttpExceptionFilter());
+
+  // // Global interceptors
+  // app.useGlobalInterceptors(new TransformInterceptor());
 
   app.useGlobalPipes(
     new ValidationPipe({

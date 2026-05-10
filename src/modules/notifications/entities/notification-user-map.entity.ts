@@ -1,0 +1,36 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToMany,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { Notification } from './notification.entity';
+
+@Entity('notification_user_map')
+export class NotificationUserMap {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @ManyToOne(() => Notification, (n) => n.userMaps, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'notification_id' })
+  notification!: Notification;
+
+  @Column({ name: 'notification_id' })
+  notificationId!: string;
+
+  /** The user who is a recipient of this notification */
+  @Column({ name: 'user_id' })
+  userId!: string;
+
+  @Column({ name: 'is_read', default: false })
+  isRead!: boolean;
+
+  @Column({ name: 'read_at', nullable: true, type: 'timestamp' })
+  readAt!: Date | null;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+}

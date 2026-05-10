@@ -3,7 +3,9 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
   ManyToMany,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -11,6 +13,7 @@ import { CourseType } from '../enum/course-type.enum';
 import { EligibilityRule } from '../interfaces/eligibility.interface';
 import { IndexCalculationRule } from '../interfaces/index.interface';
 import { College } from '../../colleges/entities/college.entity';
+import { Department } from '../../colleges/entities/department.entity';
 
 @Entity('courses')
 @Index(['courseType'])
@@ -65,6 +68,13 @@ export class Course {
 
   @Column({ type: 'json' })
   metadata!: Record<string, any>;
+
+  @ManyToOne(() => Department, (department) => department.courses,{nullable:true})
+  @JoinColumn({ name: 'departmentId' })
+  department!: Department;
+
+  @Column({ nullable: true })
+  departmentId!: string;
 
   // Status
   @Column({ default: true })

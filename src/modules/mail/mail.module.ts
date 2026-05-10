@@ -14,8 +14,8 @@ import { dir } from 'console';
         secure: false,
         port: 587,
         auth: {
-          user: process.env.EMAIL,
-          pass: process.env.APP_PASS,
+          user: process.env.MAIL_USER,
+          pass: process.env.MAIL_PASSWORD,
         },
         tls: {
           rejectUnauthorized: process.env.NODE_ENV === 'PRODUCTION',

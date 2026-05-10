@@ -29,7 +29,7 @@ export class MailServices {
       secure: this.configService.get<number>('MAIL_PORT') === 465,
       auth: {
         user: this.configService.get<string>('MAIL_USER'),
-        pass: this.configService.get<string>('MAIL_PASS'),
+        pass: this.configService.get<string>('MAIL_PASSWORD'),
       },
       tls: {
         rejectUnauthorized: false, // For development, set to true in production
