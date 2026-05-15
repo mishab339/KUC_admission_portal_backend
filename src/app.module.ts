@@ -12,10 +12,10 @@ import { appConfig, databaseConfig, swaggerConfig } from './config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/users/users.module';
 import { NotificationModule } from './modules/notifications/notification.module';
-import { ApplicationModule } from './modules/applications/application.module';
+// import { ApplicationModule } from './modules/applications/application.module';
 
 const ENV = process.env.NODE_ENV;
-
+console.log(ENV)
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -41,7 +41,7 @@ const ENV = process.env.NODE_ENV;
         // logging:configService.get('NODE_ENV') === 'development'
       }),
     }),
-    ApplicationModule,
+    // ApplicationModule,
     NotificationModule,
     UserModule,
     AuthModule,

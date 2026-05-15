@@ -26,13 +26,13 @@ async function bootstrap() {
     helmet({
       contentSecurityPolicy: {
         directives: {
-          defaultSrc: [`'self'`],
-          // Allow Swagger to execute its own inline scripts
-          scriptSrc: [`'self'`, `'unsafe-inline'`, 'https://cdn.jsdelivr.net'],
-          // Allow Swagger to use its internal styling
-          styleSrc: [`'self'`, `'unsafe-inline'`, 'https://cdn.jsdelivr.net'],
-          imgSrc: [`'self'`, 'data:', 'https://validator.swagger.io'],
-          connectSrc: [`'self'`],
+          // defaultSrc: [`'self'`],
+          // // Allow Swagger to execute its own inline scripts
+          // scriptSrc: [`'self'`, `'unsafe-inline'`, 'https://cdn.jsdelivr.net'],
+          // // Allow Swagger to use its internal styling
+          // styleSrc: [`'self'`, `'unsafe-inline'`, 'https://cdn.jsdelivr.net'],
+          // imgSrc: [`'self'`, 'data:', 'https://validator.swagger.io'],
+          // connectSrc: [`'self'`],
         },
       },
     }),
@@ -77,6 +77,7 @@ async function bootstrap() {
   setupSwagger(app, configService);
 
   const port = configService.get('PORT') ?? 3000;
+  console.log(port)
   await app.listen(port);
 
   console.log(`🚀 Application is running on: http://localhost:${port}`);
