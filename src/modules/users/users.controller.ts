@@ -196,9 +196,9 @@ export class UserController {
   })
   async updateStatus(
     @Param('id', ParseUUIDPipe) userId: string,
-    updateStatus: UpdateStatusDto,
+    updateStatusDto: UpdateStatusDto,
   ) {
-    const user = await this.usersService.updateStatus(userId, updateStatus);
+    const user = await this.usersService.updateStatus(userId, updateStatusDto.status);
     return {
       statusCode: HttpStatus.OK,
       message: 'User status updated successfully',

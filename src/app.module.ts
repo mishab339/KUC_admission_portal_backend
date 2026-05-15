@@ -11,6 +11,8 @@ import { SectionStaffModule } from './modules/sectionStaffs/section-staffs.modul
 import { appConfig, databaseConfig, swaggerConfig } from './config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/users/users.module';
+import { NotificationModule } from './modules/notifications/notification.module';
+import { ApplicationModule } from './modules/applications/application.module';
 
 const ENV = process.env.NODE_ENV;
 
@@ -39,6 +41,8 @@ const ENV = process.env.NODE_ENV;
         // logging:configService.get('NODE_ENV') === 'development'
       }),
     }),
+    ApplicationModule,
+    NotificationModule,
     UserModule,
     AuthModule,
     CollegesModule,

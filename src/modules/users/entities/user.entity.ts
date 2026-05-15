@@ -14,6 +14,7 @@ import { UserRole } from '../enums/user-role.enum';
 import { UserStatus } from '../enums/user-status.enum';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
+import { tr } from '@faker-js/faker';
 // import { Application } from '../../modules/applications/entities/application.entity';
 
 @Entity('users')
@@ -24,14 +25,11 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
+  @Column({ unique: true })
+  applicationNumber!: string;
+
   @Column()
   password!: string;
-
-  @Column()
-  firstName!: string;
-
-  @Column()
-  lastName!: string;
 
   @Column()
   name!: string;
@@ -83,9 +81,9 @@ export class User {
 
   //   @OneToOne(() => Application, (application) => application.user)
   //   applications: Application;
-  
+
   // Refresh token for JWT
-  @Column({type:'varchar', nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   // @Exclude()
   refreshToken!: string | null;
 
@@ -136,10 +134,6 @@ export class User {
 
   @Column({ type: 'timestamp', nullable: true })
   deletedAt!: Date | null;
-
-  get fullName(): string {
-    return `${this.firstName} ${this.lastName}`;
-  }
 
   @BeforeInsert()
   // @BeforeUpdate()

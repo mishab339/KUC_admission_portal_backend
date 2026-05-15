@@ -1,0 +1,132 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { NotificationService } from './notification.service';
+import { CreateNotificationDto } from './dto/create-notification.dto';
+import { CurrentUser } from '../auth/decorator/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Roles } from '../auth/decorator/role.decorator';
+import { UserRole } from '../users/enums/user-role.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
+
+@ApiTags('Notification')
+@Controller('notification')
+@UseGuards(JwtAuthGuard)
+export class NotificationController {
+  constructor(private readonly notificationService: NotificationService) {}
+
+  // ─────────────────────────────────────────────────────────────
+  // POST /notifications
+  // Only admin / staff should be allowed to create notifications.
+  // ─────────────────────────────────────────────────────────────
+  @Post()
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Create notification' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'notification created successfully',
+  })
+  @ApiBody({ type: CreateNotificationDto })
+  async create(
+    @Body() createNotificationDto: CreateNotificationDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    const notification = await this.notificationService.create(
+      createNotificationDto,
+      userId,
+    );
+
+    return {
+      status: HttpStatus.OK,
+      message: 'Notification created successfully',
+      data: notification,
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // GET /notifications
+  // Returns the authenticated user's notifications with read state.
+  // ─────────────────────────────────────────────────────────────
+
+  @Get()
+  async findMyNotifications(@Request() req: any) {
+    const userId = req.user?.id ?? 'DEMO_USER'; // remove fallback in production
+    const notifications = await this.notificationService.findForUser(userId);
+
+    return {
+      success: true,
+      data: notifications,
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // GET /notifications/unread-count
+  // Used by the bell icon badge.
+  // ─────────────────────────────────────────────────────────────
+  @Get('unread-count')
+  async unreadCount(@Request() req: any) {
+    const userId = req.user?.id ?? 'DEMO_USER';
+    const count = await this.notificationService.unreadCount(userId);
+    return { success: true, data: { count } };
+  }
+  // ─────────────────────────────────────────────────────────────
+  // GET /notifications/all   (admin only)
+  // ─────────────────────────────────────────────────────────────
+  @Get('all')
+  @Roles(UserRole.ADMIN)
+  @UseGuards(RolesGuard)
+  async findAll() {
+    const notifications = await this.notificationService.findAll();
+    return { success: true, data: notifications };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // PATCH /notifications/:id/read
+  // ─────────────────────────────────────────────────────────────
+  @Patch(':id/read')
+  @HttpCode(HttpStatus.OK)
+  async markAsRead(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Request() req: any,
+  ) {
+    const userId = req.user?.id ?? 'DEMO_USER';
+    await this.notificationService.markAsRead(id, userId);
+    return { success: true, message: 'Notification marked as read' };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // PATCH /notifications/read-all
+  // ─────────────────────────────────────────────────────────────
+  @Patch('read-all')
+  @HttpCode(HttpStatus.OK)
+  async markAllAsRead(@Request() req: any) {
+    const userId = req.user?.id ?? 'DEMO_USER';
+    await this.notificationService.markAllAsRead(userId);
+    return { success: true, message: 'All notifications marked as read' };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // DELETE /notifications/:id   (admin / creator only)
+  // ─────────────────────────────────────────────────────────────
+  @Delete('id')
+  @HttpCode(HttpStatus.OK)
+  async remove(@Param('id', ParseUUIDPipe) id: string, @Request() req: any) {
+    const requesterId = req.user?.id ?? 'DEMO_USER';
+    const requesterRole = req.user?.role ?? 'admin';
+    await this.notificationService.remove(id, requesterId, requesterRole);
+    return { success: true, message: 'Notification deleted' };
+  }
+}
