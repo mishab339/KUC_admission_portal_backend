@@ -7,6 +7,7 @@ import { NotificationUserMap } from './entities/notification-user-map.entity';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
+import { NotificationGateway } from './notification.gateway';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { StringValue } from 'ms';
     }),
   ],
   controllers: [NotificationController],
-  providers: [NotificationService],
+  providers: [NotificationService,NotificationGateway],
   exports: [NotificationService],
 })
 export class NotificationModule {}

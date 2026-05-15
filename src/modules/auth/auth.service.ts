@@ -43,7 +43,8 @@ export class AuthService {
       //Create user
       const user = await this.userService.create({
         ...registerDto,
-        name:`${registerDto.firstName} + ${registerDto.lastName}`,
+        // name:`${registerDto.firstName} + ${registerDto.lastName}`,
+        name: registerDto.name,
         emailVerificationToken: verificationToken,
         emailVerificationExpires: verificationExpires,
         status: UserStatus.PENDING_VERIFICATION,
@@ -54,8 +55,9 @@ export class AuthService {
       return {
         id: user.id,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        // firstName: user.firstName,
+        // lastName: user.lastName,
+        name: user.name,
         role: user.role,
         message: 'Please check you email to verify your account',
       };
@@ -99,7 +101,7 @@ export class AuthService {
 
     // validate password
     const isPasswordValid = await user.validatePassword(password);
- 
+
     if (!isPasswordValid) {
       await this.userService.incrementLoginAttempt(user.id);
       return null;
@@ -107,7 +109,7 @@ export class AuthService {
 
     // Reset login attempts on successful login
     await this.userService.resetLoginAttempts(user.id);
-    
+
     const { password: _, ...result } = user;
     return result;
   }

@@ -25,8 +25,8 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
-  @Column({ unique: true })
-  applicationNumber!: string;
+  @Column({ type: 'varchar', length: 255, unique: true, nullable: true })
+  applicationNumber!: string | null;
 
   @Column()
   password!: string;
