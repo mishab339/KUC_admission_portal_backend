@@ -22,8 +22,8 @@ export default class AdminSeeder implements Seeder {
       return;
     }
     const admin = userRepository.create({
-      firstName: 'Super',
-      lastName: 'Admin',
+      // firstName: 'Super',
+      // lastName: 'Admin',
 
       name: 'Super Admin',
 

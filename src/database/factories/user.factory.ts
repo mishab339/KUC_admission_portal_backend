@@ -6,9 +6,9 @@ import { User } from '../../modules/users/entities/user.entity';
 export default setSeederFactory(User, (faker) => {
   const user = new User();
 
-  user.firstName = faker.person.firstName();
-  user.lastName = faker.person.lastName();
-  user.name = `${user.firstName} ${user.lastName}`;
+  // user.firstName = faker.person.firstName();
+  // user.lastName = faker.person.lastName();
+  user.name =  faker.person.fullName()
   user.email = faker.internet.email();
   user.password = 'Password@123';
   user.role = UserRole.STUDENT;
