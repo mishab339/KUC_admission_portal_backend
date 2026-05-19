@@ -28,13 +28,23 @@ export class CollegeService {
     userId?: string,
   ): Promise<College> {
     try {
-      const existingCollege = await this.collegeRepository.findOne({
-        where: { collegeCode: createCollegeDto.collegeCode },
-      });
+      const [existingCode, existingEmail] = await Promise.all([
+        this.collegeRepository.exists({
+          where: { collegeCode: createCollegeDto.collegeCode },
+        }),
+        this.collegeRepository.exists({
+          where: { email: createCollegeDto.email.toLocaleLowerCase().trim() },
+        }),
+      ]);
 
-      if (existingCollege) {
+      if (existingCode) {
         throw new ConflictException(
           `college with code ${createCollegeDto.collegeCode} is already exist`,
+        );
+      }
+      if (existingEmail) {
+        throw new ConflictException(
+          `college with code ${createCollegeDto.email} is already exist`,
         );
       }
       const college = this.collegeRepository.create({
