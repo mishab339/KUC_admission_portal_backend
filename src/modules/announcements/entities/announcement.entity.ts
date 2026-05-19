@@ -57,7 +57,7 @@ export class Announcements {
 
   // External Links
   @Column({ type: 'simple-array', nullable: true })
-  websitesLinks!: string[];
+  websiteLinks!: string[];
 
   //Featured Image/Banner
   @Column({ nullable: true })
