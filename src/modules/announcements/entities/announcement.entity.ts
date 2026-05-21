@@ -61,7 +61,7 @@ export class Announcements {
 
   //Featured Image/Banner
   @Column({ nullable: true })
-  featuredImage!: string;
+  featuredImage!: string | null;
 
   //SEC & Display
   @Column({ type: 'simple-array', nullable: true })
