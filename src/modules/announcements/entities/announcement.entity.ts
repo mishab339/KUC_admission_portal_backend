@@ -60,7 +60,7 @@ export class Announcements {
   websiteLinks!: string[];
 
   //Featured Image/Banner
-  @Column({type:"string", nullable: true })
+  @Column({type:"varchar", nullable: true })
   featuredImage!: string | null;
 
   //SEC & Display
