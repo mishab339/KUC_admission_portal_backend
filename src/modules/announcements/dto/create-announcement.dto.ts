@@ -18,6 +18,7 @@ import {
 import { AnnouncementPriority } from '../enums/announcement-priority.enum';
 import { AnnouncementStatus } from '../enums/announcement-status.enum';
 import { AnnouncementAudience } from '../enums/announcement-audience.enum';
+import { Transform } from 'class-transformer';
 
 export class CreateAnnouncementDto {
   @ApiProperty({
@@ -92,9 +93,12 @@ export class CreateAnnouncementDto {
     example: 'https://example.com/featured-image.jpg',
     description: 'Featured image URL',
   })
+  @Transform(({ value }) =>
+    value === null || value === '' || value === 'null' ? undefined : value,
+  )
   @IsOptional()
   @IsUrl()
-  featuredImage?: string | null;
+  featuredImage?: string;
 
   @ApiPropertyOptional({
     example: ['ug', 'admission', '2024'],
