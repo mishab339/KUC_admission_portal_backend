@@ -94,7 +94,7 @@ export class CreateAnnouncementDto {
   })
   @IsOptional()
   @IsUrl()
-  featuredImage?: string;
+  featuredImage?: string | null;
 
   @ApiPropertyOptional({
     example: ['ug', 'admission', '2024'],
