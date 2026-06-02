@@ -1,10 +1,9 @@
 export enum ApplicationStatus {
-  DRAFT = 'draft',
-  SUBMITTED = 'submitted',
-  UNDER_REVIEW = 'under_review',
-  APPROVED = 'approved',
-  REJECTED = 'rejected',
-  WAIT_LISTED = 'wait_listed',
-  ADMITTED = 'admitted',
-  WITHDRAWN = 'withdrawn',
+  DRAFT, // Still filling out forms
+  SUBMITTED, // Final submission done, payment pending/complete
+  VERIFIED, // Approved by section staff
+  REJECTED, // Issue with documents
+  ALLOTTED, // Seat assigned
+  ADMITTED, // Process complete
+  CORRECTION_MODE,
 }

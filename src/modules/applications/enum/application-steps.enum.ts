@@ -1,0 +1,8 @@
+export enum ApplicationSteps {
+  STEP_1_PERSONAL,
+  STEP_2_RESERVATION,
+  STEP_3_WEIGHTAGE,
+  STEP_4_MISC,
+  STEP_5_ACADEMIC,
+  COMPLETED
+}
