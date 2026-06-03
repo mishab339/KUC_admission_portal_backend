@@ -6,14 +6,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { College } from './entities/college.entity';
-import { IsNull, Not, Repository, Unique } from 'typeorm';
-import { CreateCollegeDto } from './dto/create-college.dto';
-import { FilterCollegeDto } from './dto/filter-college.dto';
+import { College } from '../entities/college.entity';
+import { DataSource, IsNull, Not, Repository, Unique } from 'typeorm';
+import { CreateCollegeDto } from '../dto/create-college.dto';
+import { FilterCollegeDto } from '../dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
 import { UUID } from 'crypto';
 import { isNull } from 'util';
-import { UpdateCollegeDto } from './dto/update-college.dto';
+import * as bcrypt from 'bcrypt';
+import { UpdateCollegeDto } from '../dto/update-college.dto';
+import { User } from '../../users/entities/user.entity';
+import { UserRole } from '../../users/enums/user-role.enum';
+import { MailServices } from '../../mail/mail.service';
 
 @Injectable()
 export class CollegeService {
@@ -21,12 +25,18 @@ export class CollegeService {
   constructor(
     @InjectRepository(College)
     private readonly collegeRepository: Repository<College>,
+
+    private readonly dataSource: DataSource,
+    private readonly mailService: MailServices,
   ) {}
 
   async create(
     createCollegeDto: CreateCollegeDto,
     userId?: string,
   ): Promise<College> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
     try {
       const [existingCode, existingEmail] = await Promise.all([
         this.collegeRepository.exists({
@@ -47,15 +57,37 @@ export class CollegeService {
           `college with code ${createCollegeDto.email} is already exist`,
         );
       }
-      const college = this.collegeRepository.create({
+
+      const college = queryRunner.manager.create(College, {
         ...createCollegeDto,
         createdBy: userId,
       });
-      const savedCollege = await this.collegeRepository.save(college);
+
+      const savedCollege = await queryRunner.manager.save(college);
+      const temporaryPassword = await this.generateTemporaryPassword();
+      const saltOrRounds = 10;
+      const hashedPassword = await bcrypt.hash(temporaryPassword, saltOrRounds);
+
+      const user = queryRunner.manager.create(User, {
+        name: college.collegeName,
+        email: college.email,
+        mobileNumber: college.contactNumber,
+        password: hashedPassword,
+        role: UserRole.COLLEGE,
+      });
+
+      const savedUser = await queryRunner.manager.save(user);
+      await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
+      await this.mailService.sendActivationEmail(
+        savedUser.email,
+        savedUser.name,
+        temporaryPassword,
+      );
       return savedCollege;
     } catch (error) {
+      await queryRunner.rollbackTransaction();
       if (error instanceof ConflictException) {
         throw error;
       }
@@ -63,6 +95,8 @@ export class CollegeService {
         this.logger.error(`Error creating college: ${error.message}`);
       }
       throw new BadRequestException('Failed to create college');
+    } finally {
+      await queryRunner.release();
     }
   }
   async findAll(filterCollegeDto: FilterCollegeDto): Promise<{
@@ -395,5 +429,16 @@ export class CollegeService {
       }
       throw new BadRequestException('Failed to bulk Update colleges');
     }
+  }
+
+  // ==================== HELPER METHODS ====================
+  private generateTemporaryPassword(): string {
+    const chars =
+      'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
+    let password = '';
+    for (let i = 0; i < 12; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return password;
   }
 }

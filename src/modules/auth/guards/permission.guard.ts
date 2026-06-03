@@ -34,7 +34,7 @@ const ROLE_PERMISSION: Record<UserRole, Permission[]> = {
     Permission.CREATE_COURSE,
     Permission.UPDATE_COURSE,
   ],
-  [UserRole.STUDENT]: [
+  [UserRole.APPLICANT]: [
     Permission.VIEW_COLLEGE,
     Permission.CREATE_APPLICATION,
     Permission.UPDATE_APPLICATION,

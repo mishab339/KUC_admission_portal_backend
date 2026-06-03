@@ -17,7 +17,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
+import { AuthService } from './services/auth.service';
 import { UsersService } from '../users/users.service';
 import { Public } from './decorator/public.decorator';
 import { RegisterDto } from './dto/register.dto';
@@ -36,6 +36,11 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { plainToInstance } from 'class-transformer';
+import { MeResponseDto } from './dto/responses/me-response.dto';
+import { LoginApplicantDto } from './dto/login-applicant.dto';
+import { CaptchaService } from './services/captcha.service';
+import { ApplicantAuthGuard } from './guards/applicant-jwt.guard';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -43,6 +48,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly userService: UsersService,
+    private readonly captchaService: CaptchaService,
   ) {}
 
   // ==================== REGISTRATION ====================
@@ -93,6 +99,39 @@ export class AuthController {
   async login(
     @Request() req,
     @Body() loginDto: LoginDto,
+    @IpAddress() ipAddress: string,
+    @UserAgent() userAgent: string,
+  ) {
+    console.log(req.user);
+    const result = await this.authService.login(req.user);
+
+    // Log login activity
+    await this.userService.logLoginActivity(req.user.id, ipAddress, userAgent);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Login successful',
+      data: result,
+    };
+  }
+
+  @Post('login-applicant')
+  @ApiBearerAuth()
+  @Public()
+  @UseGuards(ApplicantAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Login with applicationNumber, password and captcha',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Login successful' })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Invalid credentials',
+  })
+  @ApiBody({ type: LoginApplicantDto })
+  async applicantLogin(
+    @Request() req,
+    @Body() applicantLoginDto: LoginApplicantDto,
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
@@ -166,7 +205,9 @@ export class AuthController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User retrieved successfully',
-      data: user,
+      data: plainToInstance(MeResponseDto, user, {
+        excludeExtraneousValues: true,
+      }),
     };
   }
 
@@ -402,6 +443,16 @@ export class AuthController {
     return {
       statusCode: HttpStatus.OK,
       message: 'All other sessions have been revoked',
+    };
+  }
+
+  @Get('captcha')
+  async getCaptcha() {
+    const captcha = await this.captchaService.generateCaptcha();
+    return {
+      status: HttpStatus.OK,
+      message: 'Successfully generated captcha',
+      data: captcha,
     };
   }
 }

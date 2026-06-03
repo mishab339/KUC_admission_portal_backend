@@ -34,6 +34,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (user.status === UserStatus.INACTIVE) {
       throw new UnauthorizedException('Account inactive');
     }
+      if (user.isRevoked) {
+      throw new UnauthorizedException('Session revoked');
+    }
 
     return {
       id: user.id,

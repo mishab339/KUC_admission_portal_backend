@@ -63,13 +63,13 @@ export class RegisterDto {
 
   @ApiPropertyOptional({
     enum: UserRole,
-    example: UserRole.STUDENT,
+    example: UserRole.APPLICANT,
     description: 'User role',
-    default: UserRole.STUDENT,
+    default: UserRole.APPLICANT,
   })
   @IsOptional()
   @IsEnum(UserRole)
-  role?: UserRole;
+  role?: UserRole = UserRole.APPLICANT;
 
   @ApiPropertyOptional({
     example: 'uuid-of-college',
@@ -79,13 +79,13 @@ export class RegisterDto {
   @IsUUID()
   collegeId?: string;
 
-  @ApiPropertyOptional({
-    example: 'Government College',
-    description: 'College name (required for college role)',
-  })
-  @IsOptional()
-  @IsString()
-  collegeName?: string;
+  // @ApiPropertyOptional({
+  //   example: 'Government College',
+  //   description: 'College name (required for college role)',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // collegeName?: string;
 
   @ApiPropertyOptional({
     example: 'Admissions',

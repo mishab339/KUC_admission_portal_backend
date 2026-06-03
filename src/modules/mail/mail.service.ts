@@ -183,12 +183,12 @@ export class MailServices {
   /**
    * Send activation email to new section staff
    */
-  async sendStaffActivationEmail(
+  async sendActivationEmail(
     email: string,
-    staffName: string,
+    name: string,
     temporaryPassword: string,
-    activationToken: string,
-    sectionName: string,
+    activationToken?: string,
+    sectionName?: string,
   ): Promise<boolean> {
     const activationLink = `${this.configService.get<string>('FRONTEND_URL')}/activate/${activationToken}`;
     return await this.sendMail({
@@ -196,7 +196,7 @@ export class MailServices {
       subject: 'Welcome to Admission Portal - Activate Your Account',
       template: 'staff-activation',
       context: {
-        staffName,
+        name,
         email,
         temporaryPassword,
         activationLink,

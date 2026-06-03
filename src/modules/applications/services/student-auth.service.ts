@@ -12,7 +12,7 @@ import { User } from '../../users/entities/user.entity';
 import { DataSource, Repository } from 'typeorm';
 // import { OtpService } from './otp.service';
 // import { TokenService } from './token.service';
-import { CaptchaService } from './captcha.service';
+
 import { ApplicationNumberService } from './application-number.service';
 import { RegisterApplicantDto } from '../dto/register-applicant.dto';
 // import { Applicant } from '../entities/applicant.entity';
@@ -52,7 +52,7 @@ export class StudentAuthService {
     private readonly dataSource: DataSource,
     // private readonly otpService: OtpService,
     // private readonly tokenService: TokenService,
-    private readonly captchaService: CaptchaService,
+    // private readonly captchaService: CaptchaService,
     private readonly appNumberService: ApplicationNumberService,
   ) {}
 
@@ -67,10 +67,7 @@ export class StudentAuthService {
       );
     }
     // 2. Check uniqueness (email, mobile, Aadhaar) — single query
-    await this.assertUserUnique(
-      registerDto.email,
-      registerDto.mobileNumber,
-    );
+    await this.assertUserUnique(registerDto.email, registerDto.mobileNumber);
     await this.assertAadhaarUnique(registerDto.aadhaarNumber);
 
     let applicationNumber: string;
@@ -82,10 +79,12 @@ export class StudentAuthService {
         bcrypt.hash(registerDto.password, BCRYPT_ROUNDS),
         this.appNumberService.generate(queryRunner.manager),
       ]);
+
       applicationNumber = generatedApplicationNumber;
+
       const user = queryRunner.manager.create(User, {
         name: registerDto.fullName.trim(),
-        email:registerDto.email,
+        email: registerDto.email,
         applicationNumber,
         phoneNumber: registerDto.mobileNumber.trim(),
         role: UserRole.APPLICANT,
@@ -93,6 +92,7 @@ export class StudentAuthService {
       });
 
       await queryRunner.manager.save(user);
+
       const application = queryRunner.manager.create(Application, {
         userId: user.id,
         applicationType: ApplicationType.UG,
@@ -101,9 +101,8 @@ export class StudentAuthService {
         currentStep: ApplicationSteps.STEP_1_PERSONAL,
         feeCategory: registerDto.feeCategory,
       });
-      console.log(application)
-      await queryRunner.manager.save(application);
 
+      await queryRunner.manager.save(application);
 
       const personalDetails = queryRunner.manager.create(
         ApplicantPersonalDetails,
@@ -114,14 +113,18 @@ export class StudentAuthService {
           email: registerDto.email,
           gender: registerDto.gender,
           mobileNumber: registerDto.mobileNumber,
-          aadhaarNumber:registerDto.aadhaarNumber
+          aadhaarNumber: registerDto.aadhaarNumber,
         },
       );
+
       await queryRunner.manager.save(personalDetails);
+
       await queryRunner.commitTransaction();
+
       this.logger.log(`Applicant registered: ${applicationNumber}`);
     } catch (error) {
       await queryRunner.rollbackTransaction();
+
       throw error;
     } finally {
       await queryRunner.release();
@@ -326,14 +329,24 @@ export class StudentAuthService {
         mobileNumber,
       })
       .getOne();
-     
-    if (!existing) return;
-    if (existing.email === email) {
+    const personalDetailsExistence = await this.personalDetailsRepo
+      .createQueryBuilder('a')
+      .select(['a.email', 'a.mobileNumber'])
+      .where('a.email = :email OR a.mobileNumber = :mobileNumber', {
+        email,
+        mobileNumber,
+      })
+      .getOne();
+    if (!existing || !personalDetailsExistence) return;
+    if (existing.email === email || personalDetailsExistence.email === email) {
       throw new ConflictException(
         'An account with this email address already exists.',
       );
     }
-    if (existing.mobileNumber === mobileNumber) {
+    if (
+      existing.mobileNumber === mobileNumber ||
+      personalDetailsExistence.mobileNumber === mobileNumber
+    ) {
       throw new ConflictException(
         'An account with this mobile number already exists.',
       );

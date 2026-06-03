@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { JwtPayload } from '../interface/jwt-payload.interface';
+import { JwtPayload, RefreshJwtPayload } from '../interface/jwt-payload.interface';
 import { Request } from 'express';
 
 @Injectable()
@@ -19,20 +19,21 @@ export class JwtRefreshStrategy extends PassportStrategy(
     });
   }
 
-  async validate(req: Request, payload: JwtPayload) {
+  async validate(req: Request, payload: RefreshJwtPayload) {
+  
     const refreshToken = req
       .get('authorization')
       ?.replace('Bearer ', '')
       .trim();
-
+     
     if (!refreshToken) {
       throw new UnauthorizedException('Refresh token not found');
     }
-
+    
     return {
       id: payload.sub,
-      email: payload.email,
-      role: payload.role,
+      // email: payload.email,
+      // role: payload.role,
       refreshToken,
     };
   }

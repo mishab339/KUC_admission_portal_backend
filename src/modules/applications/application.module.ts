@@ -6,7 +6,7 @@ import { Application } from './entities/application.entity';
 import { ApplicantPersonalDetails } from './entities/applicant-personal-detail.entity';
 import { User } from '../users/entities/user.entity';
 import { ApplicationNumberService } from './services/application-number.service';
-import { CaptchaService } from './services/captcha.service';
+// import { CaptchaService } from './services/captcha.service';
 // import { OtpService } from './services/otp.service';
 import { StudentAuthService } from './services/student-auth.service';
 import { RedisModule } from '@nestjs-modules/ioredis';
@@ -36,7 +36,7 @@ import { AuthModule } from '../auth/auth.module';
   providers: [
     ApplicationService,
     ApplicationNumberService,
-    CaptchaService,
+    // CaptchaService,
     StudentAuthService,
   ],
 })

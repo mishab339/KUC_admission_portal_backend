@@ -6,15 +6,17 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { UsersService } from '../users/users.service';
+import { UsersService } from '../../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { RegisterDto } from './dto/register.dto';
+import { RegisterDto } from '../dto/register.dto';
 import * as crypto from 'crypto';
-import { UserStatus } from '../users/enums/user-status.enum';
+import { UserStatus } from '../../users/enums/user-status.enum';
 import * as bcrypt from 'bcrypt';
 import { StringValue } from 'ms';
-import { ChangePasswordDto } from './dto/change-password.dto';
+import { ChangePasswordDto } from '../dto/change-password.dto';
+import { User } from '../../users/entities/user.entity';
+import { UserRole } from '../../users/enums/user-role.enum';
 
 @Injectable()
 export class AuthService {
@@ -44,7 +46,7 @@ export class AuthService {
       const user = await this.userService.create({
         ...registerDto,
         // name:`${registerDto.firstName} + ${registerDto.lastName}`,
-        name: registerDto.name,
+        // name: registerDto.name,
         emailVerificationToken: verificationToken,
         emailVerificationExpires: verificationExpires,
         status: UserStatus.PENDING_VERIFICATION,
@@ -114,20 +116,63 @@ export class AuthService {
     return result;
   }
 
+  async validateApplicant(applicationNumber: string, password: string) {
+    const applicant =
+      await this.userService.findByApplicationNumber(applicationNumber);
+    if (!applicant) {
+      return null;
+    }
+    if (applicant.isLocked() && applicant.lockedUntil) {
+      const lockTime = Math.ceil(
+        (applicant.lockedUntil.getTime() - Date.now()) / 1000 / 60,
+      );
+      throw new UnauthorizedException(
+        `Account is locked. Please try again in ${lockTime} minutes`,
+      );
+    }
+
+    // Check account status
+    if (applicant.status === UserStatus.SUSPENDED) {
+      throw new UnauthorizedException('Account has been suspended');
+    }
+
+    if (applicant.status === UserStatus.INACTIVE) {
+      throw new UnauthorizedException('Account is inactive');
+    }
+
+    const isPasswordValid = await applicant.validatePassword(password);
+
+    if (!isPasswordValid) {
+      this.userService.incrementLoginAttempt(applicant.id);
+      return null;
+    }
+
+    // Reset login attempts on successful login
+    await this.userService.resetLoginAttempts(applicant.id);
+
+    const { password: _, ...result } = applicant;
+
+    return result;
+  }
+
   async login(user: any) {
-    const payload = {
+    const accessPayload = {
       sub: user.id,
       email: user.email,
       role: user.role,
     };
 
-    const accessToken = this.jwtService.sign(payload);
-    const refreshToken = this.jwtService.sign(payload, {
+    const refreshPayload = {
+      sub: user.id,
+    };
+    const accessToken = this.jwtService.sign(accessPayload);
+    const refreshToken = this.jwtService.sign(refreshPayload, {
       secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
         '7d') as StringValue,
     });
 
+    await this.userService.reactivateSession(user.id);
     // Hash and store refresh token
     const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
     await this.userService.updateRefreshToken(user.id, hashedRefreshToken);
@@ -148,10 +193,46 @@ export class AuthService {
     };
   }
 
+  // async applicantLogin(user: any) {
+  //   const accessPayload = {
+  //     sub: user.id,
+  //     applicationNumber: user.applicationNumber,
+  //     email: user.email,
+  //     role: user.role,
+  //   };
+
+  //   const refreshPayload = {
+  //     sub: user.id,
+  //   };
+
+  //   const accessToken = await this.jwtService.sign(accessPayload);
+  //   const refreshToken = await this.jwtService.sign(refreshPayload, {
+  //     secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+  //     expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
+  //       '7d') as StringValue,
+  //   });
+
+  //   await this.userService.reactivateSession(user.id);
+  //   // Hash and store refresh token
+  //   const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
+  //   await this.userService.updateRefreshToken(user.id, hashedRefreshToken);
+  //   return {
+  //     accessToken,
+  //     refreshToken,
+  //     user: {
+  //       id: user.id,
+  //       email: user.email,
+  //       role: user.role,
+  //       firstName: user.firstName,
+  //       lastName: user.lastName,
+  //       status: user.status,
+  //     },
+  //   };
+  // }
   // ==================== LOGOUT ====================
 
   async logout(userId: string) {
-    await this.userService.updateRefreshToken(userId, null);
+    await this.userService.invalidateSession(userId);
     this.logger.log(`User logged out: ${userId}`);
     return { message: 'Logged out successfully' };
   }
@@ -171,14 +252,17 @@ export class AuthService {
     if (!refreshTokenMatches) {
       throw new UnauthorizedException('Invalid refresh token');
     }
-    const payload = {
+    const accessPayload = {
       sub: user.id,
       email: user.email,
       role: user.role,
     };
 
-    const accessToken = this.jwtService.sign(payload);
-    const newRefreshToken = this.jwtService.sign(payload, {
+    const refreshPayload = {
+      sub: user.id,
+    };
+    const accessToken = this.jwtService.sign(accessPayload);
+    const newRefreshToken = this.jwtService.sign(refreshPayload, {
       secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
         '7d') as StringValue,
@@ -196,6 +280,7 @@ export class AuthService {
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
     const user = await this.userService.findById(userId);
 
+    console.log(changePasswordDto);
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -207,6 +292,7 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new BadRequestException('Current password is incorrect');
     }
+    console.log(isPasswordValid);
     // Update password
     await this.userService.updatePassword(
       userId,

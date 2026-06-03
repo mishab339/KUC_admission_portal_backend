@@ -1,13 +1,14 @@
-import { Module } from "@nestjs/common";
-import { CollegeController } from "./colleges.controller";
-import { CollegeService } from "./colleges.service";
-import { TypeOrmModule } from "@nestjs/typeorm";
-import { College } from "./entities/college.entity";
+import { Module } from '@nestjs/common';
+import { CollegeController } from './controllers/colleges.controller';
+import { CollegeService } from './services/colleges.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { College } from './entities/college.entity';
+import { UserModule } from '../users/users.module';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([College])],
-  controllers:[CollegeController],
-  providers:[CollegeService],
-  exports:[CollegeService]
+  imports: [TypeOrmModule.forFeature([College]), UserModule],
+  controllers: [CollegeController],
+  providers: [CollegeService],
+  exports: [CollegeService],
 })
-export class CollegesModule{}
+export class CollegesModule {}

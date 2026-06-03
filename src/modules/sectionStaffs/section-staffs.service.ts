@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SectionStaff } from './entities/section-staff.entity';
-import { IsNull, QueryResult, Repository } from 'typeorm';
+import { DataSource, IsNull, QueryResult, Repository } from 'typeorm';
 import { SectionStaffPermission } from './entities/section-staff-permission.entity';
 import { LoginHistory } from './entities/login-history.entity';
 import { ActivityLog } from './entities/activity-log.entity';
@@ -24,6 +24,8 @@ import { GrantPermissionsDto } from './dto/grand-permission.dto';
 import { PermissionAction } from './enum/permission-action.enum';
 import { LoginMethod } from './enum/login-method.enum';
 import { LoginStatus } from './enum/login-status.enum';
+import { User } from '../users/entities/user.entity';
+import { UserRole } from '../users/enums/user-role.enum';
 
 @Injectable()
 export class SectionStaffServices {
@@ -39,11 +41,13 @@ export class SectionStaffServices {
     @InjectRepository(ActivityLog)
     private readonly activityLogRepository: Repository<ActivityLog>,
     private readonly mailService: MailServices,
+    private readonly dataSource: DataSource,
   ) {}
   async create(
     createDto: CreateSectionStaffDto,
     adminId?: string,
   ): Promise<{ staff: SectionStaff; temporaryPassword: string }> {
+    const queryRunner = this.dataSource.createQueryRunner();
     try {
       const existing = await this.staffRepository.findOne({
         where: { email: createDto.email },
@@ -63,7 +67,10 @@ export class SectionStaffServices {
         .digest('hex');
       const activationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-      const sectionStaff = await this.staffRepository.create({
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+
+      const sectionStaff = await queryRunner.manager.create(SectionStaff, {
         ...createDto,
         password: hashedPassword,
         activationToken: hashedToken,
@@ -80,14 +87,24 @@ export class SectionStaffServices {
         },
       });
 
-      const savedStaff = await this.staffRepository.save(sectionStaff);
+      const savedStaff = await queryRunner.manager.save(sectionStaff);
+
+      const user = await queryRunner.manager.create(User, {
+        name: sectionStaff.staffName,
+        email: sectionStaff.email,
+        sectionName: sectionStaff.sectionName,
+        password: sectionStaff.password,
+        role: UserRole.SECTION,
+      });
+
+      const savedUser = await queryRunner.manager.save(user);
       this.logger.log(`Section staff created: ${savedStaff.email}`);
-      await this.mailService.sendStaffActivationEmail(
-        savedStaff.email,
-        savedStaff.staffName,
+      await this.mailService.sendActivationEmail(
+        savedUser.email,
+        savedUser.name,
         temporaryPassword,
         activationToken,
-        savedStaff.sectionName,
+        savedUser.sectionName,
       );
 
       await this.logActivity({
@@ -145,7 +162,7 @@ export class SectionStaffServices {
             description: perm.description,
           });
           const saved = await this.permissionRepository.save(permission);
-          permissions.push(saved)
+          permissions.push(saved);
         }
       }
 

@@ -13,13 +13,13 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CollegeService } from './colleges.service';
-import { CreateCollegeDto } from './dto/create-college.dto';
-import { FilterCollegeDto } from './dto/filter-college.dto';
+import { CollegeService } from '../services/colleges.service';
+import { CreateCollegeDto } from '../dto/create-college.dto';
+import { FilterCollegeDto } from '../dto/filter-college.dto';
 import { UUID } from 'crypto';
-import { UpdateCollegeDto } from './dto/update-college.dto';
+import { UpdateCollegeDto } from '../dto/update-college.dto';
 import path from 'path';
-import { BulkUpdateCollegeDto } from './dto/bulk-update-college.dto';
+import { BulkUpdateCollegeDto } from '../dto/bulk-update-college.dto';
 
 @ApiTags('Colleges')
 @Controller('colleges')

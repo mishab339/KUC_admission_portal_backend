@@ -4,11 +4,12 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
 import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
+import { AuthService } from './services/auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UserModule } from '../users/users.module';
+import { CaptchaService } from './services/captcha.service';
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { UserModule } from '../users/users.module';
     // TypeOrmModule.forFeature([User])
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtRefreshStrategy, LocalStrategy],
+  providers: [AuthService,CaptchaService, JwtStrategy, JwtRefreshStrategy, LocalStrategy],
   exports: [AuthService,JwtModule],
 })
 export class AuthModule {}

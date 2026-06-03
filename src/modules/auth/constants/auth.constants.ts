@@ -1,0 +1,1 @@
+    export const APPLICANT_LOCAL_STRATEGY = 'local-applicant';
