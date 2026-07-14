@@ -135,13 +135,14 @@ export class MailServices {
         bcc: options.bcc,
         replyTo: options.replyTo,
       };
-      console.log(mailOptions)
+    
       const info = await this.transporter.sendMail(mailOptions);
-      console.log(info)
+  
       this.logger.log(
         `Email sent successfully to ${options.to}: ${info.messageId}`,
       );
       return true;
+      
     } catch (error) {
       if (error instanceof Error) {
         this.logger.error(`Failed to send email: ${error.message}`);

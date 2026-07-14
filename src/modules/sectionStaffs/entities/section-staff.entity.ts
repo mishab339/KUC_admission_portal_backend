@@ -10,6 +10,7 @@ import {
   OneToMany,
   ManyToOne,
   JoinColumn,
+  OneToOne,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
@@ -17,6 +18,7 @@ import { SectionStaffPermission } from './section-staff-permission.entity';
 import { LoginHistory } from './login-history.entity';
 import { SectionName } from '../enum/section-name.enum';
 import { SectionStaffStatus } from '../enum/section-staff-status.enum';
+import { User } from '../../users/entities/user.entity';
 
 
 @Entity('section_staff')
@@ -25,15 +27,21 @@ export class SectionStaff {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
+  @OneToOne(()=>User,(user)=>user.Staff,{
+    onDelete:'CASCADE'
+  })
+  @JoinColumn({name:"userId"})
+   user!:User
+
   @Column({ length: 100 })
   staffName!: string;
 
   @Column({ unique: true, length: 255 })
   email!: string;
 
-  @Column()
-  @Exclude() // Exclude from JSON responses
-  password!: string;
+  // @Column()
+  // @Exclude() // Exclude from JSON responses
+  // password!: string;
 
   @Column({
     type: 'enum',
@@ -76,53 +84,53 @@ export class SectionStaff {
   @Column({ type: 'date', nullable: true })
   dateOfBirth!: Date;
 
-  // Security
-  @Column({ default: false })
-  isEmailVerified!: boolean;
+  // // Security
+  // @Column({ default: false })
+  // isEmailVerified!: boolean;
 
-  @Column({ default: false })
-  isTwoFactorEnabled!: boolean;
+  // @Column({ default: false })
+  // isTwoFactorEnabled!: boolean;
 
-  @Column({ nullable: true })
-  @Exclude()
-  twoFactorSecret!: string;
+  // @Column({ nullable: true })
+  // @Exclude()
+  // twoFactorSecret!: string;
 
-  @Column({ nullable: true })
-  @Exclude()
-  passwordResetToken!: string;
+  // @Column({ nullable: true })
+  // @Exclude()
+  // passwordResetToken!: string;
 
-  @Column({ type: 'datetime', nullable: true })
-  passwordResetExpires!: Date;
+  // @Column({ type: 'datetime', nullable: true })
+  // passwordResetExpires!: Date;
 
-  @Column({ nullable: true })
-  @Exclude()
-  activationToken!: string;
+  // @Column({ nullable: true })
+  // @Exclude()
+  // activationToken!: string;
 
-  @Column({ type: 'datetime', nullable: true })
-  activationTokenExpires!: Date;
+  // @Column({ type: 'datetime', nullable: true })
+  // activationTokenExpires!: Date;
 
-  @Column({ type: 'datetime', nullable: true })
-  lastPasswordChange!: Date;
+  // @Column({ type: 'datetime', nullable: true })
+  // lastPasswordChange!: Date;
 
-  @Column({ default: false })
-  mustChangePassword!: boolean; // Force password change on next login
+  // @Column({ default: false })
+  // mustChangePassword!: boolean; // Force password change on next login
 
   // Session Management
-  @Column({ nullable: true })
-  @Exclude()
-  refreshToken!: string;
+  // @Column({ nullable: true })
+  // @Exclude()
+  // refreshToken!: string;
 
-  @Column({ type: 'datetime', nullable: true })
-  lastLoginAt!: Date;
+  // @Column({ type: 'datetime', nullable: true })
+  // lastLoginAt!: Date;
 
-  @Column({ nullable: true })
-  lastLoginIp!: string;
+  // @Column({ nullable: true })
+  // lastLoginIp!: string;
 
-  @Column({ default: 0 })
-  loginAttempts!: number;
+  // @Column({ default: 0 })
+  // loginAttempts!: number;
 
-  @Column({ type: 'datetime', nullable: true })
-  lockedUntil!: Date | null;
+  // @Column({ type: 'datetime', nullable: true })
+  // lockedUntil!: Date | null;
 
   // Permissions Relationship
   @OneToMany(() => SectionStaffPermission, (permission) => permission.staff, {
@@ -130,9 +138,9 @@ export class SectionStaff {
   })
   permissions!: SectionStaffPermission[];
 
-  // Login History Relationship
-  @OneToMany(() => LoginHistory, (history) => history.staff)
-  loginHistory!: LoginHistory[];
+  // // Login History Relationship
+  // @OneToMany(() => LoginHistory, (history) => history.staff)
+  // loginHistory!: LoginHistory[];
 
   // Supervisor (Reporting)
   @ManyToOne(() => SectionStaff, { nullable: true })
@@ -177,45 +185,45 @@ export class SectionStaff {
     return this.staffName;
   }
 
-  // Check if account is locked
-  isLocked(): boolean {
-    if (!this.lockedUntil) return false;
-    return this.lockedUntil > new Date();
-  }
+  // // Check if account is locked
+  // isLocked(): boolean {
+  //   if (!this.lockedUntil) return false;
+  //   return this.lockedUntil > new Date();
+  // }
 
   // Increment login attempts
-  incrementLoginAttempts(): void {
-    this.loginAttempts += 1;
+  // incrementLoginAttempts(): void {
+  //   this.loginAttempts += 1;
 
-    // Lock account after 5 failed attempts for 30 minutes
-    if (this.loginAttempts >= 5) {
-      this.lockedUntil = new Date(Date.now() + 30 * 60 * 1000);
-    }
-  }
+  //   // Lock account after 5 failed attempts for 30 minutes
+  //   if (this.loginAttempts >= 5) {
+  //     this.lockedUntil = new Date(Date.now() + 30 * 60 * 1000);
+  //   }
+  // }
 
   // Reset login attempts
-  resetLoginAttempts(): void {
-    this.loginAttempts = 0;
-    this.lockedUntil = null;
-  }
+  // resetLoginAttempts(): void {
+  //   this.loginAttempts = 0;
+  //   this.lockedUntil = null;
+  // }
 
   // Validate password
-  async validatePassword(password: string): Promise<boolean> {
-    return bcrypt.compare(password, this.password);
-  }
+  // async validatePassword(password: string): Promise<boolean> {
+  //   return bcrypt.compare(password, this.password);
+  // }
 
   // Check if password change is required
-  needsPasswordChange(): boolean {
-    if (this.mustChangePassword) return true;
+  // needsPasswordChange(): boolean {
+  //   if (this.mustChangePassword) return true;
 
-    // Force change every 90 days
-    if (this.lastPasswordChange) {
-      const daysSinceChange =
-        (Date.now() - this.lastPasswordChange.getTime()) /
-        (1000 * 60 * 60 * 24);
-      return daysSinceChange > 90;
-    }
+  //   // Force change every 90 days
+  //   if (this.lastPasswordChange) {
+  //     const daysSinceChange =
+  //       (Date.now() - this.lastPasswordChange.getTime()) /
+  //       (1000 * 60 * 60 * 24);
+  //     return daysSinceChange > 90;
+  //   }
 
-    return false;
-  }
+  //   return false;
+  // }
 }

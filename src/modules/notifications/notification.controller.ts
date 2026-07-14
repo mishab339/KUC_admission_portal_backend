@@ -121,7 +121,7 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   // DELETE /notifications/:id   (admin / creator only)
   // ─────────────────────────────────────────────────────────────
-  @Delete('id')
+  @Delete(':id')
   @HttpCode(HttpStatus.OK)
   async remove(@Param('id', ParseUUIDPipe) id: string, @Request() req: any) {
     const requesterId = req.user?.id ?? 'DEMO_USER';

@@ -11,6 +11,8 @@ import {
   Patch,
   Post,
   Query,
+  UseFilters,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CollegeService } from '../services/colleges.service';
@@ -20,11 +22,19 @@ import { UUID } from 'crypto';
 import { UpdateCollegeDto } from '../dto/update-college.dto';
 import path from 'path';
 import { BulkUpdateCollegeDto } from '../dto/bulk-update-college.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/decorator/role.decorator';
+import { UserRole } from '../../users/enums/user-role.enum';
+import { HttpExceptionFilter } from '../../../common/filters/http-exception.filter';
 
 @ApiTags('Colleges')
 @Controller('colleges')
 export class CollegeController {
+
   constructor(private readonly collegeService: CollegeService) {}
+
   @Get('statistics')
   @ApiOperation({ summary: 'Get college statistics' })
   @ApiResponse({
@@ -49,6 +59,9 @@ export class CollegeController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid Input Data',
   })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseFilters(HttpExceptionFilter)
+  @Roles(UserRole.ADMIN)
   async create(@Body() createCollegeDto: CreateCollegeDto) {
     return this.collegeService.create(createCollegeDto);
   }

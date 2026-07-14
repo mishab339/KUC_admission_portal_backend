@@ -17,6 +17,7 @@ import { StringValue } from 'ms';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums/user-role.enum';
+import { JwtPayload } from '../interface/jwt-payload.interface';
 
 @Injectable()
 export class AuthService {
@@ -156,7 +157,7 @@ export class AuthService {
   }
 
   async login(user: any) {
-    const accessPayload = {
+    const accessPayload:JwtPayload = {
       sub: user.id,
       email: user.email,
       role: user.role,
@@ -165,7 +166,9 @@ export class AuthService {
     const refreshPayload = {
       sub: user.id,
     };
+    console.log(accessPayload)
     const accessToken = this.jwtService.sign(accessPayload);
+    console.log(accessToken)
     const refreshToken = this.jwtService.sign(refreshPayload, {
       secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||

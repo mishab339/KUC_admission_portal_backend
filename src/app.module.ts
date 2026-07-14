@@ -12,10 +12,16 @@ import { appConfig, databaseConfig, swaggerConfig } from './config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/users/users.module';
 import { NotificationModule } from './modules/notifications/notification.module';
+import { ApplicationModule } from './modules/applications/application.module';
+import { CacheModule } from '@nestjs/cache-manager';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+// import {} from '@nestjs-'
 // import { ApplicationModule } from './modules/applications/application.module';
 
 const ENV = process.env.NODE_ENV;
-console.log(ENV)
+console.log(ENV);
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -24,6 +30,7 @@ console.log(ENV)
       load: [appConfig, databaseConfig, swaggerConfig],
       validationSchema: envValidation,
     }),
+    // ServeStaticMod
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -35,13 +42,14 @@ console.log(ENV)
         password: configService.get('database.password'),
         database: configService.get('database.name'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        autoLoadEntities:configService.get('database.autoLoadEntities'),
+        autoLoadEntities: configService.get('database.autoLoadEntities'),
         namingStrategy: configService.get('database.namingStrategy'),
         synchronize: process.env.NODE_ENV !== 'production',
         // logging:configService.get('NODE_ENV') === 'development'
       }),
     }),
-    // ApplicationModule,
+    CacheModule.register({ ttl: 300000, isGlobal: true }),
+    ApplicationModule,
     NotificationModule,
     UserModule,
     AuthModule,
@@ -51,6 +59,14 @@ console.log(ENV)
     SectionStaffModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,
+    {
+      provide:APP_FILTER,
+      useClass:HttpExceptionFilter
+    },{
+      provide:APP_INTERCEPTOR,
+      useClass:LoggingInterceptor
+    }
+  ],
 })
 export class AppModule {}

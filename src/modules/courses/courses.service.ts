@@ -14,6 +14,8 @@ import { FilterCourseDto } from './dto/filter-course.dto';
 import { NotFoundError } from 'rxjs';
 import { CourseType } from './enum/course-type.enum';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { CreateCourseAIDto } from './dto/create-course-ai.dto';
+import { AIRuleGeneratorService } from './services/ai-rule-generator.service';
 
 @Injectable()
 export class CourseService {
@@ -22,6 +24,7 @@ export class CourseService {
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
     private readonly ruleEngineService: RuleEngineService,
+    private readonly aiRuleGeneratorService: AIRuleGeneratorService,
   ) {}
   async create(
     createCourseDto: CreateCourseDto,
@@ -31,7 +34,7 @@ export class CourseService {
       const existingCourse = await this.courseRepository.findOne({
         where: { courseCode: createCourseDto.courseCode },
       });
-      
+
       if (existingCourse) {
         throw new ConflictException(
           `Course with code ${createCourseDto.courseCode} Already exist`,
@@ -41,7 +44,7 @@ export class CourseService {
         this.ruleEngineService.validateEligibilityRuleStructure(
           createCourseDto.eligibilityRule,
         );
-        console.log(eligibilityValidation)
+      console.log(eligibilityValidation);
       if (!eligibilityValidation.isValid) {
         throw new BadRequestException(
           `Invalid eligibility rule: ${eligibilityValidation.errors?.join(', ')}`,
@@ -67,8 +70,11 @@ export class CourseService {
             createCourseDto.indexCalculationRule,
           );
       }
-      const course = this.courseRepository.create(createCourseDto);
-    
+      const course = this.courseRepository.create({
+        ...createCourseDto,
+        createdBy: userId,
+      });
+
       const savedCourse = await this.courseRepository.save(course);
       this.logger.log(`Course created : ${createCourseDto.courseCode}`);
       return savedCourse;
@@ -79,12 +85,42 @@ export class CourseService {
       ) {
         throw error;
       }
-      if(error instanceof Error){
+      if (error instanceof Error) {
         this.logger.error(`Error creating course: ${error.message}`);
       }
       throw new BadRequestException('Failed to Create Course');
     }
   }
+
+  async createWithAI(createDto: any, userId?: string): Promise<Course> {
+    try {
+      if (createDto.eligibilityDescription && !createDto.eligibilityRule) {
+        this.logger.log('Generating eligibility rule using AI...');
+        createDto.eligibilityRule =
+          await this.aiRuleGeneratorService.generateEligibilityRule(
+            createDto.eligibilityDescription,
+          );
+      }
+      if (
+        createDto.indexCalculationDescription &&
+        !createDto.indexCalculationRule
+      ) {
+        this.logger.log('Generating index calculation rule using AI...');
+        createDto.indexCalculationRule =
+          await this.aiRuleGeneratorService.generateIndexRule(
+            createDto.indexCalculationDescription,
+          );
+      }
+
+      return await this.create(createDto, userId);
+    } catch (error) {
+      if (error instanceof Error) {
+        this.logger.error(`Error creating course with AI: ${error.message}`);
+      }
+      throw error;
+    }
+  }
+
   async findAll(filterDto: FilterCourseDto): Promise<{
     data: Course[];
     total: number;
@@ -106,7 +142,7 @@ export class CourseService {
       } = filterDto;
       const queryBuilder = this.courseRepository.createQueryBuilder('course');
       queryBuilder.where('course.deletedAt IS NULL');
-      console.log(filterDto)
+      console.log(filterDto);
       if (search) {
         queryBuilder.andWhere(
           '(course.courseName LIKE :search OR course.courseCode LIKE :search)',
@@ -141,12 +177,13 @@ export class CourseService {
         totalPages: Math.ceil(total / limit),
       };
     } catch (error) {
-     if(error instanceof Error){
-       this.logger.error(`Error fetching courses: ${error.message}`);
-     }
+      if (error instanceof Error) {
+        this.logger.error(`Error fetching courses: ${error.message}`);
+      }
       throw new BadRequestException('Failed to fetch courses');
     }
   }
+
   async findOne(id: string): Promise<Course> {
     const course = await this.courseRepository.findOne({
       where: { id, deletedAt: IsNull() },
@@ -156,6 +193,7 @@ export class CourseService {
     }
     return course;
   }
+
   async findByCode(courseCode: string): Promise<Course> {
     const course = await this.courseRepository.findOne({
       where: { courseCode, deletedAt: IsNull() },
@@ -167,6 +205,7 @@ export class CourseService {
     }
     return course;
   }
+
   async findByType(courseType: CourseType): Promise<Course> {
     const course = await this.courseRepository.findOne({
       where: { courseType, deletedAt: IsNull(), isActive: true },
@@ -177,6 +216,7 @@ export class CourseService {
     }
     return course;
   }
+
   async update(
     id: string,
     updateCourseDto: UpdateCourseDto,
@@ -231,7 +271,7 @@ export class CourseService {
       ) {
         throw error;
       }
-      if(error instanceof Error){
+      if (error instanceof Error) {
         this.logger.error(`Error updating course :${error.message}`);
       }
       throw new BadRequestException('Failed to update course');
@@ -249,7 +289,7 @@ export class CourseService {
 
   async restore(id: string): Promise<Course> {
     const course = await this.courseRepository.findOne({
-      where: { id ,deletedAt:Not(IsNull())},
+      where: { id, deletedAt: Not(IsNull()) },
     });
     if (!course) {
       throw new NotFoundException('Course not found');
@@ -262,6 +302,33 @@ export class CourseService {
     this.logger.log(`Course restored: ${id}`);
 
     return restored;
+  }
+  // ==================== RULE VALIDATION & CALCULATION ====================
+  async validateApplicantEligibility(courseId: string, applicantData: any) {
+    const course = await this.findOne(courseId);
+    const result = this.ruleEngineService.validateEligibility(
+      course.eligibilityRule,
+      applicantData,
+    );
+    this.logger.log(
+      `Eligibility validation for course ${courseId}: ${result.isValid}`,
+    );
+
+    return result;
+  }
+
+  async calculateApplicantIndex(courseId: string, applicantData: any) {
+    const course = await this.findOne(courseId);
+    const result = this.ruleEngineService.calculateIndex(
+      course.indexCalculationRule,
+      applicantData,
+    );
+
+    this.logger.log(
+      `Index calculated for course ${courseId}: ${result.totalIndex}`,
+    );
+
+    return result;
   }
   async getStatistics() {
     try {
@@ -294,7 +361,7 @@ export class CourseService {
         byType,
       };
     } catch (error) {
-      if(error instanceof Error){
+      if (error instanceof Error) {
         this.logger.error(`Error fetching statistics: ${error.message}`);
       }
       throw new BadRequestException('Failed to fetch statistics');

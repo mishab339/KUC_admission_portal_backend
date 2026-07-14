@@ -6,12 +6,17 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserStatus } from '../../users/enums/user-status.enum';
 import { first } from 'rxjs';
 import { UsersService } from '../../users/users.service';
+import { UserRole } from '../../users/enums/user-role.enum';
+import { CollegeService } from '../../colleges/services/colleges.service';
+import { SectionStaffServices } from '../../sectionStaffs/section-staffs.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     private configService: ConfigService,
     private usersService: UsersService,
+    private collegeService: CollegeService,
+    private sectionStaffService: SectionStaffServices,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -22,7 +27,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: JwtPayload) {
     // validate user exists and is active
     const user = await this.usersService.findById(payload.sub);
+    // if (user.role === UserRole.COLLEGE) {
+    //   const college = await this.collegeService.findByEmail(user.email);
+    //   payload.collegeId = college.id;
+    // }
 
+    // if (user.role === UserRole.SECTION) {
+    //   const staff = await this.sectionStaffService.findByEmail(user.email);
+    //   payload.staffId = staff.id;
+    // }
+    console.log(payload);
     if (!user) {
       throw new UnauthorizedException('User not fount');
     }
@@ -34,18 +48,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (user.status === UserStatus.INACTIVE) {
       throw new UnauthorizedException('Account inactive');
     }
-      if (user.isRevoked) {
+    if (user.isRevoked) {
       throw new UnauthorizedException('Session revoked');
     }
 
-    return {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      // firstName: user.firstName,
-      // lastName: user.lastName,
-      name:user.name
-    };
+    return payload;
   }
 }

@@ -43,39 +43,70 @@ export class SectionStaffServices {
     private readonly mailService: MailServices,
     private readonly dataSource: DataSource,
   ) {}
+
   async create(
     createDto: CreateSectionStaffDto,
     adminId?: string,
-  ): Promise<{ staff: SectionStaff; temporaryPassword: string }> {
+  ): Promise<SectionStaff> {
     const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
     try {
-      const existing = await this.staffRepository.findOne({
-        where: { email: createDto.email },
+      console.log(createDto.email);
+      // const existing = await queryRunner.manager.exists(SectionStaff, {
+      //   where: { email: createDto.email },
+      // });
+      const email = createDto.email.toLowerCase().trim();
+      const [existingStaff, existingUser] = await Promise.all([
+        queryRunner.manager.exists(SectionStaff, {
+          where: { email },
+        }),
+        queryRunner.manager.exists(User, {
+          where: { email },
+        }),
+      ]);
+
+      // console.log(existing);
+
+      // if (existing) {
+      //   throw new ConflictException('Email already exist');
+      // }
+
+      if (existingStaff) {
+        throw new ConflictException('Section staff email already exists.');
+      }
+
+      if (existingUser) {
+        throw new ConflictException('User with this email already exists.');
+      }
+      const password = await this.generateTemporaryPassword();
+      // const saltOrRounds = 10;
+      // const hashedPassword = await bcrypt.hash(temporaryPassword, saltOrRounds);
+
+      // const activationToken = crypto.randomBytes(30).toString('hex');
+      // const hashedToken = crypto
+      //   .createHash('sha256')
+      //   .update(activationToken)
+      //   .digest('hex');
+      // const activationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+      const user = await queryRunner.manager.create(User, {
+        name: createDto.staffName,
+        email: createDto.email,
+        // sectionName: createDto.sectionName,
+        password,
+        role: UserRole.SECTION,
       });
 
-      if (existing) {
-        throw new ConflictException('Email already exist');
-      }
-      const temporaryPassword = this.generateTemporaryPassword();
-      const saltOrRounds = 10;
-      const hashedPassword = await bcrypt.hash(temporaryPassword, saltOrRounds);
+      console.log(user);
 
-      const activationToken = crypto.randomBytes(30).toString('hex');
-      const hashedToken = crypto
-        .createHash('sha256')
-        .update(activationToken)
-        .digest('hex');
-      const activationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-      await queryRunner.connect();
-      await queryRunner.startTransaction();
-
+      const savedUser = await queryRunner.manager.save(user);
       const sectionStaff = await queryRunner.manager.create(SectionStaff, {
         ...createDto,
-        password: hashedPassword,
-        activationToken: hashedToken,
-        activationTokenExpires: activationExpires,
-        mustChangePassword: true,
+        // activationToken: hashedToken,
+        // activationTokenExpires: activationExpires,
+        // mustChangePassword: true,
+        user,
         createdBy: adminId,
         status: SectionStaffStatus.PENDING_ACTIVATION,
         notificationPreferences: {
@@ -89,22 +120,15 @@ export class SectionStaffServices {
 
       const savedStaff = await queryRunner.manager.save(sectionStaff);
 
-      const user = await queryRunner.manager.create(User, {
-        name: sectionStaff.staffName,
-        email: sectionStaff.email,
-        sectionName: sectionStaff.sectionName,
-        password: sectionStaff.password,
-        role: UserRole.SECTION,
-      });
-
-      const savedUser = await queryRunner.manager.save(user);
       this.logger.log(`Section staff created: ${savedStaff.email}`);
-      await this.mailService.sendActivationEmail(
+
+      await queryRunner.commitTransaction();
+      void this.mailService.sendActivationEmail(
         savedUser.email,
         savedUser.name,
-        temporaryPassword,
-        activationToken,
-        savedUser.sectionName,
+        password,
+        // activationToken,
+        sectionStaff.sectionName,
       );
 
       await this.logActivity({
@@ -119,11 +143,10 @@ export class SectionStaffServices {
         entityId: savedStaff.id,
         newValues: { email: savedStaff.email, section: savedStaff.sectionName },
       });
-      return {
-        staff: savedStaff,
-        temporaryPassword,
-      };
+
+      return savedStaff;
     } catch (error) {
+      await queryRunner.rollbackTransaction();
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -131,6 +154,8 @@ export class SectionStaffServices {
         this.logger.error(`Error creating staff: ${error.message}`);
       }
       throw new BadRequestException('Failed to create section staff');
+    } finally {
+      await queryRunner.release();
     }
   }
 
@@ -380,45 +405,45 @@ export class SectionStaffServices {
     return updated;
   }
 
-  async changePassword(
-    staffId: string,
-    currentPassword: string,
-    newPassword: string,
-  ): Promise<void> {
-    const staff = await this.findOne(staffId);
+  // async changePassword(
+  //   staffId: string,
+  //   currentPassword: string,
+  //   newPassword: string,
+  // ): Promise<void> {
+  //   const staff = await this.findOne(staffId);
 
-    const isValid = await staff.validatePassword(currentPassword);
-    if (!isValid) {
-      throw new BadRequestException('Current password is incorrect');
-    }
+  //   const isValid = await staff.validatePassword(currentPassword);
+  //   if (!isValid) {
+  //     throw new BadRequestException('Current password is incorrect');
+  //   }
 
-    staff.password = await bcrypt.hash(newPassword, 10);
-    staff.lastPasswordChange = new Date();
-    staff.mustChangePassword = false;
+  //   staff.password = await bcrypt.hash(newPassword, 10);
+  //   staff.lastPasswordChange = new Date();
+  //   staff.mustChangePassword = false;
 
-    await this.staffRepository.save(staff);
-    this.logger.log(`Password changed for staff: ${staffId}`);
-  }
+  //   await this.staffRepository.save(staff);
+  //   this.logger.log(`Password changed for staff: ${staffId}`);
+  // }
 
-  async resetPassword(staffId: string, adminId: string): Promise<string> {
-    const staff = await this.findOne(staffId);
+  // async resetPassword(staffId: string, adminId: string): Promise<string> {
+  //   const staff = await this.findOne(staffId);
 
-    const tempPassword = this.generateTemporaryPassword();
-    staff.password = await bcrypt.hash(tempPassword, 10);
-    staff.mustChangePassword = true;
-    staff.updatedBy = adminId;
+  //   const tempPassword = this.generateTemporaryPassword();
+  //   staff.password = await bcrypt.hash(tempPassword, 10);
+  //   staff.mustChangePassword = true;
+  //   staff.updatedBy = adminId;
 
-    await this.staffRepository.save(staff);
+  //   await this.staffRepository.save(staff);
 
-    //send email
-    await this.mailService.sendStaffPasswordResetEmail(
-      staff.email,
-      staff.staffName,
-      tempPassword,
-    );
-    this.logger.log(`Password reset for staff: ${staffId}`);
-    return tempPassword;
-  }
+  //   //send email
+  //   await this.mailService.sendStaffPasswordResetEmail(
+  //     staff.email,
+  //     staff.staffName,
+  //     tempPassword,
+  //   );
+  //   this.logger.log(`Password reset for staff: ${staffId}`);
+  //   return tempPassword;
+  // }
   async logActivity(activityData: Partial<ActivityLog>): Promise<ActivityLog> {
     const activity = await this.activityLogRepository.create({
       ...activityData,

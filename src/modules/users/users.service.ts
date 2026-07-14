@@ -8,12 +8,14 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { DeepPartial, IsNull, QueryResult, Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
 import { FilterUserDto } from './dto/filter-user.dto';
 import { UserRole } from './enums/user-role.enum';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserStatus } from './enums/user-status.enum';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { BCRYPT_ROUNDS } from '../../common/constants/bcrypt.constant';
 
 @Injectable()
 export class UsersService {
@@ -139,6 +141,14 @@ export class UsersService {
       where: { email, deletedAt: IsNull() },
     });
   }
+  
+  async findByApplicationNumber(
+    applicationNumber: string,
+  ): Promise<User | null> {
+    return await this.userRepository.findOne({
+      where: { applicationNumber, deletedAt: IsNull() },
+    });
+  }
 
   async findByResetToken(token: string): Promise<User | null> {
     return await this.userRepository.findOne({
@@ -159,12 +169,13 @@ export class UsersService {
     });
   }
 
-  async findByCollegeId(collegeId: string): Promise<User[]> {
-    return await this.userRepository.find({
-      where: { collegeId, deletedAt: IsNull(), role: UserRole.COLLEGE },
-      order: { createdAt: 'DESC' },
-    });
-  }
+  // async findByCollegeId(collegeId: string): Promise<User[]> {
+  //   const colleges = await this.userRepository.find({
+  //     where: { collegeId, deletedAt: IsNull(), role: UserRole.COLLEGE },
+  //     order: { createdAt: 'DESC' },
+  //   });
+  //   return colleges;
+  // }
   // ==================== UPDATE ====================
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
@@ -182,7 +193,7 @@ export class UsersService {
       // Don't allow password update through this method
       //   delete updateUserDto.password;
 
-      Object.assign(user, UpdateUserDto);
+      Object.assign(user, updateUserDto);
       const updatedUser = await this.userRepository.save(user);
 
       this.logger.log(`User updated: ${updatedUser.id}`);
@@ -201,6 +212,18 @@ export class UsersService {
     }
   }
 
+  async invalidateSession(id: string): Promise<void> {
+    await this.userRepository.update(id, {
+      isRevoked: true,
+      refreshToken: null,
+    });
+  }
+
+  async reactivateSession(userId: string): Promise<void> {
+    await this.userRepository.update(userId, {
+      isRevoked: false,
+    });
+  }
   async updateProfile(id: string, updateDto: UpdateProfileDto): Promise<User> {
     const user = await this.findById(id);
 
@@ -214,9 +237,9 @@ export class UsersService {
 
     const updateData: Partial<User> = {
       ...updateDto,
-      dateOfBirth: updateDto.dateOfBirth
-        ? new Date(updateDto.dateOfBirth)
-        : user.dateOfBirth,
+      // dateOfBirth: updateDto.dateOfBirth
+      //   ? new Date(updateDto.dateOfBirth)
+      //   : user.dateOfBirth,
     };
 
     Object.assign(user, updateDto);
@@ -226,7 +249,9 @@ export class UsersService {
 
   async updatePassword(userId: string, newPassword: string): Promise<void> {
     const user = await this.findById(userId);
-    user.password = newPassword;
+    const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    console.log(hashedPassword, newPassword);
+    user.password = hashedPassword;
     await this.userRepository.save(user);
     this.logger.log(`Password updated for user: ${userId}`);
   }
@@ -280,7 +305,7 @@ export class UsersService {
     }
 
     user.deletedAt = null;
-    user.state = UserStatus.ACTIVE;
+    user.status = UserStatus.ACTIVE;
     const restoredUser = await this.userRepository.save(user);
 
     this.logger.log(`User restored: ${id}`);
@@ -378,7 +403,7 @@ export class UsersService {
       isEmailVerified: true,
       emailVerificationToken: null,
       emailVerificationExpires: null,
-      state: UserStatus.ACTIVE,
+      status: UserStatus.ACTIVE,
     });
     this.logger.log(`Email verified for user:${userId}`);
   }
@@ -504,10 +529,9 @@ export class UsersService {
   async searchUsers(query: string): Promise<User[]> {
     return await this.userRepository
       .createQueryBuilder('user')
-      .where(
-        '(user.email LIKE :query OR user.firstName LIKE : query OR user.lastName LIKE :query)',
-        { query: `%${query}%` },
-      )
+      .where('(user.email LIKE :query OR user.name LIKE :query)', {
+        query: `%${query}%`,
+      })
       .andWhere('user.deletedAt IS NULL')
       .limit(20)
       .getMany();

@@ -127,21 +127,21 @@ export class UserController {
     };
   }
 
-  @Get('college/:collegeId')
-  @Roles(UserRole.ADMIN, UserRole.SECTION)
-  @ApiOperation({ summary: 'Get users by college ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'College users retrieved successfully',
-  })
-  async findByCollegeId(@Param('collegeId', ParseUUIDPipe) collegeId: string) {
-    const users = await this.usersService.findByCollegeId(collegeId);
-    return {
-      statusCode: HttpStatus.OK,
-      message: 'College users retrieved successfully',
-      data: users,
-    };
-  }
+  // @Get('college/:collegeId')
+  // @Roles(UserRole.ADMIN, UserRole.SECTION)
+  // @ApiOperation({ summary: 'Get users by college ID' })
+  // @ApiResponse({
+  //   status: HttpStatus.OK,
+  //   description: 'College users retrieved successfully',
+  // })
+  // async findByCollegeId(@Param('collegeId', ParseUUIDPipe) collegeId: string) {
+  //   const users = await this.usersService.findByCollegeId(collegeId);
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     message: 'College users retrieved successfully',
+  //     data: users,
+  //   };
+  // }
 
   @Get(':id')
   @Roles(UserRole.ADMIN, UserRole.SECTION)

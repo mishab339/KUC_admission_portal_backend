@@ -172,6 +172,7 @@ export class NotificationService {
     const notification = await this.notificationRepo.findOne({
       where: { id: notificationId },
     });
+    console.log(notification)
     if (!notification) throw new NotFoundException('Notification not found');
     if (requesterRole !== 'admin' && notification.createdBy !== requesterId) {
       throw new ForbiddenException(
@@ -227,27 +228,27 @@ export class NotificationService {
     switch (targetType) {
       case NotificationTargetType.ALL: {
         const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE is_active = 1`,
+          `SELECT id FROM \`${userTable}\` WHERE status = "active"`,
         );
         return rows.map((r: any) => r.id);
       }
       case NotificationTargetType.ROLE: {
         const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE role = ? AND is_active = 1`,
+          `SELECT id FROM \`${userTable}\` WHERE role = ? AND status = "active"`,
           [targetValue],
         );
         return rows.map((r: any) => r.id);
       }
       case NotificationTargetType.COLLEGES: {
         const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND is_active = 1`,
+          `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND status = active`,
           [targetValue],
         );
         return rows.map((r: any) => r.id);
       }
       case NotificationTargetType.SECTION: {
         const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND is_active = 1`,
+          `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND status = "active"`,
           [targetValue],
         );
         return rows.map((r: any) => r.id);

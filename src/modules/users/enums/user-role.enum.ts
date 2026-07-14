@@ -5,6 +5,6 @@ export enum UserRole {
   ADMIN = 'admin',
   COLLEGE = 'college',
   SECTION = 'section',
-  STUDENT = 'student',
+  APPLICANT = 'applicant',
   // ADMISSION_OFFICER = 'admission_officer'
 }

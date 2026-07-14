@@ -10,6 +10,8 @@ import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UserModule } from '../users/users.module';
 import { CaptchaService } from './services/captcha.service';
+import { CollegesModule } from '../colleges/colleges.module';
+import { SectionStaffModule } from '../sectionStaffs/section-staffs.module';
 
 @Module({
   imports: [
@@ -26,10 +28,18 @@ import { CaptchaService } from './services/captcha.service';
       inject: [ConfigService],
     }),
     UserModule,
+    CollegesModule,
+    SectionStaffModule,
     // TypeOrmModule.forFeature([User])
   ],
   controllers: [AuthController],
-  providers: [AuthService,CaptchaService, JwtStrategy, JwtRefreshStrategy, LocalStrategy],
-  exports: [AuthService,JwtModule],
+  providers: [
+    AuthService,
+    CaptchaService,
+    JwtStrategy,
+    JwtRefreshStrategy,
+    LocalStrategy,
+  ],
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

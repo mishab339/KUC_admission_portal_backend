@@ -39,8 +39,7 @@ export class SectionStaffController {
       status: HttpStatus.CREATED,
       message: 'Section staff created successfully, Activation Email sent.',
       data: {
-        staff: result.staff,
-        temporaryPassword: result.temporaryPassword,
+         result,
       },
     };
   }
@@ -113,22 +112,22 @@ export class SectionStaffController {
     };
   }
 
-  @Post(':id/reset-password')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reset staff password' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'password reset' })
-  async resetPassword(@Param('id', ParseUUIDPipe) id: string) {
-    const adminId = '1';
-    const tempPassword = await this.sectionStaffServices.resetPassword(
-      id,
-      adminId,
-    );
-    return {
-      statusCode: HttpStatus.OK,
-      message: 'Password reset successfully. Email sent to staff.',
-      data: { temporaryPassword: tempPassword },
-    };
-  }
+  // @Post(':id/reset-password')
+  // @HttpCode(HttpStatus.OK)
+  // @ApiOperation({ summary: 'Reset staff password' })
+  // @ApiResponse({ status: HttpStatus.OK, description: 'password reset' })
+  // async resetPassword(@Param('id', ParseUUIDPipe) id: string) {
+  //   const adminId = '1';
+  //   const tempPassword = await this.sectionStaffServices.resetPassword(
+  //     id,
+  //     adminId,
+  //   );
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     message: 'Password reset successfully. Email sent to staff.',
+  //     data: { temporaryPassword: tempPassword },
+  //   };
+  // }
 
   // ==================== PERMISSION MANAGEMENT ====================
 
@@ -244,24 +243,24 @@ export class SectionStaffController {
   }
 
   // ==================== STAFF SELF-SERVICE ====================
-  @Post('change-password')
-  @ApiOperation({ summary: 'Change own password (staff)' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Password changed' })
-  async changePassword(
-    @Param('id', ParseUUIDPipe) staffId: string,
-    @Body() changePasswordDto: ChangePasswordDto,
-  ) {
-    await this.sectionStaffServices.changePassword(
-      staffId,
-      changePasswordDto.currentPassword,
-      changePasswordDto.newPassword,
-    );
+  // @Post('change-password')
+  // @ApiOperation({ summary: 'Change own password (staff)' })
+  // @ApiResponse({ status: HttpStatus.OK, description: 'Password changed' })
+  // async changePassword(
+  //   @Param('id', ParseUUIDPipe) staffId: string,
+  //   @Body() changePasswordDto: ChangePasswordDto,
+  // ) {
+  //   await this.sectionStaffServices.changePassword(
+  //     staffId,
+  //     changePasswordDto.currentPassword,
+  //     changePasswordDto.newPassword,
+  //   );
 
-    return {
-      statusCode: HttpStatus.OK,
-      message: 'Password changed successfully',
-    };
-  }
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     message: 'Password changed successfully',
+  //   };
+  // }
 
   @Get('me/permission')
   @ApiOperation({ summary: 'Get own Permission' })

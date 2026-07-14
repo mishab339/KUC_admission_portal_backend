@@ -38,12 +38,38 @@ export class CollegeService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
+      const password = await this.generateTemporaryPassword();
+      // const saltOrRounds = 10;
+      // const hashedPassword = await bcrypt.hash(temporaryPassword, saltOrRounds);
+      const email = createCollegeDto.email.toLocaleLowerCase().trim();
+      const existingUser = await queryRunner.manager.exists(User, {
+        where: {
+          email,
+        },
+      });
+
+      if (existingUser) {
+        throw new ConflictException(
+          `User with email ${createCollegeDto.email} already exists`,
+        );
+      }
+
+      const user = queryRunner.manager.create(User, {
+        name: createCollegeDto.collegeName,
+        email: createCollegeDto.email,
+        mobileNumber: createCollegeDto.contactNumber,
+        password,
+        role: UserRole.COLLEGE,
+      });
+
+      const savedUser = await queryRunner.manager.save(user);
+
       const [existingCode, existingEmail] = await Promise.all([
-        this.collegeRepository.exists({
+        queryRunner.manager.exists(College, {
           where: { collegeCode: createCollegeDto.collegeCode },
         }),
-        this.collegeRepository.exists({
-          where: { email: createCollegeDto.email.toLocaleLowerCase().trim() },
+        queryRunner.manager.exists(College, {
+          where: { email },
         }),
       ]);
 
@@ -54,36 +80,23 @@ export class CollegeService {
       }
       if (existingEmail) {
         throw new ConflictException(
-          `college with code ${createCollegeDto.email} is already exist`,
+          `college with Email ${createCollegeDto.email} is already exist`,
         );
       }
 
       const college = queryRunner.manager.create(College, {
         ...createCollegeDto,
+        user: savedUser,
         createdBy: userId,
       });
-
       const savedCollege = await queryRunner.manager.save(college);
-      const temporaryPassword = await this.generateTemporaryPassword();
-      const saltOrRounds = 10;
-      const hashedPassword = await bcrypt.hash(temporaryPassword, saltOrRounds);
-
-      const user = queryRunner.manager.create(User, {
-        name: college.collegeName,
-        email: college.email,
-        mobileNumber: college.contactNumber,
-        password: hashedPassword,
-        role: UserRole.COLLEGE,
-      });
-
-      const savedUser = await queryRunner.manager.save(user);
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
-      await this.mailService.sendActivationEmail(
+      void this.mailService.sendActivationEmail(
         savedUser.email,
         savedUser.name,
-        temporaryPassword,
+        password,
       );
       return savedCollege;
     } catch (error) {
@@ -211,6 +224,25 @@ export class CollegeService {
       });
       if (!college) {
         throw new NotFoundException(`College with ID ${id} is Not Found`);
+      }
+      return college;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      if (error instanceof Error) {
+        this.logger.error(`Error fetching college: ${error.message}`);
+      }
+      throw new BadRequestException('Failed to fetch college');
+    }
+  }
+  async findByEmail(email: string): Promise<College> {
+    try {
+      const college = await this.collegeRepository.findOne({
+        where: { email, deletedAt: IsNull() },
+      });
+      if (!college) {
+        throw new NotFoundException(`College with Email ${email} is Not Found`);
       }
       return college;
     } catch (error) {

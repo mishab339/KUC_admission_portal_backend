@@ -40,11 +40,11 @@ export class LoginHistory {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ManyToOne(() => SectionStaff, (staff) => staff.loginHistory, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'staffId' })
-  staff!: SectionStaff;
+  // @ManyToOne(() => SectionStaff, (staff) => staff.loginHistory, {
+  //   onDelete: 'CASCADE',
+  // })
+  // @JoinColumn({ name: 'staffId' })
+  // staff!: SectionStaff;
 
   @Column()
   @Index()

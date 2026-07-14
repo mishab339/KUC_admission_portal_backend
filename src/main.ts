@@ -20,7 +20,7 @@ async function bootstrap() {
 
   // // Global JWT Authentication Guard
   const reflector = app.get(Reflector);
-  app.useGlobalGuards(new JwtAuthGuard(reflector));
+  // app.useGlobalGuards(new JwtAuthGuard(reflector));
 
   app.use(
     helmet({

@@ -29,7 +29,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     context: ExecutionContext,
     status?: any,
   ): TUser {
-    
+ console.log(user)
     if (err || !user) {
       throw (
         err ||

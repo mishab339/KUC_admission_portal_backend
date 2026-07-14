@@ -4,11 +4,12 @@ import { CollegeService } from './services/colleges.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { College } from './entities/college.entity';
 import { UserModule } from '../users/users.module';
+import { MailServices } from '../mail/mail.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([College]), UserModule],
   controllers: [CollegeController],
-  providers: [CollegeService],
+  providers: [CollegeService,MailServices],
   exports: [CollegeService],
 })
 export class CollegesModule {}

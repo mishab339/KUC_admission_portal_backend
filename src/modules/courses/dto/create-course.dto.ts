@@ -41,7 +41,7 @@ export class CreateCourseDto {
 
   @ApiProperty({ example: 'false', description: 'Is IN CAP enabled' })
   @IsBoolean()
-  @Transform(({ value }) => value === ' true')
+  @Transform(({ value }) => value === 'true')
   isInCap!: boolean;
 
   @ApiProperty({
@@ -127,7 +127,7 @@ export class CreateCourseDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  subjects!: string[];
+  subjects?: string[];
 
   @ApiPropertyOptional({ example: true, description: 'Is course active' })
   @IsOptional()
@@ -156,7 +156,7 @@ export class CreateCourseDto {
   })
   @IsOptional()
   @IsString()
-  admissionEndDate!: string;
+  admissionEndDate?: string;
 
   @ApiPropertyOptional({
     type: 'object',
@@ -165,5 +165,5 @@ export class CreateCourseDto {
   })
   @IsOptional()
   @IsObject()
-  metadata!: Record<string, any>;
+  metadata? : Record<string, any>;
 }

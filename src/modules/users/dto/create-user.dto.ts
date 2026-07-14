@@ -36,6 +36,24 @@ export class CreateUserDto {
   })
   password!: string;
 
+  // @ApiProperty({
+  //   example: 'John',
+  //   description: 'First name',
+  // })
+  // @IsString()
+  // @IsNotEmpty({ message: 'First name is required' })
+  // @MaxLength(100)
+  // firstName!: string;
+
+  // @ApiProperty({
+  //   example: 'Doe',
+  //   description: 'Last name',
+  // })
+  // @IsString()
+  // @IsNotEmpty({ message: 'Last name is required' })
+  // @MaxLength(100)
+  // lastName!: string;
+
   @ApiProperty({
     example: 'John',
     description: 'First name',
@@ -43,16 +61,7 @@ export class CreateUserDto {
   @IsString()
   @IsNotEmpty({ message: 'First name is required' })
   @MaxLength(100)
-  firstName!: string;
-
-  @ApiProperty({
-    example: 'Doe',
-    description: 'Last name',
-  })
-  @IsString()
-  @IsNotEmpty({ message: 'Last name is required' })
-  @MaxLength(100)
-  lastName!: string;
+  name!: string;
 
   @ApiPropertyOptional({
     example: '9876543210',
@@ -65,7 +74,7 @@ export class CreateUserDto {
 
   @ApiProperty({
     enum: UserRole,
-    example: UserRole.STUDENT,
+    example: UserRole.APPLICANT,
     description: 'User role',
   })
   @IsEnum(UserRole)
@@ -113,52 +122,52 @@ export class CreateUserDto {
   @IsString()
   designation?: string;
 
-  @ApiPropertyOptional({
-    example: '123 Main Street',
-    description: 'Address',
-  })
-  @IsOptional()
-  @IsString()
-  address?: string;
+  // @ApiPropertyOptional({
+  //   example: '123 Main Street',
+  //   description: 'Address',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // address?: string;
 
-  @ApiPropertyOptional({
-    example: 'Mumbai',
-    description: 'City',
-  })
-  @IsOptional()
-  @IsString()
-  city?: string;
+  // @ApiPropertyOptional({
+  //   example: 'Mumbai',
+  //   description: 'City',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // city?: string;
 
-  @ApiPropertyOptional({
-    example: 'Maharashtra',
-    description: 'State',
-  })
-  @IsOptional()
-  @IsString()
-  state?: string;
+  // @ApiPropertyOptional({
+  //   example: 'Maharashtra',
+  //   description: 'State',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // state?: string;
 
-  @ApiPropertyOptional({
-    example: '400001',
-    description: 'Pincode',
-  })
-  @IsOptional()
-  @IsString()
-  @Matches(/^[0-9]{6}$/, { message: 'Pincode must be 6 digits' })
-  pincode?: string;
+  // @ApiPropertyOptional({
+  //   example: '400001',
+  //   description: 'Pincode',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // @Matches(/^[0-9]{6}$/, { message: 'Pincode must be 6 digits' })
+  // pincode?: string;
 
-  @ApiPropertyOptional({
-    example: '2000-01-01',
-    description: 'Date of birth',
-  })
-  @IsOptional()
-  @IsDateString()
-  dateOfBirth?: string;
+  // @ApiPropertyOptional({
+  //   example: '2000-01-01',
+  //   description: 'Date of birth',
+  // })
+  // @IsOptional()
+  // @IsDateString()
+  // dateOfBirth?: string;
 
-  @ApiPropertyOptional({
-    example: 'Male',
-    description: 'Gender',
-  })
-  @IsOptional()
-  @IsString()
-  gender?: string;
+  // @ApiPropertyOptional({
+  //   example: 'Male',
+  //   description: 'Gender',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // gender?: string;
 }

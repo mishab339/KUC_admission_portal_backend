@@ -3,9 +3,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
   JoinTable,
   ManyToMany,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -14,12 +16,21 @@ import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
 import { Course } from '../../courses/entities/course.entity';
 import { Department } from './department.entity';
+import { tr } from '@faker-js/faker';
+import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
+import { User } from '../../users/entities/user.entity';
 
 @Entity('colleges')
 @Index(['district', 'taluk'])
 export class College {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
+
+  @OneToOne(() => User, (user) => user.college, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'userId' })
+  user!: User;
 
   @Column({ unique: true, length: 50 })
   collegeCode!: string;

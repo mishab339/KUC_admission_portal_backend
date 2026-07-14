@@ -11,14 +11,28 @@ import {
   Post,
   Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { CourseService } from './courses.service';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { FilterCourseDto } from './dto/filter-course.dto';
 import { Request } from 'express';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { SWAGGER_TAGS } from '../../swagger/swagger.constants';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorator/role.decorator';
+import { UserRole } from '../users/enums/user-role.enum';
+import { CreateCourseAIDto } from './dto/create-course-ai.dto';
+import { CurrentUser } from '../auth/decorator/current-user.decorator';
+import { Public } from '../auth/decorator/public.decorator';
+import { ValidateApplicantDto } from './dto/validate-applicant.dto';
 
 @ApiTags(SWAGGER_TAGS.COURSES)
 @Controller('courses')
@@ -26,6 +40,9 @@ export class CourseController {
   constructor(private readonly coursesService: CourseService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Create new Course' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Course created' })
   async create(@Body() createCourseDto: CreateCourseDto) {
@@ -37,6 +54,32 @@ export class CourseController {
       data: course,
     };
   }
+
+  @Post('ai-generate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiOperation({
+    summary: 'Create course with AI-generated rules from descriptions',
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Course created with AI-generated rules',
+  })
+  async createWithAi(
+    @Body() createCourseAIDto: CreateCourseAIDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    const course = await this.coursesService.createWithAI(
+      createCourseAIDto,
+      userId,
+    );
+    return {
+      statusCode: HttpStatus.CREATED,
+      message: 'Course created successfully with AI-generated rules',
+      data: course,
+    };
+  }
+
   @Get()
   @ApiOperation({ summary: 'Get all courses with filters' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Courses Retrieved' })
@@ -51,7 +94,11 @@ export class CourseController {
       ...result,
     };
   }
+
   @Get('statistics')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get course statistics' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Statistics Retrieved' })
   async getStatistics() {
@@ -62,6 +109,7 @@ export class CourseController {
       data: stats,
     };
   }
+
   @Get('type/:type')
   @ApiOperation({ summary: 'Get courses by type' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Courses retrieved' })
@@ -73,6 +121,7 @@ export class CourseController {
       data: courses,
     };
   }
+
   @Get('code/:code')
   @ApiOperation({ summary: 'Get course by code' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Course retrieved' })
@@ -84,7 +133,11 @@ export class CourseController {
       data: course,
     };
   }
+
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get course by ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Course retrieved' })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
@@ -97,6 +150,9 @@ export class CourseController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Update Course' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -116,6 +172,9 @@ export class CourseController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'soft delete course' })
   @ApiResponse({ status: HttpStatus.OK, description: 'course deleted' })
   async delete(@Param('id', ParseUUIDPipe) id: string) {
@@ -125,7 +184,11 @@ export class CourseController {
       message: 'course updated successfully',
     };
   }
+
   @Patch(':id/restore')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Restore deleted course' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Course restored' })
@@ -135,6 +198,54 @@ export class CourseController {
       statusCode: HttpStatus.OK,
       message: 'Course restored successfully',
       data: course,
+    };
+  }
+
+  @Post(':id/validate-eligibility')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Validate applicant eligibility for course' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Eligibility validation result',
+  })
+  async validateEligibility(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() validateDto: ValidateApplicantDto,
+  ) {
+    const result = await this.coursesService.validateApplicantEligibility(
+      id,
+      validateDto.applicantData,
+    );
+    return {
+      statusCode: HttpStatus.OK,
+      message: result.isValid
+        ? 'Applicant is eligible'
+        : 'Applicant is not eligible',
+      data: result,
+    };
+  }
+
+  @Post(':id/calculate-index')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Calculate applicant index for course' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Index calculation result',
+  })
+  async calculateIndex(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() validateDto: ValidateApplicantDto,
+  ) {
+    const result = await this.coursesService.calculateApplicantIndex(
+      id,
+      validateDto.applicantData,
+    );
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Index calculated successfully',
+      data: result,
     };
   }
 }

@@ -5,7 +5,7 @@ import { UserRole } from '../enums/user-role.enum';
 export class UpdateRoleDto {
   @ApiProperty({
     enum: UserRole,
-    example: UserRole.STUDENT,
+    example: UserRole.APPLICANT,
     description: 'New user role',
   })
   @IsEnum(UserRole)

@@ -15,6 +15,8 @@ import { UserStatus } from '../enums/user-status.enum';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
 import { tr } from '@faker-js/faker';
+import { College } from '../../colleges/entities/college.entity';
+import { SectionStaff } from '../../sectionStaffs/entities/section-staff.entity';
 // import { Application } from '../../modules/applications/entities/application.entity';
 
 @Entity('users')
@@ -35,12 +37,12 @@ export class User {
   name!: string;
 
   @Column({ nullable: true })
-  phoneNumber!: string;
+  mobileNumber!: string;
 
   @Column({
     type: 'enum',
     enum: UserRole,
-    default: UserRole.STUDENT,
+    default: UserRole.APPLICANT,
   })
   role!: UserRole;
 
@@ -51,18 +53,23 @@ export class User {
   })
   status!: UserStatus;
 
+  @OneToOne(() => College, (college) => college.user)
+  college!: College;
+
+  @OneToOne(() => SectionStaff, (staff) => staff.user)
+  Staff!: SectionStaff;
   // For college users
-  @Column({ nullable: true })
-  collegeId!: string;
+  // @Column({ nullable: true })
+  // collegeId!: string;
 
-  @Column({ nullable: true })
-  collegeName!: string;
+  // @Column({ nullable: true })
+  // collegeName!: string;
 
-  @Column({ nullable: true })
-  sectionName!: string;
+  // @Column({ nullable: true })
+  // sectionName!: string;
 
-  @Column({ nullable: true })
-  designation!: string;
+  // @Column({ nullable: true })
+  // designation!: string;
 
   @Column({ default: false })
   isEmailVerified!: boolean;
@@ -87,27 +94,30 @@ export class User {
   // @Exclude()
   refreshToken!: string | null;
 
+  @Column({ name: 'is_revoked', default: false })
+  isRevoked!: boolean;
+
   // Profile information
   @Column({ nullable: true })
   profilePicture!: string;
 
-  @Column({ type: 'text', nullable: true })
-  address!: string;
+  // @Column({ type: 'text', nullable: true })
+  // address!: string;
 
-  @Column({ length: 100, nullable: true })
-  city!: string;
+  // @Column({ length: 100, nullable: true })
+  // city!: string;
 
-  @Column({ length: 100, nullable: true })
-  state!: string;
+  // @Column({ length: 100, nullable: true })
+  // state!: string;
 
-  @Column({ length: 10, nullable: true })
-  pincode!: string;
+  // @Column({ length: 10, nullable: true })
+  // pincode!: string;
 
-  @Column({ type: 'date', nullable: true })
-  dateOfBirth!: Date;
+  // @Column({ type: 'date', nullable: true })
+  // dateOfBirth!: Date;
 
-  @Column({ length: 20, nullable: true })
-  gender!: string;
+  // @Column({ length: 20, nullable: true })
+  // gender!: string;
 
   // Login tracking
   @Column({ nullable: true })
@@ -121,6 +131,12 @@ export class User {
 
   @Column({ type: 'timestamp', nullable: true })
   lockedUntil!: Date | null;
+
+  @Column({ type: 'varchar', name: 'ip_address', length: 45, nullable: true })
+  ipAddress!: string | null;
+
+  @Column({ name: 'user_agent', type: 'text', nullable: true })
+  userAgent!: string | null;
 
   // Metadata
   @Column({ type: 'json', nullable: true })

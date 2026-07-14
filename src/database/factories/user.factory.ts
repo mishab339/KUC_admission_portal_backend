@@ -11,7 +11,7 @@ export default setSeederFactory(User, (faker) => {
   user.name =  faker.person.fullName()
   user.email = faker.internet.email();
   user.password = 'Password@123';
-  user.role = UserRole.STUDENT;
+  user.role = UserRole.APPLICANT;
   user.status = UserStatus.ACTIVE;
 
   return user;
