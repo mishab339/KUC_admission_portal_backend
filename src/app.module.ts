@@ -17,6 +17,8 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import aiConfig from './config/ai.config';
+import { AIModule } from './common/ai/ai.module';
 // import {} from '@nestjs-'
 // import { ApplicationModule } from './modules/applications/application.module';
 
@@ -27,7 +29,7 @@ console.log(ENV);
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
-      load: [appConfig, databaseConfig, swaggerConfig],
+      load: [appConfig, databaseConfig, swaggerConfig,aiConfig],
       validationSchema: envValidation,
     }),
     // ServeStaticMod

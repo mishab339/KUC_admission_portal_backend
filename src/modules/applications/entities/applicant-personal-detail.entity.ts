@@ -22,7 +22,9 @@ export class ApplicantPersonalDetails {
   @Column({ name: 'application_id', type: 'varchar', unique: true })
   applicationId!: string;
 
-  @OneToOne(() => Application)
+  @OneToOne(() => Application, (application) => application.personalDetails, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'application_id' })
   application!: Application;
 
@@ -52,7 +54,7 @@ export class ApplicantPersonalDetails {
   fatherName?: string;
 
   @Column({ name: 'mother_name', length: 150, nullable: true })
-  motherName?: string ;
+  motherName?: string;
 
   @Column({
     name: 'guardian_name',
@@ -65,14 +67,14 @@ export class ApplicantPersonalDetails {
   @Column({
     name: 'is_keralite',
     default: true,
-    nullable:true,
+    nullable: true,
   })
   isKeralite?: boolean;
 
   @Column({
     length: 100,
     default: 'Indian',
-    nullable:true
+    nullable: true,
   })
   nationality?: string;
 
@@ -80,7 +82,7 @@ export class ApplicantPersonalDetails {
   @Column({
     name: 'house_name',
     length: 200,
-    nullable:true
+    nullable: true,
   })
   houseName?: string;
 
@@ -92,32 +94,32 @@ export class ApplicantPersonalDetails {
 
   @Column({
     length: 150,
-    nullable:true
+    nullable: true,
   })
   place?: string;
 
   @Column({
     name: 'post_office',
     length: 150,
-    nullable:true,
+    nullable: true,
   })
   postOffice?: string;
 
   @Column({
     length: 100,
-    nullable:true
+    nullable: true,
   })
   district?: string;
 
   @Column({
     length: 100,
-    nullable:true
+    nullable: true,
   })
   state?: string;
 
   @Column({
     length: 10,
-    nullable:true
+    nullable: true,
   })
   pincode?: string;
 

@@ -16,6 +16,9 @@ import { CourseType } from './enum/course-type.enum';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { CreateCourseAIDto } from './dto/create-course-ai.dto';
 import { AIRuleGeneratorService } from './services/ai-rule-generator.service';
+import { AIService } from '../../common/ai/ai.service';
+import { createEligibilityPrompt } from '../../common/ai/prompts/eligibility-rule.prompt';
+import { createIndexPrompt } from '../../common/ai/prompts/index-rule.prompt';
 
 @Injectable()
 export class CourseService {
@@ -25,6 +28,7 @@ export class CourseService {
     private readonly courseRepository: Repository<Course>,
     private readonly ruleEngineService: RuleEngineService,
     private readonly aiRuleGeneratorService: AIRuleGeneratorService,
+    private readonly aiService: AIService,
   ) {}
   async create(
     createCourseDto: CreateCourseDto,
@@ -97,8 +101,11 @@ export class CourseService {
       if (createDto.eligibilityDescription && !createDto.eligibilityRule) {
         this.logger.log('Generating eligibility rule using AI...');
         createDto.eligibilityRule =
-          await this.aiRuleGeneratorService.generateEligibilityRule(
-            createDto.eligibilityDescription,
+          // await this.aiRuleGeneratorService.generateEligibilityRule(
+          //   createDto.eligibilityDescription,
+          // );
+          await this.aiService.generateJson(
+            createEligibilityPrompt(createDto.eligibilityDescription),
           );
       }
       if (
@@ -107,8 +114,11 @@ export class CourseService {
       ) {
         this.logger.log('Generating index calculation rule using AI...');
         createDto.indexCalculationRule =
-          await this.aiRuleGeneratorService.generateIndexRule(
-            createDto.indexCalculationDescription,
+          // await this.aiRuleGeneratorService.generateIndexRule(
+          //   createDto.indexCalculationDescription,
+          // );
+          await this.aiService.generateJson(
+            createIndexPrompt(createDto.indexCalculationDescription),
           );
       }
 

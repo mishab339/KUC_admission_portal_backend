@@ -100,11 +100,12 @@ export class CaptchaService {
     });
 
     const captchaId = randomUUID();
+    const ttl = 30000
 
     await this.cacheManager.set(
       `captcha:${captchaId}`,
       captchaValue.text,
-      300000,
+      ttl,
     );
 
     return { captchaId, svg: captchaValue.data };

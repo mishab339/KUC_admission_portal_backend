@@ -14,27 +14,39 @@ export class AIRuleGeneratorService {
     try {
       this.logger.log('Generating eligibility rule from description');
 
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': process.env.GEMINI_API || '',
-          'anthropic-version': '2023-06-01',
+      const response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': process.env.GEMINI_API || '',
+            // 'anthropic-version': '2023-06-01',
+          },
+          // body: JSON.stringify({
+          //   model: 'claude-sonnet-4-20250514',
+          //   max_tokens: 2000,
+          //   messages: [
+          //     {
+          //       role: 'user',
+          //       content: this.createEligibilityPrompt(description),
+          //     },
+          //   ],
+          // }),
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [{ text: this.createEligibilityPrompt(description) }],
+              },
+            ],
+          }),
         },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 2000,
-          messages: [
-            {
-              role: 'user',
-              content: this.createEligibilityPrompt(description),
-            },
-          ],
-        }),
-      });
+      );
 
+      console.log(response)
       const data = await response.json();
-      const content = data.content?.[0]?.text;
+      console.log(data)
+      const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (!content) {
         throw new Error('No response from AI');
@@ -64,26 +76,55 @@ export class AIRuleGeneratorService {
   async generateIndexRule(description: string): Promise<IndexCalculationRule> {
     try {
       this.logger.log('Generating index calculation rule from description');
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': process.env.GEMINI_API || '',
-          'anthropic-version': '2023-06-01',
+      // const response = await fetch('https://api.anthropic.com/v1/messages', {
+      //   method: 'POST',
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //     'x-api-key': process.env.GEMINI_API || '',
+      //     'anthropic-version': '2023-06-01',
+      //   },
+      //   body: JSON.stringify({
+      //     model: 'claude-sonnet-4-20250514',
+      //     max_tokens: 2000,
+      //     messages: [
+      //       {
+      //         role: 'user',
+      //         content: this.createIndexPrompt(description),
+      //       },
+      //     ],
+      //   }),
+      // });
+      const response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': process.env.GEMINI_API || '',
+            // 'anthropic-version': '2023-06-01',
+          },
+          // body: JSON.stringify({
+          //   model: 'claude-sonnet-4-20250514',
+          //   max_tokens: 2000,
+          //   messages: [
+          //     {
+          //       role: 'user',
+          //       content: this.createEligibilityPrompt(description),
+          //     },
+          //   ],
+          // }),
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [{ text: this.createEligibilityPrompt(description) }],
+              },
+            ],
+          }),
         },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 2000,
-          messages: [
-            {
-              role: 'user',
-              content: this.createIndexPrompt(description),
-            },
-          ],
-        }),
-      });
+      );
+      console.log(response)
       const data = await response.json();
-      const content = data.content?.[0]?.text;
+      const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!content) {
         throw new Error('No response from AI');
       }

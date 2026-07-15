@@ -25,20 +25,17 @@ import { ResendOtpDto } from './dto/resend-otp.dto';
 import { OtpType } from './enum/otp-type.enum';
 import { CurrentUser } from '../auth/decorator/current-user.decorator';
 import { Public } from '../auth/decorator/public.decorator';
+import { getClientIp } from './utils/client-ip.util';
+import { ApplicationService } from './services/application.service';
 // import { Applicant } from './entities/applicant.entity';
-
-function getClientIp(req: Request): string {
-  return (
-    (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-    req.socket?.remoteAddress ||
-    '0.0.0.0'
-  );
-}
 
 @ApiTags('Application')
 @Controller('application')
 export class ApplicationController {
-  constructor(private readonly authService: StudentAuthService) {}
+  constructor(
+    private readonly authService: StudentAuthService,
+    private readonly applicationService: ApplicationService,
+  ) {}
 
   // @Public()
   @Post('register')
@@ -53,14 +50,14 @@ export class ApplicationController {
   @ApiResponse({
     status: 201,
     description: 'Registration successful. Mobile OTP sent.',
-    schema: {
-      example: {
-        success: true,
-        message:
-          'Registration successful. Your application number is APP2025000001. An OTP has been sent to your mobile number.',
-        nextStep: 'verify-mobile-otp',
-      },
-    },
+    // schema: {
+    //   example: {
+    //     success: true,
+    //     message:
+    //       'Registration successful. Your application number is APP2025000001. An OTP has been sent to your mobile number.',
+    //     nextStep: 'verify-mobile-otp',
+    //   },
+    // },
   })
   @ApiResponse({
     status: 400,
@@ -74,8 +71,11 @@ export class ApplicationController {
     @Body() registerDto: RegisterApplicantDto,
     @Req() req: Request,
   ) {
-    console.log(registerDto)
-    const result = await this.authService.register(registerDto, getClientIp(req));
+    console.log(registerDto);
+    const result = await this.applicationService.register(
+      registerDto,
+      getClientIp(req),
+    );
     return { success: true, ...result };
   }
 
@@ -138,55 +138,55 @@ export class ApplicationController {
   //   return { success: true, ...result };
   // }
 
-//   @Post('login')
-//   @HttpCode(HttpStatus.OK)
-//   @ApiOperation({
-//     summary: 'Applicant login with application number, password, and captcha',
-//     description: `
-// Authenticates an applicant using their application number and password.
-// A valid captcha token (hCaptcha or reCAPTCHA v2) is required.
- 
-// Security measures:
-// - Captcha verified before any DB lookup
-// - Account lockout after 5 consecutive failed attempts (15 min)
-// - JWT access token (15 min) + refresh token (30 days) issued on success
-//     `,
-//   })
-//   @ApiBody({ type: LoginApplicantDto })
-//   @ApiResponse({
-//     status: 200,
-//     description: 'Login successful. JWT token pair returned.',
-//     schema: {
-//       example: {
-//         success: true,
-//         accessToken: 'eyJhbGci...',
-//         refreshToken: 'eyJhbGci...',
-//         accessTokenExpiresIn: 900,
-//         refreshTokenExpiresIn: 2592000,
-//         applicant: {
-//           id: 'uuid',
-//           applicationNumber: 'APP2025000001',
-//           fullName: 'Aisha Rahman',
-//           email: 'aisha@example.com',
-//           status: 'active',
-//         },
-//       },
-//     },
-//   })
-//   @ApiResponse({ status: 400, description: 'Captcha verification failed' })
-//   @ApiResponse({
-//     status: 401,
-//     description: 'Invalid application number or password',
-//   })
-//   @ApiResponse({ status: 403, description: 'Account not active or blocked' })
-//   @ApiResponse({ status: 429, description: 'Account temporarily locked' })
-//   async login(@Body() dto: LoginApplicantDto, @Req() req: Request) {
-//     const result = await this.authService.login(dto, {
-//       ipAddress: getClientIp(req),
-//       userAgent: req.headers['user-agent'],
-//     });
-//     return { success: true, ...result };
-//   }
+  //   @Post('login')
+  //   @HttpCode(HttpStatus.OK)
+  //   @ApiOperation({
+  //     summary: 'Applicant login with application number, password, and captcha',
+  //     description: `
+  // Authenticates an applicant using their application number and password.
+  // A valid captcha token (hCaptcha or reCAPTCHA v2) is required.
+
+  // Security measures:
+  // - Captcha verified before any DB lookup
+  // - Account lockout after 5 consecutive failed attempts (15 min)
+  // - JWT access token (15 min) + refresh token (30 days) issued on success
+  //     `,
+  //   })
+  //   @ApiBody({ type: LoginApplicantDto })
+  //   @ApiResponse({
+  //     status: 200,
+  //     description: 'Login successful. JWT token pair returned.',
+  //     schema: {
+  //       example: {
+  //         success: true,
+  //         accessToken: 'eyJhbGci...',
+  //         refreshToken: 'eyJhbGci...',
+  //         accessTokenExpiresIn: 900,
+  //         refreshTokenExpiresIn: 2592000,
+  //         applicant: {
+  //           id: 'uuid',
+  //           applicationNumber: 'APP2025000001',
+  //           fullName: 'Aisha Rahman',
+  //           email: 'aisha@example.com',
+  //           status: 'active',
+  //         },
+  //       },
+  //     },
+  //   })
+  //   @ApiResponse({ status: 400, description: 'Captcha verification failed' })
+  //   @ApiResponse({
+  //     status: 401,
+  //     description: 'Invalid application number or password',
+  //   })
+  //   @ApiResponse({ status: 403, description: 'Account not active or blocked' })
+  //   @ApiResponse({ status: 429, description: 'Account temporarily locked' })
+  //   async login(@Body() dto: LoginApplicantDto, @Req() req: Request) {
+  //     const result = await this.authService.login(dto, {
+  //       ipAddress: getClientIp(req),
+  //       userAgent: req.headers['user-agent'],
+  //     });
+  //     return { success: true, ...result };
+  //   }
 
   // @Post('refresh')
   // @HttpCode(HttpStatus.OK)

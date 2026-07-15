@@ -5,9 +5,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Course } from './entities/course.entity';
 import { RuleEngineService } from './services/rule-engine.service';
 import { AIRuleGeneratorService } from './services/ai-rule-generator.service';
+import { AIModule } from '../../common/ai/ai.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Course])],
+  imports: [TypeOrmModule.forFeature([Course]),AIModule],
   controllers: [CourseController],
   providers: [CourseService,RuleEngineService,AIRuleGeneratorService],
   exports: [CourseService,RuleEngineService],
