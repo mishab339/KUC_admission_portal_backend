@@ -3,7 +3,8 @@ import { UserRole } from '../../modules/users/enums/user-role.enum';
 import { UserStatus } from '../../modules/users/enums/user-status.enum';
 import { User } from '../../modules/users/entities/user.entity';
 
-export default setSeederFactory(User, (faker) => {
+
+export const UserFactory = setSeederFactory(User, (faker) => {
   const user = new User();
 
   // user.firstName = faker.person.firstName();
@@ -11,7 +12,7 @@ export default setSeederFactory(User, (faker) => {
   user.name =  faker.person.fullName()
   user.email = faker.internet.email();
   user.password = 'Password@123';
-  user.role = UserRole.APPLICANT;
+  user.role = UserRole.APPLICANT; 
   user.status = UserStatus.ACTIVE;
 
   return user;

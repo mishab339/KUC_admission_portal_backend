@@ -1,16 +1,16 @@
 import 'reflect-metadata';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { config } from 'dotenv';
-import { SeederOptions } from 'typeorm-extension';
+import { runSeeder, SeederOptions } from 'typeorm-extension';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { User } from '../modules/users/entities/user.entity';
+import MainSeeder from './seeders';
 config({
   path: ['.env.development.local'],
 });
 
 export const AppDataSource = new DataSource({
   type: 'mysql',
-
   host: process.env.DB_HOST,
   port: Number(process.env.DP_PORT),
   username: process.env.DB_USERNAME,
@@ -29,7 +29,13 @@ export const AppDataSource = new DataSource({
    |--------------------------------------------------------------------------
    */
 
-  seeds: ['src/database/seeders/index.ts'],
+  seeds: [MainSeeder],
 
   factories: ['src/database/factories/**/*{.ts,.js}'],
 } as DataSourceOptions & SeederOptions);
+
+// AppDataSource.initialize().then(async()=>{
+//   await AppDataSource.synchronize(true);
+//   await runSeeder(AppDataSource,MainSeeder)
+//   process.exit(0)
+// })

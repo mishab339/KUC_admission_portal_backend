@@ -24,7 +24,6 @@
     "seed": "node --require ts-node/register --require tsconfig-paths/register ./node_modules/typeorm-extension/bin/cli.cjs seed:run -d ./src/database/data-source.ts"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.4.0",
     "@nestjs-modules/ioredis": "^2.2.1",
     "@nestjs-modules/mailer": "^2.3.4",
     "@nestjs/cache-manager": "^3.1.2",

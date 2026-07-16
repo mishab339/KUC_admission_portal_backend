@@ -10,6 +10,17 @@ export default class AdminSeeder implements Seeder {
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
     const userRepository = dataSource.getRepository(User);
+    
+    // 1. Strict Environment Variable Validation Guards
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    if (!adminEmail || !adminPassword) {
+      console.error(
+        'CRITICAL SEED ERROR: ADMIN_EMAIL or ADMIN_PASSWORD environment variables are missing. Skipping admin creation.',
+      );
+      return;
+    }
 
     const adminExist = await userRepository.exists({
       where: {
@@ -17,26 +28,30 @@ export default class AdminSeeder implements Seeder {
       },
     });
 
-    if (adminExist) {
-      console.log('Admin already exists');
-      return;
+    try {
+      if (adminExist) {
+        console.log('Admin already exists');
+        return;
+      }
+      const admin = userRepository.create({
+        name: 'Super Admin',
+        email: process.env.ADMIN_EMAIL,
+        password: process.env.ADMIN_PASSWORD,
+        role: UserRole.ADMIN,
+        status: UserStatus.ACTIVE,
+        isEmailVerified: true,
+      });
+      await userRepository.save(admin);
+
+      console.log(
+        `[SEED] Success: Root admin database row initialized securely.`,
+      );
+    } catch (error) {
+      console.error(
+        '[SEED] Fatal crash during Admin seeding transaction execution:',
+        error,
+      );
+      throw error; // Re-throw so the seeding runner reports a non-zero exit code to CI/CD pipelines
     }
-    const admin = userRepository.create({
-      // firstName: 'Super',
-      // lastName: 'Admin',
-
-      name: 'Super Admin',
-
-      email: process.env.ADMIN_EMAIL,
-
-      password: process.env.ADMIN_PASSWORD,
-
-      role: UserRole.ADMIN,
-
-      status: UserStatus.ACTIVE,
-
-      isEmailVerified: true,
-    });
-    await userRepository.save(admin);
   }
 }

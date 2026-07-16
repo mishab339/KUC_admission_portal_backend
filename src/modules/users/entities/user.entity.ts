@@ -14,7 +14,6 @@ import { UserRole } from '../enums/user-role.enum';
 import { UserStatus } from '../enums/user-status.enum';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
-import { tr } from '@faker-js/faker';
 import { College } from '../../colleges/entities/college.entity';
 import { SectionStaff } from '../../sectionStaffs/entities/section-staff.entity';
 // import { Application } from '../../modules/applications/entities/application.entity';

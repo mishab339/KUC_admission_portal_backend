@@ -16,7 +16,6 @@ import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
 import { Course } from '../../courses/entities/course.entity';
 import { Department } from './department.entity';
-import { tr } from '@faker-js/faker';
 import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
 import { User } from '../../users/entities/user.entity';
 

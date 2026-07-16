@@ -3,13 +3,19 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Gender } from '../enum/gender.enum';
 import { Application } from './application.entity';
+import { DistrictEntity } from '../../master/entities/district.entity';
 // import { VerificationStatus } from '../enum/verification-status.enum';
+enum Nationality {
+  INDIAN = 'indian',
+  OTHERS = 'others',
+}
 
 @Entity()
 export class ApplicantPersonalDetails {
@@ -74,9 +80,9 @@ export class ApplicantPersonalDetails {
   @Column({
     length: 100,
     default: 'Indian',
-    nullable: true,
+    enum: Nationality,
   })
-  nationality?: string;
+  nationality!: string;
 
   // Address
   @Column({
@@ -105,11 +111,17 @@ export class ApplicantPersonalDetails {
   })
   postOffice?: string;
 
-  @Column({
-    length: 100,
-    nullable: true,
-  })
-  district?: string;
+  // @Column({
+  //   length: 100,
+  //   nullable: true,
+  // })
+  // district?: string;
+  @Column({ name: 'district_id', nullable: true })
+  districtId?: number;
+
+  @ManyToOne(() => DistrictEntity)
+  @JoinColumn({ name: 'district_id' })
+  district!: DistrictEntity;
 
   @Column({
     length: 100,
