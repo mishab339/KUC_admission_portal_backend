@@ -11,13 +11,21 @@ import {
 import { Gender } from '../enum/gender.enum';
 import { Application } from './application.entity';
 import { DistrictEntity } from '../../master/entities/district.entity';
+import { StateEntity } from '../../master/entities/states.entity';
 // import { VerificationStatus } from '../enum/verification-status.enum';
 enum Nationality {
   INDIAN = 'indian',
   OTHERS = 'others',
 }
 
-@Entity()
+export enum SubmissionStatus {
+  PENDING = 'pending', // Created at registration, no edits yet
+  DRAFT = 'draft', // Saved at least once, not fully submitted
+  SUBMITTED = 'submitted', // Fully submitted, pending admin review
+  LOCKED = 'locked', // Admin has locked — no further edits
+}
+
+@Entity('applicant_personal_details')
 export class ApplicantPersonalDetails {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -62,13 +70,6 @@ export class ApplicantPersonalDetails {
   @Column({ name: 'mother_name', length: 150, nullable: true })
   motherName?: string;
 
-  @Column({
-    name: 'guardian_name',
-    length: 150,
-    nullable: true,
-  })
-  guardianName?: string;
-
   // Nationality & Residence
   @Column({
     name: 'is_keralite',
@@ -78,11 +79,11 @@ export class ApplicantPersonalDetails {
   isKeralite?: boolean;
 
   @Column({
-    length: 100,
-    default: 'Indian',
+    type: 'enum',
+    default: Nationality.INDIAN,
     enum: Nationality,
   })
-  nationality!: string;
+  nationality!: Nationality;
 
   // Address
   @Column({
@@ -111,11 +112,6 @@ export class ApplicantPersonalDetails {
   })
   postOffice?: string;
 
-  // @Column({
-  //   length: 100,
-  //   nullable: true,
-  // })
-  // district?: string;
   @Column({ name: 'district_id', nullable: true })
   districtId?: number;
 
@@ -124,17 +120,32 @@ export class ApplicantPersonalDetails {
   district!: DistrictEntity;
 
   @Column({
-    length: 100,
+    name: 'state_id',
     nullable: true,
   })
-  state?: string;
+  stateId?: number;
+
+  @ManyToOne(() => StateEntity)
+  @JoinColumn({ name: 'state_id' })
+  state!: StateEntity;
 
   @Column({
-    length: 10,
     nullable: true,
   })
-  pincode?: string;
+  pincode?: number;
 
+  @Column({
+    name: 'guardian_name',
+    length: 150,
+    nullable: true,
+  })
+  guardianName?: string;
+
+  // @Column({ name: 'guardian_relationship', length: 50, nullable: true })
+  // guardianRelationship!: string | null;
+
+  // @Column({ name: 'guardian_contact', length: 10, nullable: true })
+  // guardianContact!: string | null;
   // ── Verification flags ────────────────────────────────────────
   // @Column({
   //   name: 'mobile_verification_status',
@@ -159,7 +170,20 @@ export class ApplicantPersonalDetails {
   //   default: VerificationStatus.PENDING,
   // })
   // emailVerificationStatus!: VerificationStatus;
+  // ── Submission state ─────────────────────────────────────────
+  @Column({
+    name: 'submission_status',
+    type: 'enum',
+    enum: SubmissionStatus,
+    default: SubmissionStatus.PENDING,
+  })
+  submissionStatus!: SubmissionStatus;
 
+  @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
+  submittedAt!: Date | null;
+
+  @Column({ name: 'last_saved_at', type: 'timestamp', nullable: true })
+  lastSavedAt!: Date | null;
   // ── Metadata ──────────────────────────────────────────────────
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
@@ -173,4 +197,19 @@ export class ApplicantPersonalDetails {
   //     this.aadhaarVerificationStatus === VerificationStatus.VERIFIED
   //   );
   // }
+
+  // ── Computed helpers ─────────────────────────────────────────
+  get isEditable(): boolean {
+    return (
+      this.submissionStatus === SubmissionStatus.PENDING ||
+      this.submissionStatus === SubmissionStatus.DRAFT
+    );
+  }
+
+  get isSubmitted(): boolean {
+    return (
+      this.submissionStatus === SubmissionStatus.SUBMITTED ||
+      this.submissionStatus === SubmissionStatus.LOCKED
+    );
+  }
 }

@@ -98,7 +98,6 @@ export class AuthController {
   @ApiBody({ type: LoginDto })
   async login(
     @Request() req,
-    @Body() loginDto: LoginDto,
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
@@ -116,7 +115,6 @@ export class AuthController {
   }
 
   @Post('login-applicant')
-  @ApiBearerAuth()
   @Public()
   @UseGuards(ApplicantAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -131,7 +129,6 @@ export class AuthController {
   @ApiBody({ type: LoginApplicantDto })
   async applicantLogin(
     @Request() req,
-    @Body() applicantLoginDto: LoginApplicantDto,
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {

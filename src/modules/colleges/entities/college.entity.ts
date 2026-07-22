@@ -105,6 +105,7 @@ export class College {
   @Column({ default: false })
   isAdmissionOpen!: boolean;
 
+  @Column({type:'date',nullable:true})
   admissionStartDate!: Date;
 
   @Column({ type: 'date', nullable: true })

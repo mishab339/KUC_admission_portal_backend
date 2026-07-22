@@ -30,4 +30,5 @@ export class MasterDataController {
     const parsedStateId = stateId ? parseInt(stateId, 10) : undefined;
     return await this.masterService.getDistrictsFiltered(parsedStateId, search);
   }
+  
 }

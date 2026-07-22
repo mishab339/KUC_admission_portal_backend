@@ -13,6 +13,8 @@ import { RedisModule } from '@nestjs-modules/ioredis';
 import { OtpLogs } from './entities/otp_logs.entity';
 import { ApplicationSequence } from './entities/application-sequence.entity';
 import { AuthModule } from '../auth/auth.module';
+import { StateEntity } from '../master/entities/states.entity';
+import { DistrictEntity } from '../master/entities/district.entity';
 
 @Module({
   imports: [
@@ -20,10 +22,12 @@ import { AuthModule } from '../auth/auth.module';
       Application,
       ApplicantPersonalDetails,
       User,
-      OtpLogs,
-      ApplicationSequence
+      // OtpLogs,
+      ApplicationSequence,
+      StateEntity,
+      DistrictEntity,
     ]),
-    AuthModule
+    AuthModule,
     // RedisModule.forRoot({
     //   type: 'single',
     //   options: {

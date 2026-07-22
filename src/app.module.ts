@@ -19,6 +19,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import aiConfig from './config/ai.config';
 import { AIModule } from './common/ai/ai.module';
+import { MasterDataModule } from './modules/master/master-data.module';
 // import {} from '@nestjs-'
 // import { ApplicationModule } from './modules/applications/application.module';
 
@@ -59,6 +60,7 @@ console.log(ENV);
     CourseModule,
     AnnouncementModule,
     SectionStaffModule,
+    MasterDataModule
   ],
   controllers: [AppController],
   providers: [AppService,

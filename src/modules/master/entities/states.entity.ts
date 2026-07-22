@@ -7,7 +7,9 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
 } from 'typeorm';
+import { DistrictEntity } from './district.entity';
 // import { CountryEntity } from './countries.entity';
 
 @Entity('master_states')
@@ -19,6 +21,8 @@ export class StateEntity {
   @Column({ name: 'state_name', length: 100, nullable: false })
   stateName!: string; // e.g., 'Kerala', 'Karnataka', 'Tamil Nadu'
 
+  @OneToMany(() => DistrictEntity, (d) => d.state)
+  district!: DistrictEntity[];
   // @Column({ name: 'country_id', nullable: false })
   // countryId!: number;
 
@@ -27,6 +31,9 @@ export class StateEntity {
   // })
   // @JoinColumn({ name: 'country_id' })
   // country!: CountryEntity;
+
+  @Column({ name: 'is_active', default: true })
+  isActive!: boolean;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamp', select: false })
   createdAt!: Date;

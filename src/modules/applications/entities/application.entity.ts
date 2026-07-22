@@ -29,7 +29,7 @@ export class Application {
   })
   userId!: string;
 
-  @OneToOne(() => User)
+  @OneToOne(() => User,(user)=>user.application,{onDelete:'CASCADE'})
   @JoinColumn({ name: 'user_id' })
   user!: User;
 

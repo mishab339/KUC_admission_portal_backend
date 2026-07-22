@@ -7,7 +7,6 @@ import { User } from '../../../modules/users/entities/user.entity';
 export default class AdminSeeder implements Seeder {
   public async run(
     dataSource: DataSource,
-    factoryManager: SeederFactoryManager,
   ): Promise<void> {
     const userRepository = dataSource.getRepository(User);
     

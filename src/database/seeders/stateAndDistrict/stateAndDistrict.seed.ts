@@ -9,10 +9,7 @@ import { DistrictEntity } from '../../../modules/master/entities/district.entity
 
 export default class StateAndDistrictSeeder implements Seeder {
   private readonly logger = new Logger(StateAndDistrictSeeder.name);
-  public async run(
-    dataSource: DataSource,
-    factoryManager: SeederFactoryManager,
-  ): Promise<void> {
+  public async run(dataSource: DataSource): Promise<void> {
     this.logger.log(
       'Starting Indian geographical metadata seeding optimization runtime...',
     );
@@ -22,16 +19,22 @@ export default class StateAndDistrictSeeder implements Seeder {
 
     const jsonPath = path.join(__dirname, 'states-and-districts.json');
     const rawData = fs.readFileSync(jsonPath, 'utf-8');
-    const geoData: Array<{ stateName: string; districts: string[] }> =
-      JSON.parse(rawData);
+    // const {
+    //   states,
+    // }: { states: Array<{ state: string; districts: string[] }> } =
+    //   JSON.parse(rawData);
 
-    for (const entry of geoData) {
+    const { states } = JSON.parse(rawData) as {
+      states: Array<{ state: string; districts: string[] }>;
+    };
+
+    for (const entry of states) {
       const state = await stateRepo.findOne({
-        where: { stateName: entry.stateName },
+        where: { stateName: entry.state },
       });
       if (!state) {
         const states = stateRepo.create({
-          stateName: entry.stateName,
+          stateName: entry.state,
         });
 
         const savedState = await stateRepo.save(states);
@@ -43,7 +46,7 @@ export default class StateAndDistrictSeeder implements Seeder {
               stateId: savedState.id,
             };
           });
-          
+
           await dataSource
             .createQueryBuilder()
             .insert()

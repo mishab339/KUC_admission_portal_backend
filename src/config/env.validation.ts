@@ -20,4 +20,5 @@ export default joi.object({
   ADMIN_EMAIL: joi.string().email().required(),
   ADMIN_PASSWORD: joi.string().min(8).required(),
   GEMINI_API:joi.string().required(),
+  FRONTEND_URL:joi.string()
 });

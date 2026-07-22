@@ -21,7 +21,10 @@ export class DistrictEntity {
   @Column({ name: 'state_id', nullable: false })
   stateId!: number;
 
-  @ManyToOne(() => StateEntity, { onDelete: 'CASCADE' })
+  @Column({ name: 'is_active', default: true })
+  isActive!: boolean;
+
+  @ManyToOne(() => StateEntity, (s) => s.district, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'state_id' })
   state!: StateEntity;
 }
