@@ -25,8 +25,8 @@ export enum SubmissionStatus {
   LOCKED = 'locked', // Admin has locked — no further edits
 }
 
-@Entity('applicant_personal_details')
-export class ApplicantPersonalDetails {
+@Entity('applicant_profile')
+export class ApplicantProfile {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 

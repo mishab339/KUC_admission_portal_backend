@@ -87,15 +87,15 @@ import { SubjectMaster } from './subject.entity';
 
 @Entity('boards_stream_subject_mappings')
 export class BoardsStreamSubjectMapping {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   // 1. Link directly to the Section Configuration instead of the global BoardStream
-  @Column({ name: 'section_config_id', type: 'uuid' })
-  sectionConfigId!: string;
+  @Column({ name: 'section_config_id', type: 'int' })
+  sectionConfigId!: number;
 
-  @Column({ name: 'subject_id', type: 'uuid' })
-  subjectId!: string;
+  @Column({ name: 'subject_id', type: 'int' })
+  subjectId!: number;
 
   @Column({ name: 'total_mark', type: 'int', default: 100 })
   totalMark!: number;

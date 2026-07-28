@@ -1,133 +1,207 @@
-// src/database/seeds/academic-master.seed.ts
-import { DataSource } from 'typeorm';
-import { Seeder } from 'typeorm-extension';
-import { StreamMaster } from '../../../modules/master/entities/stream.entity';
-import { SubjectMaster } from '../../../modules/master/entities/subject.entity';
-import { BoardStreamMapping } from '../../../modules/master/entities/board-stream-mapping.entity';
-import { BoardsStreamSubjectMapping, SubjectPart } from '../../../modules/master/entities/board-stream-subject-mapping.entity';
-import { EducationalBoard } from '../../../modules/master/entities/educational-board.entity';
+import { Seeder, SeederFactoryManager } from 'typeorm-extension';
+import { Logger } from '@nestjs/common';
+import { DataSource, QueryRunner } from 'typeorm';
 
-export default class AcademicMasterSeeder implements Seeder {
-  public async run(dataSource: DataSource): Promise<void> {
+import seedConfigs from './academic-config.data.json';
+import { EducationalBoard } from '../../../modules/master/entities/educational-board.entity';
+import { StreamMaster } from '../../../modules/master/entities/stream.entity';
+import { BoardStreamMapping } from '../../../modules/master/entities/board-stream-mapping.entity';
+import { BoardStreamSectionConfig } from '../../../modules/master/entities/board-stream-section-config.entity';
+import { SubjectMaster } from '../../../modules/master/entities/subject.entity';
+import { BoardsStreamSubjectMapping } from '../../../modules/master/entities/board-stream-subject-mapping.entity';
+
+interface SubjectConfig {
+  name: string;
+  isLanguage: boolean;
+  totalMark?: number;
+  isOptional?: boolean;
+}
+
+interface SectionConfigData {
+  sectionName: string;
+  sectionKey: string;
+  displayOrder: number;
+  minSubject: number;
+  maxSubject: number;
+  isRequired: boolean;
+  subjects: SubjectConfig[];
+}
+
+interface BoardStreamSeederConfig {
+  boardName: string;
+  streamName: string;
+  sections: SectionConfigData[];
+}
+
+export default class AcademicConfigSeeder implements Seeder {
+  private readonly logger = new Logger(AcademicConfigSeeder.name);
+
+  public async run(
+    dataSource: DataSource,
+    factoryManager: SeederFactoryManager,
+  ): Promise<any> {
     const queryRunner = dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
     try {
-      // 1. Seed Educational Boards
-      const boardRepo = queryRunner.manager.getRepository(EducationalBoard);
-      const boardsData = [
-        { name: 'HSE Kerala', totalSubjects: 6, isActive: true },
-        { name: 'CBSE India', totalSubjects: 5, isActive: true },
-        { name: 'ICSE India', totalSubjects: 5, isActive: true }
-      ];
-      
-      const savedBoards: Record<string, EducationalBoard> = {};
-      for (const b of boardsData) {
-        let board = await boardRepo.findOneBy({ name: b.name });
-        if (!board) {
-          board = boardRepo.create(b);
-          board = await boardRepo.save(board);
-        }
-        savedBoards[b.name] = board;
-      }
+      this.logger.log('Starting Academic Master Data Seeding from JSON...');
+      const configs = seedConfigs as BoardStreamSeederConfig[];
 
-      // 2. Seed Stream Master
-      const streamRepo = queryRunner.manager.getRepository(StreamMaster);
-      const streamsData = [{ streamName: 'Science' }, { streamName: 'Commerce' }, { streamName: 'Humanities' }];
-      
-      const savedStreams: Record<string, StreamMaster> = {};
-      for (const s of streamsData) {
-        let stream = await streamRepo.findOneBy({ streamName: s.streamName });
-        if (!stream) {
-          stream = streamRepo.create(s);
-          stream = await streamRepo.save(stream);
-        }
-        savedStreams[s.streamName] = stream;
-      }
-
-      // 3. Seed Subject Master
-      const subjectRepo = queryRunner.manager.getRepository(SubjectMaster);
-      const subjectsData = [
-        { subjectName: 'English', isLanguage: true, totalMark: 100.00 },
-        { subjectName: 'Malayalam', isLanguage: true, totalMark: 100.00 },
-        { subjectName: 'Physics', isLanguage: false, totalMark: 100.00 },
-        { subjectName: 'Chemistry', isLanguage: false, totalMark: 100.00 },
-        { subjectName: 'Mathematics', isLanguage: false, totalMark: 100.00 },
-        { subjectName: 'Accountancy', isLanguage: false, totalMark: 100.00 },
-        { subjectName: 'Economics', isLanguage: false, totalMark: 100.00 }
-      ];
-
-      const savedSubjects: Record<string, SubjectMaster> = {};
-      for (const sub of subjectsData) {
-        let subject = await subjectRepo.findOneBy({ subjectName: sub.subjectName });
-        if (!subject) {
-          subject = subjectRepo.create(sub);
-          subject = await subjectRepo.save(subject);
-        }
-        savedSubjects[sub.subjectName] = subject;
-      }
-
-      // 4. Construct Board-Stream Mapping (Dynamic Intersect Tables)
-      const bsmRepo = queryRunner.manager.getRepository(BoardStreamMapping);
-      const bssmRepo = queryRunner.manager.getRepository(BoardsStreamSubjectMapping);
-
-      // Example Configuration Matrix: HSE Kerala -> Science
-      const hseKerala = savedBoards['HSE Kerala'];
-      const scienceStream = savedStreams['Science'];
-
-      if (hseKerala && scienceStream) {
-        let hseScienceMap = await bsmRepo.findOneBy({
-          boardId: hseKerala.id,
-          streamId: scienceStream.id
-        });
-
-        if (!hseScienceMap) {
-          hseScienceMap = bsmRepo.create({
-            boardId: hseKerala.id,
-            streamId: scienceStream.id
-          });
-          hseScienceMap = await bsmRepo.save(hseScienceMap);
-        }
-
-        // 5. Construct Board-Stream-Subject Mappings for HSE Kerala Science
-        const hseScienceSubjects = [
-          { name: 'English', part: SubjectPart.PART_1, opt: false },
-          { name: 'Malayalam', part: SubjectPart.PART_2, opt: false },
-          { name: 'Physics', part: SubjectPart.PART_3, opt: false },
-          { name: 'Chemistry', part: SubjectPart.PART_3, opt: false },
-          { name: 'Mathematics', part: SubjectPart.PART_3, opt: false }
-        ];
-
-        for (const subConfig of hseScienceSubjects) {
-          const targetSub = savedSubjects[subConfig.name];
-          if (targetSub) {
-            const exists = await bssmRepo.findOneBy({
-              boardStreamId: hseScienceMap.id,
-              subjectId: targetSub.id
-            });
-
-            if (!exists) {
-              await bssmRepo.save(
-                bssmRepo.create({
-                  boardStreamId: hseScienceMap.id,
-                  subjectId: targetSub.id,
-                  partNumber: subConfig.part,
-                  totalMark: targetSub.totalMark,
-                  isOptional: subConfig.opt
-                })
-              );
-            }
+      for (const config of configs) {
+        const board = await this.upsertBoard(queryRunner, config.boardName);
+        const stream = await this.upsertStream(queryRunner, config.streamName);
+        const boardStream = await this.upsertBoardStreamMapping(
+          queryRunner,
+          board.id,
+          stream.id,
+        );
+        for (const secData of config.sections) {
+          const sectionConfig = await this.upsertSectionConfig(
+            queryRunner,
+            boardStream.id,
+            secData,
+          );
+          for (const subData of secData.subjects) {
+            const subject = await this.upsertSubject(queryRunner, subData);
+            await this.upsertSubjectMapping(
+              queryRunner,
+              sectionConfig.id,
+              subject.id,
+              subData,
+            );
           }
         }
       }
-
       await queryRunner.commitTransaction();
-    } catch (err) {
+      this.logger.log('Academic Master Data Seeding completed successfully.');
+    } catch (error) {
       await queryRunner.rollbackTransaction();
-      throw err;
+      this.logger.error('Failed to seed Academic Master Data', error);
+      throw error;
     } finally {
       await queryRunner.release();
+    }
+  }
+  private async upsertBoard(
+    queryRunner: QueryRunner,
+    name: string,
+  ): Promise<EducationalBoard> {
+    let board = await queryRunner.manager.findOne(EducationalBoard, {
+      where: { name },
+    });
+    if (!board) {
+      board = queryRunner.manager.create(EducationalBoard, {
+        name,
+        totalSubjects: 6,
+        isActive: true,
+      });
+      board = await queryRunner.manager.save(board);
+    }
+    return board;
+  }
+
+  private async upsertStream(
+    queryRunner: QueryRunner,
+    streamName: string,
+  ): Promise<StreamMaster> {
+    let stream = await queryRunner.manager.findOne(StreamMaster, {
+      where: { streamName },
+    });
+
+    if (!stream) {
+      stream = await queryRunner.manager.create(StreamMaster, {
+        streamName,
+      });
+      stream = await queryRunner.manager.save(stream);
+    }
+    return stream;
+  }
+
+  private async upsertBoardStreamMapping(
+    queryRunner: QueryRunner,
+    boardId: number,
+    streamId: number,
+  ): Promise<BoardStreamMapping> {
+    let boardStream = await queryRunner.manager.findOne(BoardStreamMapping, {
+      where: { boardId, streamId },
+    });
+    if (!boardStream) {
+      boardStream = queryRunner.manager.create(BoardStreamMapping, {
+        boardId,
+        streamId,
+      });
+      boardStream = await queryRunner.manager.save(boardStream);
+    }
+    return boardStream;
+  }
+  private async upsertSectionConfig(
+    queryRunner: QueryRunner,
+    boardStreamId: number,
+    secData: SectionConfigData,
+  ): Promise<BoardStreamSectionConfig> {
+    let sectionConfig = await queryRunner.manager.findOne(
+      BoardStreamSectionConfig,
+      {
+        where: { boardStreamId, sectionKey: secData.sectionKey },
+      },
+    );
+
+    if (!sectionConfig) {
+      sectionConfig = queryRunner.manager.create(BoardStreamSectionConfig, {
+        boardStreamId,
+        sectionName: secData.sectionName,
+        sectionKey: secData.sectionKey,
+        displayOrder: secData.displayOrder,
+        minSubject: secData.minSubject,
+        maxSubject: secData.maxSubject,
+        isRequired: secData.isRequired,
+      });
+      sectionConfig = await queryRunner.manager.save(sectionConfig);
+    }
+    return sectionConfig;
+  }
+
+  private async upsertSubject(
+    queryRunner: QueryRunner,
+    subData: SubjectConfig,
+  ): Promise<SubjectMaster> {
+    let subject = await queryRunner.manager.findOne(SubjectMaster, {
+      where: { subjectName: subData.name },
+    });
+
+    if (!subject) {
+      subject = queryRunner.manager.create(SubjectMaster, {
+        subjectName: subData.name,
+        isLanguage: subData.isLanguage ?? false,
+        totalMark: subData.totalMark ?? 100,
+      });
+      subject = await queryRunner.manager.save(subject);
+    }
+    return subject;
+  }
+
+  private async upsertSubjectMapping(
+    queryRunner: QueryRunner,
+    sectionConfigId: number,
+    subjectId: number,
+    subData: SubjectConfig,
+  ): Promise<void> {
+    const existingMapping = await queryRunner.manager.findOne(
+      BoardsStreamSubjectMapping,
+      {
+        where: { sectionConfigId, subjectId },
+      },
+    );
+
+    if (!existingMapping) {
+      const mapping = queryRunner.manager.create(BoardsStreamSubjectMapping, {
+        sectionConfigId,
+        subjectId,
+        totalMark: subData.totalMark ?? 100,
+        isOptional: subData.isOptional ?? false,
+      });
+      await queryRunner.manager.save(mapping);
     }
   }
 }

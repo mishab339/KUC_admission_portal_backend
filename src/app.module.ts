@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import envValidation from './config/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import {ServeStaticModule} from '@nestjs/serve-static'
 import { CollegesModule } from './modules/colleges/colleges.module';
 import { CourseModule } from './modules/courses/courses.module';
 import { AnnouncementModule } from './modules/announcements/announcements.module';
@@ -20,6 +21,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import aiConfig from './config/ai.config';
 import { AIModule } from './common/ai/ai.module';
 import { MasterDataModule } from './modules/master/master-data.module';
+import { join } from 'path';
 // import {} from '@nestjs-'
 // import { ApplicationModule } from './modules/applications/application.module';
 
@@ -33,7 +35,11 @@ console.log(ENV);
       load: [appConfig, databaseConfig, swaggerConfig,aiConfig],
       validationSchema: envValidation,
     }),
-    // ServeStaticMod
+       ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'uploads'),
+      serveRoot: '/uploads',
+    }),
+    
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -60,7 +66,8 @@ console.log(ENV);
     CourseModule,
     AnnouncementModule,
     SectionStaffModule,
-    MasterDataModule
+    MasterDataModule,
+    ApplicationModule
   ],
   controllers: [AppController],
   providers: [AppService,

@@ -1,9 +1,8 @@
-
 import { Injectable, Inject, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MediaFile } from '../entities/file.entity';
 import { In, Repository, Transaction } from 'typeorm';
-import { FileCategory } from '../enums/file-category.enum';
+import { DocumentType, FileCategory } from '../enums/file-category.enum';
 import { StorageService } from '../../storage/interface/storage.interface';
 import { STORAGE_SERVICE } from '../../storage/constants/storage.constant';
 
@@ -20,6 +19,7 @@ export class FilesService {
   async uploadFile(
     file: Express.Multer.File,
     category: FileCategory,
+    documentType: DocumentType,
   ): Promise<MediaFile> {
     try {
       // Upload file to storage
@@ -31,6 +31,7 @@ export class FilesService {
         originalFileName: file.originalname,
         fileType: file.mimetype,
         category: category,
+        documentType: documentType,
       });
 
       return mediaFile;
@@ -42,6 +43,7 @@ export class FilesService {
   async uploadMultipleFiles(
     files: Express.Multer.File[],
     category: FileCategory,
+    documentType: DocumentType,
   ): Promise<MediaFile[]> {
     // const uploadedFiles: MediaFile[] = [];
 
@@ -51,7 +53,9 @@ export class FilesService {
     // }
 
     // return uploadedFiles;
-    return Promise.all(files.map((file) => this.uploadFile(file, category)));
+    return Promise.all(
+      files.map((file) => this.uploadFile(file, category, documentType)),
+    );
   }
 
   async deleteFiles(ids: number[], transaction?: Transaction): Promise<void> {
@@ -72,6 +76,6 @@ export class FilesService {
     for (const file of mediaFiles) {
       await this.storageService.deleteFile(file.fileName);
     }
-     await this.mediaFileRepo.delete(ids);
+    await this.mediaFileRepo.delete(ids);
   }
 }

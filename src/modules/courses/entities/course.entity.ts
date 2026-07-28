@@ -6,15 +6,54 @@ import {
   JoinColumn,
   ManyToMany,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { CourseType } from '../enum/course-type.enum';
-import { EligibilityRule } from '../interfaces/eligibility.interface';
-import { IndexCalculationRule } from '../interfaces/index.interface';
 import { College } from '../../colleges/entities/college.entity';
 import { Department } from '../../colleges/entities/department.entity';
+import { CollegeCourse } from '../../colleges/entities/college-course.entity';
 
+// ============================================================================
+// 1. ELIGIBILITY RULE INTERFACES
+// ============================================================================
+export interface EligibilityRule {
+  minAggregatePercent?: number;
+  // Specific category relaxations if required (e.g., Computational Math)
+  minAggregatePercentCategory?: { [category: string]: number };
+  // Required subjects (e.g., student MUST have studied Mathematics or Biology)
+  requiredSubjects?: string[];
+  // Allowed streams (e.g., Science stream only)
+  requiredStreams?: string[];
+  // Stream specific rule: candidate from non-commerce stream must have 45% aggregate
+  nonCommerceMinPercent?: number;
+  maxBacklogsAllowed?: number;
+  allowedBoards?: string[];
+}
+
+// ============================================================================
+// 2. INDEX CALCULATION RULE INTERFACES
+// ============================================================================
+export interface SubjectWeightage {
+  subject: string;
+  type: 'FLAT' | 'MULTIPLIER' | 'PERCENTAGE';
+  value: number; // e.g., 20 for flat, 2 for multiplier, 0.20 for 20%
+}
+
+export interface IndexRule {
+  type: 'STANDARD' | 'LANGUAGE' | 'COMMERCE' | 'APTITUDE_50_50' | 'NO_INDEX';
+  // Base subjects added directly to aggregate (e.g., Physics, Chemistry)
+  directSubjectAddition?: string[];
+  // Complex weightages (e.g., 20% of Computer Science, Twice the marks of Malayalam)
+  weightages?: SubjectWeightage[];
+  // Cap on maximum weightage (e.g., B.Com commerce subject weightage max 75)
+  maxWeightageLimit?: number;
+}
+
+// ============================================================================
+// 3. COURSE ENTITY
+// ============================================================================
 @Entity('courses')
 @Index(['courseType'])
 export class Course {
@@ -33,22 +72,22 @@ export class Course {
   @Column({ default: false })
   isInCap!: boolean;
 
-  // Eligibility Rule stored as JSON
+  // Eligibility Rule stored as JSON (Typed)
   @Column({ type: 'json' })
   eligibilityRule!: EligibilityRule;
 
   @Column({ type: 'text', nullable: true })
   eligibilityDescription!: string;
 
-  // Index Calculation Rule stored as JSON
+  // Index Calculation Rule stored as JSON (Typed)
   @Column({ type: 'json' })
-  indexCalculationRule!: IndexCalculationRule;
+  indexRule!: IndexRule;
 
   @Column({ type: 'text', nullable: true })
   indexCalculationDescription!: string;
 
-  @ManyToMany(() => College, (College) => College.courses)
-  colleges!: College[];
+@OneToMany(() => CollegeCourse, (collegeCourse) => collegeCourse.course)
+collegeCourses!: CollegeCourse[];
 
   // Additional fields
   @Column({ type: 'int', default: 0 })
@@ -66,10 +105,10 @@ export class Course {
   @Column({ type: 'simple-array', nullable: true })
   subjects!: string[];
 
-  @Column({ type: 'json',nullable:true })
+  @Column({ type: 'json', nullable: true })
   metadata?: Record<string, any>;
 
-  @ManyToOne(() => Department, (department) => department.courses,{nullable:true})
+  @ManyToOne(() => Department, (department) => department.courses, { nullable: true })
   @JoinColumn({ name: 'departmentId' })
   department!: Department;
 
@@ -89,7 +128,7 @@ export class Course {
   @Column({ type: 'date', nullable: true })
   admissionEndDate!: Date;
 
-  //Audit field
+  // Audit fields
   @Column({ nullable: true })
   createdBy!: string;
 

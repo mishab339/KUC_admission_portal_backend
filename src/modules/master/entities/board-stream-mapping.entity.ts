@@ -16,8 +16,8 @@ import { BoardStreamSectionConfig } from './board-stream-section-config.entity';
 
 @Entity('board_stream_mapping')
 export class BoardStreamMapping {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ name: 'board_id', type: 'int' })
   boardId!: number;

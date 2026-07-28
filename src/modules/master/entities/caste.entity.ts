@@ -10,7 +10,7 @@ import { ReservationCategory } from './reservation-category.entity';
 
 @Entity('castes')
 export class Caste {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('increment')
   id!: number;
 
   @Column({ type: 'varchar', length: 255, nullable: false })

@@ -47,8 +47,8 @@ export class ApplicantAcademicSummary {
   @Column({ name: 'passing_month_year', type: 'varchar', length: 20 })
   passingMonthYear!: string;
 
-  @Column({ name: 'board_stream_id', type: 'uuid' })
-  boardStreamId!: string;
+  @Column({ name: 'board_stream_id', type: 'int' })
+  boardStreamId!: number;
 
   @Column({
     name: 'total_max_marks',

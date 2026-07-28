@@ -1,4 +1,4 @@
-// src/modules/applications/entities/applicant-reservation.entity.ts
+//
 import {
   Entity,
   PrimaryColumn,
@@ -6,17 +6,32 @@ import {
   OneToOne,
   ManyToOne,
   JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Application } from './application.entity';
 import { Religion } from '../../master/entities/religion.entity';
 import { ReservationCategory } from '../../master/entities/reservation-category.entity';
 import { Caste } from '../../master/entities/caste.entity';
 
-@Entity('applicant_reservations')
+export enum NccCertificateType {
+  A = 'A',
+  B = 'B',
+  C = 'C',
+}
+
+@Entity('applicant_reservation')
 export class ApplicantReservation {
-  @PrimaryColumn({ name: 'application_id' })
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ name: 'application_id', type: 'uuid' })
   applicationId!: string;
 
+  // ============================================================================
+  // 1. RESERVATION & CATEGORY DETAILS
+  // ============================================================================
   @Column({ name: 'religion_id' })
   religionId!: number;
 
@@ -45,21 +60,89 @@ export class ApplicantReservation {
   @Column({ name: 'is_ews', default: false })
   isEws!: boolean;
 
-  // Primary parent relationship
+  // ============================================================================
+  // 2. MULTI-SELECT WEIGHTAGE FLAGS (Booleans)
+  // ============================================================================
+  @Column({ name: 'has_nss', default: false })
+  hasNss!: boolean;
+
+  @Column({ name: 'has_ncc', default: false })
+  hasNcc!: boolean;
+
+  @Column({ name: 'has_spc', default: false })
+  hasSpc!: boolean;
+
+  @Column({ name: 'has_scouts', default: false })
+  hasScouts!: boolean;
+
+  @Column({ name: 'is_ex_service_dependent', default: false })
+  isExServiceDependent!: boolean;
+
+  // Optional certificate numbers (populated later during verification/admission if needed)
+  @Column({ type: 'varchar', length: 50, name: 'nss_cert_no', nullable: true })
+  nssCertNo!: string | null;
+
+  @Column({
+    type: 'enum',
+    enum: NccCertificateType,
+    name: 'ncc_certificate_type',
+    nullable: true,
+  })
+  nccCertificateType!: NccCertificateType | null;
+
+  @Column({ type: 'varchar', length: 50, name: 'ncc_cert_no', nullable: true })
+  nccCertNo!: string | null;
+
+  @Column({ type: 'varchar', length: 50, name: 'spc_cert_no', nullable: true })
+  spcCertNo!: string | null;
+
+  // ============================================================================
+  // 3. MISCELLANEOUS DETAILS
+  // ============================================================================
+  @Column({ type: 'int', name: 'nominee_type_id', nullable: true })
+  nomineeTypeId!: number | null;
+
+  @Column({ type: 'boolean', name: 'pref_private', default: false })
+  prefPrivate!: boolean;
+
+  @Column({ type: 'boolean', name: 'regular_degree_completed', default: false })
+  regularDegreeCompleted!: boolean;
+
+  @Column({ type: 'int', nullable: true })
+  age!: number | null;
+
+  @Column({ type: 'boolean', name: 'is_sports_quota', default: false })
+  isSportsQuota!: boolean;
+
+  @Column({ type: 'varchar', length: 50, name: 'sports_level', nullable: true })
+  sportsLevel!: string | null;
+
+  @Column({ type: 'varchar', length: 100, name: 'sports_item', nullable: true })
+  sportsItem!: string | null;
+
+  // ============================================================================
+  // RELATIONSHIPS
+  // ============================================================================
   @OneToOne(() => Application, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'application_id' })
   application!: Application;
 
-  // Master Data Relationships
   @ManyToOne(() => Religion, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'religion_id' })
-  religion: Religion = new Religion();
+  religion!: Religion;
 
   @ManyToOne(() => ReservationCategory, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'category_id' })
-  category: ReservationCategory = new ReservationCategory();
+  category!: ReservationCategory;
 
   @ManyToOne(() => Caste, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'caste_id' })
-  caste: Caste = new Caste();
+  caste!: Caste;
+
+  // Timestamps
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt!: Date;
 }

@@ -12,11 +12,11 @@ import { BoardsStreamSubjectMapping } from './board-stream-subject-mapping.entit
 
 @Entity('board_stream_section_configs')
 export class BoardStreamSectionConfig {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
-  @Column({ name: 'board_stream_id', type: 'uuid' })
-  boardStreamId!: string; // Foreign key linking back to the specific Board-Stream combination
+  @Column({ name: 'board_stream_id', type: 'int' })
+  boardStreamId!: number; // Foreign key linking back to the specific Board-Stream combination
 
   @Column({ name: 'section_name', type: 'varchar', length: 100 })
   sectionName!: string; // e.g., "Part I: English", "Part II: Languages", "Electives"

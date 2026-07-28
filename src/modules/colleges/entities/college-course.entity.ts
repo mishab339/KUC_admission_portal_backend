@@ -1,0 +1,49 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
+import { College } from '../../colleges/entities/college.entity';
+import { Course } from '../../courses/entities/course.entity';
+
+@Entity('college_courses')
+@Unique(['collegeId', 'courseId']) // Ensures a college can't add the same course twice
+export class CollegeCourse {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column()
+  collegeId!: string;
+
+  @Column()
+  courseId!: string;
+
+  @ManyToOne(() => College, (college) => college.collegeCourses, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'collegeId' })
+  college!: College;
+
+  @ManyToOne(() => Course, (course) => course.collegeCourses, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'courseId' })
+  course!: Course;
+
+  // College-specific seat count used during Allotment
+  @Column({ type: 'int', default: 0 })
+  seatsCount!: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  collegeSpecificFee!: number;
+
+  @Column({ default: true })
+  isActive!: boolean;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
+}

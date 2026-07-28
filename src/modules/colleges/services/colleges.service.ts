@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { College } from '../entities/college.entity';
-import { DataSource, IsNull, Not, Repository, Unique } from 'typeorm';
+import { DataSource, In, IsNull, Not, Repository, Unique } from 'typeorm';
 import { CreateCollegeDto } from '../dto/create-college.dto';
 import { FilterCollegeDto } from '../dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
@@ -18,6 +18,9 @@ import { UpdateCollegeDto } from '../dto/update-college.dto';
 import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { MailServices } from '../../mail/mail.service';
+import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
+import { CollegeCourse } from '../entities/college-course.entity';
+import { Course } from '../../courses/entities/course.entity';
 
 @Injectable()
 export class CollegeService {
@@ -25,6 +28,10 @@ export class CollegeService {
   constructor(
     @InjectRepository(College)
     private readonly collegeRepository: Repository<College>,
+    @InjectRepository(CollegeCourse)
+    private readonly collegeCourseRepository:Repository<CollegeCourse>,
+    @InjectRepository(Course)
+    private readonly courseRepository:Repository<Course>,
 
     private readonly dataSource: DataSource,
     private readonly mailService: MailServices,
@@ -393,6 +400,54 @@ export class CollegeService {
       }
       throw new BadRequestException('Failed to permanently delete college');
     }
+  }
+
+  async addCoursesToCollege(collegeId: string, dto: AssignCoursesToCollegeDto): Promise<CollegeCourse[]> {
+    // 1. Verify college exists
+    const collegeExists = await this.collegeRepository.existsBy({ id: collegeId });
+    if (!collegeExists) {
+      throw new NotFoundException(`College with ID "${collegeId}" not found`);
+    }
+
+    const courseIds = dto.courses.map((c) => c.courseId);
+
+    // 2. Validate all provided course IDs exist
+    const validCourses = await this.courseRepository.findBy({ id: In(courseIds) });
+    if (validCourses.length !== courseIds.length) {
+      throw new BadRequestException('One or more course IDs are invalid');
+    }
+
+    // 3. Prepare or update CollegeCourse entries
+    const collegeCourseEntities: Partial<CollegeCourse>[] = [];
+
+    for (const item of dto.courses) {
+      // Check if this pairing already exists
+      let record = await this.collegeCourseRepository.findOneBy({
+        collegeId,
+        courseId: item.courseId,
+      });
+
+      if (record) {
+        // Update seatsCount if it already exists
+        record.seatsCount = item.seatsCount;
+        if (item.collegeSpecificFee !== undefined) {
+          record.collegeSpecificFee = item.collegeSpecificFee;
+        }
+      } else {
+        // Create new entry
+        record = this.collegeCourseRepository.create({
+          collegeId,
+          courseId: item.courseId,
+          seatsCount: item.seatsCount,
+          collegeSpecificFee: item.collegeSpecificFee,
+        });
+      }
+
+      collegeCourseEntities.push(record);
+    }
+
+    // 4. Save and return updated mappings
+    return await this.collegeCourseRepository.save(collegeCourseEntities);
   }
   /**
    * Get college statistics

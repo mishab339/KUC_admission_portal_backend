@@ -11,7 +11,7 @@ import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { RegisterApplicantDto } from '../dto/register-applicant.dto';
 import {
-  ApplicantPersonalDetails,
+  ApplicantProfile,
   SubmissionStatus,
 } from '../entities/applicant-personal-detail.entity';
 import { Application } from '../entities/application.entity';
@@ -26,7 +26,7 @@ import { SaveDraftDto } from '../dto/applicate-save-draft.dto';
 import { StateEntity } from '../../master/entities/states.entity';
 import { DistrictEntity } from '../../master/entities/district.entity';
 import { SubmitPersonalDetailsDto } from '../dto/Personal-detail.dto';
-import { SubmitReservationDto } from '../dto/submit-reservation.dto';
+// import { SubmitReservationDto } from '../dto/submit-reservation.dto';
 import { ApplicantReservation } from '../entities/applicant-reservation.entity';
 import { SubmitMiscAndWeightageDto } from '../dto/submit-misc-and-weightage.dto';
 import {
@@ -45,6 +45,24 @@ import { BoardsStreamSubjectMapping } from '../../master/entities/board-stream-s
 import { BoardStreamSectionConfig } from '../../master/entities/board-stream-section-config.entity';
 import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity';
 import { UploadUgApplicantAcademicDto } from '../dto/subject-mark.dto';
+import {
+  DocumentDetailDto,
+  UploadPhotoSignatureResponseDto,
+} from '../dto/document.dto';
+import {
+  DocumentType,
+  FileCategory,
+} from '../../files/enums/file-category.enum';
+import { FilesService } from '../../files/services/files.service';
+import {
+  ApplicantDocument,
+  DocumentVerificationStatus,
+} from '../entities/applicant-document.entity';
+import { EligibleOption } from '../interfaces/eligible-option.interface';
+import { CreateApplicantReservationDto } from '../dto/submit-reservation.dto';
+import { SaveApplicantOptionsDto } from '../dto/save-opton.dto';
+import { ApplicantOption } from '../entities/applicant-options.entity';
+// import { StudentAcademicUploadDto } from '../../rules/dto/academic-upload.dto';
 
 @Injectable()
 export class ApplicationService {
@@ -54,8 +72,8 @@ export class ApplicationService {
     private readonly applicationRepo: Repository<Application>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    @InjectRepository(ApplicantPersonalDetails)
-    private readonly personalDetailsRepo: Repository<ApplicantPersonalDetails>,
+    @InjectRepository(ApplicantProfile)
+    private readonly personalDetailsRepo: Repository<ApplicantProfile>,
     @InjectRepository(StateEntity)
     private readonly stateRepo: Repository<StateEntity>,
     @InjectRepository(DistrictEntity)
@@ -68,12 +86,15 @@ export class ApplicationService {
     private readonly boardStreamSubjectMapping: Repository<BoardsStreamSubjectMapping>,
     @InjectRepository(BoardStreamSectionConfig)
     private readonly sectionConfigRepo: Repository<BoardStreamSectionConfig>,
+    @InjectRepository(ApplicantReservation)
+    private readonly reservationRepo: Repository<ApplicantReservation>,
 
     private readonly dataSource: DataSource,
     // private readonly otpService: OtpService,
     // private readonly tokenService: TokenService,
     // private readonly captchaService: CaptchaService,
     private readonly appNumberService: ApplicationNumberService,
+    private readonly fileService: FilesService,
   ) {}
 
   async register(
@@ -91,9 +112,11 @@ export class ApplicationService {
     await this.assertAadhaarUnique(registerDto.aadhaarNumber);
 
     let applicationNumber: string;
+
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
+
     try {
       const [passwordHash, generatedApplicationNumber] = await Promise.all([
         bcrypt.hash(registerDto.password, BCRYPT_ROUNDS),
@@ -101,18 +124,6 @@ export class ApplicationService {
       ]);
 
       applicationNumber = generatedApplicationNumber;
-
-      // const userExists = await queryRunner.manager.exists(User, {
-      //   where: {
-      //     applicationNumber,
-      //   },
-      // });
-
-      // if (userExists) {
-      //   throw new ConflictException(
-      //     `Application number ${applicationNumber} already exists.`,
-      //   );
-      // }
 
       const user = queryRunner.manager.create(User, {
         name: registerDto.fullName.trim(),
@@ -135,21 +146,20 @@ export class ApplicationService {
 
       await queryRunner.manager.save(application);
 
-      const personalDetails = queryRunner.manager.create(
-        ApplicantPersonalDetails,
-        {
-          applicationId: application.id,
-          fullName: registerDto.fullName,
-          dateOfBirth: registerDto.dateOfBirth,
-          email: registerDto.email,
-          gender: registerDto.gender,
-          mobileNumber: registerDto.mobileNumber,
-          aadhaarNumber: registerDto.aadhaarNumber,
-        },
-      );
+      const personalDetails = queryRunner.manager.create(ApplicantProfile, {
+        applicationId: application.id,
+        fullName: registerDto.fullName,
+        dateOfBirth: registerDto.dateOfBirth,
+        email: registerDto.email,
+        gender: registerDto.gender,
+        mobileNumber: registerDto.mobileNumber,
+        aadhaarNumber: registerDto.aadhaarNumber,
+      });
 
       await queryRunner.manager.save(personalDetails);
+
       await queryRunner.commitTransaction();
+
       this.logger.log(`Applicant registered: ${applicationNumber}`);
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -183,34 +193,41 @@ export class ApplicationService {
     email: string,
     mobileNumber: string,
   ): Promise<void> {
-    const existing = await this.userRepo
-      .createQueryBuilder('a')
-      .select(['a.email', 'a.mobileNumber'])
-      .where('a.email = :email OR a.mobileNumber = :mobileNumber', {
-        email,
-        mobileNumber,
-      })
-      .getOne();
-    const personalDetailsExistence = await this.personalDetailsRepo
-      .createQueryBuilder('a')
-      .select(['a.email', 'a.mobileNumber'])
-      .where('a.email = :email OR a.mobileNumber = :mobileNumber', {
-        email,
-        mobileNumber,
-      })
-      .getOne();
-    if (!existing && !personalDetailsExistence) return;
-    if (
-      existing?.email === email ||
-      personalDetailsExistence?.email === email
-    ) {
+    // const existing = await this.userRepo
+    //   .createQueryBuilder('a')
+    //   .select(['a.email', 'a.mobileNumber'])
+    //   .where('a.email = :email OR a.mobileNumber = :mobileNumber', {
+    //     email,
+    //     mobileNumber,
+    //   })
+    //   .getOne();
+
+    const existingUser = await this.userRepo.findOne({
+      select: { email: true, mobileNumber: true },
+      where: [{ email }, { mobileNumber }],
+    });
+
+    const existingApplicant = await this.personalDetailsRepo.findOne({
+      select: { email: true, mobileNumber: true },
+      where: [{ email }, { mobileNumber }],
+    });
+    // const personalDetailsExistence = await this.personalDetailsRepo
+    //   .createQueryBuilder('a')
+    //   .select(['a.email', 'a.mobileNumber'])
+    //   .where('a.email = :email OR a.mobileNumber = :mobileNumber', {
+    //     email,
+    //     mobileNumber,
+    //   })
+    //   .getOne();
+    if (!existingUser && !existingApplicant) return;
+    if (existingUser?.email === email || existingApplicant?.email === email) {
       throw new ConflictException(
         'An account with this email address already exists.',
       );
     }
     if (
-      existing?.mobileNumber === mobileNumber ||
-      personalDetailsExistence?.mobileNumber === mobileNumber
+      existingUser?.mobileNumber === mobileNumber ||
+      existingApplicant?.mobileNumber === mobileNumber
     ) {
       throw new ConflictException(
         'An account with this mobile number already exists.',
@@ -236,7 +253,7 @@ export class ApplicationService {
 
   async getPersonalDetailsByApplicationId(
     applicationId: string,
-  ): Promise<ApplicantPersonalDetails> {
+  ): Promise<ApplicantProfile> {
     const detail = await this.personalDetailsRepo.findOne({
       where: { applicationId },
       relations: ['district', 'state'],
@@ -253,7 +270,7 @@ export class ApplicationService {
   async saveDraft(
     userId: string,
     dto: SaveDraftDto,
-  ): Promise<ApplicantPersonalDetails> {
+  ): Promise<ApplicantProfile> {
     const application = await this.applicationRepo.findOne({
       where: { userId },
       select: { id: true },
@@ -265,7 +282,7 @@ export class ApplicationService {
     const detail = await this.getEditableRecord(application.id);
 
     await this.validateLocationRefs(dto);
-    const updatePayload: Partial<ApplicantPersonalDetails> = {
+    const updatePayload: Partial<ApplicantProfile> = {
       ...dto,
       dateOfBirth: dto.dateOfBirth
         ? new Date(dto.dateOfBirth)
@@ -284,7 +301,7 @@ export class ApplicationService {
   async submitPersonalDetails(
     userId: string,
     dto: SubmitPersonalDetailsDto,
-  ): Promise<ApplicantPersonalDetails> {
+  ): Promise<ApplicantProfile> {
     const application = await this.applicationRepo.findOne({
       where: { userId },
       select: { id: true },
@@ -319,141 +336,197 @@ export class ApplicationService {
     return submitted;
   }
 
-  async submitReservation(
-    userId: string,
-    dto: SubmitReservationDto,
+  // async submitReservation(
+  //   userId: string,
+  //   dto: SubmitReservationDto,
+  // ): Promise<ApplicantReservation> {
+  //   return await this.dataSource.transaction(
+  //     async (transactionalEntityManager) => {
+  //       // 1. Verify the application belongs to this logged-in applicant user
+  //       const application = await transactionalEntityManager.findOne(
+  //         Application,
+  //         {
+  //           where: { userId },
+  //         },
+  //       );
+
+  //       if (!application) {
+  //         throw new NotFoundException(
+  //           'Active application session not found for this account.',
+  //         );
+  //       }
+
+  //       // 2. Validate Master Data Alignment (E.g., dynamic verification that the caste belongs to the category)
+  //       const casteCheck = await transactionalEntityManager
+  //         .getRepository('castes')
+  //         .findOne({
+  //           where: {
+  //             id: dto.casteId,
+  //             categoryId: dto.categoryId,
+  //             isActive: true,
+  //           },
+  //         });
+
+  //       if (!casteCheck) {
+  //         throw new BadRequestException(
+  //           'Selected caste configuration is invalid for the chosen category.',
+  //         );
+  //       }
+
+  //       // 3. Perform Upsert operation on Reservation Record
+  //       const reservationRepo =
+  //         transactionalEntityManager.getRepository(ApplicantReservation);
+
+  //       let reservation = await reservationRepo.findOne({
+  //         where: { applicationId: application.id },
+  //       });
+
+  //       if (!reservation) {
+  //         // Create new row structure if it's the first time saving this step
+  //         reservation = reservationRepo.create({
+  //           applicationId: application.id,
+  //         });
+  //       }
+
+  //       // Merge incoming structural form data
+  //       transactionalEntityManager.merge(
+  //         ApplicantReservation,
+  //         reservation,
+  //         dto,
+  //       );
+
+  //       return await reservationRepo.save(reservation);
+  //     },
+  //   );
+  // }
+
+  /**
+   * Save or Update (Upsert) Applicant Profile
+   */
+  async saveReservation(
+    applicationId: string,
+    dto: CreateApplicantReservationDto,
   ): Promise<ApplicantReservation> {
-    return await this.dataSource.transaction(
-      async (transactionalEntityManager) => {
-        // 1. Verify the application belongs to this logged-in applicant user
-        const application = await transactionalEntityManager.findOne(
-          Application,
-          {
-            where: { userId },
-          },
-        );
-
-        if (!application) {
-          throw new NotFoundException(
-            'Active application session not found for this account.',
-          );
-        }
-
-        // 2. Validate Master Data Alignment (E.g., dynamic verification that the caste belongs to the category)
-        const casteCheck = await transactionalEntityManager
-          .getRepository('castes')
-          .findOne({
-            where: {
-              id: dto.casteId,
-              categoryId: dto.categoryId,
-              isActive: true,
-            },
-          });
-
-        if (!casteCheck) {
-          throw new BadRequestException(
-            'Selected caste configuration is invalid for the chosen category.',
-          );
-        }
-
-        // 3. Perform Upsert operation on Reservation Record
-        const reservationRepo =
-          transactionalEntityManager.getRepository(ApplicantReservation);
-
-        let reservation = await reservationRepo.findOne({
-          where: { applicationId: application.id },
-        });
-
-        if (!reservation) {
-          // Create new row structure if it's the first time saving this step
-          reservation = reservationRepo.create({
-            applicationId: application.id,
-          });
-        }
-
-        // Merge incoming structural form data
-        transactionalEntityManager.merge(
-          ApplicantReservation,
-          reservation,
-          dto,
-        );
-
-        return await reservationRepo.save(reservation);
-      },
-    );
-  }
-
-  async submitMiscAndWeightage(userId: string, dto: SubmitMiscAndWeightageDto) {
-    return await this.dataSource.transaction(async (manager) => {
-      // 1. Resolve Application ID via the authorized User account context
-      const application = await manager.findOne(Application, {
-        where: { userId },
-      });
-
-      if (!application) {
-        throw new NotFoundException(
-          'Active application session not found for this account.',
-        );
-      }
-
-      const appId = application.id;
-
-      // 2. Handle Weightage Record (Upsert Pattern)
-      // Inside your ApplicationMiscService transaction block:
-      const weightageRepo = manager.getRepository(ApplicantWeightage);
-
-      // 1. Wipe out old selections for this application step
-      await weightageRepo.delete({ applicationId: appId });
-
-      // 2. Build the new array from the selection box values
-      if (dto.weightages && dto.weightages.length > 0) {
-        const weightageEntities = dto.weightages.map((item) =>
-          weightageRepo.create({
-            applicationId: appId,
-            weightageType: item.weightageType,
-            certificateNo:
-              item.weightageType === WeightageType.NONE
-                ? null
-                : item.certificateNo,
-          }),
-        );
-
-        await weightageRepo.save(weightageEntities);
-      } else {
-        // Fallback to NONE if they uncheck everything
-        const defaultWeightage = weightageRepo.create({
-          applicationId: appId,
-          weightageType: WeightageType.NONE,
-        });
-        await weightageRepo.save(defaultWeightage);
-      }
-      const weightage = weightageRepo.findOne({
-        where: { applicationId: appId },
-      });
-      // 3. Handle Miscellaneous Details Record (Upsert Pattern)
-      const miscRepo = manager.getRepository(ApplicantMiscDetails);
-      let miscDetails = await miscRepo.findOne({
-        where: { applicationId: appId },
-      });
-
-      if (!miscDetails) {
-        miscDetails = miscRepo.create({ applicationId: appId });
-      }
-
-      manager.merge(ApplicantMiscDetails, miscDetails, {
-        nomineeTypeId: dto.nomineeTypeId || null,
-        prefPrivate: dto.prefPrivate,
-        regularDegreeCompleted: dto.regularDegreeCompleted,
-        age: dto.age || null,
-        isSportsQuota: dto.isSportsQuota,
-        sportsLevel: dto.isSportsQuota ? dto.sportsLevel : null,
-        sportsItem: dto.isSportsQuota ? dto.sportsItem : null,
-      });
-      await miscRepo.save(miscDetails);
-
-      return { weightage, miscDetails };
+    // 1. Ensure the parent Application exists
+    const applicationExists = await this.applicationRepo.existsBy({
+      id: applicationId,
     });
+
+    if (!applicationExists) {
+      throw new NotFoundException(
+        `Application with ID "${applicationId}" not found`,
+      );
+    }
+
+    // 2. Check if profile record already exists for this application
+    let reservation = await this.reservationRepo.findOneBy({
+      applicationId: applicationId,
+    });
+
+    if (reservation) {
+      // Update existing record
+      Object.assign(reservation, dto);
+    } else {
+      // Create new record
+      reservation = this.reservationRepo.create(dto);
+    }
+
+    // 3. Persist and return
+    return await this.reservationRepo.save(reservation);
   }
+
+  /**
+   * Fetch Applicant Profile by Application ID
+   */
+  async getProfileByApplicationId(
+    applicationId: string,
+  ): Promise<ApplicantReservation> {
+    const profile = await this.reservationRepo.findOne({
+      where: { applicationId },
+      relations: ['religion', 'category', 'caste'],
+    });
+
+    if (!profile) {
+      throw new NotFoundException(
+        `Profile for Application ID "${applicationId}" not found`,
+      );
+    }
+
+    return profile;
+  }
+
+  // async submitMiscAndWeightage(userId: string, dto: SubmitMiscAndWeightageDto) {
+  //   return await this.dataSource.transaction(async (manager) => {
+  //     // 1. Resolve Application ID via the authorized User account context
+  //     const application = await manager.findOne(Application, {
+  //       where: { userId },
+  //     });
+
+  //     if (!application) {
+  //       throw new NotFoundException(
+  //         'Active application session not found for this account.',
+  //       );
+  //     }
+
+  //     const appId = application.id;
+
+  //     // 2. Handle Weightage Record (Upsert Pattern)
+  //     // Inside your ApplicationMiscService transaction block:
+  //     const weightageRepo = manager.getRepository(ApplicantWeightage);
+
+  //     // 1. Wipe out old selections for this application step
+  //     await weightageRepo.delete({ applicationId: appId });
+
+  //     // 2. Build the new array from the selection box values
+  //     if (dto.weightages && dto.weightages.length > 0) {
+  //       const weightageEntities = dto.weightages.map((item) =>
+  //         weightageRepo.create({
+  //           applicationId: appId,
+  //           weightageType: item.weightageType,
+  //           certificateNo:
+  //             item.weightageType === WeightageType.NONE
+  //               ? null
+  //               : item.certificateNo,
+  //         }),
+  //       );
+
+  //       await weightageRepo.save(weightageEntities);
+  //     } else {
+  //       // Fallback to NONE if they uncheck everything
+  //       const defaultWeightage = weightageRepo.create({
+  //         applicationId: appId,
+  //         weightageType: WeightageType.NONE,
+  //       });
+  //       await weightageRepo.save(defaultWeightage);
+  //     }
+  //     const weightage = weightageRepo.findOne({
+  //       where: { applicationId: appId },
+  //     });
+  //     // 3. Handle Miscellaneous Details Record (Upsert Pattern)
+  //     const miscRepo = manager.getRepository(ApplicantMiscDetails);
+  //     let miscDetails = await miscRepo.findOne({
+  //       where: { applicationId: appId },
+  //     });
+
+  //     if (!miscDetails) {
+  //       miscDetails = miscRepo.create({ applicationId: appId });
+  //     }
+
+  //     manager.merge(ApplicantMiscDetails, miscDetails, {
+  //       nomineeTypeId: dto.nomineeTypeId || null,
+  //       prefPrivate: dto.prefPrivate,
+  //       regularDegreeCompleted: dto.regularDegreeCompleted,
+  //       age: dto.age || null,
+  //       isSportsQuota: dto.isSportsQuota,
+  //       sportsLevel: dto.isSportsQuota ? dto.sportsLevel : null,
+  //       sportsItem: dto.isSportsQuota ? dto.sportsItem : null,
+  //     });
+  //     await miscRepo.save(miscDetails);
+
+  //     return { weightage, miscDetails };
+  //   });
+  // }
+
   //============================================================
   //============== ACADEMIC SECTION OPEN========================
   //============================================================
@@ -482,7 +555,7 @@ export class ApplicationService {
   // Service Action fragment:
   async updateDetailsAndFetchSubjects(
     summaryId: number,
-    boardStreamId: string,
+    boardStreamId: number,
   ) {
     // 1. Link the structural Board/Stream map to the summary record
     await this.academicSummeryRepo.update(summaryId, { boardStreamId });
@@ -505,7 +578,7 @@ export class ApplicationService {
   }
 
   // GET /academic/stream-mappings/:boardStreamId/subjects
-  async getSubjectsByMapping(sectionConfigId: string) {
+  async getSubjectsByMapping(sectionConfigId: number) {
     return await this.boardStreamSubjectMapping.find({
       where: { sectionConfigId },
       relations: ['subject'], // Brings in subject_master details
@@ -525,7 +598,7 @@ export class ApplicationService {
   }
 
   // GET /academic/stream-configurations/:boardStreamId/setup
-  async getStreamLayoutConfiguration(boardStreamId: string) {
+  async getStreamLayoutConfiguration(boardStreamId: number) {
     const sections = await this.sectionConfigRepo.find({
       where: { boardStreamId },
       relations: ['subjectMappings', 'subjectMappings.subject'],
@@ -549,7 +622,10 @@ export class ApplicationService {
     }));
   }
 
-  async uploadUg12thMarks(dto: UploadUgApplicantAcademicDto) {
+  async uploadUg12thMarks(
+    applicationId: string,
+    dto: UploadUgApplicantAcademicDto,
+  ) {
     return await this.dataSource.transaction(async (manager) => {
       // 1. Calculate aggregated totals
       let totalMaxMarks = 0;
@@ -578,7 +654,7 @@ export class ApplicationService {
         typeOfExamination: dto.typeOfExamination,
         registerNumber: dto.registerNumber,
         passingMonthYear: dto.passingMonthYear,
-        boardStreamId: dto.boardStreamId,
+        boardStreamId: Number(dto.boardStreamId),
         numberOfAppearance: dto.numberOfAppearance,
         markOrGrade: dto.markOrGrade,
         isArabic: dto.isArabic ?? false,
@@ -631,7 +707,7 @@ export class ApplicationService {
   //       (acc, curr) => acc + curr.obtainedMarks,
   //       0,
   //     );
-      // You can fetch max marks from bssmRepo to compute percentages here...
+  // You can fetch max marks from bssmRepo to compute percentages here...
 
   //     const savedSummary = await summaryRepo.save(summary);
 
@@ -657,9 +733,146 @@ export class ApplicationService {
   //============== ACADEMIC SECTION CLOSE========================
   //============================================================
 
-  async lockPersonalDetails(
+  async uploadPhotoAndSignature(
     applicationId: string,
-  ): Promise<ApplicantPersonalDetails> {
+    files?: {
+      photo?: Express.Multer.File[];
+      signature?: Express.Multer.File[];
+    },
+  ): Promise<UploadPhotoSignatureResponseDto> {
+    const photoFile = files?.photo?.[0];
+    const signatureFile = files?.signature?.[0];
+
+    if (!photoFile || !signatureFile) {
+      throw new BadRequestException(
+        'Both photo and signature files are required.',
+      );
+    }
+
+    this.validateImageFile(photoFile, 'Photo');
+    this.validateImageFile(signatureFile, 'Signature');
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1. Validate Application existence
+      const application = await queryRunner.manager.findOne(Application, {
+        where: { id: applicationId },
+      });
+
+      if (!application) {
+        throw new NotFoundException(
+          `Application with ID ${applicationId} not found.`,
+        );
+      }
+
+      // 2. Process Photo
+      const photoDoc = await this.saveOrUpdateApplicantDocument(
+        queryRunner,
+        applicationId,
+        photoFile,
+        FileCategory.APPLICANT,
+        DocumentType.PHOTO, // Make sure PHOTO exists in your DocumentType enum
+      );
+
+      // 3. Process Signature
+      const signatureDoc = await this.saveOrUpdateApplicantDocument(
+        queryRunner,
+        applicationId,
+        signatureFile,
+        FileCategory.APPLICANT,
+        DocumentType.SIGNATURE, // Make sure SIGNATURE exists in your DocumentType enum
+      );
+
+      await queryRunner.commitTransaction();
+
+      return {
+        applicationId,
+        message: 'Photo and signature uploaded successfully',
+        photo: this.mapToDetailDto(photoDoc),
+        signature: this.mapToDetailDto(signatureDoc),
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  private async saveOrUpdateApplicantDocument(
+    queryRunner: any,
+    applicationId: string,
+    file: Express.Multer.File,
+    fileCategory: FileCategory,
+    docType: DocumentType,
+  ): Promise<ApplicantDocument> {
+    const mediaFile = await this.fileService.uploadFile(
+      file,
+      fileCategory,
+      docType,
+    );
+
+    // B. Check for existing document mapping (Upsert)
+    let existingDoc = await queryRunner.manager.findOne(ApplicantDocument, {
+      where: {
+        applicationId,
+        documentType: docType,
+      },
+    });
+
+    if (existingDoc) {
+      existingDoc.mediaFileId = mediaFile.id;
+      existingDoc.mediaFile = mediaFile;
+      existingDoc.status = DocumentVerificationStatus.PENDING;
+      existingDoc.rejectionReason = undefined;
+    } else {
+      existingDoc = queryRunner.manager.create(ApplicantDocument, {
+        applicationId,
+        documentType: docType,
+        mediaFileId: mediaFile.id,
+        mediaFile: mediaFile,
+        status: DocumentVerificationStatus.PENDING,
+      });
+    }
+
+    return await queryRunner.manager.save(ApplicantDocument, existingDoc);
+  }
+
+  private mapToDetailDto(doc: ApplicantDocument): DocumentDetailDto {
+    return {
+      documentId: doc.id,
+      mediaFileId: doc.mediaFile.id,
+      documentType: doc.documentType,
+      fileName: doc.mediaFile.fileName,
+      originalFileName: doc.mediaFile.originalFileName,
+      fileType: doc.mediaFile.fileType,
+      status: doc.status,
+    };
+  }
+  private validateImageFile(
+    file: Express.Multer.File,
+    fieldName: string,
+  ): void {
+    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    const maxSizeBytes = 2 * 1024 * 1024; // 2MB
+
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      throw new BadRequestException(
+        `${fieldName} must be a valid JPEG or PNG file.`,
+      );
+    }
+
+    if (file.size > maxSizeBytes) {
+      throw new BadRequestException(
+        `${fieldName} size exceeds maximum limit of 2MB.`,
+      );
+    }
+  }
+
+  async lockPersonalDetails(applicationId: string): Promise<ApplicantProfile> {
     const detail = await this.getPersonalDetailsByApplicationId(applicationId);
 
     if (detail.submissionStatus !== SubmissionStatus.SUBMITTED) {
@@ -672,7 +885,7 @@ export class ApplicationService {
     return this.personalDetailsRepo.save(detail);
   }
 
-  async unlock(applicationId: string): Promise<ApplicantPersonalDetails> {
+  async unlock(applicationId: string): Promise<ApplicantProfile> {
     const detail = await this.getPersonalDetailsByApplicationId(applicationId);
 
     if (detail.submissionStatus !== SubmissionStatus.LOCKED) {
@@ -681,6 +894,62 @@ export class ApplicationService {
 
     detail.submissionStatus = SubmissionStatus.DRAFT;
     return this.personalDetailsRepo.save(detail);
+  }
+
+  async saveApplicantOptions(
+    applicationId: string,
+    dto: SaveApplicantOptionsDto,
+  ): Promise<ApplicantOption[]> {
+    const { options } = dto;
+
+    // 1. Double-check option limit constraint
+    if (options.length > 20) {
+      throw new BadRequestException('You cannot select more than 20 options.');
+    }
+
+    const courseId = options.map((opt) => opt.collegeCourseId);
+    if (new Set(courseId).size !== courseId.length) {
+      throw new BadRequestException(
+        'Duplicate college courses cannot be selected.',
+      );
+    }
+
+    const priorities = options.map((opt) => opt.priorityNumber);
+    if (new Set(priorities).size !== priorities.length) {
+      throw new BadRequestException(
+        'Each option must have a unique priority number.',
+      );
+    }
+
+    return await this.dataSource.transaction(async (entityManager) => {
+      await entityManager.delete(ApplicantOption, { applicationId });
+
+      const newOptionEntries = options.map((opt) =>
+        entityManager.create(ApplicantOption, {
+          applicationId,
+          collegeCourseId: opt.collegeCourseId,
+          priorityNumber: opt.priorityNumber,
+          isActive: true,
+        }),
+      );
+
+      return await entityManager.save(ApplicantOption, newOptionEntries);
+    });
+  }
+
+  /**
+   * Retrieves active options ordered by priority
+   */
+  async getApplicantOptions(applicationId: string): Promise<ApplicantOption[]> {
+    return await this.dataSource.getRepository(ApplicantOption).find({
+      where: { applicationId, isActive: true },
+      order: { priorityNumber: 'ASC' },
+      relations: [
+        'collegeCourse',
+        'collegeCourse.college',
+        'collegeCourse.course',
+      ],
+    });
   }
   // ─────────────────────────────────────────────────────────────
   // PRIVATE HELPERS
@@ -692,7 +961,7 @@ export class ApplicationService {
    */
   private async getEditableRecord(
     applicationId: string,
-  ): Promise<ApplicantPersonalDetails> {
+  ): Promise<ApplicantProfile> {
     const detail = await this.personalDetailsRepo.findOne({
       where: { applicationId },
     });
@@ -709,6 +978,7 @@ export class ApplicationService {
     }
     return detail;
   }
+
   private async validateLocationRefs(
     dto: Partial<SaveDraftDto | SubmitPersonalDetailsDto>,
   ): Promise<void> {

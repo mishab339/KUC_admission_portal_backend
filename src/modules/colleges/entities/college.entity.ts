@@ -16,8 +16,8 @@ import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
 import { Course } from '../../courses/entities/course.entity';
 import { Department } from './department.entity';
-import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
 import { User } from '../../users/entities/user.entity';
+import { CollegeCourse } from './college-course.entity';
 
 @Entity('colleges')
 @Index(['district', 'taluk'])
@@ -88,9 +88,8 @@ export class College {
   @Column({ default: true })
   isActive!: boolean;
 
-  @ManyToMany(() => Course, (course) => course.colleges)
-  @JoinTable({ name: 'college_courses' })
-  courses!: Course[];
+  @OneToMany(() => CollegeCourse, (collegeCourses) => collegeCourses.college)
+  collegeCourses!: CollegeCourse[];
 
   @ManyToMany(() => Department, (department) => department.colleges, {
     nullable: true,
@@ -100,7 +99,7 @@ export class College {
     joinColumn: { name: 'college_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'department_id', referencedColumnName: 'id' },
   })
-  departments!: Department[];
+  departments?: Department[];
 
   @Column({ default: false })
   isAdmissionOpen!: boolean;

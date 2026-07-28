@@ -87,7 +87,7 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  indexCalculationRule!: IndexCalculationRule;
+  indexRule!: IndexCalculationRule;
 
   @ApiPropertyOptional({
     example: '60% from 12th marks + 40% from entrance',

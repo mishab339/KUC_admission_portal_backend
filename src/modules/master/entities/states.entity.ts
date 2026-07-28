@@ -14,7 +14,7 @@ import { DistrictEntity } from './district.entity';
 
 @Entity('master_states')
 export class StateEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('increment')
   id!: number;
 
   @Index({ unique: true })
