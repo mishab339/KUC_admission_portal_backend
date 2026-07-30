@@ -9,11 +9,11 @@ import {
   ManyToOne,
   OneToMany,
 } from 'typeorm';
-import { DistrictEntity } from './district.entity';
+import { District } from './district.entity';
 // import { CountryEntity } from './countries.entity';
 
-@Entity('master_states')
-export class StateEntity {
+@Entity('states')
+export class State {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
@@ -21,8 +21,8 @@ export class StateEntity {
   @Column({ name: 'state_name', length: 100, nullable: false })
   stateName!: string; // e.g., 'Kerala', 'Karnataka', 'Tamil Nadu'
 
-  @OneToMany(() => DistrictEntity, (d) => d.state)
-  district!: DistrictEntity[];
+  @OneToMany(() => District, (d) => d.state)
+  district!: District[];
   // @Column({ name: 'country_id', nullable: false })
   // countryId!: number;
 

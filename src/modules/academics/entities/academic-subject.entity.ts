@@ -1,9 +1,9 @@
 // src/modules/academic/entities/subject-master.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { BoardsStreamSubjectMapping } from './board-stream-subject-mapping.entity';
+import { BoardsStreamSubject} from './board-stream-subject.entity';
 
-@Entity('subject_master')
-export class SubjectMaster {
+@Entity('subjects')
+export class Subject {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
@@ -25,6 +25,6 @@ export class SubjectMaster {
   })
   totalMark!: number;
 
-  @OneToMany(() => BoardsStreamSubjectMapping, (mapping) => mapping.subject)
-  boardStreamMappings!: BoardsStreamSubjectMapping[];
+  @OneToMany(() => BoardsStreamSubject, (mapping) => mapping.subject)
+  boardStreamMappings!: BoardsStreamSubject[];
 }

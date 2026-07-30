@@ -7,7 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { DeepPartial, IsNull, QueryResult, Repository } from 'typeorm';
+import {
+  DataSource,
+  DeepPartial,
+  EntityManager,
+  IsNull,
+  QueryResult,
+  Repository,
+} from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
 import { FilterUserDto } from './dto/filter-user.dto';
@@ -16,6 +23,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { UserStatus } from './enums/user-status.enum';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { BCRYPT_ROUNDS } from '../../common/constants/bcrypt.constant';
+import { CreateApplicantUserDto } from './dto/create-applicant-user.dto';
+import { RegisterApplicantDto } from '../applications/dto/register-applicant.dto';
 
 @Injectable()
 export class UsersService {
@@ -24,13 +33,20 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly dataSource: DataSource,
   ) {}
 
   // ==================== CREATE ====================
 
-  async create(userData: DeepPartial<User>): Promise<User> {
+  async create(
+    userData: DeepPartial<User>,
+    manager?: EntityManager,
+  ): Promise<User> {
+
+    const entityManager = manager ?? this.dataSource.manager;
+
     try {
-      const existingUser = await this.userRepository.findOne({
+      const existingUser = await entityManager.exists(User, {
         where: { email: userData.email },
       });
 
@@ -38,10 +54,11 @@ export class UsersService {
         throw new ConflictException('Email already exist');
       }
 
-      const user = this.userRepository.create(userData);
-      const savedUser = await this.userRepository.save(user);
+      const user = entityManager.create(User, userData);
+      const savedUser = await entityManager.save(User, user);
 
       this.logger.log(`User created: ${savedUser.email}`);
+
       return savedUser;
     } catch (error) {
       if (error instanceof ConflictException) {
@@ -53,6 +70,25 @@ export class UsersService {
       throw new BadRequestException('Failed to create user');
     }
   }
+
+  // async createApplicantUser(
+  //   dto: RegisterApplicantDto,
+  //   manager?: EntityManager,
+  // ): Promise<User> {
+
+  //   const user = await this.create(
+  //     {
+  //       name: dto.fullName,
+  //       email: dto.email,
+  //       password: dto.password,
+  //       mobileNumber: dto.mobileNumber,
+  //       role: UserRole.APPLICANT,
+  //     },
+  //     manager,
+  //   );
+
+  //   return user;
+  // }
   // ==================== READ ====================
 
   async findAll(filterDto: FilterUserDto): Promise<{
@@ -141,7 +177,7 @@ export class UsersService {
       where: { email, deletedAt: IsNull() },
     });
   }
-  
+
   async findByApplicationNumber(
     applicationNumber: string,
   ): Promise<User | null> {

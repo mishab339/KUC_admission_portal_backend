@@ -36,7 +36,7 @@ export class ApplicantProfile {
   @Column({ name: 'application_id', type: 'varchar', unique: true })
   applicationId!: string;
 
-  @OneToOne(() => Application, (application) => application.personalDetails, {
+  @OneToOne(() => Application, (application) => application.applicantProfile, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'application_id' })

@@ -11,9 +11,9 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Application } from './application.entity';
-import { Religion } from '../../master/entities/religion.entity';
-import { ReservationCategory } from '../../master/entities/reservation-category.entity';
-import { Caste } from '../../master/entities/caste.entity';
+import { Religion } from '../../reservation/entities/religion.entity';
+import { ReservationCategory } from '../../reservation/entities/reservation-category.entity';
+import { Caste } from '../../reservation/entities/caste.entity';
 
 export enum NccCertificateType {
   A = 'A',

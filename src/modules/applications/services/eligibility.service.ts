@@ -24,7 +24,7 @@ export class EligibilityService {
     private readonly ruleService: EligibilityRuleService,
   ) {}
 
-  private async getApplicantEligibilityProfile(
+  async getApplicantEligibilityProfile(
     applicationId: string,
   ): Promise<StudentAcademicProfileDto> {
     const [academic, reservation, profile] = await Promise.all([

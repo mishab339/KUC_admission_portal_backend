@@ -1,5 +1,10 @@
 import { Course } from '../../courses/entities/course.entity';
 import { StudentAcademicProfileDto } from '../dto/academic-upload.dto';
+import { IndexCalculationResult } from '../interfaces/indexMark.interface';
+
+// ============================================================================
+// 1. CALCULATION BREAKDOWN RESULT INTERFACE
+// ============================================================================
 
 export class IndexRuleService {
   private getNormalizedTotal(profile: StudentAcademicProfileDto): number {
@@ -55,10 +60,10 @@ export class IndexRuleService {
     profile: StudentAcademicProfileDto,
     course: Course,
     isSameDistrictCollege: boolean,
-  ): number {
-    const normalizedTotal = this.getNormalizedTotal(profile);
+  ): IndexCalculationResult {
+    const normalizedScore = this.getNormalizedTotal(profile);
     const { indexRule } = course;
-    
+
     let relevantSubjectMarks = 0;
     let maxRelevantMarks = 0;
 
@@ -73,9 +78,10 @@ export class IndexRuleService {
           (s) => s.subjectName.toLowerCase() === subName.toLowerCase(),
         );
         if (sub) {
-          subjectBonusMarks += isStandardizedBoard
+          relevantSubjectMarks += isStandardizedBoard
             ? (sub.marksObtained / sub.maxMarks) * 200
             : sub.marksObtained;
+          maxRelevantMarks += isStandardizedBoard ? 200 : sub.maxMarks;
         }
       });
     }
@@ -109,16 +115,34 @@ export class IndexRuleService {
         weightageSum = indexRule.maxWeightageLimit;
       }
 
-      subjectBonusMarks += weightageSum;
+      relevantSubjectMarks += weightageSum;
     }
 
     // C. General Bonus and Penalties (NSS, NCC, Attempt deductions, District bonus)
-    const extraBonus = this.calculateBonusAndPenalties(
+    const breakdown = this.calculateBonusAndPenalties(
       profile,
       isSameDistrictCollege,
     );
 
+    const finalIndexMark =
+      normalizedScore +
+      relevantSubjectMarks +
+      breakdown.totalBonus -
+      breakdown.totalPenalty;
     // Final Initial Index Mark
-    return normalizedTotal + subjectBonusMarks + extraBonus;
+    return {
+      normalizedScore: Number(normalizedScore.toFixed(4)),
+      relevantSubjectMarks: Number(relevantSubjectMarks.toFixed(4)),
+      maxRelevantMarks: Number(maxRelevantMarks.toFixed(2)),
+      bonusNccNss: breakdown.bonusNccNss,
+      bonusSports: breakdown.bonusSports,
+      bonusExService: breakdown.bonusExService,
+      bonusDistrict: breakdown.bonusDistrict,
+      totalBonus: breakdown.totalBonus,
+      penaltyGapYear: breakdown.penaltyGapYear,
+      penaltyAttempts: breakdown.penaltyAttempts,
+      totalPenalty: breakdown.totalPenalty,
+      finalIndexMark: Number(finalIndexMark.toFixed(4)),
+    };
   }
 }

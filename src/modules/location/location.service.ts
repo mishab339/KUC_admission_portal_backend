@@ -2,25 +2,25 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 // import { CountryEntity } from './entities/countries.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Like, Repository } from 'typeorm';
-import { StateEntity } from './entities/states.entity';
-import { DistrictEntity } from './entities/district.entity';
+import { State } from './entities/state.entity';
+import { District } from './entities/district.entity';
 
 @Injectable()
-export class MasterDataService {
+export class LocationService {
   constructor(
     // @InjectRepository(CountryEntity)
     // private readonly countryRepo: Repository<CountryEntity>,
-    @InjectRepository(StateEntity)
-    private readonly stateRepo: Repository<StateEntity>,
-    @InjectRepository(DistrictEntity)
-    private readonly districtRepo:Repository<DistrictEntity>
+    @InjectRepository(State)
+    private readonly stateRepo: Repository<State>,
+    @InjectRepository(District)
+    private readonly districtRepo: Repository<District>,
   ) {}
 
   async getStatesFiltered(
     // countryId?: number,
     searchTerm?: string,
-  ): Promise<StateEntity[]> {
-    const whereCondition: FindOptionsWhere<StateEntity> = {};
+  ): Promise<State[]> {
+    const whereCondition: FindOptionsWhere<State> = {};
 
     // if (countryId) {
     //   whereCondition.countryId = countryId;
@@ -36,9 +36,7 @@ export class MasterDataService {
       order: { stateName: 'ASC' },
     });
     if (!result) {
-      throw new NotFoundException(
-        `State not found`,
-      );
+      throw new NotFoundException(`State not found`);
     }
     return result;
   }
@@ -58,8 +56,11 @@ export class MasterDataService {
   //   return result;
   // }
 
-  async getDistrictsFiltered(stateId?: number, searchTerm?: string): Promise<DistrictEntity[]> {
-    const whereConditions: FindOptionsWhere<DistrictEntity> = {};
+  async getDistrictsFiltered(
+    stateId?: number,
+    searchTerm?: string,
+  ): Promise<District[]> {
+    const whereConditions: FindOptionsWhere<District> = {};
 
     if (stateId) {
       whereConditions.stateId = stateId;

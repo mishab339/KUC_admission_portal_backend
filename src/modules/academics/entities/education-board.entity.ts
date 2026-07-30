@@ -1,10 +1,9 @@
 // src/modules/academic/entities/educational-board.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { BoardStreamMapping } from './board-stream-mapping.entity';
+import { BoardStream } from './board-stream.entity';
 
-
-@Entity('educational_boards')
-export class EducationalBoard {
+@Entity('education_board')
+export class EducationBoard {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
@@ -17,6 +16,6 @@ export class EducationalBoard {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 
-  @OneToMany(() => BoardStreamMapping, (mapping) => mapping.board)
-  streamMappings!: BoardStreamMapping[];
+  @OneToMany(() => BoardStream, (mapping) => mapping.board)
+  streamMappings!: BoardStream[];
 }

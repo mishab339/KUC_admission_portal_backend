@@ -1,0 +1,167 @@
+import { DataSource, EntityManager, Repository } from 'typeorm';
+import {
+  ApplicantProfile,
+  SubmissionStatus,
+} from './entities/applicant.entity';
+import { RegisterApplicantDto } from '../applications/dto/register-applicant.dto';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CreateApplicantProfileDto } from './dto/create-applicant.dto';
+import { State } from '../location/entities/state.entity';
+import { District } from '../location/entities/district.entity';
+import { SubmitApplicantProfileDto } from './dto/submit-profile.dto';
+
+export class ApplicantService {
+  private readonly logger = new Logger(ApplicantService.name);
+  constructor(
+    @InjectRepository(ApplicantProfile)
+    private readonly applicantRepo: Repository<ApplicantProfile>,
+    private readonly ApplicantProfileRepo: Repository<ApplicantProfile>,
+    private readonly stateRepo: Repository<State>,
+    private readonly districtRepo: Repository<District>,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  async create(
+    dto: CreateApplicantProfileDto,
+    manager?: EntityManager,
+  ): Promise<ApplicantProfile> {
+    const entityManager =
+      manager?.getRepository(ApplicantProfile) ?? this.applicantRepo;
+
+    const exists = await entityManager.exists({
+      where: {
+        applicationId: dto.applicationId,
+      },
+    });
+
+    if (exists) {
+      throw new ConflictException('Applicant profile already exists.');
+    }
+
+    const profile = entityManager.create({
+      ...dto,
+    });
+
+    return entityManager.save(profile);
+  }
+
+  async submit(
+    applicationId: string,
+    dto: SubmitApplicantProfileDto,
+    manager?: EntityManager,
+  ): Promise<ApplicantProfile> {
+
+    const entityManager =
+      manager?.getRepository(ApplicantProfile) ?? this.applicantRepo;
+
+    const profile = await this.getEditableRecord(applicationId, manager);
+
+    await this.validateLocationRefs(dto);
+
+    Object.assign(profile, {
+      ...dto,
+      dateOfBirth: new Date(dto.dateOfBirth),
+
+      submissionStatus: SubmissionStatus.SUBMITTED,
+      submittedAt: new Date(),
+      lastSavedAt: new Date(),
+    });
+
+    const submittedProfile = await entityManager.save(profile);
+
+    this.logger.log(
+      `Applicant profile submitted for application ${applicationId}`,
+    );
+
+    return submittedProfile;
+  }
+
+    async getApplicantProfileByApplicationId(
+      applicationId: string,
+    ): Promise<ApplicantProfile> {
+      const detail = await this.ApplicantProfileRepo.findOne({
+        where: { applicationId },
+        relations: ['district', 'state'],
+      });
+  
+      if (!detail) {
+        throw new NotFoundException(
+          'Personal details record not found. Please contact support.',
+        );
+      }
+      return detail;
+    }
+  //===============================================================
+  //                  PRIVATE HELPER METHODS
+  //===============================================================
+
+  private async getEditableRecord(
+    applicationId: string,
+    manager?: EntityManager,
+  ): Promise<ApplicantProfile> {
+
+    const entityManager =
+      manager?.getRepository(ApplicantProfile) ?? this.applicantRepo;
+
+    const detail = await entityManager.findOne({
+      where: { applicationId },
+    });
+
+    if (!detail) {
+      throw new NotFoundException(
+        'Personal details record not found. Please contact support.',
+      );
+    }
+
+    if (!detail.isEditable) {
+      throw new ForbiddenException(
+        `Personal details cannot be modified. Current status: ${detail.submissionStatus}.`,
+      );
+    }
+
+    return detail;
+  }
+
+  private async validateLocationRefs(
+    dto: Partial<SubmitApplicantProfileDto>,
+  ): Promise<void> {
+    const checks: Array<Promise<void>> = [];
+
+    if (dto.stateId) {
+      checks.push(this.assertStateExists(dto.stateId));
+    }
+
+    if (dto.districtId) {
+      checks.push(this.assertDistrictExists(dto.districtId));
+    }
+
+    await Promise.all(checks);
+  }
+
+  private async assertStateExists(stateId: number): Promise<void> {
+    const state = await this.stateRepo.findOne({
+      where: { id: stateId, isActive: true },
+    });
+    if (!state) {
+      throw new BadRequestException(`State with ID ${stateId} does not exist.`);
+    }
+  }
+
+  private async assertDistrictExists(districtId: number): Promise<void> {
+    const district = await this.districtRepo.findOne({
+      where: { id: districtId, isActive: true },
+    });
+    if (!district) {
+      throw new BadRequestException(
+        `District with ID ${districtId} does not exist.`,
+      );
+    }
+  }
+}

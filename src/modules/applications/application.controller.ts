@@ -13,13 +13,7 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { application, Request } from 'express';
 import { StudentAuthService } from './services/student-auth.service';
 import { RegisterDto } from '../auth/dto/register.dto';
@@ -44,6 +38,7 @@ import { InitializeAcademicSummaryDto } from './dto/initialize-academic.dto';
 import { UploadUgApplicantAcademicDto } from './dto/subject-mark.dto';
 import { EligibilityService } from './services/eligibility.service';
 import { SaveApplicantOptionsDto } from './dto/save-opton.dto';
+import { SubmitApplicantProfileDto } from '../applicant/dto/submit-profile.dto';
 // import { Applicant } from './entities/applicant.entity';
 
 @ApiTags('Application')
@@ -62,18 +57,6 @@ export class ApplicationController {
     summary: 'Register a new student applicant',
   })
   @ApiBody({ type: RegisterApplicantDto })
-  @ApiResponse({
-    status: 201,
-    description: 'Registration successful. Mobile OTP sent.',
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Validation error or passwords do not match',
-  })
-  @ApiResponse({
-    status: 409,
-    description: 'Email, mobile, or Aadhaar already registered',
-  })
   async registerApplicant(
     @Body() registerDto: RegisterApplicantDto,
     @Req() req: Request,
@@ -132,38 +115,25 @@ export class ApplicationController {
     };
   }
 
-  @Post('submit/personal-detail ')
+  @Post('submit/profile-details')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Submit personal details (final)',
-  })
+  @ApiOperation({ summary: 'Submit personal details (final)' })
   @ApiBody({ type: SubmitPersonalDetailsDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Personal details submitted successfully.',
-  })
-  @ApiResponse({ status: 400, description: 'Validation failed or FK invalid' })
-  @ApiResponse({ status: 403, description: 'Already submitted or locked' })
-  @ApiResponse({
-    status: 422,
-    description: 'Post office does not belong to selected district',
-  })
   async submit(
     @CurrentUser() userId: string,
-    @Body() dto: SubmitPersonalDetailsDto,
+    @Body() dto: SubmitApplicantProfileDto,
   ) {
-    const data = await this.applicationService.submitPersonalDetails(
-      userId,
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+
+    const data = await this.applicationService.submitApplicantProfile(
+      application.id,
       dto,
     );
     return {
       success: true,
       message:
         'Personal details submitted successfully. Your details are now under review.',
-      data: {
-        submissionStatus: data.submissionStatus,
-        submittedAt: data.submittedAt,
-      },
     };
   }
 
@@ -182,18 +152,6 @@ export class ApplicationController {
     return {
       success: true,
       message: 'Applicant profile saved successfully',
-      data: result,
-    };
-  }
-
-  @Get(':applicationId')
-  async getProfile(
-    @Param('applicationId', ParseUUIDPipe) applicationId: string,
-  ) {
-    const result =
-      await this.applicationService.getProfileByApplicationId(applicationId);
-    return {
-      success: true,
       data: result,
     };
   }

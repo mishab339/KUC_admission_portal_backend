@@ -22,6 +22,7 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME,
   entities: [join(__dirname, '/../modules/**/*.entity{.ts,.js}')],
   migrations: [join(__dirname, '/migrations/*{.ts,.js}')],
+  seeds:[join(__dirname,'/seeders/*{.ts,.js}')],
   synchronize: false,
   logging: ['query', 'error'],
 
@@ -33,7 +34,7 @@ export const AppDataSource = new DataSource({
    |--------------------------------------------------------------------------
    */
 
-  seeds: [MainSeeder],
+  // seeds: [MainSeeder],
 
   factories: ['src/database/factories/**/*{.ts,.js}'],
 } as DataSourceOptions & SeederOptions);

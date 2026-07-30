@@ -7,11 +7,11 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { StateEntity } from './states.entity';
+import { State } from './state.entity';
 
-@Entity('master_districts')
+@Entity('districts')
 @Index(['districtName', 'stateId'], { unique: true })
-export class DistrictEntity {
+export class District {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
@@ -24,7 +24,7 @@ export class DistrictEntity {
   @Column({ name: 'is_active', default: true })
   isActive!: boolean;
 
-  @ManyToOne(() => StateEntity, (s) => s.district, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => State, (s) => s.district, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'state_id' })
-  state!: StateEntity;
+  state!: State;
 }

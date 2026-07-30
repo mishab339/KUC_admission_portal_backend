@@ -1,9 +1,9 @@
 // src/database/seeds/reservation-master.seeder.ts
 import { Seeder } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import { Religion } from '../../../modules/master/entities/religion.entity';
-import { ReservationCategory } from '../../../modules/master/entities/reservation-category.entity';
-import { Caste } from '../../../modules/master/entities/caste.entity';
+import { Religion } from '../../../modules/reservation/entities/religion.entity';
+import { ReservationCategory } from '../../../modules/reservation/entities/reservation-category.entity';
+import { Caste } from '../../../modules/reservation/entities/caste.entity';
 import { Logger } from '@nestjs/common';
 
 export default class ReligionCastSeeder implements Seeder {

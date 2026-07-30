@@ -7,15 +7,15 @@ import {
   JoinColumn,
   OneToMany,
 } from 'typeorm';
-import { EducationalBoard } from './educational-board.entity';
-import { StreamMaster } from './stream.entity';
-import { BoardsStreamSubjectMapping } from './board-stream-subject-mapping.entity';
-import { BoardStreamSectionConfig } from './board-stream-section-config.entity';
+import { EducationBoard } from './education-board.entity';
+import { AcademicStream } from './academic-stream.entity';
+import { BoardsStreamSubject } from './board-stream-subject.entity';
+import { BoardStreamSection } from './board-stream-section.entity';
 // import { StreamMaster } from './stream-master.entity';
 // import { BoardsStreamSubjectMapping } from './boards-stream-subject-mapping.entity';
 
-@Entity('board_stream_mapping')
-export class BoardStreamMapping {
+@Entity('board_stream')
+export class BoardStream {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
@@ -25,17 +25,17 @@ export class BoardStreamMapping {
   @Column({ name: 'stream_id', type: 'int' })
   streamId!: number;
 
-  @ManyToOne(() => EducationalBoard, (board) => board.streamMappings, {
+  @ManyToOne(() => EducationBoard, (board) => board.streamMappings, {
     onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'board_id' })
-  board!: EducationalBoard;
+  board!: EducationBoard;
 
-  @ManyToOne(() => StreamMaster, (stream) => stream.boardMappings, {
+  @ManyToOne(() => AcademicStream, (stream) => stream.boardMappings, {
     onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'stream_id' })
-  stream!: StreamMaster;
+  stream!: AcademicStream;
 
   // @OneToMany(
   //   () => BoardsStreamSubjectMapping,
@@ -44,9 +44,9 @@ export class BoardStreamMapping {
   // subjectMappings!: BoardsStreamSubjectMapping[];
   // CHANGED: BoardStream now connects to SectionConfigs instead of direct SubjectMappings
   @OneToMany(
-    () => BoardStreamSectionConfig,
+    () => BoardStreamSection,
     (sectionConfig) => sectionConfig.boardStream,
-    { cascade: true }
+    { cascade: true },
   )
-  sectionConfigs!: BoardStreamSectionConfig[];
+  sectionConfigs!: BoardStreamSection[];
 }

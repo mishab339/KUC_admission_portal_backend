@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { MasterDataService } from './master-data.service';
+import { LocationService } from './location.service';
 
-@Controller('master/data')
-export class MasterDataController {
-  constructor(private readonly masterService: MasterDataService) {}
+@Controller('location')
+export class LocationController {
+  constructor(private readonly locationService: LocationService) {}
 
   // @Get('countries')
   // async getCountries(@Query('search') search?: string) {
@@ -16,7 +16,7 @@ export class MasterDataController {
     @Query('searchTerm') searchTerm?: string,
   ) {
     // const parsedCountryId = countryId ? parseInt(countryId, 10) : undefined;
-    return await this.masterService.getStatesFiltered(
+    return await this.locationService.getStatesFiltered(
       // parsedCountryId,
       searchTerm,
     );
@@ -28,7 +28,7 @@ export class MasterDataController {
     @Query('search') search?: string,
   ) {
     const parsedStateId = stateId ? parseInt(stateId, 10) : undefined;
-    return await this.masterService.getDistrictsFiltered(parsedStateId, search);
+    return await this.locationService.getDistrictsFiltered(parsedStateId, search);
   }
   
 }

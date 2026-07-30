@@ -1,15 +1,15 @@
 // src/modules/academic/entities/stream-master.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { BoardStreamMapping } from './board-stream-mapping.entity';
+import { BoardStream } from './board-stream.entity';
 
-@Entity('stream_master')
-export class StreamMaster {
+@Entity('academic_stream')
+export class AcademicStream {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
   @Column({ name: 'stream_name', type: 'varchar', length: 100 })
   streamName!: string;
 
-  @OneToMany(() => BoardStreamMapping, (mapping) => mapping.stream)
-  boardMappings!: BoardStreamMapping[];
+  @OneToMany(() => BoardStream, (mapping) => mapping.stream)
+  boardMappings!: BoardStream[];
 }

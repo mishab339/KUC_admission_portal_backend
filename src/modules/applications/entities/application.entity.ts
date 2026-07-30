@@ -14,7 +14,8 @@ import { ApplicationType } from '../enum/application-type.enum';
 import { ApplicationSteps } from '../enum/application-steps.enum';
 import { UUID } from 'crypto';
 import { FeeCategory } from '../enum/fee-category.enum';
-import { ApplicantPersonalDetails } from './applicant-personal-detail.entity';
+import { ApplicantProfile } from './applicant-personal-detail.entity';
+// import { ApplicantPersonalDetails } from './applicant-personal-detail.entity';
 
 @Entity('applications')
 @Index(['userId', 'applicationType'])
@@ -29,7 +30,7 @@ export class Application {
   })
   userId!: string;
 
-  @OneToOne(() => User,(user)=>user.application,{onDelete:'CASCADE'})
+  @OneToOne(() => User, (user) => user.application, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user!: User;
 
@@ -47,10 +48,10 @@ export class Application {
   })
   applicationNumber!: string;
 
-  @OneToOne(() => ApplicantPersonalDetails, (details) => details.application, {
+  @OneToOne(() => ApplicantProfile, (details) => details.application, {
     cascade: true,
   })
-  personalDetails!: ApplicantPersonalDetails;
+  applicantProfile!: ApplicantProfile;
 
   @Column({
     type: 'enum',

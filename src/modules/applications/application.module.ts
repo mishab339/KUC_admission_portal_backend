@@ -23,6 +23,7 @@ import { ApplicantDocument } from './entities/applicant-document.entity';
 import { FilesModule } from '../files/file.module';
 import RuleModule from '../rules/rule.module';
 import { ApplicantProfile } from './entities/applicant-personal-detail.entity';
+import { ApplicantModule } from '../applicant/applicant.module';
 
 @Module({
   imports: [
@@ -41,7 +42,7 @@ import { ApplicantProfile } from './entities/applicant-personal-detail.entity';
       BoardStreamMapping,
       BoardsStreamSubjectMapping,
       BoardStreamSectionConfig,
-      ApplicantDocument
+      ApplicantDocument,
     ]),
     AuthModule,
     // RedisModule.forRoot({
@@ -52,7 +53,8 @@ import { ApplicantProfile } from './entities/applicant-personal-detail.entity';
     //   },
     // }),
     FilesModule,
-    RuleModule
+    RuleModule,
+    ApplicantModule,
   ],
   controllers: [ApplicationController],
   providers: [

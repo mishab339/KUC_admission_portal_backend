@@ -7,11 +7,11 @@ import {
   JoinColumn,
   OneToMany,
 } from 'typeorm';
-import { BoardStreamMapping } from './board-stream-mapping.entity';
-import { BoardsStreamSubjectMapping } from './board-stream-subject-mapping.entity';
+import { BoardStream} from './board-stream.entity';
+import { BoardsStreamSubject} from './board-stream-subject.entity';
 
-@Entity('board_stream_section_configs')
-export class BoardStreamSectionConfig {
+@Entity('board_stream_section')
+export class BoardStreamSection {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
@@ -37,13 +37,13 @@ export class BoardStreamSectionConfig {
   isRequired!: boolean; // Indicates if this whole block can be skipped completely
 
   // -- Relations --
-  @ManyToOne(() => BoardStreamMapping, { onDelete: 'CASCADE' })
+  @ManyToOne(() => BoardStream, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'board_stream_id' })
-  boardStream!: BoardStreamMapping;
+  boardStream!: BoardStream;
 
   @OneToMany(
-    () => BoardsStreamSubjectMapping,
+    () => BoardsStreamSubject,
     (mapping) => mapping.sectionConfig,
   )
-  subjectMappings!: BoardsStreamSubjectMapping[];
+  subjectMappings!: BoardsStreamSubject[];
 }
