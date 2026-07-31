@@ -1,19 +1,19 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { StudentAcademicProfileDto } from '../../rules/dto/academic-upload.dto';
-import { ApplicantAcademicSummary } from '../entities/applicant-academic-summery.entity';
 import { Repository } from 'typeorm';
-import { ApplicantReservation } from '../entities/applicant-reservation.entity';
-import { ApplicantProfile } from '../entities/applicant-personal-detail.entity';
 import { NotFoundException } from '@nestjs/common';
 import { profile } from 'console';
 import { CollegeCourse } from '../../colleges/entities/college-course.entity';
 import { EligibilityRuleService } from '../../rules/services/course-eligibility.service';
 import { CollegeCategory } from '../../colleges/enums/college-category.enum';
+import { ApplicantAcademic } from '../../academics/entities/applicant-academic.entity';
+import { ApplicantReservation } from '../../reservation/entities/applicant-reservation.entity';
+import { ApplicantProfile } from '../../applicant/entities/applicant.entity';
 
 export class EligibilityService {
   constructor(
-    @InjectRepository(ApplicantAcademicSummary)
-    private readonly academicRepo: Repository<ApplicantAcademicSummary>,
+    @InjectRepository(ApplicantAcademic)
+    private readonly academicRepo: Repository<ApplicantAcademic>,
     @InjectRepository(ApplicantReservation)
     private readonly reservationRepo: Repository<ApplicantReservation>,
     @InjectRepository(ApplicantProfile)

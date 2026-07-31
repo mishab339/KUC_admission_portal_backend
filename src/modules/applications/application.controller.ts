@@ -6,7 +6,6 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
-  Patch,
   Post,
   Query,
   Req,
@@ -14,38 +13,25 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { application, Request } from 'express';
-import { StudentAuthService } from './services/student-auth.service';
-import { RegisterDto } from '../auth/dto/register.dto';
+import { Request } from 'express';
 import { RegisterApplicantDto } from './dto/register-applicant.dto';
-import { VerifyOtpDto } from './dto/verify-otp.dto';
-import { LoginApplicantDto } from '../auth/dto/login-applicant.dto';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
-import { ResendOtpDto } from './dto/resend-otp.dto';
-import { OtpType } from './enum/otp-type.enum';
 import { CurrentUser } from '../auth/decorator/current-user.decorator';
-import { Public } from '../auth/decorator/public.decorator';
 import { getClientIp } from './utils/client-ip.util';
 import { ApplicationService } from './services/application.service';
-import { Application } from './entities/application.entity';
-import { SubmitPersonalDetailsDto } from './dto/Personal-detail.dto';
-import { SaveDraftDto } from './dto/applicate-save-draft.dto';
-import { SubmitMiscAndWeightageDto } from './dto/submit-misc-and-weightage.dto';
-import { CreateApplicantReservationDto } from './dto/submit-reservation.dto';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { UploadPhotoSignatureResponseDto } from './dto/document.dto';
-import { InitializeAcademicSummaryDto } from './dto/initialize-academic.dto';
-import { UploadUgApplicantAcademicDto } from './dto/subject-mark.dto';
 import { EligibilityService } from './services/eligibility.service';
 import { SaveApplicantOptionsDto } from './dto/save-opton.dto';
 import { SubmitApplicantProfileDto } from '../applicant/dto/submit-profile.dto';
+import { InitializeAcademicDto } from '../academics/dto/initialize-academic.dto';
+import { CreateApplicantReservationDto } from '../reservation/dto/create-reservation.dto';
+import { UploadUgApplicantAcademicDto } from '../academics/dto/upload-academic.dto';
 // import { Applicant } from './entities/applicant.entity';
 
 @ApiTags('Application')
 @Controller('application')
 export class ApplicationController {
   constructor(
-    private readonly authService: StudentAuthService,
     private readonly applicationService: ApplicationService,
     private readonly eligibilityService: EligibilityService,
   ) {}
@@ -85,40 +71,10 @@ export class ApplicationController {
     return { success: true, data: details };
   }
 
-  @Patch('save-draft')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Save draft (partial update)',
-  })
-  @ApiBody({ type: SaveDraftDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Draft saved successfully.',
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid field values or FK not found',
-  })
-  @ApiResponse({
-    status: 403,
-    description: 'Record already submitted or locked',
-  })
-  async saveDraft(@CurrentUser() userId: string, @Body() dto: SaveDraftDto) {
-    const data = await this.applicationService.saveDraft(userId, dto);
-    return {
-      success: true,
-      message: 'Draft saved successfully.',
-      data: {
-        submissionStatus: data.submissionStatus,
-        lastSavedAt: data.lastSavedAt,
-      },
-    };
-  }
-
   @Post('submit/profile-details')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Submit personal details (final)' })
-  @ApiBody({ type: SubmitPersonalDetailsDto })
+  @ApiBody({ type: SubmitApplicantProfileDto })
   async submit(
     @CurrentUser() userId: string,
     @Body() dto: SubmitApplicantProfileDto,
@@ -139,13 +95,13 @@ export class ApplicationController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  async saveProfile(
+  async submitReservation(
     @Body() dto: CreateApplicantReservationDto,
     @CurrentUser('id') userId: string,
   ) {
     const application =
       await this.applicationService.getApplicationByUserId(userId);
-    const result = await this.applicationService.saveReservation(
+    const result = await this.applicationService.submitReservation(
       application.id,
       dto,
     );
@@ -194,16 +150,16 @@ export class ApplicationController {
   @HttpCode(HttpStatus.OK)
   async initializeAcademicSummary(
     // Option A: Extract userId from Auth Guard / Request context
-    @Body() dto: InitializeAcademicSummaryDto,
+    @Body() dto: InitializeAcademicDto,
     @CurrentUser('id') userId: string,
   ) {
     const application =
       await this.applicationService.getApplicationByUserId(userId);
     // Or use @CurrentUser('id') userId: string
 
-    const summary = await this.applicationService.initializeAcademicSummary(
+    const summary = await this.applicationService.initializeAcademic(
       application.id,
-      dto.registerNumber,
+      dto,
     );
 
     return {
@@ -221,7 +177,7 @@ export class ApplicationController {
   ) {
     const application =
       await this.applicationService.getApplicationByUserId(userId);
-    const academics = await this.applicationService.uploadUg12thMarks(
+    const academics = await this.applicationService.submitUgAcademic(
       application.id,
       dto,
     );

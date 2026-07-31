@@ -20,8 +20,10 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import aiConfig from './config/ai.config';
 import { AIModule } from './common/ai/ai.module';
-import { MasterDataModule } from './modules/master/master-data.module';
 import { join } from 'path';
+import { ApplicantModule } from './modules/applicant/applicant.module';
+import { DocumentModule } from './modules/documents/documents.module';
+import { AcademicModule } from './modules/academics/academics.module';
 // import {} from '@nestjs-'
 // import { ApplicationModule } from './modules/applications/application.module';
 
@@ -57,7 +59,9 @@ console.log(ENV);
         // logging:configService.get('NODE_ENV') === 'development'
       }),
     }),
+    
     CacheModule.register({ ttl: 300000, isGlobal: true }),
+
     ApplicationModule,
     NotificationModule,
     UserModule,
@@ -66,8 +70,10 @@ console.log(ENV);
     CourseModule,
     AnnouncementModule,
     SectionStaffModule,
-    MasterDataModule,
-    ApplicationModule
+    ApplicantModule,
+    ApplicationModule,
+    AcademicModule,
+    DocumentModule
   ],
   controllers: [AppController],
   providers: [AppService,

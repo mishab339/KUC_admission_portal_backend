@@ -1,6 +1,6 @@
 import { Controller } from "@nestjs/common";
 
-@Controller('academics')
-export class AcademicController{
+@Controller('documents')
+export class DocumentController{
     constructor(){}
 }

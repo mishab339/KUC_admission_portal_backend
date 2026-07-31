@@ -32,7 +32,7 @@ export class UsersService {
 
   constructor(
     @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    private readonly userRepo: Repository<User>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -42,11 +42,10 @@ export class UsersService {
     userData: DeepPartial<User>,
     manager?: EntityManager,
   ): Promise<User> {
-
-    const entityManager = manager ?? this.dataSource.manager;
+    const entityManager = manager?.getRepository(User) ?? this.userRepo;
 
     try {
-      const existingUser = await entityManager.exists(User, {
+      const existingUser = await entityManager.exists({
         where: { email: userData.email },
       });
 
@@ -54,8 +53,8 @@ export class UsersService {
         throw new ConflictException('Email already exist');
       }
 
-      const user = entityManager.create(User, userData);
-      const savedUser = await entityManager.save(User, user);
+      const user = entityManager.create(userData);
+      const savedUser = await entityManager.save(user);
 
       this.logger.log(`User created: ${savedUser.email}`);
 
@@ -71,24 +70,6 @@ export class UsersService {
     }
   }
 
-  // async createApplicantUser(
-  //   dto: RegisterApplicantDto,
-  //   manager?: EntityManager,
-  // ): Promise<User> {
-
-  //   const user = await this.create(
-  //     {
-  //       name: dto.fullName,
-  //       email: dto.email,
-  //       password: dto.password,
-  //       mobileNumber: dto.mobileNumber,
-  //       role: UserRole.APPLICANT,
-  //     },
-  //     manager,
-  //   );
-
-  //   return user;
-  // }
   // ==================== READ ====================
 
   async findAll(filterDto: FilterUserDto): Promise<{
@@ -110,7 +91,7 @@ export class UsersService {
         sortOrder = 'DESC',
       } = filterDto;
 
-      const queryBuilder = this.userRepository.createQueryBuilder('user');
+      const queryBuilder = this.userRepo.createQueryBuilder('user');
 
       // Filter out deleted users
       queryBuilder.where('user.deletedAt IS NULL');
@@ -162,7 +143,7 @@ export class UsersService {
   }
 
   async findById(id: string): Promise<User> {
-    const user = await this.userRepository.findOne({
+    const user = await this.userRepo.findOne({
       where: { id, deletedAt: IsNull() },
     });
 
@@ -173,7 +154,7 @@ export class UsersService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return await this.userRepository.findOne({
+    return await this.userRepo.findOne({
       where: { email, deletedAt: IsNull() },
     });
   }
@@ -181,32 +162,32 @@ export class UsersService {
   async findByApplicationNumber(
     applicationNumber: string,
   ): Promise<User | null> {
-    return await this.userRepository.findOne({
+    return await this.userRepo.findOne({
       where: { applicationNumber, deletedAt: IsNull() },
     });
   }
 
   async findByResetToken(token: string): Promise<User | null> {
-    return await this.userRepository.findOne({
+    return await this.userRepo.findOne({
       where: { resetPasswordToken: token, deletedAt: IsNull() },
     });
   }
 
   async findByVerificationToken(token: string): Promise<User | null> {
-    return await this.userRepository.findOne({
+    return await this.userRepo.findOne({
       where: { emailVerificationToken: token, deletedAt: IsNull() },
     });
   }
 
   async findByRole(role: UserRole): Promise<User[]> {
-    return await this.userRepository.find({
+    return await this.userRepo.find({
       where: { role, deletedAt: IsNull() },
       order: { createdAt: 'DESC' },
     });
   }
 
   // async findByCollegeId(collegeId: string): Promise<User[]> {
-  //   const colleges = await this.userRepository.find({
+  //   const colleges = await this.userRepo.find({
   //     where: { collegeId, deletedAt: IsNull(), role: UserRole.COLLEGE },
   //     order: { createdAt: 'DESC' },
   //   });
@@ -230,7 +211,7 @@ export class UsersService {
       //   delete updateUserDto.password;
 
       Object.assign(user, updateUserDto);
-      const updatedUser = await this.userRepository.save(user);
+      const updatedUser = await this.userRepo.save(user);
 
       this.logger.log(`User updated: ${updatedUser.id}`);
       return updatedUser;
@@ -249,14 +230,14 @@ export class UsersService {
   }
 
   async invalidateSession(id: string): Promise<void> {
-    await this.userRepository.update(id, {
+    await this.userRepo.update(id, {
       isRevoked: true,
       refreshToken: null,
     });
   }
 
   async reactivateSession(userId: string): Promise<void> {
-    await this.userRepository.update(userId, {
+    await this.userRepo.update(userId, {
       isRevoked: false,
     });
   }
@@ -279,7 +260,7 @@ export class UsersService {
     };
 
     Object.assign(user, updateDto);
-    const savedUser = await this.userRepository.save(user);
+    const savedUser = await this.userRepo.save(user);
     return savedUser;
   }
 
@@ -288,14 +269,14 @@ export class UsersService {
     const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     console.log(hashedPassword, newPassword);
     user.password = hashedPassword;
-    await this.userRepository.save(user);
+    await this.userRepo.save(user);
     this.logger.log(`Password updated for user: ${userId}`);
   }
 
   async updateStatus(userId: string, status: UserStatus): Promise<User> {
     const user = await this.findById(userId);
     user.status = status;
-    const updatedUser = await this.userRepository.save(user);
+    const updatedUser = await this.userRepo.save(user);
     this.logger.log(`User status updated: ${userId} -> ${status}`);
     return updatedUser;
   }
@@ -303,7 +284,7 @@ export class UsersService {
   async updateRole(userId: string, role: UserRole): Promise<User> {
     const user = await this.findById(userId);
     user.role = role;
-    const updatedUser = await this.userRepository.save(user);
+    const updatedUser = await this.userRepo.save(user);
     this.logger.log(`User role updated: ${userId} -> ${role}`);
     return updatedUser;
   }
@@ -315,7 +296,7 @@ export class UsersService {
       const user = await this.findById(id);
       user.deletedAt = new Date();
       user.status = UserStatus.INACTIVE;
-      await this.userRepository.save(user);
+      await this.userRepo.save(user);
 
       this.logger.log(`User soft deleted: ${id}`);
       return { message: 'User deleted successfully' };
@@ -332,7 +313,7 @@ export class UsersService {
   }
 
   async restore(id: string): Promise<User> {
-    const user = await this.userRepository.findOne({
+    const user = await this.userRepo.findOne({
       where: { id, deletedAt: IsNull() },
     });
 
@@ -342,20 +323,20 @@ export class UsersService {
 
     user.deletedAt = null;
     user.status = UserStatus.ACTIVE;
-    const restoredUser = await this.userRepository.save(user);
+    const restoredUser = await this.userRepo.save(user);
 
     this.logger.log(`User restored: ${id}`);
     return restoredUser;
   }
 
   async permanentDelete(id: string): Promise<{ message: string }> {
-    const user = await this.userRepository.findOne({ where: { id } });
+    const user = await this.userRepo.findOne({ where: { id } });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    await this.userRepository.remove(user);
+    await this.userRepo.remove(user);
     this.logger.warn(`User permanently deleted: ${id}`);
 
     return { message: 'User permanently deleted' };
@@ -364,7 +345,7 @@ export class UsersService {
   // ==================== LOGIN TRACKING ====================
 
   async updateLastLogin(userId: string, ipAddress?: string): Promise<void> {
-    await this.userRepository.update(userId, {
+    await this.userRepo.update(userId, {
       lastLoginAt: new Date(),
       lastLoginIp: ipAddress,
     });
@@ -386,7 +367,7 @@ export class UsersService {
   async incrementLoginAttempt(userId: string): Promise<void> {
     const user = await this.findById(userId);
     user.incrementLoginAttempt();
-    await this.userRepository.save(user);
+    await this.userRepo.save(user);
 
     if (user.isLocked()) {
       this.logger.warn(`User account locked: ${userId}`);
@@ -396,7 +377,7 @@ export class UsersService {
   async resetLoginAttempts(userId: string): Promise<void> {
     const user = await this.findById(userId);
     user.resetLoginAttempts();
-    await this.userRepository.save(user);
+    await this.userRepo.save(user);
   }
 
   // ==================== TOKEN MANAGEMENT ====================
@@ -405,18 +386,18 @@ export class UsersService {
     userId: string,
     refreshToken: string | null,
   ): Promise<void> {
-    await this.userRepository.update(userId, { refreshToken });
+    await this.userRepo.update(userId, { refreshToken });
   }
 
   async setPasswordResetToken(userId: string, token: string, expires: Date) {
-    await this.userRepository.update(userId, {
+    await this.userRepo.update(userId, {
       resetPasswordToken: token,
       resetPasswordExpires: expires,
     });
   }
 
   async clearPasswordResetToken(userId: string): Promise<void> {
-    await this.userRepository.update(userId, {
+    await this.userRepo.update(userId, {
       resetPasswordToken: null,
       resetPasswordExpires: null,
     });
@@ -427,7 +408,7 @@ export class UsersService {
     token: string,
     expires: Date,
   ): Promise<void> {
-    await this.userRepository.update(userId, {
+    await this.userRepo.update(userId, {
       emailVerificationToken: token,
       emailVerificationExpires: expires,
     });
@@ -435,7 +416,7 @@ export class UsersService {
 
   // ==================== EMAIL VERIFICATION ====================
   async verifyEmail(userId: string): Promise<void> {
-    await this.userRepository.update(userId, {
+    await this.userRepo.update(userId, {
       isEmailVerified: true,
       emailVerificationToken: null,
       emailVerificationExpires: null,
@@ -468,24 +449,24 @@ export class UsersService {
 
   async getUserStatistics() {
     try {
-      const total = await this.userRepository.count({
+      const total = await this.userRepo.count({
         where: { deletedAt: IsNull() },
       });
-      const active = await this.userRepository.count({
+      const active = await this.userRepo.count({
         where: { status: UserStatus.ACTIVE, deletedAt: IsNull() },
       });
-      const pending = await this.userRepository.count({
+      const pending = await this.userRepo.count({
         where: { status: UserStatus.PENDING_VERIFICATION, deletedAt: IsNull() },
       });
-      const suspended = await this.userRepository.count({
+      const suspended = await this.userRepo.count({
         where: { status: UserStatus.SUSPENDED, deletedAt: IsNull() },
       });
 
-      const inactive = await this.userRepository.count({
+      const inactive = await this.userRepo.count({
         where: { status: UserStatus.INACTIVE, deletedAt: IsNull() },
       });
 
-      const byRole = await this.userRepository
+      const byRole = await this.userRepo
         .createQueryBuilder('user')
         .select('user.role', 'role')
         .addSelect('COUNT(*)', 'count')
@@ -493,7 +474,7 @@ export class UsersService {
         .groupBy('user.role')
         .getRawMany();
 
-      const recentUser = await this.userRepository.find({
+      const recentUser = await this.userRepo.find({
         where: { deletedAt: IsNull() },
         order: { createdAt: 'DESC' },
         take: 10,
@@ -516,13 +497,13 @@ export class UsersService {
     }
   }
   async countByRole(role: UserRole): Promise<number> {
-    return await this.userRepository.count({
+    return await this.userRepo.count({
       where: { role, deletedAt: IsNull() },
     });
   }
 
   async countByStatus(status: UserStatus): Promise<number> {
-    return await this.userRepository.count({
+    return await this.userRepo.count({
       where: { status, deletedAt: IsNull() },
     });
   }
@@ -534,7 +515,7 @@ export class UsersService {
     status: UserStatus,
   ): Promise<{ updated: number }> {
     try {
-      const result = await this.userRepository.update(userIds, { status });
+      const result = await this.userRepo.update(userIds, { status });
       this.logger.log(`Bulk status update: ${result.affected} users`);
       return { updated: result.affected || 0 };
     } catch (error) {
@@ -547,7 +528,7 @@ export class UsersService {
 
   async bulkDelete(userIds: string[]): Promise<{ deleted: number }> {
     try {
-      const result = await this.userRepository.update(userIds, {
+      const result = await this.userRepo.update(userIds, {
         deletedAt: new Date(),
         status: UserStatus.INACTIVE,
       });
@@ -563,7 +544,7 @@ export class UsersService {
   }
 
   async searchUsers(query: string): Promise<User[]> {
-    return await this.userRepository
+    return await this.userRepo
       .createQueryBuilder('user')
       .where('(user.email LIKE :query OR user.name LIKE :query)', {
         query: `%${query}%`,
@@ -576,7 +557,7 @@ export class UsersService {
   // ==================== VALIDATION ====================
 
   async validateUserExists(userId: string): Promise<boolean> {
-    const exist = await this.userRepository.exists({
+    const exist = await this.userRepo.exists({
       where: { id: userId, deletedAt: IsNull() },
     });
 
@@ -586,5 +567,29 @@ export class UsersService {
   async isEmailAvailable(email: string): Promise<boolean> {
     const user = await this.findByEmail(email);
     return !user;
+  }
+
+  //==============================================================
+  //                PRIVATE METHODS
+  //==============================================================
+  private async existEmailAndPhone(email: string, mobileNumber: string) {
+    const existingUser = await this.userRepo.findOne({
+      select: { email: true, mobileNumber: true },
+      where: [{ email }, { mobileNumber }],
+    });
+
+    if (!existingUser) return;
+
+    if (existingUser?.email === email) {
+      throw new ConflictException(
+        'An account with this email address already exists.',
+      );
+    }
+
+    if (existingUser?.mobileNumber === mobileNumber) {
+      throw new ConflictException(
+        'An account with this mobile number already exists.',
+      );
+    }
   }
 }

@@ -22,8 +22,9 @@ export class ApplicantService {
   constructor(
     @InjectRepository(ApplicantProfile)
     private readonly applicantRepo: Repository<ApplicantProfile>,
-    private readonly ApplicantProfileRepo: Repository<ApplicantProfile>,
+    @InjectRepository(State)
     private readonly stateRepo: Repository<State>,
+    @InjectRepository(District)
     private readonly districtRepo: Repository<District>,
     private readonly dataSource: DataSource,
   ) {}
@@ -36,10 +37,11 @@ export class ApplicantService {
       manager?.getRepository(ApplicantProfile) ?? this.applicantRepo;
 
     const exists = await entityManager.exists({
-      where: {
-        applicationId: dto.applicationId,
-      },
+      where: { applicationId: dto.applicationId },
     });
+
+    await this.existEmailAndPhone(dto.email, dto.mobileNumber);
+    await this.existingAadhaar(dto.aadhaarNumber);
 
     if (exists) {
       throw new ConflictException('Applicant profile already exists.');
@@ -57,7 +59,6 @@ export class ApplicantService {
     dto: SubmitApplicantProfileDto,
     manager?: EntityManager,
   ): Promise<ApplicantProfile> {
-
     const entityManager =
       manager?.getRepository(ApplicantProfile) ?? this.applicantRepo;
 
@@ -83,21 +84,46 @@ export class ApplicantService {
     return submittedProfile;
   }
 
-    async getApplicantProfileByApplicationId(
-      applicationId: string,
-    ): Promise<ApplicantProfile> {
-      const detail = await this.ApplicantProfileRepo.findOne({
-        where: { applicationId },
-        relations: ['district', 'state'],
-      });
-  
-      if (!detail) {
-        throw new NotFoundException(
-          'Personal details record not found. Please contact support.',
-        );
-      }
-      return detail;
+  async getApplicantProfileByApplicationId(
+    applicationId: string,
+  ): Promise<ApplicantProfile> {
+    const detail = await this.applicantRepo.findOne({
+      where: { applicationId },
+      relations: ['district', 'state'],
+    });
+
+    if (!detail) {
+      throw new NotFoundException(
+        'Personal details record not found. Please contact support.',
+      );
     }
+    return detail;
+  }
+
+  async lockPersonalDetails(applicationId: string): Promise<ApplicantProfile> {
+    const detail = await this.getApplicantProfileByApplicationId(applicationId);
+
+    if (detail.submissionStatus !== SubmissionStatus.SUBMITTED) {
+      throw new ConflictException(
+        'Only submitted personal details can be locked.',
+      );
+    }
+
+    detail.submissionStatus = SubmissionStatus.LOCKED;
+
+    return this.applicantRepo.save(detail);
+  }
+
+  async unlock(applicationId: string): Promise<ApplicantProfile> {
+    const detail = await this.getApplicantProfileByApplicationId(applicationId);
+
+    if (detail.submissionStatus !== SubmissionStatus.LOCKED) {
+      throw new ConflictException('Only locked records can be unlocked.');
+    }
+
+    detail.submissionStatus = SubmissionStatus.DRAFT;
+    return this.applicantRepo.save(detail);
+  }
   //===============================================================
   //                  PRIVATE HELPER METHODS
   //===============================================================
@@ -106,7 +132,6 @@ export class ApplicantService {
     applicationId: string,
     manager?: EntityManager,
   ): Promise<ApplicantProfile> {
-
     const entityManager =
       manager?.getRepository(ApplicantProfile) ?? this.applicantRepo;
 
@@ -161,6 +186,39 @@ export class ApplicantService {
     if (!district) {
       throw new BadRequestException(
         `District with ID ${districtId} does not exist.`,
+      );
+    }
+  }
+
+  private async existEmailAndPhone(email: string, mobileNumber: string) {
+    const existingApplicant = await this.applicantRepo.findOne({
+      select: { email: true, mobileNumber: true },
+      where: [{ email }, { mobileNumber }],
+    });
+
+    if (!existingApplicant) return;
+
+    if (existingApplicant?.email === email) {
+      throw new ConflictException(
+        'An account with this email address already exists.',
+      );
+    }
+
+    if (existingApplicant?.mobileNumber === mobileNumber) {
+      throw new ConflictException(
+        'An account with this mobile number already exists.',
+      );
+    }
+  }
+
+  private async existingAadhaar(aadhaarNumber: string): Promise<void> {
+    const existing = await this.applicantRepo.findOne({
+      where: { aadhaarNumber },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        'An account with this Aadhaar number already exists.',
       );
     }
   }

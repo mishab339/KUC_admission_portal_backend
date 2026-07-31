@@ -45,5 +45,5 @@ export class BoardStreamSection {
     () => BoardsStreamSubject,
     (mapping) => mapping.sectionConfig,
   )
-  subjectMappings!: BoardsStreamSubject[];
+  subjects!: BoardsStreamSubject[];
 }

@@ -201,51 +201,51 @@ export class CourseController {
     };
   }
 
-  @Post(':id/validate-eligibility')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Validate applicant eligibility for course' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Eligibility validation result',
-  })
-  async validateEligibility(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() validateDto: ValidateApplicantDto,
-  ) {
-    const result = await this.coursesService.validateApplicantEligibility(
-      id,
-      validateDto.applicantData,
-    );
-    return {
-      statusCode: HttpStatus.OK,
-      message: result.isValid
-        ? 'Applicant is eligible'
-        : 'Applicant is not eligible',
-      data: result,
-    };
-  }
+  // @Post(':id/validate-eligibility')
+  // @Public()
+  // @HttpCode(HttpStatus.OK)
+  // @ApiOperation({ summary: 'Validate applicant eligibility for course' })
+  // @ApiResponse({
+  //   status: HttpStatus.OK,
+  //   description: 'Eligibility validation result',
+  // })
+  // async validateEligibility(
+  //   @Param('id', ParseUUIDPipe) id: string,
+  //   @Body() validateDto: ValidateApplicantDto,
+  // ) {
+  //   const result = await this.coursesService.validateApplicantEligibility(
+  //     id,
+  //     validateDto.applicantData,
+  //   );
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     message: result.isValid
+  //       ? 'Applicant is eligible'
+  //       : 'Applicant is not eligible',
+  //     data: result,
+  //   };
+  // }
 
-  @Post(':id/calculate-index')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Calculate applicant index for course' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Index calculation result',
-  })
-  async calculateIndex(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() validateDto: ValidateApplicantDto,
-  ) {
-    const result = await this.coursesService.calculateApplicantIndex(
-      id,
-      validateDto.applicantData,
-    );
-    return {
-      statusCode: HttpStatus.OK,
-      message: 'Index calculated successfully',
-      data: result,
-    };
-  }
+  // @Post(':id/calculate-index')
+  // @Public()
+  // @HttpCode(HttpStatus.OK)
+  // @ApiOperation({ summary: 'Calculate applicant index for course' })
+  // @ApiResponse({
+  //   status: HttpStatus.OK,
+  //   description: 'Index calculation result',
+  // })
+  // async calculateIndex(
+  //   @Param('id', ParseUUIDPipe) id: string,
+  //   @Body() validateDto: ValidateApplicantDto,
+  // ) {
+  //   const result = await this.coursesService.calculateApplicantIndex(
+  //     id,
+  //     validateDto.applicantData,
+  //   );
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     message: 'Index calculated successfully',
+  //     data: result,
+  //   };
+  // }
 }

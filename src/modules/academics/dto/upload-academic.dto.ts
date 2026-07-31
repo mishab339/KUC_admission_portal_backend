@@ -13,7 +13,7 @@ import {
   ArrayNotEmpty,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ExamType, MarkGradeType } from '../entities/applicant-academic-summery.entity';
+import { ExamType, MarkGradeType } from '../entities/applicant-academic.entity';
 // import { ExamType, MarkGradeType } from '../entities/applicant-academic-summary.entity';
 
 /**
@@ -45,9 +45,6 @@ export class SubjectMarkInputDto {
  * UG Mark Upload DTO (Fixed specifically for 12th level)
  */
 export class UploadUgApplicantAcademicDto {
-  @IsUUID()
-  applicationId!: string;
-
   @IsEnum(ExamType)
   typeOfExamination!: ExamType;
 

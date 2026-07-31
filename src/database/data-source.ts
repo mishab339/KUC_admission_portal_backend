@@ -6,8 +6,6 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { User } from '../modules/users/entities/user.entity';
 import MainSeeder from './seeders';
 import { College } from '../modules/colleges/entities/college.entity';
-import { DistrictEntity } from '../modules/master/entities/district.entity';
-import { StateEntity } from '../modules/master/entities/states.entity';
 import { join } from 'path';
 config({
   path: ['.env.development.local'],

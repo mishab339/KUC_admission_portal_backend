@@ -1,4 +1,4 @@
-import { Inject, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApplicantReservation } from './entities/applicant-reservation.entity';
 import { EntityManager, Repository } from 'typeorm';
@@ -15,23 +15,20 @@ export class ReservationService {
     dto: CreateApplicantReservationDto,
     manager?: EntityManager,
   ): Promise<ApplicantReservation> {
-    const repo =
+    const entityManager =
       manager?.getRepository(ApplicantReservation) ?? this.reservationRepo;
 
-    let reservation = await repo.findOne({
+    let reservation = await entityManager.findOne({
       where: { applicationId },
     });
 
     if (reservation) {
-      Object.assign(reservation, dto);
-    } else {
-      reservation = repo.create({
-        applicationId,
-        ...dto,
-      });
+      throw new ConflictException('Reservation details already submitted');
     }
 
-    return repo.save(reservation);
+    reservation = await entityManager.create({ applicationId, ...dto });
+
+    return entityManager.save(reservation);
   }
 
   async save(
@@ -39,15 +36,15 @@ export class ReservationService {
     dto: CreateApplicantReservationDto,
     manager?: EntityManager,
   ): Promise<ApplicantReservation> {
-    const repo =
+    const entityManager =
       manager?.getRepository(ApplicantReservation) ?? this.reservationRepo;
 
-    let reservation = await repo.findOne({
+    let reservation = await entityManager.findOne({
       where: { applicationId },
     });
 
     if (!reservation) {
-      reservation = repo.create({
+      reservation = entityManager.create({
         applicationId,
         ...dto,
       });
@@ -57,12 +54,13 @@ export class ReservationService {
 
     // reservation.lastSavedAt = new Date();
 
-    return repo.save(reservation);
+    return entityManager.save(reservation);
   }
 
   async getApplicantReservation(
     applicationId: string,
   ): Promise<ApplicantReservation> {
+    
     const profile = await this.reservationRepo.findOne({
       where: { applicationId },
       relations: ['religion', 'category', 'caste'],

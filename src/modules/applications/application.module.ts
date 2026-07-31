@@ -5,63 +5,45 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Application } from './entities/application.entity';
 import { User } from '../users/entities/user.entity';
 import { ApplicationNumberService } from './services/application-number.service';
-import { StudentAuthService } from './services/student-auth.service';
 import { RedisModule } from '@nestjs-modules/ioredis';
-import { OtpLogs } from './entities/otp_logs.entity';
 import { ApplicationSequence } from './entities/application-sequence.entity';
 import { AuthModule } from '../auth/auth.module';
-import { StateEntity } from '../master/entities/states.entity';
-import { DistrictEntity } from '../master/entities/district.entity';
-import { ApplicantAcademicSummary } from './entities/applicant-academic-summery.entity';
-import { ApplicantMiscDetails } from './entities/applicant-misc.entity';
-import { ApplicantReservation } from './entities/applicant-reservation.entity';
-import { ApplicantSubjectMark } from './entities/applicant-subject-mark.entity';
-import { BoardStreamMapping } from '../master/entities/board-stream-mapping.entity';
-import { BoardsStreamSubjectMapping } from '../master/entities/board-stream-subject-mapping.entity';
-import { BoardStreamSectionConfig } from '../master/entities/board-stream-section-config.entity';
 import { ApplicantDocument } from './entities/applicant-document.entity';
 import { FilesModule } from '../files/file.module';
 import RuleModule from '../rules/rule.module';
-import { ApplicantProfile } from './entities/applicant-personal-detail.entity';
 import { ApplicantModule } from '../applicant/applicant.module';
+import { UserModule } from '../users/users.module';
+import { ReservationModule } from '../reservation/reservation.module';
+import { DocumentModule } from '../documents/documents.module';
+import { AcademicModule } from '../academics/academics.module';
+import { EligibilityService } from './services/eligibility.service';
+import { ApplicantAcademic } from '../academics/entities/applicant-academic.entity';
+import { ApplicantReservation } from '../reservation/entities/applicant-reservation.entity';
+import { ApplicantProfile } from '../applicant/entities/applicant.entity';
+import { CollegeCourse } from '../colleges/entities/college-course.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       Application,
-      ApplicantProfile,
-      User,
-      // OtpLogs,
+      ApplicantAcademic,
       ApplicationSequence,
-      StateEntity,
-      DistrictEntity,
-      ApplicantAcademicSummary,
-      ApplicantMiscDetails,
       ApplicantReservation,
-      ApplicantSubjectMark,
-      BoardStreamMapping,
-      BoardsStreamSubjectMapping,
-      BoardStreamSectionConfig,
+      ApplicantProfile,
       ApplicantDocument,
+      CollegeCourse
     ]),
     AuthModule,
-    // RedisModule.forRoot({
-    //   type: 'single',
-    //   options: {
-    //     host: 'localhost',
-    //     port: 6379,
-    //   },
-    // }),
+    UserModule,
     FilesModule,
     RuleModule,
     ApplicantModule,
+    ReservationModule,
+    AcademicModule,
+    DocumentModule,
   ],
   controllers: [ApplicationController],
-  providers: [
-    ApplicationService,
-    ApplicationNumberService,
-    // CaptchaService,
-    StudentAuthService,
-  ],
+  providers: [ApplicationService, ApplicationNumberService, EligibilityService],
+  exports: [ApplicationService, ApplicationNumberService, EligibilityService],
 })
 export class ApplicationModule {}

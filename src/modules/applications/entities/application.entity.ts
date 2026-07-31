@@ -14,8 +14,7 @@ import { ApplicationType } from '../enum/application-type.enum';
 import { ApplicationSteps } from '../enum/application-steps.enum';
 import { UUID } from 'crypto';
 import { FeeCategory } from '../enum/fee-category.enum';
-import { ApplicantProfile } from './applicant-personal-detail.entity';
-// import { ApplicantPersonalDetails } from './applicant-personal-detail.entity';
+import { ApplicantProfile } from '../../applicant/entities/applicant.entity';
 
 @Entity('applications')
 @Index(['userId', 'applicationType'])

@@ -28,7 +28,7 @@ export class BoardsStreamSubject {
   isOptional: boolean = false;
 
   // -- Relations --
-  @ManyToOne(() => BoardStreamSection, (config) => config.subjectMappings, {
+  @ManyToOne(() => BoardStreamSection, (config) => config.subjects, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'section_config_id' })

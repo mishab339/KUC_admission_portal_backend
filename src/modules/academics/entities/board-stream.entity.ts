@@ -37,12 +37,6 @@ export class BoardStream {
   @JoinColumn({ name: 'stream_id' })
   stream!: AcademicStream;
 
-  // @OneToMany(
-  //   () => BoardsStreamSubjectMapping,
-  //   (subjectMap) => subjectMap.boardStream,
-  // )
-  // subjectMappings!: BoardsStreamSubjectMapping[];
-  // CHANGED: BoardStream now connects to SectionConfigs instead of direct SubjectMappings
   @OneToMany(
     () => BoardStreamSection,
     (sectionConfig) => sectionConfig.boardStream,

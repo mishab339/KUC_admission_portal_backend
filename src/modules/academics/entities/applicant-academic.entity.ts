@@ -28,7 +28,7 @@ export enum MarkGradeType {
   GRADE = 'GRADE',
 }
 
-@Entity('applicant_academic_')
+@Entity('applicant_academic')
 export class ApplicantAcademic {
   @PrimaryGeneratedColumn('increment', { type: 'bigint' })
   id!: number;
