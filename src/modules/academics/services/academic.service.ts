@@ -119,6 +119,7 @@ export class AcademicService {
     const { totalMaxMark, totalObtainedMark, percentage } =
       this.calculateTotalMarks(dto.subjectMarks);
 
+      console.log(dto,totalMaxMark);
     const savedSummary = await this.createAcademic(
       applicationId,
       {

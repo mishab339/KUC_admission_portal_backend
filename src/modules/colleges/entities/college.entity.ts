@@ -1,11 +1,13 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
   JoinTable,
   ManyToMany,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -18,18 +20,18 @@ import { Course } from '../../courses/entities/course.entity';
 import { Department } from './department.entity';
 import { User } from '../../users/entities/user.entity';
 import { CollegeCourse } from './college-course.entity';
+import { State } from '../../location/entities/state.entity';
+import { District } from '../../location/entities/district.entity';
 
 @Entity('colleges')
-@Index(['district', 'taluk'])
+@Index(['districtId', 'taluk'])
 export class College {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @OneToOne(() => User, (user) => user.college, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'userId' })
-  user!: User;
+  @Column({ type: 'uuid'})
+  @Index()
+  userId!: string;
 
   @Column({ unique: true, length: 50 })
   collegeCode!: string;
@@ -44,12 +46,12 @@ export class College {
   @Column({ type: 'enum', enum: CollegeCategory })
   collegeCategory!: CollegeCategory;
 
-  @Column({ type: 'simple-array' })
+  @Column({ type: 'simple-json' })
   collegeTypes!: CollegeType[];
 
-  @Column({ length: 250 })
+  @Column({ name: 'district_id' })
   @Index()
-  district!: string;
+  districtId!: number;
 
   @Column({ length: 250 })
   @Index()
@@ -58,8 +60,9 @@ export class College {
   @Column({ length: 50 })
   pincode!: string;
 
-  @Column({ length: 100, nullable: true, default: 'kerala' })
-  state!: string;
+  @Column({ name: 'state_id' })
+  @Index()
+  stateId!: number;
 
   @Column({ default: false })
   isInCap!: boolean;
@@ -67,23 +70,23 @@ export class College {
   @Column({ type: 'enum', enum: CollegeCommunityCategory })
   communityCategory!: CollegeCommunityCategory;
 
-  @Column({ length: 15, nullable: true })
+  @Column({ length: 20, nullable: true })
   contactNumber!: string;
 
   @Column({ length: 255, unique: true })
   email!: string;
 
-  @Column({ type: 'text', nullable: true })
-  websiteUrl!: string;
+  @Column({type:'varchar', length: 255, nullable: true })
+  websiteUrl!: string | null;
 
   @Column({ type: 'text', nullable: true })
-  description!: string;
+  description!: string | null;
 
-  @Column({ nullable: true })
-  logoUrl!: string;
+  @Column({type:'varchar', length: 255, nullable: true })
+  logoUrl!: string | null;
 
-  @Column({ nullable: true })
-  imageUrl!: string;
+  @Column({type:'varchar', length: 255, nullable: true })
+  imageUrl!: string | null;
 
   @Column({ default: true })
   isActive!: boolean;
@@ -104,17 +107,17 @@ export class College {
   @Column({ default: false })
   isAdmissionOpen!: boolean;
 
-  @Column({type:'date',nullable:true})
-  admissionStartDate!: Date;
+  @Column({ type: 'date', nullable: true })
+  admissionStartDate?: Date | null;
 
   @Column({ type: 'date', nullable: true })
-  admissionEndDate!: Date;
+  admissionEndDate?: Date | null;
 
-  @Column({ nullable: true })
-  createdBy!: string;
+  @Column({ type: 'uuid', nullable: true })
+  createdBy!: string | null;
 
-  @Column({ nullable: true })
-  updatedBy!: string;
+  @Column({ type: 'uuid', nullable: true })
+  updatedBy!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -122,6 +125,38 @@ export class College {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @DeleteDateColumn()
   deletedAt!: Date | null;
+
+  @ManyToOne(() => User, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser?: User;
+
+  @ManyToOne(() => User, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'updatedBy' })
+  updatedByUser?: User;
+
+  @OneToOne(() => User, (user) => user.college, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'userId' })
+  user!: User;
+
+  @ManyToOne(() => State, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'state_id' })
+  state!: State;
+
+  @ManyToOne(() => District, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'district_id' })
+  district!: District;
 }

@@ -20,7 +20,6 @@
 //   yearAttempts!: number;
 // }
 
-
 export interface SubjectMark {
   subjectName: string;
   marksObtained: number;
@@ -55,17 +54,17 @@ export enum NccCertificateType {
 }
 
 export interface StudentAcademicProfileDto {
-//   studentId: string;
+  //   studentId: string;
   applicationId: string;
   board: BoardType;
   stream: StreamType;
   category: CategoryType;
-  district: string;
+  districtId: number;
   totalMarksObtained: number;
   totalMaxMarks: number;
   yearAttempts: number;
   subjects: SubjectMark[];
-  
+
   // Boolean Multi-select Weightage Flags
   hasNss: boolean;
   hasNcc: boolean;
@@ -73,10 +72,10 @@ export interface StudentAcademicProfileDto {
   hasSpc: boolean;
   hasScouts: boolean;
   isExServiceDependent: boolean;
-  
+
   // Combined helper flag for simple rule checks
-  nssOrNccOrSpc: boolean; 
+  nssOrNccOrSpc: boolean;
 
   // Miscellaneous
-  prefPrivate: boolean; 
+  prefPrivate: boolean;
 }

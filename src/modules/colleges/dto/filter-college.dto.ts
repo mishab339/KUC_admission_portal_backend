@@ -29,8 +29,13 @@ export class FilterCollegeDto {
 
   @ApiPropertyOptional({ example: 'kannur' })
   @IsOptional()
-  @IsString()
-  district?: string;
+  @IsNumber()
+  districtId?: number;
+
+  @ApiPropertyOptional({ example: 'kerala' })
+  @IsOptional()
+  @IsNumber()
+  stateId?: number;
 
   @ApiPropertyOptional({ example: 'Thalipparamb' })
   @IsOptional()

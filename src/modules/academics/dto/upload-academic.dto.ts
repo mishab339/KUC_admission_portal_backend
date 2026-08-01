@@ -54,8 +54,8 @@ export class UploadUgApplicantAcademicDto {
   @IsString()
   passingMonthYear!: string; // e.g. "03/2024"
 
-  @IsUUID()
-  boardStreamId!: string;
+  @IsNumber()
+  boardStreamId!: number;
 
   @IsNumber()
   @Min(1)

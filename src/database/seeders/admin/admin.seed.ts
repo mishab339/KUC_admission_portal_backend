@@ -7,9 +7,10 @@ import { User } from '../../../modules/users/entities/user.entity';
 export default class AdminSeeder implements Seeder {
   public async run(
     dataSource: DataSource,
+    factoryManager: SeederFactoryManager,
   ): Promise<void> {
     const userRepository = dataSource.getRepository(User);
-    
+
     // 1. Strict Environment Variable Validation Guards
     const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD;
@@ -41,6 +42,13 @@ export default class AdminSeeder implements Seeder {
         isEmailVerified: true,
       });
       await userRepository.save(admin);
+      
+      // bulk fake data — only for non-prod
+      if (process.env.NODE_ENV !== 'production') {
+        const userFactory = factoryManager.get(User);
+        console.log(userFactory);
+        await userFactory.saveMany(50);
+      }
 
       console.log(
         `[SEED] Success: Root admin database row initialized securely.`,

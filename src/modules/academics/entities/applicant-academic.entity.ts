@@ -18,9 +18,9 @@ export enum AcademicLevel {
 }
 
 export enum ExamType {
-  REGULAR = 'REGULAR',
-  SAY = 'SAY',
-  IMPROVEMENT = 'IMPROVEMENT',
+  REGULAR = 'regular',
+  SAY = 'say',
+  IMPROVEMENT = 'improvement',
 }
 
 export enum MarkGradeType {

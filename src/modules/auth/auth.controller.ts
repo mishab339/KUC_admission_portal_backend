@@ -52,9 +52,9 @@ export class AuthController {
   ) {}
 
   // ==================== REGISTRATION ====================
-  @Post('register')
+
+  @Post('/register')
   @Public()
-  @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -64,6 +64,7 @@ export class AuthController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid input or email already exists',
   })
+  @HttpCode(HttpStatus.CREATED)
   @ApiBody({ type: RegisterDto })
   async register(
     @Body() registerDto: RegisterDto,
@@ -85,7 +86,7 @@ export class AuthController {
   }
 
   // ==================== LOGIN ====================
-  @Post('login')
+  @Post('/login')
   @Public()
   @UseGuards(LocalAuthGuard)
   @HttpCode(HttpStatus.OK)

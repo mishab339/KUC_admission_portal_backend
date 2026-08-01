@@ -67,7 +67,7 @@ export class EligibilityService {
         maxMarks: m.maxMarks,
       })),
       category: (reservation.category?.code || 'GENERAL') as any,
-      district: profile.district.districtName,
+      districtId: profile.district.id,
       prefPrivate: reservation.prefPrivate ?? false,
       // Boolean weightage flags
       hasNss: reservation.hasNss,
@@ -150,9 +150,7 @@ export class EligibilityService {
     }
 
     const eligibleCollegeCourse = filteredList.map((cc) => {
-      const isSameDistrict =
-        profile.district.toLocaleLowerCase() ===
-        cc.college.district.toLocaleLowerCase();
+      const isSameDistrict = profile.districtId === cc.college.district.id;
       return {
         collegeCourseId: cc.id,
         collegeId: cc.college.id,

@@ -28,11 +28,12 @@ import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/decorator/role.decorator';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { HttpExceptionFilter } from '../../../common/filters/http-exception.filter';
+import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
+import { CollegeResponseDto } from '../dto/response/college-response.dto';
 
 @ApiTags('Colleges')
 @Controller('colleges')
 export class CollegeController {
-
   constructor(private readonly collegeService: CollegeService) {}
 
   @Get('statistics')
@@ -72,12 +73,13 @@ export class CollegeController {
     status: HttpStatus.OK,
     description: 'Colleges Received successfully',
   })
-  async findAll(@Query() filterCollegeDto: FilterCollegeDto) {
-    console.log(filterCollegeDto);
+  async findAll(
+    @Query() filterCollegeDto: FilterCollegeDto,
+  ): Promise<PaginatedResult<CollegeResponseDto>> {
     return this.collegeService.findAll(filterCollegeDto);
   }
 
-  @Get(':id')
+  @Get('/:id')
   @ApiOperation({ summary: 'Get college by ID' })
   @ApiResponse({
     status: HttpStatus.OK,

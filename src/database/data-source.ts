@@ -3,15 +3,14 @@ import { DataSource, DataSourceOptions } from 'typeorm';
 import { config } from 'dotenv';
 import { runSeeder, SeederOptions } from 'typeorm-extension';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
-import { User } from '../modules/users/entities/user.entity';
 import MainSeeder from './seeders';
-import { College } from '../modules/colleges/entities/college.entity';
 import { join } from 'path';
+
 config({
   path: ['.env.development.local'],
 });
 
-export const AppDataSource = new DataSource({
+export const dataSourceOptions: DataSourceOptions & SeederOptions = {
   type: 'mysql',
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
@@ -19,36 +18,14 @@ export const AppDataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   entities: [join(__dirname, '/../modules/**/*.entity{.ts,.js}')],
-  migrations: [join(__dirname, '/migrations/*{.ts,.js}')],
-  seeds:[join(__dirname,'/seeders/*{.ts,.js}')],
-  synchronize: false,
-  logging: ['query', 'error'],
-
-  namingStrategy: new SnakeNamingStrategy(),
-
-  /*
-   |--------------------------------------------------------------------------
-   | Seeder Configuration
-   |--------------------------------------------------------------------------
-   */
-
-  // seeds: [MainSeeder],
-
+  migrations: ['src/database/migrations/**/*{.ts,.js}'],
   factories: ['src/database/factories/**/*{.ts,.js}'],
-} as DataSourceOptions & SeederOptions);
+  seeds: [MainSeeder],
+  synchronize: false,
+  // logging: ['query', 'error'],
+  logging:false,
+  namingStrategy: new SnakeNamingStrategy(),
+};
 
-// AppDataSource.initialize()
-//   .then(() => {
-//     console.log('Initialized!');
-//     console.log(AppDataSource.entityMetadatas.map(e => e.name));
-//     process.exit(0);
-//   })
-//   .catch(err => {
-//     console.error(err);
-//   });
-
-// AppDataSource.initialize().then(async()=>{
-//   await AppDataSource.synchronize(true);
-//   await runSeeder(AppDataSource,MainSeeder)
-//   process.exit(0)
-// })
+const dataSource = new DataSource(dataSourceOptions);
+export default dataSource;

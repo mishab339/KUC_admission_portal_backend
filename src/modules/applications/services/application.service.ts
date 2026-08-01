@@ -111,7 +111,6 @@ export class ApplicationService {
 
   async register(
     dto: RegisterApplicantDto,
-    ipAddress: string,
   ): Promise<{ message: string; nextStep: string }> {
     // 1. Validate passwords match
     if (dto.password !== dto.confirmPassword) {
@@ -136,7 +135,9 @@ export class ApplicationService {
         {
           name: dto.fullName,
           email: dto.email,
+          applicationNumber,
           mobileNumber: dto.mobileNumber,
+          password:dto.password,
           role: UserRole.APPLICANT,
         },
         queryRunner.manager,
@@ -170,6 +171,7 @@ export class ApplicationService {
       await queryRunner.commitTransaction();
 
       this.logger.log(`Applicant registered: ${applicationNumber}`);
+
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
@@ -186,6 +188,7 @@ export class ApplicationService {
   }
 
   async getApplicationByUserId(userId: string): Promise<Application> {
+
     const application = await this.applicationRepo.findOne({
       where: { userId },
       relations: { applicantProfile: true },

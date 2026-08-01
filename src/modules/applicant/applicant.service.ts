@@ -66,10 +66,16 @@ export class ApplicantService {
 
     await this.validateLocationRefs(dto);
 
-    Object.assign(profile, {
-      ...dto,
-      dateOfBirth: new Date(dto.dateOfBirth),
+    const {
+      email,
+      mobileNumber,
+      aadhaarNumber,
+      ...updatableData
+    } = dto;
 
+    Object.assign(profile, {
+      ...updatableData,
+      dateOfBirth: new Date(dto.dateOfBirth),
       submissionStatus: SubmissionStatus.SUBMITTED,
       submittedAt: new Date(),
       lastSavedAt: new Date(),

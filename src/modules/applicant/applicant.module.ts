@@ -13,3 +13,4 @@ import { District } from '../location/entities/district.entity';
   exports: [ApplicantService],
 })
 export class ApplicantModule {}
+

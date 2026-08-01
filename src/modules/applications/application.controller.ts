@@ -10,6 +10,7 @@ import {
   Query,
   Req,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -26,6 +27,10 @@ import { SubmitApplicantProfileDto } from '../applicant/dto/submit-profile.dto';
 import { InitializeAcademicDto } from '../academics/dto/initialize-academic.dto';
 import { CreateApplicantReservationDto } from '../reservation/dto/create-reservation.dto';
 import { UploadUgApplicantAcademicDto } from '../academics/dto/upload-academic.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Roles } from '../auth/decorator/role.decorator';
+import { UserRole } from '../users/enums/user-role.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
 // import { Applicant } from './entities/applicant.entity';
 
 @ApiTags('Application')
@@ -37,25 +42,19 @@ export class ApplicationController {
   ) {}
 
   // @Public()
-  @Post('register')
+  @Post('/register')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Register a new student applicant',
   })
   @ApiBody({ type: RegisterApplicantDto })
-  async registerApplicant(
-    @Body() registerDto: RegisterApplicantDto,
-    @Req() req: Request,
-  ) {
+  async registerApplicant(@Body() registerDto: RegisterApplicantDto) {
     console.log(registerDto);
-    const result = await this.applicationService.register(
-      registerDto,
-      getClientIp(req),
-    );
+    const result = await this.applicationService.register(registerDto);
     return { success: true, ...result };
   }
 
-  @Get('personal-details')
+  @Get()
   @ApiOperation({
     summary: 'Get personal details',
   })
@@ -71,12 +70,14 @@ export class ApplicationController {
     return { success: true, data: details };
   }
 
-  @Post('submit/profile-details')
+  @Post('/submit/profile-details')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Submit personal details (final)' })
   @ApiBody({ type: SubmitApplicantProfileDto })
   async submit(
-    @CurrentUser() userId: string,
+    @CurrentUser('id') userId: string,
     @Body() dto: SubmitApplicantProfileDto,
   ) {
     const application =
@@ -93,7 +94,7 @@ export class ApplicationController {
     };
   }
 
-  @Post()
+  @Post('/submit/reservation')
   @HttpCode(HttpStatus.OK)
   async submitReservation(
     @Body() dto: CreateApplicantReservationDto,
@@ -112,40 +113,6 @@ export class ApplicationController {
     };
   }
 
-  // @Post('submit/reservation')
-  // async submitReservation(
-  //   @CurrentUser('id') userId: string,
-  //   @Body() dto: SubmitReservationDto,
-  // ) {
-  //   const data = await this.applicationService.submitReservation(userId, dto);
-  //   return {
-  //     success: true,
-  //     message: 'Reservation details processed and saved successfully.',
-  //     data,
-  //   };
-  // }
-
-  // @Post('submit/misc')
-  // async submitMiscAndWeightage(
-  //   @CurrentUser('id') userId: string,
-  //   @Body() dto: SubmitMiscAndWeightageDto,
-  // ) {
-  //   const data = await this.applicationService.submitMiscAndWeightage(
-  //     userId,
-  //     dto,
-  //   );
-  //   return {
-  //     success: true,
-  //     message:
-  //       'Weightage and miscellaneous parameters successfully calculated and saved.',
-  //     data,
-  //   };
-  // }
-
-  /**
-   * Initializes or fetches the applicant's academic summary.
-   * Route: POST /api/v1/academic-summaries/initialize
-   */
   @Post('initialize/academics')
   @HttpCode(HttpStatus.OK)
   async initializeAcademicSummary(
@@ -169,7 +136,7 @@ export class ApplicationController {
     };
   }
 
-  @Post('/academics/ug-12th')
+  @Post('/submit/academics')
   @HttpCode(HttpStatus.OK)
   async uploadUg12thMark(
     @Body() dto: UploadUgApplicantAcademicDto,
@@ -187,11 +154,8 @@ export class ApplicationController {
       data: academics,
     };
   }
-  /**
-   * Single URI Endpoint:
-   * POST /api/v1/applications/:applicationId/documents/photo-signature
-   */
-  @Post('/documents/photo-signature')
+
+  @Post('/submit/photo-signature')
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileFieldsInterceptor([

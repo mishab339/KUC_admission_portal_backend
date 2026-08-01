@@ -55,8 +55,8 @@ export class IndexMarkService {
       }
 
       const isSameDistrictCollege =
-        academicProfile.district?.toLocaleLowerCase() ===
-        college.district?.toLocaleLowerCase();
+        academicProfile.districtId ===
+        college.district.id;
       const calculatedIndexMark = this.indexRuleService.calculateIndexMark(
         academicProfile,
         course,

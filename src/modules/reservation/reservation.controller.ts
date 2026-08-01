@@ -5,7 +5,7 @@ import { ReservationService } from './reservation.service';
 export class ReservationController {
   constructor(private readonly reservationService: ReservationService) {}
 
-  @Get(':applicationId')
+  @Get('/:applicationId')
   async getReservation(
     @Param('applicationId', ParseUUIDPipe) applicationId: string,
   ) {

@@ -10,6 +10,7 @@ import {
   IsBoolean,
   IsInt,
   Min,
+  MaxLength,
 } from 'class-validator';
 import { Gender } from '../enum/applicant.enum';
 
@@ -21,7 +22,7 @@ export enum Nationality {
 export class SubmitApplicantProfileDto {
   @IsString()
   @IsNotEmpty()
-  @Length(2, 150)
+  @MaxLength(150)
   fullName!: string;
 
   @IsDateString()
@@ -31,7 +32,6 @@ export class SubmitApplicantProfileDto {
   gender!: Gender;
 
   @IsEmail()
-  @Length(5, 150)
   email!: string;
 
   @Matches(/^[6-9]\d{9}$/, {
@@ -52,12 +52,12 @@ export class SubmitApplicantProfileDto {
 
   @IsOptional()
   @IsString()
-  @Length(2, 150)
+  @MaxLength(150)
   fatherName?: string;
 
   @IsOptional()
   @IsString()
-  @Length(2, 150)
+  @MaxLength(150)
   motherName?: string;
 
   @IsOptional()
@@ -65,26 +65,26 @@ export class SubmitApplicantProfileDto {
   isKeralite?: boolean;
 
   @IsEnum(Nationality)
-  nationality!: Nationality;
+  nationality?: Nationality;
 
   @IsOptional()
   @IsString()
-  @Length(1, 200)
+  @MaxLength(200)
   houseName?: string;
 
   @IsOptional()
   @IsString()
-  @Length(1, 200)
+  @MaxLength(200)
   street?: string;
 
   @IsOptional()
   @IsString()
-  @Length(1, 150)
+  @MaxLength(150)
   place?: string;
 
   @IsOptional()
   @IsString()
-  @Length(1, 150)
+  @MaxLength(150)
   postOffice?: string;
 
   @IsOptional()
@@ -98,13 +98,14 @@ export class SubmitApplicantProfileDto {
   stateId?: number;
 
   @IsOptional()
+  @IsString()
   @Matches(/^\d{6}$/, {
     message: 'Pincode must be exactly 6 digits.',
   })
-  pincode?: number;
+  pincode?: string;
 
   @IsOptional()
   @IsString()
-  @Length(2, 150)
+  @MaxLength(150)
   guardianName?: string;
 }
