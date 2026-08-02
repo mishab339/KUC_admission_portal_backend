@@ -60,6 +60,15 @@ export class CreateCollegeDto {
   @IsEnum(CollegeType, { each: true })
   collegeTypes!: CollegeType[];
 
+  @ApiPropertyOptional({
+    example: ['uuid-1', 'uuid-2'],
+    description: 'List of course IDs offered by college',
+    isArray: true,
+  })
+  @IsOptional()
+  @IsArray()
+  courseIds?: string[];
+
   @ApiProperty({ example: 'kannur', description: 'District name' })
   @IsString()
   @IsNotEmpty()

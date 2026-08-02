@@ -12,13 +12,13 @@ export const AppDataSource = new DataSource({
   type: 'mysql',
 
   host: process.env.DB_HOST,
-  port: Number(process.env.DP_PORT),
+  port: Number(process.env.DB_PORT || process.env.DP_PORT || 3306),
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  entities: [User],
+  entities: ['src/**/*.entity{.ts,.js}'],
   migrations: ['dist/database/migrations/*.js'],
-  synchronize: false,
+  synchronize: true,
   logging: false,
 
   namingStrategy: new SnakeNamingStrategy(),

@@ -66,7 +66,7 @@ export class Course {
   @Column({ type: 'simple-array', nullable: true })
   subjects!: string[];
 
-  @Column({ type: 'json' })
+  @Column({ type: 'json', nullable: true })
   metadata!: Record<string, any>;
 
   @ManyToOne(() => Department, (department) => department.courses,{nullable:true})

@@ -71,6 +71,7 @@ export class CourseService {
           );
       }
       const course = this.courseRepository.create({
+        metadata: {},
         ...createCourseDto,
         createdBy: userId,
       });
@@ -87,6 +88,7 @@ export class CourseService {
       }
       if (error instanceof Error) {
         this.logger.error(`Error creating course: ${error.message}`);
+        throw new BadRequestException(`Failed to Create Course: ${error.message}`);
       }
       throw new BadRequestException('Failed to Create Course');
     }

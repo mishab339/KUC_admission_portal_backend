@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { College } from '../entities/college.entity';
-import { DataSource, IsNull, Not, Repository, Unique } from 'typeorm';
+import { DataSource, IsNull, Not, Repository, Unique, In } from 'typeorm';
 import { CreateCollegeDto } from '../dto/create-college.dto';
 import { FilterCollegeDto } from '../dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
@@ -18,6 +18,7 @@ import { UpdateCollegeDto } from '../dto/update-college.dto';
 import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { MailServices } from '../../mail/mail.service';
+import { Course } from '../../courses/entities/course.entity';
 
 @Injectable()
 export class CollegeService {
@@ -84,9 +85,18 @@ export class CollegeService {
         );
       }
 
+      let courseEntities: Course[] = [];
+      const courseIdList = createCollegeDto.courseIds || (Array.isArray((createCollegeDto as any).courses) ? (createCollegeDto as any).courses : []);
+      if (courseIdList.length > 0) {
+        courseEntities = await queryRunner.manager.find(Course, {
+          where: { id: In(courseIdList) },
+        });
+      }
+
       const college = queryRunner.manager.create(College, {
         ...createCollegeDto,
         user: savedUser,
+        courses: courseEntities,
         createdBy: userId,
       });
       const savedCollege = await queryRunner.manager.save(college);
@@ -196,6 +206,7 @@ export class CollegeService {
       queryBuilder.orderBy(`college.${sortBy}`, sortOrder);
 
       const skip = (page - 1) * limit;
+      queryBuilder.leftJoinAndSelect('college.courses', 'courses');
       queryBuilder.skip(skip).take(limit);
 
       const [data, total] = await queryBuilder.getManyAndCount();
@@ -221,6 +232,7 @@ export class CollegeService {
     try {
       const college = await this.collegeRepository.findOne({
         where: { id, deletedAt: IsNull() },
+        relations: ['courses'],
       });
       if (!college) {
         throw new NotFoundException(`College with ID ${id} is Not Found`);
@@ -292,6 +304,16 @@ export class CollegeService {
           throw new ConflictException(
             `college with code ${updateCollegeDto.collegeCode} Already exist`,
           );
+        }
+      }
+      const courseIdList = updateCollegeDto.courseIds || (Array.isArray((updateCollegeDto as any).courses) ? (updateCollegeDto as any).courses : undefined);
+      if (courseIdList !== undefined) {
+        if (courseIdList.length > 0) {
+          college.courses = await this.dataSource.getRepository(Course).find({
+            where: { id: In(courseIdList) },
+          });
+        } else {
+          college.courses = [];
         }
       }
       Object.assign(college, {
