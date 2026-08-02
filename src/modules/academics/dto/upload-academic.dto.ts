@@ -21,7 +21,7 @@ import { ExamType, MarkGradeType } from '../entities/applicant-academic.entity';
  */
 export class SubjectMarkInputDto {
   @IsNumber()
-  boardStreamSubjectMappingId!: number;
+  boardStreamSectionSubjectId!: number;
 
   @IsNumber()
   @Min(0)
@@ -53,6 +53,9 @@ export class UploadUgApplicantAcademicDto {
 
   @IsString()
   passingMonthYear!: string; // e.g. "03/2024"
+
+  @IsNumber()
+  boardId!: number; // Added to easily fetch EducationBoard.maxMarks
 
   @IsNumber()
   boardStreamId!: number;

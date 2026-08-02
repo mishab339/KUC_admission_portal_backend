@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 
 import { ApplicantAcademic } from './applicant-academic.entity';
-import { BoardsStreamSubject } from './board-stream-subject.entity';
+import { BoardsStreamSectionSubject } from './plustwo/board-stream-section-subject.entity';
 // import { ApplicantAcademicSummary } from './applicant-academic-summary.entity';
 // import { BoardsStreamSubjectMapping } from './boards-stream-subject-mapping.entity';
 
@@ -21,7 +21,7 @@ export class ApplicantSubjectMark {
   academicSummaryId!: number;
 
   @Column({ name: 'board_stream_subject_mapping_id', type: 'int' })
-  boardStreamSubjectMappingId!: number;
+  boardStreamSectionSubjectId!: number;
 
   @Column({
     name: 'max_marks',
@@ -55,15 +55,13 @@ export class ApplicantSubjectMark {
   graceMark!: number;
 
   // -- Relations --
-  @ManyToOne(
-    () => ApplicantAcademic,
-    (academic) => academic.subjectMarks,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => ApplicantAcademic, (academic) => academic.subjectMarks, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'academic_summary_id' })
   academic!: ApplicantAcademic;
 
-  @ManyToOne(() => BoardsStreamSubject, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => BoardsStreamSectionSubject, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'board_stream_subject_id' })
-  boardStreamSubjectMapping!: BoardsStreamSubject;
+  boardStreamSubjectMapping!: BoardsStreamSectionSubject;
 }

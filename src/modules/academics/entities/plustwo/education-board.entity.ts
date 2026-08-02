@@ -13,6 +13,9 @@ export class EducationBoard {
   @Column({ name: 'total_subjects', type: 'int' })
   totalSubjects!: number;
 
+  @Column({ name: 'max_marks', type: 'int', default: 1200 })
+  maxMarks!: number; // e.g., 500 for CBSE, 600 or 1200 for State HSE
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 

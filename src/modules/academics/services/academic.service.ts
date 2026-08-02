@@ -20,6 +20,8 @@ import { CreateApplicantAcademicDto } from '../dto/create-academic.dto';
 import { InitializeAcademicDto } from '../dto/initialize-academic.dto';
 import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity';
 import { UploadUgApplicantAcademicDto } from '../dto/upload-academic.dto';
+import { AcademicLookupService } from './academic-lookup.service';
+import { BoardsStreamSectionSubject } from '../entities/plustwo/board-stream-section-subject.entity';
 
 @Injectable()
 export class AcademicService {
@@ -28,6 +30,7 @@ export class AcademicService {
     private readonly academicRepo: Repository<ApplicantAcademic>,
     @InjectRepository(ApplicantSubjectMark)
     private readonly subjectMarkRepo: Repository<ApplicantSubjectMark>,
+    private readonly academicLookUpService: AcademicLookupService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -117,9 +120,8 @@ export class AcademicService {
     }
 
     const { totalMaxMark, totalObtainedMark, percentage } =
-      this.calculateTotalMarks(dto.subjectMarks);
+      await this.ValidateAndCalculateAcademicMarks(dto);
 
-      console.log(dto,totalMaxMark);
     const savedSummary = await this.createAcademic(
       applicationId,
       {
@@ -144,15 +146,104 @@ export class AcademicService {
   //===============================================================
   //                        PRIVATE METHODS
   //===============================================================
-  private calculateTotalMarks(
-    subjectMarks: UploadUgApplicantAcademicDto['subjectMarks'],
+  private async ValidateAndCalculateAcademicMarks(
+    dto: UploadUgApplicantAcademicDto,
   ) {
+    const board = await this.academicLookUpService.findBoardById(dto.boardId);
+
+    console.log(board)
+    if (!board) {
+      throw new NotFoundException(
+        'Selected education board not found or inactive.',
+      );
+    }
+
+    const sections = await this.academicLookUpService.getSections(
+      dto.boardStreamId,
+    );
+
+    if (!sections.length) {
+      throw new BadRequestException(
+        `No sections configured for Board Stream ID ${dto.boardStreamId}.`,
+      );
+    }
+
+    const submittedMappingsIds = dto.subjectMarks.map(
+      (s) => s.boardStreamSectionSubjectId,
+    );
+
+    const sectionSubjects =
+      await this.academicLookUpService.getSectionAndSubjects(
+        submittedMappingsIds,
+      );
+
+    if (sectionSubjects.length !== dto.subjectMarks.length) {
+      throw new BadRequestException(
+        'One or more submitted subject IDs are invalid or do not exist.',
+      );
+    }
+
+    // Map submitted IDs to DB subject mapping entities
+    const dbSubjectMap = new Map<number, BoardsStreamSectionSubject>(
+      sectionSubjects.map((item) => [item.id, item]),
+    );
+
+    // Group count of submitted subjects by sectionConfigId
+    const sectionSubmissionCounts = new Map<number, number>();
+
+    for (const item of sectionSubjects) {
+      const sectionId = item.sectionId;
+      const count = sectionSubmissionCounts.get(sectionId) || 0;
+      sectionSubmissionCounts.set(sectionId, count + 1);
+    }
+
+    // -------------------------------------------------------------
+    // VALIDATION 1: Verify Section Min/Max Subject Requirements
+    // -------------------------------------------------------------
+    for (const section of sections) {
+      const submittedCount = sectionSubmissionCounts.get(section.id) || 0;
+
+      // Check mandatory section requirements
+      if (section.isRequired && submittedCount < section.minSubject) {
+        throw new BadRequestException(
+          `Section '${section.sectionName}' requires at least ${section.minSubject} subject(s), but ${submittedCount} was provided.`,
+        );
+      }
+
+      // Check max subject limit for the section
+      if (submittedCount > section.maxSubject) {
+        throw new BadRequestException(
+          `Section '${section.sectionName}' allows a maximum of ${section.maxSubject} subject(s), but ${submittedCount} were provided.`,
+        );
+      }
+    }
+
     let totalMaxMark = 0;
     let totalObtainedMark = 0;
 
-    for (const mark of subjectMarks) {
-      totalMaxMark += mark.maxMarks;
-      totalObtainedMark += mark.obtainedMarks + (mark.graceMark || 0);
+    for (const mark of dto.subjectMarks) {
+      const dbSubjectMapping = dbSubjectMap.get(
+        mark.boardStreamSectionSubjectId,
+      )!;
+      const grace = mark.graceMark || 0;
+      const totalSubjectObtained = mark.obtainedMarks + grace;
+
+      // Subject-level check against entity's `totalMark`
+      if (totalSubjectObtained > dbSubjectMapping.totalMark) {
+        throw new BadRequestException(
+          `Obtained marks (${totalSubjectObtained}) for subject ID ${dbSubjectMapping.subjectId} exceed the allowed maximum (${dbSubjectMapping.totalMark}).`,
+        );
+      }
+
+      totalMaxMark += dbSubjectMapping.totalMark;
+      totalObtainedMark += totalSubjectObtained;
+    }
+
+    // Board-level max marks ceiling check
+    if (totalObtainedMark > board.maxMarks) {
+      throw new BadRequestException(
+        `Total obtained marks (${totalObtainedMark}) exceed the maximum allowed limit (${board.maxMarks}) for board '${board.name}'.`,
+      );
     }
 
     const percentage =

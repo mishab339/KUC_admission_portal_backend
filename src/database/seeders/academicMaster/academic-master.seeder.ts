@@ -3,12 +3,12 @@ import { Logger } from '@nestjs/common';
 import { DataSource, QueryRunner } from 'typeorm';
 
 import seedConfigs from './academic-config.data.json';
-import { AcademicStream } from '../../../modules/academics/entities/academic-stream.entity';
-import { EducationBoard } from '../../../modules/academics/entities/education-board.entity';
-import { BoardStream } from '../../../modules/academics/entities/board-stream.entity';
-import { BoardStreamSection } from '../../../modules/academics/entities/board-stream-section.entity';
-import { Subject } from '../../../modules/academics/entities/academic-subject.entity';
-import { BoardsStreamSubject } from '../../../modules/academics/entities/board-stream-subject.entity';
+import { AcademicStream } from '../../../modules/academics/entities/plustwo/academic-stream.entity';
+import { EducationBoard } from '../../../modules/academics/entities/plustwo/education-board.entity';
+import { BoardStream } from '../../../modules/academics/entities/plustwo/board-stream.entity';
+import { BoardStreamSection } from '../../../modules/academics/entities/plustwo/board-stream-section.entity';
+import { Subject } from '../../../modules/academics/entities/plustwo/academic-subject.entity';
+import { BoardsStreamSectionSubject } from '../../../modules/academics/entities/plustwo/board-stream-section-subject.entity';
 // import { EducationalBoard } from '../../../modules/master/entities/educational-board.entity';
 // import { StreamMaster } from '../../../modules/master/entities/stream.entity';
 // import { BoardStreamMapping } from '../../../modules/master/entities/board-stream-mapping.entity';
@@ -100,6 +100,7 @@ export default class AcademicConfigSeeder implements Seeder {
       board = queryRunner.manager.create(EducationBoard, {
         name,
         totalSubjects: 6,
+        maxMarks: 1200,
         isActive: true,
       });
       board = await queryRunner.manager.save(board);
@@ -146,12 +147,9 @@ export default class AcademicConfigSeeder implements Seeder {
     boardStreamId: number,
     secData: SectionConfigData,
   ): Promise<BoardStreamSection> {
-    let sectionConfig = await queryRunner.manager.findOne(
-      BoardStreamSection,
-      {
-        where: { boardStreamId, sectionKey: secData.sectionKey },
-      },
-    );
+    let sectionConfig = await queryRunner.manager.findOne(BoardStreamSection, {
+      where: { boardStreamId, sectionKey: secData.sectionKey },
+    });
 
     if (!sectionConfig) {
       sectionConfig = queryRunner.manager.create(BoardStreamSection, {
@@ -172,6 +170,7 @@ export default class AcademicConfigSeeder implements Seeder {
     queryRunner: QueryRunner,
     subData: SubjectConfig,
   ): Promise<Subject> {
+  
     let subject = await queryRunner.manager.findOne(Subject, {
       where: { subjectName: subData.name },
     });
@@ -189,20 +188,20 @@ export default class AcademicConfigSeeder implements Seeder {
 
   private async upsertSubjectMapping(
     queryRunner: QueryRunner,
-    sectionConfigId: number,
+    sectionId: number,
     subjectId: number,
     subData: SubjectConfig,
   ): Promise<void> {
     const existingMapping = await queryRunner.manager.findOne(
-      BoardsStreamSubject,
+      BoardsStreamSectionSubject,
       {
-        where: { sectionConfigId, subjectId },
+        where: { sectionId, subjectId },
       },
     );
 
     if (!existingMapping) {
-      const mapping = queryRunner.manager.create(BoardsStreamSubject, {
-        sectionConfigId,
+      const mapping = queryRunner.manager.create(BoardsStreamSectionSubject, {
+        sectionId,
         subjectId,
         totalMark: subData.totalMark ?? 100,
         isOptional: subData.isOptional ?? false,

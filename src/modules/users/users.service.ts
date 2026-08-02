@@ -147,6 +147,7 @@ export class UsersService {
       where: { id, deletedAt: IsNull() },
     });
 
+    console.log(user,"=========")
     if (!user) {
       throw new NotFoundException('User not found');
     }

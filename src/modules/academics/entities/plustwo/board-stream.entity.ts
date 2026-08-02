@@ -9,10 +9,7 @@ import {
 } from 'typeorm';
 import { EducationBoard } from './education-board.entity';
 import { AcademicStream } from './academic-stream.entity';
-import { BoardsStreamSubject } from './board-stream-subject.entity';
 import { BoardStreamSection } from './board-stream-section.entity';
-// import { StreamMaster } from './stream-master.entity';
-// import { BoardsStreamSubjectMapping } from './boards-stream-subject-mapping.entity';
 
 @Entity('board_stream')
 export class BoardStream {

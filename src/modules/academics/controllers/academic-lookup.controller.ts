@@ -1,14 +1,17 @@
 import {
+  Body,
   Controller,
   Get,
   NotFoundException,
   Param,
+  ParseArrayPipe,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
-import { EducationBoard } from '../entities/education-board.entity';
+import { EducationBoard } from '../entities/plustwo/education-board.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AcademicStream } from '../entities/academic-stream.entity';
+import { AcademicStream } from '../entities/plustwo/academic-stream.entity';
 import { AcademicLookupService } from '../services/academic-lookup.service';
 
 @Controller('/academic/lookup')
@@ -25,7 +28,7 @@ export class AcademicLookupController {
     return this.academicLookupService.findBoardById(id);
   }
 
-  @Get('streams')
+  @Get('/streams')
   findAllStreams() {
     return this.academicLookupService.findAllStream();
   }
@@ -39,10 +42,16 @@ export class AcademicLookupController {
     return this.academicLookupService.getStreamsByBoard(boardId);
   }
 
-  @Get('board-streams/:boardStreamId/sections')
+  @Get('boards/streams/:boardStreamId/sections')
   getSectionWithSubject(
     @Param('boardStreamId', ParseIntPipe) boardStreamId: number,
   ) {
     return this.academicLookupService.getSectionWithSubject(boardStreamId);
+  }
+
+
+  @Get('section/subject/:id')
+  getSectionAndSubject(@Param('id') id: number) {
+    return this.academicLookupService.getSectionAndSubject(id);
   }
 }

@@ -14,10 +14,6 @@ export class NotificationUserMap {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ManyToOne(() => Notification, (n) => n.userMaps, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'notification_id' })
-  notification!: Notification;
-
   @Column({ name: 'notification_id' })
   notificationId!: string;
 
@@ -33,4 +29,8 @@ export class NotificationUserMap {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
+
+  @ManyToOne(() => Notification, (n) => n.userMaps, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'notification_id' })
+  notification!: Notification;
 }

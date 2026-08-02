@@ -7,8 +7,8 @@ import {
   JoinColumn,
   OneToMany,
 } from 'typeorm';
-import { BoardStream} from './board-stream.entity';
-import { BoardsStreamSubject} from './board-stream-subject.entity';
+import { BoardStream } from './board-stream.entity';
+import { BoardsStreamSectionSubject } from './board-stream-section-subject.entity';
 
 @Entity('board_stream_section')
 export class BoardStreamSection {
@@ -42,8 +42,8 @@ export class BoardStreamSection {
   boardStream!: BoardStream;
 
   @OneToMany(
-    () => BoardsStreamSubject,
-    (mapping) => mapping.sectionConfig,
+    () => BoardsStreamSectionSubject,
+    (mapping) => mapping.section,
   )
-  subjects!: BoardsStreamSubject[];
+  subjects!: BoardsStreamSectionSubject[];
 }

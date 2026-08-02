@@ -21,7 +21,7 @@ export const dataSourceOptions: DataSourceOptions & SeederOptions = {
   migrations: ['src/database/migrations/**/*{.ts,.js}'],
   factories: ['src/database/factories/**/*{.ts,.js}'],
   seeds: [MainSeeder],
-  synchronize: false,
+  synchronize: true,
   // logging: ['query', 'error'],
   logging:false,
   namingStrategy: new SnakeNamingStrategy(),

@@ -9,14 +9,14 @@ import {
 import { BoardStreamSection } from './board-stream-section.entity';
 import { Subject } from './academic-subject.entity';
 
-@Entity('boards_stream_subject')
-export class BoardsStreamSubject {
+@Entity('board_stream_section_subject')
+export class BoardsStreamSectionSubject {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
   // 1. Link directly to the Section Configuration instead of the global BoardStream
-  @Column({ name: 'section_config_id', type: 'int' })
-  sectionConfigId!: number;
+  @Column({ name: 'section_id', type: 'int' })
+  sectionId!: number;
 
   @Column({ name: 'subject_id', type: 'int' })
   subjectId!: number;
@@ -31,8 +31,8 @@ export class BoardsStreamSubject {
   @ManyToOne(() => BoardStreamSection, (config) => config.subjects, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'section_config_id' })
-  sectionConfig!: BoardStreamSection;
+  @JoinColumn({ name: 'section_id' })
+  section!: BoardStreamSection;
 
   @ManyToOne(() => Subject, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'subject_id' })

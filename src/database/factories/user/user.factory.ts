@@ -1,11 +1,10 @@
 import { setSeederFactory } from 'typeorm-extension';
-import {faker} from '@faker-js/faker'
 import { UserRole } from '../../../modules/users/enums/user-role.enum';
 import { UserStatus } from '../../../modules/users/enums/user-status.enum';
 import { User } from '../../../modules/users/entities/user.entity';
 
 
-export const UserFactory = setSeederFactory(User, () => {
+export const UserFactory = setSeederFactory(User, (faker) => {
   const user = new User();
 
   user.name =  faker.person.fullName()

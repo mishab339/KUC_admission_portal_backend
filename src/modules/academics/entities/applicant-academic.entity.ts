@@ -10,7 +10,7 @@ import {
 
 import { ApplicantSubjectMark } from './applicant-subject-mark.entity';
 import { Application } from '../../applications/entities/application.entity';
-import { BoardStream } from './board-stream.entity';
+import { BoardStream } from './plustwo/board-stream.entity';
 
 export enum AcademicLevel {
   SECONDARY = '10TH',
