@@ -13,6 +13,8 @@ import {
   Query,
   UseFilters,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CollegeService } from '../services/colleges.service';
@@ -30,6 +32,8 @@ import { UserRole } from '../../users/enums/user-role.enum';
 import { HttpExceptionFilter } from '../../../common/filters/http-exception.filter';
 import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
 import { CollegeResponseDto } from '../dto/response/college-response.dto';
+import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
+import { CollegeCourse } from '../entities/college-course.entity';
 
 @ApiTags('Colleges')
 @Controller('colleges')
@@ -164,6 +168,19 @@ export class CollegeController {
   })
   async permanentDelete(@Param('id', ParseUUIDPipe) id: string) {
     return this.collegeService.permanentDelete(id);
+  }
+
+  /**
+   * Assign or update courses and seats for a specific college
+   * POST /colleges/:collegeId/courses
+   */
+  @Post(':collegeId/courses')
+  @HttpCode(HttpStatus.OK) // Returns 200 OK because it creates OR updates existing entries
+  async addCoursesToCollege(
+    @Param('collegeId', ParseUUIDPipe) collegeId: string,
+    @Body() dto: AssignCoursesToCollegeDto,
+  ): Promise<CollegeCourse[]> {
+    return this.collegeService.addCoursesToCollege(collegeId, dto);
   }
 
   @Patch('bulk/update')

@@ -447,6 +447,7 @@ export class CollegeService {
     const collegeExists = await this.collegeRepository.existsBy({
       id: collegeId,
     });
+
     if (!collegeExists) {
       throw new NotFoundException(`College with ID "${collegeId}" not found`);
     }
@@ -457,6 +458,7 @@ export class CollegeService {
     const validCourses = await this.courseRepository.findBy({
       id: In(courseIds),
     });
+    
     if (validCourses.length !== courseIds.length) {
       throw new BadRequestException('One or more course IDs are invalid');
     }
