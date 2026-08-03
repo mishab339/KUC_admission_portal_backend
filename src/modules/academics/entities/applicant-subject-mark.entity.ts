@@ -14,8 +14,8 @@ import { BoardsStreamSectionSubject } from './plustwo/board-stream-section-subje
 
 @Entity('applicant_subject_marks')
 export class ApplicantSubjectMark {
-  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
-  id!: number;
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
 
   @Column({ name: 'academic_summary_id', type: 'bigint' })
   academicSummaryId!: number;

@@ -28,7 +28,7 @@ import { AcademicModule } from './modules/academics/academics.module';
 // import { ApplicationModule } from './modules/applications/application.module';
 
 const ENV = process.env.NODE_ENV;
-console.log(ENV);
+
 @Module({
   imports: [
     ConfigModule.forRoot({

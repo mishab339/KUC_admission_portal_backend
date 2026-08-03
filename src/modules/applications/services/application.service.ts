@@ -126,7 +126,6 @@ export class ApplicationService {
     await queryRunner.startTransaction();
 
     try {
-
       applicationNumber = await this.appNumberService.generate(
         queryRunner.manager,
       );
@@ -137,7 +136,7 @@ export class ApplicationService {
           email: dto.email,
           applicationNumber,
           mobileNumber: dto.mobileNumber,
-          password:dto.password,
+          password: dto.password,
           role: UserRole.APPLICANT,
         },
         queryRunner.manager,
@@ -171,7 +170,6 @@ export class ApplicationService {
       await queryRunner.commitTransaction();
 
       this.logger.log(`Applicant registered: ${applicationNumber}`);
-
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
@@ -188,6 +186,10 @@ export class ApplicationService {
   }
 
   async getApplicationByUserId(userId: string): Promise<Application> {
+    
+    if (!userId) {
+      throw new BadRequestException('User ID must be provided');
+    }
 
     const application = await this.applicationRepo.findOne({
       where: { userId },
@@ -315,7 +317,6 @@ export class ApplicationService {
       signature?: Express.Multer.File[];
     },
   ): Promise<UploadPhotoSignatureResponseDto> {
-
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -323,7 +324,7 @@ export class ApplicationService {
     try {
       // 1. Validate Application existence
       await this.findApplicationById(applicationId);
-
+      console.log(files)
       const document = await this.documentService.uploadPhotoAndSignature(
         applicationId,
         files,

@@ -60,9 +60,7 @@ export class AcademicLookupService {
     return stream;
   }
 
-  async getStreamsByBoard(
-    boardId: number,
-  ): Promise<BoardStream[]> {
+  async getStreamsByBoard(boardId: number): Promise<BoardStream[]> {
     const mappings = await this.boardStreamRepo.find({
       where: { boardId },
       relations: ['stream'],
@@ -89,9 +87,11 @@ export class AcademicLookupService {
     return this.boardStreamSectionRepo.find({
       where: { boardStreamId },
       relations: { subjects: { subject: true } },
+      select: { subjects: { id: true } },
       order: { displayOrder: 'ASC' },
     });
   }
+
   async getSectionAndSubjects(
     ids: number[],
   ): Promise<BoardsStreamSectionSubject[]> {
@@ -106,7 +106,13 @@ export class AcademicLookupService {
   ): Promise<BoardsStreamSectionSubject | null> {
     return this.boardStreamSectionSubRepo.findOne({
       where: { id },
-      relations: { section: true },
+      relations: { section: true, subject: true },
+    });
+  }
+
+  async findAllSectionSubjects(): Promise<BoardsStreamSectionSubject[]> {
+    return await this.boardStreamSectionSubRepo.find({
+      relations: { subject: true, section: true },
     });
   }
 }

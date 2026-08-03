@@ -1,9 +1,24 @@
-import { IsArray, IsUUID, IsInt, Min, ValidateNested, IsOptional, IsNumber } from 'class-validator';
+import {
+  IsArray,
+  IsUUID,
+  IsInt,
+  Min,
+  ValidateNested,
+  IsOptional,
+  IsNumber,
+  IsEnum,
+} from 'class-validator';
 import { Type } from 'class-transformer';
+import { CourseCategory } from '../enums/course-category.enum';
 
 export class CourseAssignmentItemDto {
   @IsUUID('4')
   courseId!: string;
+
+  @IsEnum(CourseCategory, {
+    message: 'category must be either AIDED or UNAIDED',
+  })
+  category!: CourseCategory;
 
   @IsInt()
   @Min(1)

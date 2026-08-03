@@ -47,11 +47,8 @@ export class ApplicationNumberService {
       });
       await manager.save(sequence);
     }
-    console.log(sequence);
-    console.log('Before:', sequence.currentValue);
-    sequence.currentValue = Number(sequence.currentValue) + 1;
 
-    console.log('After:', sequence.currentValue);
+    sequence.currentValue = Number(sequence.currentValue) + 1;
 
     await manager.save(sequence);
     const saved = await manager.findOne(ApplicationSequence, {

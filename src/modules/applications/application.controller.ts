@@ -137,13 +137,17 @@ export class ApplicationController {
   }
 
   @Post('/submit/academics')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   async uploadUg12thMark(
     @Body() dto: UploadUgApplicantAcademicDto,
     @CurrentUser('id') userId: string,
   ) {
+    console.log(userId);
     const application =
       await this.applicationService.getApplicationByUserId(userId);
+    console.log(application);
     const academics = await this.applicationService.submitUgAcademic(
       application.id,
       dto,
@@ -155,7 +159,9 @@ export class ApplicationController {
     };
   }
 
-  @Post('/submit/photo-signature')
+  @Post('/submit/photo/signature')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileFieldsInterceptor([
@@ -179,7 +185,7 @@ export class ApplicationController {
     );
   }
 
-  @Get('eligible-courses')
+  @Get('/eligible/courses')
   async getEligibleCourses(
     @CurrentUser('id') userId: string,
     @Query('collegeId') collegeId?: string,
@@ -194,7 +200,7 @@ export class ApplicationController {
     );
   }
 
-  @Post('applicant-options')
+  @Post('applicant/options')
   @HttpCode(HttpStatus.OK)
   async saveOptions(
     @Body() dto: SaveApplicantOptionsDto,

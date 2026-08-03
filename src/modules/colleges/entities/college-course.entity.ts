@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { College } from '../../colleges/entities/college.entity';
 import { Course } from '../../courses/entities/course.entity';
+import { CourseCategory } from '../enums/course-category.enum';
 
 @Entity('college_courses')
 @Unique(['collegeId', 'courseId']) // Ensures a college can't add the same course twice
@@ -23,13 +24,25 @@ export class CollegeCourse {
   @Column()
   courseId!: string;
 
-  @ManyToOne(() => College, (college) => college.collegeCourses, { onDelete: 'CASCADE' })
+  @ManyToOne(() => College, (college) => college.collegeCourses, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'collegeId' })
   college!: College;
 
-  @ManyToOne(() => Course, (course) => course.collegeCourses, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Course, (course) => course.collegeCourses, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'courseId' })
   course!: Course;
+
+  // Distinguishes between Aided vs Unaided seat allocations
+  @Column({
+    type: 'enum',
+    enum: CourseCategory,
+    default: CourseCategory.AIDED,
+  })
+  category!: CourseCategory;
 
   // College-specific seat count used during Allotment
   @Column({ type: 'int', default: 0 })

@@ -27,6 +27,7 @@ export class EligibilityService {
   async getApplicantEligibilityProfile(
     applicationId: string,
   ): Promise<StudentAcademicProfileDto> {
+    
     const [academic, reservation, profile] = await Promise.all([
       this.academicRepo.findOne({
         where: { applicationId },
@@ -58,8 +59,8 @@ export class EligibilityService {
       applicationId,
       board: academic.boardStreamMapping.board as any,
       stream: academic.boardStreamMapping.stream as any,
-      totalMarksObtained: academic.totalObtainedMarks,
-      totalMaxMarks: academic.totalMaxMarks,
+      totalMarksObtained: academic.totalObtainedMark,
+      totalMaxMarks: academic.totalMaxMark,
       yearAttempts: academic.numberOfAppearance,
       subjects: academic.subjectMarks.map((m) => ({
         subjectName: m.boardStreamSubjectMapping.subject.subjectName,

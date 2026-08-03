@@ -24,6 +24,9 @@ import { Course } from '../../courses/entities/course.entity';
 import { CollegeResponseDto } from '../dto/response/college-response.dto';
 import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
 import { plainToInstance } from 'class-transformer';
+import { CollegeType } from '../enums/college-type.enum';
+import { CollegeCategory } from '../enums/college-category.enum';
+import { CourseCategory } from '../enums/course-category.enum';
 
 @Injectable()
 export class CollegeService {
@@ -444,12 +447,25 @@ export class CollegeService {
     dto: AssignCoursesToCollegeDto,
   ): Promise<CollegeCourse[]> {
     // 1. Verify college exists
-    const collegeExists = await this.collegeRepository.existsBy({
+    const college = await this.collegeRepository.findOneBy({
       id: collegeId,
     });
 
-    if (!collegeExists) {
+    if (!college) {
       throw new NotFoundException(`College with ID "${collegeId}" not found`);
+    }
+
+    // 2. Business Rule: UNAIDED colleges CANNOT select AIDED courses
+    if (college.collegeCategory === CollegeCategory.SELF_FINANCE) {
+      const hasAidedCourses = dto.courses.some(
+        (c) => c.category === CourseCategory.AIDED,
+      );
+
+      if (hasAidedCourses) {
+        throw new BadRequestException(
+          `Unaided colleges are not allowed to select ${CourseCategory.AIDED} courses.`,
+        );
+      }
     }
 
     const courseIds = dto.courses.map((c) => c.courseId);
@@ -458,7 +474,7 @@ export class CollegeService {
     const validCourses = await this.courseRepository.findBy({
       id: In(courseIds),
     });
-    
+
     if (validCourses.length !== courseIds.length) {
       throw new BadRequestException('One or more course IDs are invalid');
     }
@@ -471,6 +487,7 @@ export class CollegeService {
       let record = await this.collegeCourseRepository.findOneBy({
         collegeId,
         courseId: item.courseId,
+        category: item.category,
       });
 
       if (record) {
@@ -484,6 +501,7 @@ export class CollegeService {
         record = this.collegeCourseRepository.create({
           collegeId,
           courseId: item.courseId,
+          category: item.category,
           seatsCount: item.seatsCount,
           collegeSpecificFee: item.collegeSpecificFee,
         });

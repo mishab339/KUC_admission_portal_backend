@@ -8,6 +8,7 @@ import { setupSwagger } from './swagger/swagger.setup';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 
 async function bootstrap() {
+  
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, {
     logger: new ConsoleLogger({
@@ -19,7 +20,7 @@ async function bootstrap() {
   const isProduction = process.env.NODE_ENV === 'production';
 
   // // Global JWT Authentication Guard
-  const reflector = app.get(Reflector);
+  // const reflector = app.get(Reflector);
   // app.useGlobalGuards(new JwtAuthGuard(reflector));
 
   app.use(

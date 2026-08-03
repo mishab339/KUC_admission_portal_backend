@@ -94,6 +94,7 @@ export class DocumentService {
       );
     }
 
+    console.log(photoFile)
     this.validateImageFile(photoFile, 'Photo');
     this.validateImageFile(signatureFile, 'Signature');
 

@@ -30,8 +30,8 @@ export enum MarkGradeType {
 
 @Entity('applicant_academic')
 export class ApplicantAcademic {
-  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
-  id!: number;
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
 
   @Column({ name: 'application_id', type: 'uuid' })
   applicationId!: string;
@@ -59,7 +59,7 @@ export class ApplicantAcademic {
     nullable: true,
     transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
   })
-  totalMaxMarks!: number;
+  totalMaxMark!: number;
 
   @Column({
     name: 'total_obtained_marks',
@@ -69,7 +69,7 @@ export class ApplicantAcademic {
     nullable: true,
     transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
   })
-  totalObtainedMarks!: number;
+  totalObtainedMark!: number;
 
   @Column({ name: 'number_of_appearance', type: 'int', default: 1 })
   numberOfAppearance!: number;

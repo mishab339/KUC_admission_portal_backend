@@ -47,7 +47,7 @@ export class AcademicService {
     });
 
     if (academic) {
-      throw new ConflictException('Already initialized');
+      throw new ConflictException('Already submitted');
     }
 
     const newAcademic = await entityManager.create({ ...dto, applicationId });
@@ -115,6 +115,7 @@ export class AcademicService {
     dto: UploadUgApplicantAcademicDto,
     manager?: EntityManager,
   ): Promise<ApplicantAcademic> {
+
     if (!dto.subjectMarks || dto.subjectMarks.length === 0) {
       throw new BadRequestException('At least one subject mark is required.');
     }
@@ -146,12 +147,12 @@ export class AcademicService {
   //===============================================================
   //                        PRIVATE METHODS
   //===============================================================
+
   private async ValidateAndCalculateAcademicMarks(
     dto: UploadUgApplicantAcademicDto,
   ) {
     const board = await this.academicLookUpService.findBoardById(dto.boardId);
 
-    console.log(board)
     if (!board) {
       throw new NotFoundException(
         'Selected education board not found or inactive.',
@@ -228,6 +229,12 @@ export class AcademicService {
       const grace = mark.graceMark || 0;
       const totalSubjectObtained = mark.obtainedMarks + grace;
 
+      if (mark.maxMarks !== dbSubjectMapping.totalMark) {
+        throw new BadRequestException(
+          `Maximum marks for subject '${dbSubjectMapping.subject.subjectName}' must be ${dbSubjectMapping.totalMark}, but received ${mark.maxMarks}.`,
+        );
+      }
+
       // Subject-level check against entity's `totalMark`
       if (totalSubjectObtained > dbSubjectMapping.totalMark) {
         throw new BadRequestException(
@@ -239,6 +246,11 @@ export class AcademicService {
       totalObtainedMark += totalSubjectObtained;
     }
 
+    if (totalMaxMark !== board.maxMarks) {
+      throw new BadRequestException(
+        `Total maximum marks of selected subjects (${totalMaxMark}) must equal the total maximum marks allowed for ${board.name} (${board.maxMarks}).`,
+      );
+    }
     // Board-level max marks ceiling check
     if (totalObtainedMark > board.maxMarks) {
       throw new BadRequestException(

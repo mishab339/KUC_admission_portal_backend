@@ -10,7 +10,7 @@ export class JwtApplicantStrategy extends PassportStrategy(Strategy,APPLICANT_LO
     super({usernameField:'applicationNumber',passwordField:'password' })
    }
    async validate(applicationNumber:string,password:string){
-      console.log(applicationNumber,password)
+      
       const applicant = await this.authService.validateApplicant(applicationNumber,password)
 
       if(!applicant){
