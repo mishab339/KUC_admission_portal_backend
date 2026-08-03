@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 
 import { ApplicantAcademic } from './applicant-academic.entity';
-import { BoardsStreamSectionSubject } from './plustwo/board-stream-section-subject.entity';
+import { SectionSubject } from './plusTwo/section-subject.entity';
 // import { ApplicantAcademicSummary } from './applicant-academic-summary.entity';
 // import { BoardsStreamSubjectMapping } from './boards-stream-subject-mapping.entity';
 
@@ -20,8 +20,8 @@ export class ApplicantSubjectMark {
   @Column({ name: 'academic_summary_id', type: 'bigint' })
   academicSummaryId!: number;
 
-  @Column({ name: 'board_stream_subject_mapping_id', type: 'int' })
-  boardStreamSectionSubjectId!: number;
+  @Column({ name: 'section_subject_id', type: 'int' })
+  sectionSubjectId!: number;
 
   @Column({
     name: 'max_marks',
@@ -61,7 +61,7 @@ export class ApplicantSubjectMark {
   @JoinColumn({ name: 'academic_summary_id' })
   academic!: ApplicantAcademic;
 
-  @ManyToOne(() => BoardsStreamSectionSubject, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'board_stream_subject_id' })
-  boardStreamSubjectMapping!: BoardsStreamSectionSubject;
+  @ManyToOne(() => SectionSubject, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'section_subject_id' })
+  sectionSubject!: SectionSubject;
 }

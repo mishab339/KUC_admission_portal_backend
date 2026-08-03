@@ -53,7 +53,7 @@ export class AuthController {
 
   // ==================== REGISTRATION ====================
 
-  @Post('/register')
+  @Post('register')
   @Public()
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({
@@ -86,7 +86,7 @@ export class AuthController {
   }
 
   // ==================== LOGIN ====================
-  @Post('/login')
+  @Post('login')
   @Public()
   @UseGuards(LocalAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -445,6 +445,7 @@ export class AuthController {
   }
 
   @Get('captcha')
+  @Public()
   async getCaptcha() {
     const captcha = await this.captchaService.generateCaptcha();
     return {

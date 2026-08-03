@@ -8,12 +8,12 @@ import {
   ParseIntPipe,
   Query,
 } from '@nestjs/common';
-import { EducationBoard } from '../entities/plustwo/education-board.entity';
+import { EducationBoard } from '../entities/plusTwo/education-board.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AcademicStream } from '../entities/plustwo/academic-stream.entity';
+import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
 import { AcademicLookupService } from '../services/academic-lookup.service';
-import { BoardsStreamSectionSubject } from '../entities/plustwo/board-stream-section-subject.entity';
+import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
 
 @Controller('/academic/lookup')
 export class AcademicLookupController {
@@ -56,7 +56,7 @@ export class AcademicLookupController {
   }
 
   @Get('/section/subject')
-  getSectionSubjects(): Promise<BoardsStreamSectionSubject[]> {
+  getSectionSubjects(): Promise<SectionSubject[]> {
     return this.academicLookupService.findAllSectionSubjects();
   }
 }

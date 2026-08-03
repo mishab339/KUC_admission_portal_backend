@@ -1,25 +1,3 @@
-// export interface SubjectMark {
-//   subjectName: string;
-//   marksObtained: number;
-//   maxMarks: number;
-// }
-
-// export class StudentAcademicProfileDto {
-//   studentId!: string;
-//   board!: 'KERALA_HSE' | 'VHSE' | 'CBSE' | 'CISCE';
-//   stream!: 'SCIENCE' | 'COMMERCE' | 'HUMANITIES';
-//   category!: 'GENERAL' | 'SEBC' | 'SC' | 'ST' | 'PWBD';
-//   district!: string;
-//   totalMarksObtained!: number;
-//   totalMaxMarks!: number;
-//   subjects!: SubjectMark[];
-//   nssOrNccOrSpc!: boolean;
-//   nccCertType?: 'B' | 'C';
-//   districtBonus!: boolean; // +10 if applying to same district college
-//   exServicemanDependent!: boolean;
-//   yearAttempts!: number;
-// }
-
 export interface SubjectMark {
   subjectName: string;
   marksObtained: number;

@@ -21,7 +21,7 @@ import { InitializeAcademicDto } from '../dto/initialize-academic.dto';
 import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity';
 import { UploadUgApplicantAcademicDto } from '../dto/upload-academic.dto';
 import { AcademicLookupService } from './academic-lookup.service';
-import { BoardsStreamSectionSubject } from '../entities/plustwo/board-stream-section-subject.entity';
+import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
 
 @Injectable()
 export class AcademicService {
@@ -34,7 +34,7 @@ export class AcademicService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async createAcademic(
+  async create(
     applicationId: string,
     dto: CreateApplicantAcademicDto,
     manager?: EntityManager,
@@ -55,6 +55,20 @@ export class AcademicService {
     await entityManager.save(newAcademic);
 
     return newAcademic;
+  }
+
+  async findByAppId(applicationId: string): Promise<ApplicantAcademic | null> {
+    if (!applicationId) {
+      throw new BadRequestException('Application ID must be provided');
+    }
+
+    return await this.academicRepo.findOne({
+      where: { applicationId },
+      relations: {
+        boardStream: { board: true },
+        subjectMarks: { sectionSubject: { subject: true } },
+      },
+    });
   }
 
   async initializeAcademic(
@@ -115,7 +129,6 @@ export class AcademicService {
     dto: UploadUgApplicantAcademicDto,
     manager?: EntityManager,
   ): Promise<ApplicantAcademic> {
-
     if (!dto.subjectMarks || dto.subjectMarks.length === 0) {
       throw new BadRequestException('At least one subject mark is required.');
     }
@@ -123,7 +136,7 @@ export class AcademicService {
     const { totalMaxMark, totalObtainedMark, percentage } =
       await this.ValidateAndCalculateAcademicMarks(dto);
 
-    const savedSummary = await this.createAcademic(
+    const savedSummary = await this.create(
       applicationId,
       {
         levelType: AcademicLevel.HIGHER_SECONDARY,
@@ -170,7 +183,7 @@ export class AcademicService {
     }
 
     const submittedMappingsIds = dto.subjectMarks.map(
-      (s) => s.boardStreamSectionSubjectId,
+      (s) => s.sectionSubjectId,
     );
 
     const sectionSubjects =
@@ -185,7 +198,7 @@ export class AcademicService {
     }
 
     // Map submitted IDs to DB subject mapping entities
-    const dbSubjectMap = new Map<number, BoardsStreamSectionSubject>(
+    const dbSubjectMap = new Map<number, SectionSubject>(
       sectionSubjects.map((item) => [item.id, item]),
     );
 
@@ -224,7 +237,7 @@ export class AcademicService {
 
     for (const mark of dto.subjectMarks) {
       const dbSubjectMapping = dbSubjectMap.get(
-        mark.boardStreamSectionSubjectId,
+        mark.sectionSubjectId,
       )!;
       const grace = mark.graceMark || 0;
       const totalSubjectObtained = mark.obtainedMarks + grace;

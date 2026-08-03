@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EligibilityRule } from '../../courses/entities/course.entity';
-import { StudentAcademicProfileDto } from '../dto/academic-upload.dto';
+import { StudentAcademicProfileDto } from '../../applicant/dto/academic-upload.dto';
 
 @Injectable()
 export class EligibilityRuleService {

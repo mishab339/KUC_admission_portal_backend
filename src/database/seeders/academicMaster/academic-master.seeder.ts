@@ -3,12 +3,12 @@ import { Logger } from '@nestjs/common';
 import { DataSource, QueryRunner } from 'typeorm';
 
 import seedConfigs from './academic-config.data.json';
-import { AcademicStream } from '../../../modules/academics/entities/plustwo/academic-stream.entity';
-import { EducationBoard } from '../../../modules/academics/entities/plustwo/education-board.entity';
-import { BoardStream } from '../../../modules/academics/entities/plustwo/board-stream.entity';
-import { BoardStreamSection } from '../../../modules/academics/entities/plustwo/board-stream-section.entity';
-import { Subject } from '../../../modules/academics/entities/plustwo/academic-subject.entity';
-import { BoardsStreamSectionSubject } from '../../../modules/academics/entities/plustwo/board-stream-section-subject.entity';
+import { AcademicStream } from '../../../modules/academics/entities/plusTwo/academic-stream.entity';
+import { EducationBoard } from '../../../modules/academics/entities/plusTwo/education-board.entity';
+import { BoardStream } from '../../../modules/academics/entities/plusTwo/board-stream.entity';
+import { BoardStreamSection } from '../../../modules/academics/entities/plusTwo/board-stream-section.entity';
+import { Subject } from '../../../modules/academics/entities/plusTwo/academic-subject.entity';
+import { SectionSubject } from '../../../modules/academics/entities/plusTwo/section-subject.entity';
 // import { EducationalBoard } from '../../../modules/master/entities/educational-board.entity';
 // import { StreamMaster } from '../../../modules/master/entities/stream.entity';
 // import { BoardStreamMapping } from '../../../modules/master/entities/board-stream-mapping.entity';
@@ -193,14 +193,14 @@ export default class AcademicConfigSeeder implements Seeder {
     subData: SubjectConfig,
   ): Promise<void> {
     const existingMapping = await queryRunner.manager.findOne(
-      BoardsStreamSectionSubject,
+      SectionSubject,
       {
         where: { sectionId, subjectId },
       },
     );
 
     if (!existingMapping) {
-      const mapping = queryRunner.manager.create(BoardsStreamSectionSubject, {
+      const mapping = queryRunner.manager.create(SectionSubject, {
         sectionId,
         subjectId,
         totalMark: subData.totalMark ?? 100,

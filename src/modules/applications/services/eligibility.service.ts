@@ -1,5 +1,5 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { StudentAcademicProfileDto } from '../../rules/dto/academic-upload.dto';
+import { StudentAcademicProfileDto } from '../../applicant/dto/academic-upload.dto';
 import { Repository } from 'typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { profile } from 'console';
@@ -57,13 +57,13 @@ export class EligibilityService {
 
     return {
       applicationId,
-      board: academic.boardStreamMapping.board as any,
-      stream: academic.boardStreamMapping.stream as any,
+      board: academic.boardStream.board as any,
+      stream: academic.boardStream.stream as any,
       totalMarksObtained: academic.totalObtainedMark,
       totalMaxMarks: academic.totalMaxMark,
       yearAttempts: academic.numberOfAppearance,
       subjects: academic.subjectMarks.map((m) => ({
-        subjectName: m.boardStreamSubjectMapping.subject.subjectName,
+        subjectName: m.sectionSubject.subject.subjectName,
         marksObtained: m.obtainedMarks,
         maxMarks: m.maxMarks,
       })),

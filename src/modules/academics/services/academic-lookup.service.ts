@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { AcademicStream } from '../entities/plustwo/academic-stream.entity';
-import { EducationBoard } from '../entities/plustwo/education-board.entity';
+import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
+import { EducationBoard } from '../entities/plusTwo/education-board.entity';
 import { In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { BoardStream } from '../entities/plustwo/board-stream.entity';
-import { BoardStreamSection } from '../entities/plustwo/board-stream-section.entity';
-import { BoardsStreamSectionSubject } from '../entities/plustwo/board-stream-section-subject.entity';
+import { BoardStream } from '../entities/plusTwo/board-stream.entity';
+import { BoardStreamSection } from '../entities/plusTwo/board-stream-section.entity';
+import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
 
 @Injectable()
 export class AcademicLookupService {
@@ -18,8 +18,8 @@ export class AcademicLookupService {
     private readonly boardStreamRepo: Repository<BoardStream>,
     @InjectRepository(BoardStreamSection)
     private readonly boardStreamSectionRepo: Repository<BoardStreamSection>,
-    @InjectRepository(BoardsStreamSectionSubject)
-    private readonly boardStreamSectionSubRepo: Repository<BoardsStreamSectionSubject>,
+    @InjectRepository(SectionSubject)
+    private readonly boardStreamSectionSubRepo: Repository<SectionSubject>,
   ) {}
 
   async findAllBoard(): Promise<EducationBoard[]> {
@@ -94,7 +94,7 @@ export class AcademicLookupService {
 
   async getSectionAndSubjects(
     ids: number[],
-  ): Promise<BoardsStreamSectionSubject[]> {
+  ): Promise<SectionSubject[]> {
     return this.boardStreamSectionSubRepo.find({
       where: { id: In(ids) },
       relations: ['section', 'subject'],
@@ -103,14 +103,14 @@ export class AcademicLookupService {
 
   async getSectionAndSubject(
     id: number,
-  ): Promise<BoardsStreamSectionSubject | null> {
+  ): Promise<SectionSubject | null> {
     return this.boardStreamSectionSubRepo.findOne({
       where: { id },
       relations: { section: true, subject: true },
     });
   }
 
-  async findAllSectionSubjects(): Promise<BoardsStreamSectionSubject[]> {
+  async findAllSectionSubjects(): Promise<SectionSubject[]> {
     return await this.boardStreamSectionSubRepo.find({
       relations: { subject: true, section: true },
     });

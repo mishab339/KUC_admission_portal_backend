@@ -9,8 +9,8 @@ import {
 import { BoardStreamSection } from './board-stream-section.entity';
 import { Subject } from './academic-subject.entity';
 
-@Entity('board_stream_section_subject')
-export class BoardsStreamSectionSubject {
+@Entity('section_subject')
+export class SectionSubject {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 

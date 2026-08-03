@@ -10,7 +10,7 @@ import {
 
 import { ApplicantSubjectMark } from './applicant-subject-mark.entity';
 import { Application } from '../../applications/entities/application.entity';
-import { BoardStream } from './plustwo/board-stream.entity';
+import { BoardStream } from './plusTwo/board-stream.entity';
 
 export enum AcademicLevel {
   SECONDARY = '10TH',
@@ -97,7 +97,7 @@ export class ApplicantAcademic {
 
   @ManyToOne(() => BoardStream, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'board_stream_id' })
-  boardStreamMapping!: BoardStream;
+  boardStream!: BoardStream;
 
   @OneToMany(() => ApplicantSubjectMark, (mark) => mark.academic, {
     cascade: true,

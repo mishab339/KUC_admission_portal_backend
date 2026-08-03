@@ -16,6 +16,9 @@ import { CreateApplicantProfileDto } from './dto/create-applicant.dto';
 import { State } from '../location/entities/state.entity';
 import { District } from '../location/entities/district.entity';
 import { SubmitApplicantProfileDto } from './dto/submit-profile.dto';
+import { StudentAcademicProfileDto } from './dto/academic-upload.dto';
+import { AcademicService } from '../academics/services/academic.service';
+import { ReservationService } from '../reservation/reservation.service';
 
 export class ApplicantService {
   private readonly logger = new Logger(ApplicantService.name);
@@ -26,6 +29,8 @@ export class ApplicantService {
     private readonly stateRepo: Repository<State>,
     @InjectRepository(District)
     private readonly districtRepo: Repository<District>,
+    private readonly academicService: AcademicService,
+    private readonly reservationService: ReservationService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -66,12 +71,7 @@ export class ApplicantService {
 
     await this.validateLocationRefs(dto);
 
-    const {
-      email,
-      mobileNumber,
-      aadhaarNumber,
-      ...updatableData
-    } = dto;
+    const { email, mobileNumber, aadhaarNumber, ...updatableData } = dto;
 
     Object.assign(profile, {
       ...updatableData,
@@ -90,7 +90,7 @@ export class ApplicantService {
     return submittedProfile;
   }
 
-  async getApplicantProfileByApplicationId(
+  async getApplicantProfileByAppId(
     applicationId: string,
   ): Promise<ApplicantProfile> {
     const detail = await this.applicantRepo.findOne({
@@ -106,8 +106,67 @@ export class ApplicantService {
     return detail;
   }
 
+  async getApplicantEligibilityAndIndexingData(
+    applicationId: string,
+  ): Promise<StudentAcademicProfileDto> {
+    if (!applicationId) {
+      throw new BadRequestException('Application ID must be provided');
+    }
+    const [academic, reservation, profile] = await Promise.all([
+      this.academicService.findByAppId(applicationId),
+      this.reservationService.getApplicantReservation(applicationId),
+      this.getApplicantProfileByAppId(applicationId),
+    ]);
+
+    if (!academic) {
+      throw new NotFoundException(
+        `Academic details not found for student ID: ${applicationId}`,
+      );
+    }
+
+    if (!reservation) {
+      throw new NotFoundException(
+        `Reservation details not found for student ID: ${applicationId}`,
+      );
+    }
+
+    if (!profile) {
+      throw new NotFoundException(
+        `Profile details not found for student ID: ${applicationId}`,
+      );
+    }
+
+    return {
+      applicationId,
+      board: academic.boardStream.board.name as any,
+      stream: academic.boardStream.stream as any,
+      totalMarksObtained: academic.totalObtainedMark,
+      totalMaxMarks: academic.totalMaxMark,
+      yearAttempts: academic.numberOfAppearance,
+      subjects: academic.subjectMarks.map((m) => ({
+        subjectName: m.sectionSubject.subject.subjectName,
+        marksObtained: m.obtainedMarks,
+        maxMarks: m.maxMarks,
+      })),
+      category: (reservation.category?.code || 'GENERAL') as any,
+      districtId: profile.district.id,
+      prefPrivate: reservation.prefPrivate ?? false,
+      // Boolean weightage flags
+      hasNss: reservation.hasNss,
+      hasNcc: reservation.hasNcc,
+      nccCertType: reservation.nccCertificateType,
+      hasSpc: reservation.hasSpc,
+      hasScouts: reservation.hasScouts,
+      isExServiceDependent: reservation.isExServiceDependent,
+
+      // Convenience flag: true if student has at least one of these weightages
+      nssOrNccOrSpc:
+        reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
+    };
+  }
+
   async lockPersonalDetails(applicationId: string): Promise<ApplicantProfile> {
-    const detail = await this.getApplicantProfileByApplicationId(applicationId);
+    const detail = await this.getApplicantProfileByAppId(applicationId);
 
     if (detail.submissionStatus !== SubmissionStatus.SUBMITTED) {
       throw new ConflictException(
@@ -121,7 +180,7 @@ export class ApplicantService {
   }
 
   async unlock(applicationId: string): Promise<ApplicantProfile> {
-    const detail = await this.getApplicantProfileByApplicationId(applicationId);
+    const detail = await this.getApplicantProfileByAppId(applicationId);
 
     if (detail.submissionStatus !== SubmissionStatus.LOCKED) {
       throw new ConflictException('Only locked records can be unlocked.');

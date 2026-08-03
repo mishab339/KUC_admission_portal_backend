@@ -3,7 +3,7 @@ import { IndexRuleService } from '../rules/services/course-index.service';
 import { ApplicantIndexMark } from './entities/indexMark.entity';
 import { ApplicantOption } from '../applications/entities/applicant-options.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { StudentAcademicProfileDto } from '../rules/dto/academic-upload.dto';
+import { StudentAcademicProfileDto } from '../applicant/dto/academic-upload.dto';
 import { EligibilityService } from '../applications/services/eligibility.service';
 import { NotFoundException } from '@nestjs/common';
 

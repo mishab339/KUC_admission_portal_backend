@@ -31,6 +31,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Roles } from '../auth/decorator/role.decorator';
 import { UserRole } from '../users/enums/user-role.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { Public } from '../auth/decorator/public.decorator';
 // import { Applicant } from './entities/applicant.entity';
 
 @ApiTags('Application')
@@ -41,8 +42,8 @@ export class ApplicationController {
     private readonly eligibilityService: EligibilityService,
   ) {}
 
-  // @Public()
   @Post('/register')
+  @Public()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Register a new student applicant',

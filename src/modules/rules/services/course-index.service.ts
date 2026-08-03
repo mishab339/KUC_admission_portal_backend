@@ -1,5 +1,5 @@
 import { Course } from '../../courses/entities/course.entity';
-import { StudentAcademicProfileDto } from '../dto/academic-upload.dto';
+import { StudentAcademicProfileDto } from '../../applicant/dto/academic-upload.dto';
 import { IndexCalculationResult } from '../interfaces/indexMark.interface';
 
 // ============================================================================

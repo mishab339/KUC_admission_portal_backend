@@ -324,7 +324,6 @@ export class ApplicationService {
     try {
       // 1. Validate Application existence
       await this.findApplicationById(applicationId);
-      console.log(files)
       const document = await this.documentService.uploadPhotoAndSignature(
         applicationId,
         files,

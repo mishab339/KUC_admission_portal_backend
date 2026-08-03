@@ -1,6 +1,6 @@
 // src/modules/academic/entities/subject-master.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { BoardsStreamSectionSubject } from './board-stream-section-subject.entity';
+import { SectionSubject } from './section-subject.entity';
 
 @Entity('subjects')
 export class Subject {
@@ -25,6 +25,6 @@ export class Subject {
   })
   totalMark!: number;
 
-  @OneToMany(() => BoardsStreamSectionSubject, (mapping) => mapping.subject)
-  boardStreamSection!: BoardsStreamSectionSubject[];
+  @OneToMany(() => SectionSubject, (mapping) => mapping.subject)
+  boardStreamSection!: SectionSubject[];
 }

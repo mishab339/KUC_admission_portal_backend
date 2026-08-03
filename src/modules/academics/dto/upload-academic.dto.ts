@@ -21,7 +21,7 @@ import { ExamType, MarkGradeType } from '../entities/applicant-academic.entity';
  */
 export class SubjectMarkInputDto {
   @IsNumber()
-  boardStreamSectionSubjectId!: number;
+  sectionSubjectId!: number;
 
   @IsNumber()
   @Min(0)
