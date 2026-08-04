@@ -57,6 +57,7 @@
     "ioredis": "^5.10.1",
     "joi": "^18.0.2",
     "jpeg-js": "^0.4.4",
+    "json-logic-engine": "^5.0.7",
     "json-logic-js": "^2.0.5",
     "multer": "^2.1.1",
     "mysql2": "^3.16.0",

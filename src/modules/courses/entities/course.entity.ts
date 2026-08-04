@@ -73,15 +73,15 @@ export class Course {
   isInCap!: boolean;
 
   // Eligibility Rule stored as JSON (Typed)
-  @Column({ type: 'json' })
-  eligibilityRule!: EligibilityRule;
+  @Column({ type: 'json',nullable:true })
+  eligibilityRule!: EligibilityRule | null;
 
   @Column({ type: 'text', nullable: true })
   eligibilityDescription!: string;
 
   // Index Calculation Rule stored as JSON (Typed)
-  @Column({ type: 'json' })
-  indexRule!: IndexRule;
+  @Column({ type: 'json' ,nullable:true})
+  indexRule!: IndexRule | null;
 
   @Column({ type: 'text', nullable: true })
   indexCalculationDescription!: string;

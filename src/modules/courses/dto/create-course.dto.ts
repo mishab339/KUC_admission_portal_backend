@@ -59,7 +59,8 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  eligibilityRule!: EligibilityRule;
+  @IsOptional()
+  eligibilityRule?: EligibilityRule;
 
   @ApiPropertyOptional({
     example: 'Minimum 60% in 12th standard',
@@ -86,7 +87,8 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  indexRule!: IndexRule;
+  @IsOptional()
+  indexRule?: IndexRule;
 
   @ApiPropertyOptional({
     example: '60% from 12th marks + 40% from entrance',
