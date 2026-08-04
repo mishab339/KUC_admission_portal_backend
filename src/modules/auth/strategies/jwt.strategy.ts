@@ -25,8 +25,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
   async validate(payload: JwtPayload) {
-    // validate user exists and is active
     const user = await this.usersService.findById(payload.sub);
+
     // if (user.role === UserRole.COLLEGE) {
     //   const college = await this.collegeService.findByEmail(user.email);
     //   payload.collegeId = college.id;
@@ -36,7 +36,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     //   const staff = await this.sectionStaffService.findByEmail(user.email);
     //   payload.staffId = staff.id;
     // }
-    console.log(payload);
+
     if (!user) {
       throw new UnauthorizedException('User not fount');
     }
@@ -52,6 +52,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Session revoked');
     }
 
-    return payload;
+    return {
+      id: payload.sub,
+      email: payload.email,
+      role: payload.role,
+    };
   }
 }

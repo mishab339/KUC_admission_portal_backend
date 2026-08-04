@@ -27,6 +27,24 @@ export class CaptchaService {
   //   }
   constructor(@Inject(CACHE_MANAGER) private readonly cacheManager: Cache) {}
 
+    async generateCaptcha() {
+    const captchaValue = svgCaptcha.create({
+      size: 6,
+      noise: 4,
+      color: true,
+      ignoreChars: '0oO1iIl',
+    });
+
+    const captchaId = randomUUID();
+
+    await this.cacheManager.set(
+      `captcha:${captchaId}`,
+      captchaValue.text,
+    );
+    
+    return { captchaId, svg: captchaValue };
+  }
+
   async verify(captchaId: string, captchaValue: string): Promise<boolean> {
     // if (this.configService.get<string>('NODE_ENV') === 'test') {
     //   // Bypass captcha in test environment
@@ -54,13 +72,15 @@ export class CaptchaService {
     //     'Captcha verification failed. Please try again.',
     //   );
     // }
+    console.log(captchaId,captchaValue)
     const storedValue = await this.cacheManager.get<string>(
       `captcha:${captchaId}`,
     );
+    console.log(storedValue)
     if (!storedValue) {
       return false;
     }
-
+   
     const isValid = storedValue.toLowerCase() === captchaValue.toLowerCase();
     if (isValid) {
       await this.cacheManager.del(`captcha:${captchaId}`);
@@ -90,23 +110,4 @@ export class CaptchaService {
 
   //     return data.success === true;
   //   }
-
-  async generateCaptcha() {
-    const captchaValue = svgCaptcha.create({
-      size: 6,
-      noise: 4,
-      color: true,
-      ignoreChars: '0oO1iIl',
-    });
-
-    const captchaId = randomUUID();
-
-    await this.cacheManager.set(
-      `captcha:${captchaId}`,
-      captchaValue.text,
-      300000,
-    );
-
-    return { captchaId, svg: captchaValue.data };
-  }
 }

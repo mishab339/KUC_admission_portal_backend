@@ -19,4 +19,6 @@ export default joi.object({
   JWT_TOKEN_ISSUER: joi.string().required(),
   ADMIN_EMAIL: joi.string().email().required(),
   ADMIN_PASSWORD: joi.string().min(8).required(),
+  GEMINI_API:joi.string().required(),
+  FRONTEND_URL:joi.string()
 });

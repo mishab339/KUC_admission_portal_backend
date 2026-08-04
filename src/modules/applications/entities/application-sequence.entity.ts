@@ -7,7 +7,7 @@ export class ApplicationSequence {
 
   @Column({
     name: 'current_value',
-    type: 'bigint',
+    type: 'int',
     default: 0,
   })
   currentValue!: number;

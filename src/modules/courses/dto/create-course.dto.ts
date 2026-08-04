@@ -14,8 +14,7 @@ import {
 } from 'class-validator';
 import { CourseType } from '../enum/course-type.enum';
 import { Transform } from 'class-transformer';
-import { EligibilityRule } from '../interfaces/eligibility.interface';
-import { IndexCalculationRule } from '../interfaces/index.interface';
+import { EligibilityRule, IndexRule } from '../entities/course.entity';
 
 export class CreateCourseDto {
   @ApiProperty({ example: 'BSC001', description: 'Unique Course Code' })
@@ -60,7 +59,8 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  eligibilityRule!: EligibilityRule;
+  @IsOptional()
+  eligibilityRule?: EligibilityRule;
 
   @ApiPropertyOptional({
     example: 'Minimum 60% in 12th standard',
@@ -87,7 +87,8 @@ export class CreateCourseDto {
     },
   })
   @IsObject()
-  indexCalculationRule!: IndexCalculationRule;
+  @IsOptional()
+  indexRule?: IndexRule;
 
   @ApiPropertyOptional({
     example: '60% from 12th marks + 40% from entrance',

@@ -16,6 +16,9 @@ import { CourseType } from './enum/course-type.enum';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { CreateCourseAIDto } from './dto/create-course-ai.dto';
 import { AIRuleGeneratorService } from './services/ai-rule-generator.service';
+import { AIService } from '../../common/ai/ai.service';
+import { createEligibilityPrompt } from '../../common/ai/prompts/eligibility-rule.prompt';
+import { createIndexPrompt } from '../../common/ai/prompts/index-rule.prompt';
 
 @Injectable()
 export class CourseService {
@@ -25,6 +28,7 @@ export class CourseService {
     private readonly courseRepository: Repository<Course>,
     private readonly ruleEngineService: RuleEngineService,
     private readonly aiRuleGeneratorService: AIRuleGeneratorService,
+    private readonly aiService: AIService,
   ) {}
   async create(
     createCourseDto: CreateCourseDto,
@@ -40,36 +44,36 @@ export class CourseService {
           `Course with code ${createCourseDto.courseCode} Already exist`,
         );
       }
-      const eligibilityValidation =
-        this.ruleEngineService.validateEligibilityRuleStructure(
-          createCourseDto.eligibilityRule,
-        );
-      console.log(eligibilityValidation);
-      if (!eligibilityValidation.isValid) {
-        throw new BadRequestException(
-          `Invalid eligibility rule: ${eligibilityValidation.errors?.join(', ')}`,
-        );
-      }
-      const indexValidation = this.ruleEngineService.validateIndexRuleStructure(
-        createCourseDto.indexCalculationRule,
-      );
-      if (!indexValidation.isValid) {
-        throw new BadRequestException(
-          `Invalid Index calculation rule: ${indexValidation.errors.join(', ')}`,
-        );
-      }
-      if (!createCourseDto.eligibilityDescription) {
-        createCourseDto.eligibilityDescription =
-          this.ruleEngineService.generateEligibilityDescription(
-            createCourseDto.eligibilityRule,
-          );
-      }
-      if (!createCourseDto.indexCalculationDescription) {
-        createCourseDto.indexCalculationDescription =
-          this.ruleEngineService.generateIndexDescription(
-            createCourseDto.indexCalculationRule,
-          );
-      }
+      // const eligibilityValidation =
+      //   this.ruleEngineService.validateEligibilityRuleStructure(
+      //     createCourseDto.eligibilityRule,
+      //   );
+      // console.log(eligibilityValidation);
+      // if (!eligibilityValidation.isValid) {
+      //   throw new BadRequestException(
+      //     `Invalid eligibility rule: ${eligibilityValidation.errors?.join(', ')}`,
+      //   );
+      // }
+      // const indexValidation = this.ruleEngineService.validateIndexRuleStructure(
+      //   createCourseDto.indexRule,
+      // );
+      // if (!indexValidation.isValid) {
+      //   throw new BadRequestException(
+      //     `Invalid Index calculation rule: ${indexValidation.errors.join(', ')}`,
+      //   );
+      // }
+      // if (!createCourseDto.eligibilityDescription) {
+      //   createCourseDto.eligibilityDescription =
+      //     this.ruleEngineService.generateEligibilityDescription(
+      //       createCourseDto.eligibilityRule,
+      //     );
+      // }
+      // if (!createCourseDto.indexCalculationDescription) {
+      //   createCourseDto.indexCalculationDescription =
+      //     this.ruleEngineService.generateIndexDescription(
+      //       createCourseDto.indexRule,
+      //     );
+      // }
       const course = this.courseRepository.create({
         metadata: {},
         ...createCourseDto,
@@ -99,8 +103,11 @@ export class CourseService {
       if (createDto.eligibilityDescription && !createDto.eligibilityRule) {
         this.logger.log('Generating eligibility rule using AI...');
         createDto.eligibilityRule =
-          await this.aiRuleGeneratorService.generateEligibilityRule(
-            createDto.eligibilityDescription,
+          // await this.aiRuleGeneratorService.generateEligibilityRule(
+          //   createDto.eligibilityDescription,
+          // );
+          await this.aiService.generateJson(
+            createEligibilityPrompt(createDto.eligibilityDescription),
           );
       }
       if (
@@ -109,8 +116,11 @@ export class CourseService {
       ) {
         this.logger.log('Generating index calculation rule using AI...');
         createDto.indexCalculationRule =
-          await this.aiRuleGeneratorService.generateIndexRule(
-            createDto.indexCalculationDescription,
+          // await this.aiRuleGeneratorService.generateIndexRule(
+          //   createDto.indexCalculationDescription,
+          // );
+          await this.aiService.generateJson(
+            createIndexPrompt(createDto.indexCalculationDescription),
           );
       }
 
@@ -237,27 +247,27 @@ export class CourseService {
           throw new ConflictException('Course code Already Exist');
         }
       }
-      if (updateCourseDto.eligibilityRule) {
-        const validation =
-          this.ruleEngineService.validateEligibilityRuleStructure(
-            updateCourseDto.eligibilityRule,
-          );
-        if (!validation.isValid) {
-          throw new BadRequestException(
-            `Invalid eligibility rule : ${validation.errors?.join(', ')}`,
-          );
-        }
-      }
-      if (updateCourseDto.indexCalculationRule) {
-        const validation = this.ruleEngineService.validateIndexRuleStructure(
-          updateCourseDto.indexCalculationRule,
-        );
-        if (!validation.isValid) {
-          throw new BadRequestException(
-            `Invalid index calculation rule: ${validation.errors.join(', ')}`,
-          );
-        }
-      }
+      // if (updateCourseDto.eligibilityRule) {
+      //   const validation =
+      //     this.ruleEngineService.validateEligibilityRuleStructure(
+      //       updateCourseDto.eligibilityRule,
+      //     );
+      //   if (!validation.isValid) {
+      //     throw new BadRequestException(
+      //       `Invalid eligibility rule : ${validation.errors?.join(', ')}`,
+      //     );
+      //   }
+      // }
+      // if (updateCourseDto.indexCalculationRule) {
+      //   const validation = this.ruleEngineService.validateIndexRuleStructure(
+      //     updateCourseDto.indexCalculationRule,
+      //   );
+      //   if (!validation.isValid) {
+      //     throw new BadRequestException(
+      //       `Invalid index calculation rule: ${validation.errors.join(', ')}`,
+      //     );
+      //   }
+      // }
       Object.assign(course, {
         ...updateCourseDto,
         updatedBy: userId,
@@ -306,32 +316,32 @@ export class CourseService {
     return restored;
   }
   // ==================== RULE VALIDATION & CALCULATION ====================
-  async validateApplicantEligibility(courseId: string, applicantData: any) {
-    const course = await this.findOne(courseId);
-    const result = this.ruleEngineService.validateEligibility(
-      course.eligibilityRule,
-      applicantData,
-    );
-    this.logger.log(
-      `Eligibility validation for course ${courseId}: ${result.isValid}`,
-    );
+  // async validateApplicantEligibility(courseId: string, applicantData: any) {
+  //   const course = await this.findOne(courseId);
+  //   const result = this.ruleEngineService.validateEligibility(
+  //     course.eligibilityRule,
+  //     applicantData,
+  //   );
+  //   this.logger.log(
+  //     `Eligibility validation for course ${courseId}: ${result.isValid}`,
+  //   );
 
-    return result;
-  }
+  //   return result;
+  // }
 
-  async calculateApplicantIndex(courseId: string, applicantData: any) {
-    const course = await this.findOne(courseId);
-    const result = this.ruleEngineService.calculateIndex(
-      course.indexCalculationRule,
-      applicantData,
-    );
+  // async calculateApplicantIndex(courseId: string, applicantData: any) {
+  //   const course = await this.findOne(courseId);
+  //   const result = this.ruleEngineService.calculateIndex(
+  //     course.indexCalculationRule,
+  //     applicantData,
+  //   );
 
-    this.logger.log(
-      `Index calculated for course ${courseId}: ${result.totalIndex}`,
-    );
+  //   this.logger.log(
+  //     `Index calculated for course ${courseId}: ${result.totalIndex}`,
+  //   );
 
-    return result;
-  }
+  //   return result;
+  // }
   async getStatistics() {
     try {
       const total = await this.courseRepository.count({

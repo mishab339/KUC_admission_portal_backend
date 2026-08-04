@@ -1,0 +1,77 @@
+[
+  {
+    "boardName": "Kerala Higher Secondary (HSE)",
+    "streamName": "Science",
+    "sections": [
+      {
+        "sectionName": "Part I: English",
+        "sectionKey": "PART_1",
+        "displayOrder": 1,
+        "minSubject": 1,
+        "maxSubject": 1,
+        "isRequired": true,
+        "subjects": [{ "name": "English", "isLanguage": true, "totalMark": 200 }]
+      },
+      {
+        "sectionName": "Part II: Languages",
+        "sectionKey": "PART_2",
+        "displayOrder": 2,
+        "minSubject": 1,
+        "maxSubject": 1,
+        "isRequired": true,
+        "subjects": [
+          { "name": "Malayalam", "isLanguage": true, "totalMark": 200 },
+          { "name": "Hindi", "isLanguage": true, "totalMark": 200 },
+          { "name": "Arabic", "isLanguage": true, "totalMark": 200 },
+          { "name": "Sanskrit", "isLanguage": true, "totalMark": 200 }
+        ]
+      },
+      {
+        "sectionName": "Part III: Electives / Core Group",
+        "sectionKey": "PART_3",
+        "displayOrder": 3,
+        "minSubject": 4,
+        "maxSubject": 4,
+        "isRequired": true,
+        "subjects": [
+          { "name": "Physics", "totalMark": 200 },
+          { "name": "Chemistry", "totalMark": 200 },
+          { "name": "Mathematics", "totalMark": 200 },
+          { "name": "Biology", "totalMark": 200 },
+          { "name": "Computer Science", "totalMark": 200 }
+        ]
+      }
+    ]
+  },
+  {
+    "boardName": "Kerala Vocational Higher Secondary (VHSE)",
+    "streamName": "Vocational - CS",
+    "sections": [
+      {
+        "sectionName": "Part I: Common Subjects",
+        "sectionKey": "PART_1_COMMON",
+        "displayOrder": 1,
+        "minSubject": 2,
+        "maxSubject": 2,
+        "isRequired": true,
+        "subjects": [
+          { "name": "English", "isLanguage": true, "totalMark": 100 },
+          { "name": "General Foundation Course (GFC)", "totalMark": 100 }
+        ]
+      },
+      {
+        "sectionName": "Part II: Vocational Core Subjects",
+        "sectionKey": "PART_2_VOCATIONAL",
+        "displayOrder": 2,
+        "minSubject": 3,
+        "maxSubject": 3,
+        "isRequired": true,
+        "subjects": [
+          { "name": "Vocational Theory", "totalMark": 200 },
+          { "name": "Vocational Practical", "totalMark": 200 },
+          { "name": "On the Job Training (OJT)", "totalMark": 100 }
+        ]
+      }
+    ]
+  }
+]

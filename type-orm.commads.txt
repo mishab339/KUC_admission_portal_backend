@@ -1,0 +1,1 @@
+For seeder: npx typeorm-extension seed:run -d src/database/data-source.ts

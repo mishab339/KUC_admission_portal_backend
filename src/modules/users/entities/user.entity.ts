@@ -14,9 +14,9 @@ import { UserRole } from '../enums/user-role.enum';
 import { UserStatus } from '../enums/user-status.enum';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
-import { tr } from '@faker-js/faker';
 import { College } from '../../colleges/entities/college.entity';
 import { SectionStaff } from '../../sectionStaffs/entities/section-staff.entity';
+import { Application } from '../../applications/entities/application.entity';
 // import { Application } from '../../modules/applications/entities/application.entity';
 
 @Entity('users')
@@ -27,8 +27,11 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
-  @Column({ type: 'varchar', length: 255, unique: true, nullable: true })
+  @Column({type:'varchar', unique: true, nullable: true })
   applicationNumber!: string | null;
+
+  @OneToOne(() => Application, (application) => application.user)
+  application!: Application;
 
   @Column()
   password!: string;

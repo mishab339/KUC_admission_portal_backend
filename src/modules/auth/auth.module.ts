@@ -12,6 +12,7 @@ import { UserModule } from '../users/users.module';
 import { CaptchaService } from './services/captcha.service';
 import { CollegesModule } from '../colleges/colleges.module';
 import { SectionStaffModule } from '../sectionStaffs/section-staffs.module';
+import { JwtApplicantStrategy } from './strategies/applicant-local.strategy';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { SectionStaffModule } from '../sectionStaffs/section-staffs.module';
     CaptchaService,
     JwtStrategy,
     JwtRefreshStrategy,
+    JwtApplicantStrategy,
     LocalStrategy,
   ],
   exports: [AuthService, JwtModule],

@@ -1,40 +1,45 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { CollegeType } from '../enums/college-type.enum';
 import {
   ArrayMinSize,
-  arrayMinSize,
   IsArray,
   IsBoolean,
   IsDateString,
   IsEmail,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
   Matches,
-  maxLength,
   MaxLength,
+  Min,
 } from 'class-validator';
 
+import { CollegeCategory } from '../enums/college-category.enum';
+import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
+import { CollegeType } from '../enums/college-type.enum';
+
 export class CreateCollegeDto {
-  @ApiProperty({ example: 'CLG001', description: 'Unique college code' })
+  @ApiProperty({
+    example: 'CLG001',
+    description: 'Unique college code',
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
   collegeCode!: string;
 
-  @ApiProperty({ example: 'Government Arts and Science College' })
+  @ApiProperty({
+    example: 'Government Arts and Science College',
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   collegeName!: string;
 
   @ApiProperty({
-    example: '123, Main Road, City Center',
-    description: 'Full address of the college',
+    example: '123, Main Road, Kozhikode',
   })
   @IsString()
   @IsNotEmpty()
@@ -43,17 +48,14 @@ export class CreateCollegeDto {
   @ApiProperty({
     enum: CollegeCategory,
     example: CollegeCategory.GOVERNMENT,
-    description: 'Category of College',
   })
   @IsEnum(CollegeCategory)
-  @IsNotEmpty()
   collegeCategory!: CollegeCategory;
 
   @ApiProperty({
     enum: CollegeType,
-    example: [CollegeType.UG, CollegeType.PG],
-    description: 'Types of course offered',
     isArray: true,
+    example: [CollegeType.UG, CollegeType.PG],
   })
   @IsArray()
   @ArrayMinSize(1)
@@ -84,68 +86,83 @@ export class CreateCollegeDto {
   @IsOptional()
   courseCategories?: Record<string, string>;
 
-
-  @ApiProperty({ example: 'kannur', description: 'District name' })
+  @ApiPropertyOptional({ example: 'kannur', description: 'District name' })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @MaxLength(100)
-  district!: string;
+  district?: string;
 
-  @ApiProperty({ example: 'kannur', description: 'college taluk name' })
+  @ApiPropertyOptional({
+    example: 1,
+    description: 'State ID',
+  })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  stateId?: number;
+
+  @ApiPropertyOptional({
+    example: 14,
+    description: 'District ID',
+  })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  districtId?: number;
+
+  @ApiProperty({
+    example: 'Kannur',
+    description: 'Taluk name',
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
   taluk!: string;
 
-  @ApiProperty({ example: '234675', description: 'college pin code' })
+  @ApiProperty({
+    example: '670001',
+  })
   @IsString()
-  @IsNotEmpty()
-  @Matches(/^[0-9]{6}$/, { message: 'pincode must be 6 digits' })
+  @Matches(/^[0-9]{6}$/, {
+    message: 'Pincode must be exactly 6 digits.',
+  })
   pincode!: string;
 
-  @ApiProperty({ example: "false", description: 'Is INCAP enabled' })
+  @ApiProperty({
+    example: false,
+  })
   @IsBoolean()
   isInCap!: boolean;
 
-  @ApiPropertyOptional({ example: 'kerala', description: 'state of college' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  state?: string;
-
-  @ApiPropertyOptional({
+  @ApiProperty({
     enum: CollegeCommunityCategory,
     example: CollegeCommunityCategory.BACKWARD_COMMUNITY,
-    description: 'community category the college belongs to',
   })
   @IsEnum(CollegeCommunityCategory)
-  @IsOptional()
-  communityCategory?: CollegeCommunityCategory;
+  communityCategory!: CollegeCommunityCategory;
 
-  @ApiProperty({ example: '0484-1234567', description: 'contact number' })
+  @ApiProperty({
+    example: '+91-495-2721234',
+  })
   @IsString()
-  @MaxLength(15)
+  @MaxLength(20)
   contactNumber!: string;
 
   @ApiProperty({
     example: 'info@college.edu',
-    description: 'college email address',
   })
   @IsEmail()
-  @IsNotEmpty()
   email!: string;
 
   @ApiPropertyOptional({
     example: 'https://www.college.edu',
-    description: 'college website',
   })
-  @IsUrl()
   @IsOptional()
-  website?: string;
+  @IsUrl()
+  websiteUrl?: string;
 
   @ApiPropertyOptional({
-    example: 'A premier institution providing quality education',
-    description: 'description about college',
+    example: 'Government Arts and Science College established in 1957.',
   })
   @IsOptional()
   @IsString()
@@ -153,40 +170,40 @@ export class CreateCollegeDto {
 
   @ApiPropertyOptional({
     example: 'https://example.com/logo.png',
-    description: 'Logo url',
   })
   @IsOptional()
   @IsUrl()
   logoUrl?: string;
 
   @ApiPropertyOptional({
-    example: 'https://example.com/image.png',
-    description: 'College Image',
+    example: 'https://example.com/college.jpg',
   })
   @IsOptional()
   @IsUrl()
   imageUrl?: string;
 
-  @ApiProperty({ example: 'true', description: 'active status' })
+  @ApiProperty({
+    example: true,
+  })
   @IsBoolean()
   isActive!: boolean;
 
-  @ApiProperty({ example: 'true', description: 'admission open status' })
-  @IsBoolean()
+  @ApiPropertyOptional({
+    example: false,
+  })
   @IsOptional()
+  @IsBoolean()
   isAdmissionOpen?: boolean;
 
   @ApiPropertyOptional({
-    example: '2024-06-01',
-    description: 'Admission start date',
+    example: '2026-05-20',
   })
   @IsOptional()
   @IsDateString()
   admissionStartDate?: string;
 
   @ApiPropertyOptional({
-    example: '2024-06-01',
-    description: 'Admission start date',
+    example: '2026-06-20',
   })
   @IsOptional()
   @IsDateString()

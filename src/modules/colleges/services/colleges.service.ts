@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { College } from '../entities/college.entity';
-import { DataSource, IsNull, Not, Repository, Unique, In } from 'typeorm';
+import { DataSource, In, IsNull, Not, Repository, Unique } from 'typeorm';
 import { CreateCollegeDto } from '../dto/create-college.dto';
 import { FilterCollegeDto } from '../dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
@@ -18,7 +18,15 @@ import { UpdateCollegeDto } from '../dto/update-college.dto';
 import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { MailServices } from '../../mail/mail.service';
+import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
+import { CollegeCourse } from '../entities/college-course.entity';
 import { Course } from '../../courses/entities/course.entity';
+import { CollegeResponseDto } from '../dto/response/college-response.dto';
+import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
+import { plainToInstance } from 'class-transformer';
+import { CollegeType } from '../enums/college-type.enum';
+import { CollegeCategory } from '../enums/college-category.enum';
+import { CourseCategory } from '../enums/course-category.enum';
 
 @Injectable()
 export class CollegeService {
@@ -26,6 +34,10 @@ export class CollegeService {
   constructor(
     @InjectRepository(College)
     private readonly collegeRepository: Repository<College>,
+    @InjectRepository(CollegeCourse)
+    private readonly collegeCourseRepository: Repository<CollegeCourse>,
+    @InjectRepository(Course)
+    private readonly courseRepository: Repository<Course>,
 
     private readonly dataSource: DataSource,
     private readonly mailService: MailServices,
@@ -34,7 +46,7 @@ export class CollegeService {
   async create(
     createCollegeDto: CreateCollegeDto,
     userId?: string,
-  ): Promise<College> {
+  ): Promise<{ success: boolean; message: string }> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -108,10 +120,12 @@ export class CollegeService {
       const college = queryRunner.manager.create(College, {
         ...restDto,
         user: savedUser,
+        userId: savedUser.id,
         courses: courseEntities,
         courseCategories,
         createdBy: userId,
       });
+
       const savedCollege = await queryRunner.manager.save(college);
       this.attachCourseCategories(savedCollege);
       await queryRunner.commitTransaction();
@@ -122,7 +136,7 @@ export class CollegeService {
         savedUser.name,
         password,
       );
-      return savedCollege;
+      return { success: true, message: 'College created successfully.' };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       if (error instanceof ConflictException) {
@@ -136,19 +150,17 @@ export class CollegeService {
       await queryRunner.release();
     }
   }
-  async findAll(filterCollegeDto: FilterCollegeDto): Promise<{
-    data: College[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  }> {
+
+  async findAll(
+    filterCollegeDto: FilterCollegeDto,
+  ): Promise<PaginatedResult<CollegeResponseDto>> {
     try {
       const {
         search,
         collegeCategory,
         collegeType,
-        district,
+        districtId,
+        stateId,
         taluk,
         communityCategory,
         isInCap,
@@ -156,7 +168,7 @@ export class CollegeService {
         isAdmissionOpen,
         page = 1,
         limit = 10,
-        sortBy = 'createAt',
+        sortBy,
         sortOrder = 'DESC',
       } = filterCollegeDto;
 
@@ -164,12 +176,41 @@ export class CollegeService {
       const queryBuilder = this.collegeRepository.createQueryBuilder('college');
       queryBuilder.leftJoinAndSelect('college.courses', 'courses');
 
+      queryBuilder
+        .select([
+          'college.id',
+          'college.collegeCode',
+          'college.collegeName',
+          'college.collegeCategory',
+          'college.communityCategory',
+          'college.isAdmissionOpen',
+          'college.contactNumber',
+          'college.email',
+          'college.websiteUrl',
+          'college.logoUrl',
+          'college.createdAt',
+          'state.id',
+          'state.stateName',
+          'district.id',
+          'district.districtName',
+        ])
+        .leftJoin('college.state', 'state')
+        .leftJoin('college.district', 'district')
+        .where('college.isActive = :isActive', { isActive: true });
+
       if (search) {
         queryBuilder.andWhere(
-          `(college.collegeName LIKE :search OR college.collegeCode LIKE :search OR college.district LIKE :search OR college.taluk LIKE :search)`,
+          '(LOWER(college.collegeName) LIKE LOWER(:search) OR LOWER(college.collegeCode) LIKE LOWER(:search))',
           { search: `%${search}%` },
         );
       }
+      if (districtId)
+        queryBuilder.andWhere('college.districtId = :districtId', {
+          districtId,
+        });
+      if (stateId)
+        queryBuilder.andWhere('college.stateId = :stateId', { stateId });
+
       if (collegeCategory) {
         queryBuilder.andWhere(`college.collegeCategory LIKE :collegeCategory`, {
           collegeCategory,
@@ -185,11 +226,6 @@ export class CollegeService {
         );
       }
 
-      if (district) {
-        queryBuilder.andWhere(`college.district LIKE :district`, {
-          district: `%${district}%`,
-        });
-      }
       if (taluk) {
         queryBuilder.andWhere(`college.taluk LIKE :taluk`, {
           taluk: `%${taluk}%`,
@@ -218,7 +254,10 @@ export class CollegeService {
 
       queryBuilder.andWhere(`college.deletedAt IS NULL`);
 
-      queryBuilder.orderBy(`college.${sortBy}`, sortOrder);
+      queryBuilder.orderBy(
+        `college.${sortBy || 'createdAt'}`,
+        sortOrder || 'DESC',
+      );
 
       const skip = (page - 1) * limit;
       queryBuilder.leftJoinAndSelect('college.courses', 'courses');
@@ -227,12 +266,20 @@ export class CollegeService {
       const [data, total] = await queryBuilder.getManyAndCount();
       this.attachCourseCategories(data);
 
+      // Transform raw entities to DTO instances (retains safety & field filtering)
+      const dtoData = plainToInstance(CollegeResponseDto, data, {
+        excludeExtraneousValues: true,
+      });
+
       return {
-        data,
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+        data: dtoData,
+        meta: {
+          totalItems: total,
+          itemCount: dtoData.length,
+          itemsPerPage: limit,
+          totalPages: Math.ceil(total / limit),
+          currentPage: page,
+        },
       };
     } catch (error) {
       if (error instanceof Error) {
@@ -444,6 +491,78 @@ export class CollegeService {
       throw new BadRequestException('Failed to permanently delete college');
     }
   }
+
+  async addCoursesToCollege(
+    collegeId: string,
+    dto: AssignCoursesToCollegeDto,
+  ): Promise<CollegeCourse[]> {
+    // 1. Verify college exists
+    const college = await this.collegeRepository.findOneBy({
+      id: collegeId,
+    });
+
+    if (!college) {
+      throw new NotFoundException(`College with ID "${collegeId}" not found`);
+    }
+
+    // 2. Business Rule: UNAIDED colleges CANNOT select AIDED courses
+    if (college.collegeCategory === CollegeCategory.SELF_FINANCE) {
+      const hasAidedCourses = dto.courses.some(
+        (c) => c.category === CourseCategory.AIDED,
+      );
+
+      if (hasAidedCourses) {
+        throw new BadRequestException(
+          `Unaided colleges are not allowed to select ${CourseCategory.AIDED} courses.`,
+        );
+      }
+    }
+
+    const courseIds = dto.courses.map((c) => c.courseId);
+
+    // 2. Validate all provided course IDs exist
+    const validCourses = await this.courseRepository.findBy({
+      id: In(courseIds),
+    });
+
+    if (validCourses.length !== courseIds.length) {
+      throw new BadRequestException('One or more course IDs are invalid');
+    }
+
+    // 3. Prepare or update CollegeCourse entries
+    const collegeCourseEntities: Partial<CollegeCourse>[] = [];
+
+    for (const item of dto.courses) {
+      // Check if this pairing already exists
+      let record = await this.collegeCourseRepository.findOneBy({
+        collegeId,
+        courseId: item.courseId,
+        category: item.category,
+      });
+
+      if (record) {
+        // Update seatsCount if it already exists
+        record.seatsCount = item.seatsCount;
+        if (item.collegeSpecificFee !== undefined) {
+          record.collegeSpecificFee = item.collegeSpecificFee;
+        }
+      } else {
+        // Create new entry
+        record = this.collegeCourseRepository.create({
+          collegeId,
+          courseId: item.courseId,
+          category: item.category,
+          seatsCount: item.seatsCount,
+          collegeSpecificFee: item.collegeSpecificFee,
+        });
+      }
+
+      collegeCourseEntities.push(record);
+    }
+
+    // 4. Save and return updated mappings
+    return await this.collegeCourseRepository.save(collegeCourseEntities);
+  }
   /**
    * Get college statistics
    */
@@ -500,7 +619,7 @@ export class CollegeService {
     updateData: Partial<UpdateCollegeDto>,
   ): Promise<{ updated: number }> {
     try {
-      const result = await this.collegeRepository.update(ids, updateData);
+      const result = await this.collegeRepository.update(ids, updateData as any);
 
       this.logger.log(`Bulk updated ${result.affected} colleges`);
 

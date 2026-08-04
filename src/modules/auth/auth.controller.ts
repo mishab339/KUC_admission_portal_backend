@@ -52,9 +52,9 @@ export class AuthController {
   ) {}
 
   // ==================== REGISTRATION ====================
+
   @Post('register')
   @Public()
-  @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -64,6 +64,7 @@ export class AuthController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid input or email already exists',
   })
+  @HttpCode(HttpStatus.CREATED)
   @ApiBody({ type: RegisterDto })
   async register(
     @Body() registerDto: RegisterDto,
@@ -98,7 +99,6 @@ export class AuthController {
   @ApiBody({ type: LoginDto })
   async login(
     @Request() req,
-    @Body() loginDto: LoginDto,
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
@@ -116,7 +116,6 @@ export class AuthController {
   }
 
   @Post('login-applicant')
-  @ApiBearerAuth()
   @Public()
   @UseGuards(ApplicantAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -131,7 +130,6 @@ export class AuthController {
   @ApiBody({ type: LoginApplicantDto })
   async applicantLogin(
     @Request() req,
-    @Body() applicantLoginDto: LoginApplicantDto,
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
@@ -447,6 +445,7 @@ export class AuthController {
   }
 
   @Get('captcha')
+  @Public()
   async getCaptcha() {
     const captcha = await this.captchaService.generateCaptcha();
     return {

@@ -132,6 +132,7 @@ export class AuthService {
       );
     }
 
+    console.log(applicant);
     // Check account status
     if (applicant.status === UserStatus.SUSPENDED) {
       throw new UnauthorizedException('Account has been suspended');
@@ -156,8 +157,10 @@ export class AuthService {
     return result;
   }
 
-  async login(user: any) {
-    const accessPayload:JwtPayload = {
+  async login(user: User) {
+    let accessPayload: JwtPayload;
+
+    accessPayload = {
       sub: user.id,
       email: user.email,
       role: user.role,
@@ -166,9 +169,9 @@ export class AuthService {
     const refreshPayload = {
       sub: user.id,
     };
-    console.log(accessPayload)
+    console.log(accessPayload);
     const accessToken = this.jwtService.sign(accessPayload);
-    console.log(accessToken)
+    console.log(accessToken);
     const refreshToken = this.jwtService.sign(refreshPayload, {
       secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
@@ -189,9 +192,7 @@ export class AuthService {
         id: user.id,
         email: user.email,
         role: user.role,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        status: user.status,
+        status: user.status
       },
     };
   }
