@@ -86,20 +86,34 @@ export class CollegeService {
       }
 
       let courseEntities: Course[] = [];
-      const courseIdList = createCollegeDto.courseIds || (Array.isArray((createCollegeDto as any).courses) ? (createCollegeDto as any).courses : []);
+      const rawCourses = createCollegeDto.courses || createCollegeDto.courseIds || [];
+      const courseIdList: string[] = Array.isArray(rawCourses)
+        ? rawCourses.map((c: any) => (typeof c === 'string' ? c : c.id)).filter(Boolean)
+        : [];
       if (courseIdList.length > 0) {
         courseEntities = await queryRunner.manager.find(Course, {
           where: { id: In(courseIdList) },
         });
       }
 
+      const courseCategories: Record<string, string> = { ...(createCollegeDto.courseCategories || {}) };
+      if (Array.isArray(createCollegeDto.courses)) {
+        for (const c of createCollegeDto.courses) {
+          if (typeof c === 'object' && c && c.id && c.category) {
+            courseCategories[c.id] = c.category;
+          }
+        }
+      }
+      const { courses, courseIds, ...restDto } = createCollegeDto as any;
       const college = queryRunner.manager.create(College, {
-        ...createCollegeDto,
+        ...restDto,
         user: savedUser,
         courses: courseEntities,
+        courseCategories,
         createdBy: userId,
       });
       const savedCollege = await queryRunner.manager.save(college);
+      this.attachCourseCategories(savedCollege);
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
@@ -148,6 +162,7 @@ export class CollegeService {
 
       console.log(isInCap);
       const queryBuilder = this.collegeRepository.createQueryBuilder('college');
+      queryBuilder.leftJoinAndSelect('college.courses', 'courses');
 
       if (search) {
         queryBuilder.andWhere(
@@ -210,6 +225,7 @@ export class CollegeService {
       queryBuilder.skip(skip).take(limit);
 
       const [data, total] = await queryBuilder.getManyAndCount();
+      this.attachCourseCategories(data);
 
       return {
         data,
@@ -237,6 +253,7 @@ export class CollegeService {
       if (!college) {
         throw new NotFoundException(`College with ID ${id} is Not Found`);
       }
+      this.attachCourseCategories(college);
       return college;
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -306,8 +323,9 @@ export class CollegeService {
           );
         }
       }
-      const courseIdList = updateCollegeDto.courseIds || (Array.isArray((updateCollegeDto as any).courses) ? (updateCollegeDto as any).courses : undefined);
-      if (courseIdList !== undefined) {
+      const rawCourses = updateCollegeDto.courses || updateCollegeDto.courseIds;
+      if (rawCourses !== undefined && Array.isArray(rawCourses)) {
+        const courseIdList = rawCourses.map((c: any) => (typeof c === 'string' ? c : c.id)).filter(Boolean);
         if (courseIdList.length > 0) {
           college.courses = await this.dataSource.getRepository(Course).find({
             where: { id: In(courseIdList) },
@@ -316,12 +334,22 @@ export class CollegeService {
           college.courses = [];
         }
       }
+      const updatedCategories = { ...(college.courseCategories || {}) };
+      if (Array.isArray(updateCollegeDto.courses)) {
+        for (const c of updateCollegeDto.courses) {
+          if (typeof c === 'object' && c && c.id && c.category) {
+            updatedCategories[c.id] = c.category;
+          }
+        }
+      }
+      const { courses, courseIds, courseCategories, ...restUpdate } = updateCollegeDto as any;
       Object.assign(college, {
-        ...updateCollegeDto,
+        ...restUpdate,
+        courseCategories: { ...updatedCategories, ...(courseCategories || {}) },
         updatedBy: userId,
       });
-      console.log(college);
       const updatedCollege = await this.collegeRepository.save(college);
+      this.attachCourseCategories(updatedCollege);
       this.logger.log(`college updated with ID:${id}`);
       return updatedCollege;
     } catch (error) {
@@ -494,5 +522,17 @@ export class CollegeService {
       password += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return password;
+  }
+
+  private attachCourseCategories(colleges: College | College[] | undefined | null): void {
+    if (!colleges) return;
+    const list = Array.isArray(colleges) ? colleges : [colleges];
+    for (const item of list) {
+      if (item && item.courses && Array.isArray(item.courses)) {
+        item.courses.forEach((c: any) => {
+          c.category = item.courseCategories?.[c.id] || 'Aided';
+        });
+      }
+    }
   }
 }

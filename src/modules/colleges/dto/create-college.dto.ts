@@ -69,6 +69,22 @@ export class CreateCollegeDto {
   @IsArray()
   courseIds?: string[];
 
+  @ApiPropertyOptional({
+    example: [{ id: 'uuid-1', category: 'Aided' }],
+    description: 'List of course objects or IDs offered by college',
+    isArray: true,
+  })
+  @IsOptional()
+  @IsArray()
+  courses?: any[];
+
+  @ApiPropertyOptional({
+    description: 'Mapping of course ID to category (Aided/Non-Aided)',
+  })
+  @IsOptional()
+  courseCategories?: Record<string, string>;
+
+
   @ApiProperty({ example: 'kannur', description: 'District name' })
   @IsString()
   @IsNotEmpty()

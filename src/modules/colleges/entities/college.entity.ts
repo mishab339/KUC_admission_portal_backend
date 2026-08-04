@@ -93,6 +93,10 @@ export class College {
   @JoinTable({ name: 'college_courses' })
   courses!: Course[];
 
+  @Column({ type: 'json', nullable: true })
+  courseCategories?: Record<string, string>;
+
+
   @ManyToMany(() => Department, (department) => department.colleges, {
     nullable: true,
   })
