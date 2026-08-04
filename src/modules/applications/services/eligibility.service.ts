@@ -105,72 +105,72 @@ export class EligibilityService {
       .andWhere('course.isActive = :courseActive', { courseActive: true })
       .getMany();
 
-    let eligibleOfferings = allCollegeCourse.filter((cc) =>
-      this.ruleService.checkEligibility(profile, cc.course.eligibilityRule),
-    );
+    // let eligibleOfferings = allCollegeCourse.filter((cc) =>
+    //   this.ruleService.checkEligibility(profile, cc.course.eligibilityRule),
+    // );
 
-    // 4. Filter by Private College Preference
-    // - If prefPrivate is FALSE: Exclude private/self-financing colleges.
-    // - If prefPrivate is TRUE: Include both Government/Aided AND Private colleges.
-    if (!profile.prefPrivate) {
-      eligibleOfferings = eligibleOfferings.filter(
-        (cc) => cc.college.collegeCategory !== CollegeCategory.SELF_FINANCE, // Or use: cc.college.collegeCategory !== CollegeCategory.SELF_FINANCING
-      );
-    }
+    // // 4. Filter by Private College Preference
+    // // - If prefPrivate is FALSE: Exclude private/self-financing colleges.
+    // // - If prefPrivate is TRUE: Include both Government/Aided AND Private colleges.
+    // if (!profile.prefPrivate) {
+    //   eligibleOfferings = eligibleOfferings.filter(
+    //     (cc) => cc.college.collegeCategory !== CollegeCategory.SELF_FINANCE, // Or use: cc.college.collegeCategory !== CollegeCategory.SELF_FINANCING
+    //   );
+    // }
     // 4. Build map for distinct frontend dropdown options
     const availableCollegesMap = new Map();
     const availableCoursesMap = new Map();
 
-    eligibleOfferings.forEach((cc) => {
-      if (!availableCollegesMap.has(cc.college.id)) {
-        availableCollegesMap.set(cc.college.id, {
-          id: cc.college.id,
-          collegeCode: cc.college.collegeCode,
-          collegeName: cc.college.collegeName,
-          district: cc.college.district,
-        });
-      }
+    // eligibleOfferings.forEach((cc) => {
+    //   if (!availableCollegesMap.has(cc.college.id)) {
+    //     availableCollegesMap.set(cc.college.id, {
+    //       id: cc.college.id,
+    //       collegeCode: cc.college.collegeCode,
+    //       collegeName: cc.college.collegeName,
+    //       district: cc.college.district,
+    //     });
+    //   }
 
-      if (!availableCoursesMap.has(cc.course.id)) {
-        availableCoursesMap.set(cc.course.id, {
-          id: cc.course.id,
-          courseCode: cc.course.courseCode,
-          courseName: cc.course.courseName,
-          courseType: cc.course.courseType,
-        });
-      }
-    });
+    //   if (!availableCoursesMap.has(cc.course.id)) {
+    //     availableCoursesMap.set(cc.course.id, {
+    //       id: cc.course.id,
+    //       courseCode: cc.course.courseCode,
+    //       courseName: cc.course.courseName,
+    //       courseType: cc.course.courseType,
+    //     });
+    //   }
+    // });
 
     // 5. Apply user selection filters
-    let filteredList = eligibleOfferings;
-    if (collegeId) {
-      filteredList = filteredList.filter((cc) => cc.college.id === collegeId);
-    }
-    if (courseId) {
-      filteredList = filteredList.filter((cc) => cc.course.id === courseId);
-    }
+    // let filteredList = eligibleOfferings;
+    // if (collegeId) {
+    //   filteredList = filteredList.filter((cc) => cc.college.id === collegeId);
+    // }
+    // if (courseId) {
+    //   filteredList = filteredList.filter((cc) => cc.course.id === courseId);
+    // }
 
-    const eligibleCollegeCourse = filteredList.map((cc) => {
-      const isSameDistrict = profile.districtId === cc.college.district.id;
-      return {
-        collegeCourseId: cc.id,
-        collegeId: cc.college.id,
-        collegeName: cc.college.collegeName,
-        collegeDistrict: cc.college.district,
-        courseId: cc.course.id,
-        courseName: cc.course.courseName,
-        seatsCount: cc.seatsCount,
-        collegeSpecificFee: cc.collegeSpecificFee,
-        hasDistrictBonus: isSameDistrict, // Useful flag for UI and Index calculation
-      };
-    });
+    // const eligibleCollegeCourse = filteredList.map((cc) => {
+    //   const isSameDistrict = profile.districtId === cc.college.district.id;
+    //   return {
+    //     collegeCourseId: cc.id,
+    //     collegeId: cc.college.id,
+    //     collegeName: cc.college.collegeName,
+    //     collegeDistrict: cc.college.district,
+    //     courseId: cc.course.id,
+    //     courseName: cc.course.courseName,
+    //     seatsCount: cc.seatsCount,
+    //     collegeSpecificFee: cc.collegeSpecificFee,
+    //     hasDistrictBonus: isSameDistrict, // Useful flag for UI and Index calculation
+    //   };
+    // });
 
-    return {
-      dropdowns: {
-        colleges: Array.from(availableCollegesMap.values()),
-        courses: Array.from(availableCoursesMap.values()),
-      },
-      eligibleCollegeCourse,
-    };
+    // return {
+    //   dropdowns: {
+    //     colleges: Array.from(availableCollegesMap.values()),
+    //     courses: Array.from(availableCoursesMap.values()),
+    //   },
+    //   eligibleCollegeCourse,
+    // };
   }
 }

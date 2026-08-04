@@ -72,51 +72,51 @@ export class IndexRuleService {
       profile.board === 'CBSE' || profile.board === 'CISCE';
 
     // A. Direct Subject Addition (e.g., Total + Maths Marks)
-    if (indexRule.directSubjectAddition) {
-      indexRule.directSubjectAddition.forEach((subName) => {
-        const sub = profile.subjects.find(
-          (s) => s.subjectName.toLowerCase() === subName.toLowerCase(),
-        );
-        if (sub) {
-          relevantSubjectMarks += isStandardizedBoard
-            ? (sub.marksObtained / sub.maxMarks) * 200
-            : sub.marksObtained;
-          maxRelevantMarks += isStandardizedBoard ? 200 : sub.maxMarks;
-        }
-      });
-    }
+    // if (indexRule.directSubjectAddition) {
+    //   indexRule.directSubjectAddition.forEach((subName) => {
+    //     const sub = profile.subjects.find(
+    //       (s) => s.subjectName.toLowerCase() === subName.toLowerCase(),
+    //     );
+    //     if (sub) {
+    //       relevantSubjectMarks += isStandardizedBoard
+    //         ? (sub.marksObtained / sub.maxMarks) * 200
+    //         : sub.marksObtained;
+    //       maxRelevantMarks += isStandardizedBoard ? 200 : sub.maxMarks;
+    //     }
+    //   });
+    // }
 
     // B. Complex Weightage Rules
-    if (indexRule.weightages?.length) {
-      let weightageSum = 0;
+    // if (indexRule.weightages?.length) {
+    //   let weightageSum = 0;
 
-      for (const rule of indexRule.weightages) {
-        const sub = profile.subjects.find(
-          (s) => s.subjectName.toLowerCase() === rule.subject.toLowerCase(),
-        );
-        if (sub) {
-          if (rule.type === 'PERCENTAGE') {
-            weightageSum += sub.marksObtained * rule.value;
-          } else if (rule.type === 'MULTIPLIER') {
-            weightageSum += isStandardizedBoard
-              ? (sub.marksObtained / sub.maxMarks) * 100 * (rule.value * 2)
-              : sub.marksObtained * rule.value;
-          } else if (rule.type === 'FLAT') {
-            weightageSum += rule.value;
-          }
-        }
-      }
+    //   for (const rule of indexRule.weightages) {
+    //     const sub = profile.subjects.find(
+    //       (s) => s.subjectName.toLowerCase() === rule.subject.toLowerCase(),
+    //     );
+    //     if (sub) {
+    //       if (rule.type === 'PERCENTAGE') {
+    //         weightageSum += sub.marksObtained * rule.value;
+    //       } else if (rule.type === 'MULTIPLIER') {
+    //         weightageSum += isStandardizedBoard
+    //           ? (sub.marksObtained / sub.maxMarks) * 100 * (rule.value * 2)
+    //           : sub.marksObtained * rule.value;
+    //       } else if (rule.type === 'FLAT') {
+    //         weightageSum += rule.value;
+    //       }
+    //     }
+    //   }
 
-      // Apply cap if defined (e.g., max 75 for Commerce subjects)
-      if (
-        indexRule.maxWeightageLimit &&
-        weightageSum > indexRule.maxWeightageLimit
-      ) {
-        weightageSum = indexRule.maxWeightageLimit;
-      }
+    //   // Apply cap if defined (e.g., max 75 for Commerce subjects)
+    //   if (
+    //     indexRule.maxWeightageLimit &&
+    //     weightageSum > indexRule.maxWeightageLimit
+    //   ) {
+    //     weightageSum = indexRule.maxWeightageLimit;
+    //   }
 
-      relevantSubjectMarks += weightageSum;
-    }
+    //   relevantSubjectMarks += weightageSum;
+    // }
 
     // C. General Bonus and Penalties (NSS, NCC, Attempt deductions, District bonus)
     const breakdown = this.calculateBonusAndPenalties(
