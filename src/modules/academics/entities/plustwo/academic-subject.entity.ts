@@ -13,18 +13,6 @@ export class Subject {
   @Column({ name: 'is_language', type: 'boolean', default: false })
   isLanguage!: boolean;
 
-  @Column({
-    name: 'total_mark',
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    transformer: {
-      to: (value: number) => value,
-      from: (value: string) => parseFloat(value),
-    },
-  })
-  totalMark!: number;
-
   @OneToMany(() => SectionSubject, (mapping) => mapping.subject)
-  boardStreamSection!: SectionSubject[];
+  boardSection!: SectionSubject[];
 }

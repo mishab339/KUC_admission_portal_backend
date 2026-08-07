@@ -1,6 +1,5 @@
 // src/modules/academic/dto/upload-ug-applicant-marks.dto.ts
 import {
-  IsUUID,
   IsEnum,
   IsString,
   IsNumber,
@@ -9,19 +8,15 @@ import {
   IsArray,
   ValidateNested,
   Min,
-  Max,
   ArrayNotEmpty,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ExamType, MarkGradeType } from '../entities/applicant-academic.entity';
-// import { ExamType, MarkGradeType } from '../entities/applicant-academic-summary.entity';
 
-/**
- * Individual Subject Mark Entry
- */
 export class SubjectMarkInputDto {
+  /** References SectionSubject.id primary key */
   @IsNumber()
-  sectionSubjectId!: number;
+  subjectId!: number;
 
   @IsNumber()
   @Min(0)
@@ -30,20 +25,8 @@ export class SubjectMarkInputDto {
   @IsNumber()
   @Min(0)
   obtainedMarks!: number;
-
-  @IsOptional()
-  @IsString()
-  grade?: string;
-
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  graceMark?: number;
 }
 
-/**
- * UG Mark Upload DTO (Fixed specifically for 12th level)
- */
 export class UploadUgApplicantAcademicDto {
   @IsEnum(ExamType)
   typeOfExamination!: ExamType;
@@ -55,10 +38,10 @@ export class UploadUgApplicantAcademicDto {
   passingMonthYear!: string; // e.g. "03/2024"
 
   @IsNumber()
-  boardId!: number; // Added to easily fetch EducationBoard.maxMarks
+  boardId!: number;
 
   @IsNumber()
-  boardStreamId!: number;
+  streamId!: number;
 
   @IsNumber()
   @Min(1)
@@ -70,6 +53,16 @@ export class UploadUgApplicantAcademicDto {
   @IsOptional()
   @IsBoolean()
   isArabic?: boolean;
+
+  /** Total maximum marks provided directly by frontend */
+  @IsNumber()
+  @Min(1)
+  totalMaxMark!: number;
+
+  /** Total obtained marks provided directly by frontend */
+  @IsNumber()
+  @Min(0)
+  totalObtainedMark!: number;
 
   @IsArray()
   @ArrayNotEmpty()

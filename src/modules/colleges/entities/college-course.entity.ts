@@ -13,7 +13,7 @@ import { Course } from '../../courses/entities/course.entity';
 import { CourseCategory } from '../enums/course-category.enum';
 
 @Entity('college_courses')
-@Unique(['collegeId', 'courseId']) // Ensures a college can't add the same course twice
+@Unique(['collegeId', 'courseId','category']) // Ensures a college can't add the same course twice
 export class CollegeCourse {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

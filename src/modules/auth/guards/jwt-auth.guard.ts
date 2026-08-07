@@ -12,6 +12,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
   canActivate(context: ExecutionContext) {
+    console.log('JwtAuthGuard');
     const isPublic = this.reflector.getAllAndOverride<boolean>('isPublic', [
       context.getHandler(),
       context.getClass(),
@@ -29,7 +30,10 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     context: ExecutionContext,
     status?: any,
   ): TUser {
-    
+    console.log('err:', err);
+    console.log('user:', user);
+    console.log('info:', info);
+
     if (err || !user) {
       throw (
         err ||

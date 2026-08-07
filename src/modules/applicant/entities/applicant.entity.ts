@@ -65,12 +65,6 @@ export class ApplicantProfile {
   @Column({ name: 'aadhaar_number', length: 12, unique: true })
   aadhaarNumber!: string;
 
-  @Column({ name: 'father_name', length: 150, nullable: true })
-  fatherName?: string;
-
-  @Column({ name: 'mother_name', length: 150, nullable: true })
-  motherName?: string;
-
   // Nationality & Residence
   @Column({
     name: 'is_keralite',
@@ -133,7 +127,7 @@ export class ApplicantProfile {
   @Column({
     nullable: true,
   })
-  pincode?: number;
+  pincode?: string;
 
   @Column({
     name: 'guardian_name',
@@ -142,36 +136,6 @@ export class ApplicantProfile {
   })
   guardianName?: string;
 
-  // @Column({ name: 'guardian_relationship', length: 50, nullable: true })
-  // guardianRelationship!: string | null;
-
-  // @Column({ name: 'guardian_contact', length: 10, nullable: true })
-  // guardianContact!: string | null;
-  // ── Verification flags ────────────────────────────────────────
-  // @Column({
-  //   name: 'mobile_verification_status',
-  //   type: 'enum',
-  //   enum: VerificationStatus,
-  //   default: VerificationStatus.PENDING,
-  // })
-  // mobileVerificationStatus!: VerificationStatus;
-
-  // @Column({
-  //   name: 'aadhaar_verification_status',
-  //   type: 'enum',
-  //   enum: VerificationStatus,
-  //   default: VerificationStatus.PENDING,
-  // })
-  // aadhaarVerificationStatus!: VerificationStatus;
-
-  // @Column({
-  //   name: 'email_verification_status',
-  //   type: 'enum',
-  //   enum: VerificationStatus,
-  //   default: VerificationStatus.PENDING,
-  // })
-  // emailVerificationStatus!: VerificationStatus;
-  // ── Submission state ─────────────────────────────────────────
   @Column({
     name: 'submission_status',
     type: 'enum',
@@ -191,13 +155,6 @@ export class ApplicantProfile {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
-
-  // get isFullyVerified(): boolean {
-  //   return (
-  //     this.mobileVerificationStatus === VerificationStatus.VERIFIED &&
-  //     this.aadhaarVerificationStatus === VerificationStatus.VERIFIED
-  //   );
-  // }
 
   // ── Computed helpers ─────────────────────────────────────────
   get isEditable(): boolean {

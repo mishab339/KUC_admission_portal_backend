@@ -10,7 +10,8 @@ import {
 
 import { ApplicantSubjectMark } from './applicant-subject-mark.entity';
 import { Application } from '../../applications/entities/application.entity';
-import { BoardStream } from './plusTwo/board-stream.entity';
+import { EducationBoard } from './plusTwo/education-board.entity';
+import { AcademicStream } from './plusTwo/academic-stream.entity';
 
 export enum AcademicLevel {
   SECONDARY = '10TH',
@@ -19,8 +20,8 @@ export enum AcademicLevel {
 
 export enum ExamType {
   REGULAR = 'regular',
-  SAY = 'say',
-  IMPROVEMENT = 'improvement',
+  PART_TIME = 'part-time',
+  OPEN_SCHOOL = 'open-school',
 }
 
 export enum MarkGradeType {
@@ -48,8 +49,11 @@ export class ApplicantAcademic {
   @Column({ name: 'passing_month_year', type: 'varchar', length: 20 })
   passingMonthYear!: string;
 
-  @Column({ name: 'board_stream_id', type: 'int' })
-  boardStreamId!: number;
+  @Column({ name: 'education_board_id', type: 'int' })
+  boardId!: number;
+
+  @Column({ name: 'academic_stream_id', type: 'int', nullable: true })
+  streamId!: number | null;
 
   @Column({
     name: 'total_max_marks',
@@ -95,9 +99,13 @@ export class ApplicantAcademic {
   @JoinColumn({ name: 'application_id' })
   application!: Application;
 
-  @ManyToOne(() => BoardStream, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'board_stream_id' })
-  boardStream!: BoardStream;
+  @ManyToOne(() => EducationBoard, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'education_board_id' })
+  educationBoard!: EducationBoard;
+
+  @ManyToOne(() => AcademicStream, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'academic_stream_id' })
+  academicStream!: AcademicStream | null;
 
   @OneToMany(() => ApplicantSubjectMark, (mark) => mark.academic, {
     cascade: true,

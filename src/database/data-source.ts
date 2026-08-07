@@ -7,7 +7,7 @@ import MainSeeder from './seeders';
 import { join } from 'path';
 
 config({
-  path: ['.env.development.local'],
+  path: ['.env.development.local', '.env'],
 });
 
 export const dataSourceOptions: DataSourceOptions & SeederOptions = {
@@ -23,7 +23,7 @@ export const dataSourceOptions: DataSourceOptions & SeederOptions = {
   seeds: [MainSeeder],
   synchronize: true,
   // logging: ['query', 'error'],
-  logging:false,
+  logging: false,
   namingStrategy: new SnakeNamingStrategy(),
 };
 

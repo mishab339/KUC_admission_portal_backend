@@ -14,7 +14,7 @@ export class CreateCourseAIDto {
   @IsNotEmpty()
   courseName!: string;
 
-  @ApiProperty({ enum: CourseType, example: CourseType.BSC })
+  @ApiProperty({ enum: CourseType, example: CourseType.UG })
   @IsEnum(CourseType)
   courseType!: CourseType;
 

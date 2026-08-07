@@ -7,7 +7,9 @@ import {
   IsUUID,
   Min,
   MaxLength,
+  IsEnum,
 } from 'class-validator';
+import { NccCertificateType } from '../entities/applicant-reservation.entity';
 
 export class CreateApplicantReservationDto {
   // Master References
@@ -69,6 +71,9 @@ export class CreateApplicantReservationDto {
   @MaxLength(50)
   spcCertNo?: string;
 
+  @IsEnum(NccCertificateType)
+  @IsOptional()
+  nccCertificateType!: NccCertificateType | null;
   // Misc Details
   @IsOptional()
   @IsInt()

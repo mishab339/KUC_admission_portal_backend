@@ -72,7 +72,6 @@ export class ApplicationController {
   }
 
   @Post('/submit/profile-details')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Submit personal details (final)' })
@@ -109,7 +108,7 @@ export class ApplicationController {
     );
     return {
       success: true,
-      message: 'Applicant profile saved successfully',
+      message: 'Applicant reservation saved successfully',
       data: result,
     };
   }
@@ -138,7 +137,6 @@ export class ApplicationController {
   }
 
   @Post('/submit/academics')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   async uploadUg12thMark(

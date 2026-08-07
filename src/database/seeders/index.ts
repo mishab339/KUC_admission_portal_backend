@@ -9,7 +9,14 @@ import {
 import AdminSeeder from './admin/admin.seed';
 import StateAndDistrictSeeder from './stateAndDistrict/stateAndDistrict.seed';
 import ReligionCastSeeder from './religionCast/religionCast.seeder';
-import AcademicMasterSeeder from './academicMaster/academic-master.seeder';
+import EducationBoardSeeder from './syllabus/plusTwo/boards/board.seeder';
+import StreamSeeder from './syllabus/plusTwo/streams/stream.seeder';
+import SectionSeeder from './syllabus/plusTwo/sections/section.seeder';
+import SubjectSeeder from './syllabus/plusTwo/subjects/subject.seeder';
+import CourseSeeder from './course/courese.seeder';
+import GlobalRuleSeeder from './rule/global-rule.seeder';
+import GlobalRuleSetSeeder from './rule/global-rule-set.seeder';
+// import AcademicMasterSeeder from './academicMaster/academic-master.seeder';
 
 export default class MainSeeder implements Seeder {
   public async run(
@@ -25,7 +32,15 @@ export default class MainSeeder implements Seeder {
       await runSeeder(dataSource, AdminSeeder);
       await runSeeder(dataSource, StateAndDistrictSeeder);
       await runSeeder(dataSource, ReligionCastSeeder);
-      await runSeeder(dataSource, AcademicMasterSeeder);
+      await runSeeder(dataSource, EducationBoardSeeder);
+      await runSeeder(dataSource, StreamSeeder);
+      await runSeeder(dataSource, SectionSeeder);
+      await runSeeder(dataSource, SubjectSeeder);
+      await runSeeder(dataSource, CourseSeeder);
+      await runSeeder(dataSource, GlobalRuleSetSeeder);
+      await runSeeder(dataSource, GlobalRuleSeeder);
+      
+      // await runSeeder(dataSource, AcademicMasterSeeder);
       await queryRunner.commitTransaction();
     } catch (error) {
       await queryRunner.rollbackTransaction();

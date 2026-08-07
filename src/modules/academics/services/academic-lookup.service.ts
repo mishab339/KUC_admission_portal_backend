@@ -1,11 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
 import { EducationBoard } from '../entities/plusTwo/education-board.entity';
-import { In, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BoardStream } from '../entities/plusTwo/board-stream.entity';
-import { BoardStreamSection } from '../entities/plusTwo/board-stream-section.entity';
+import { BoardSection } from '../entities/plusTwo/board-section.entity';
 import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
+import { Section } from '../entities/plusTwo/section.entity';
+import { AddBoardSectionsDto } from '../dto/add-board-section.dto';
+import { AddSectionSubjectsDto } from '../dto/add-section-subject.dto';
+import { Subject } from '../entities/plusTwo/academic-subject.entity';
 
 @Injectable()
 export class AcademicLookupService {
@@ -16,11 +25,307 @@ export class AcademicLookupService {
     private readonly academicStreamRepo: Repository<AcademicStream>,
     @InjectRepository(BoardStream)
     private readonly boardStreamRepo: Repository<BoardStream>,
-    @InjectRepository(BoardStreamSection)
-    private readonly boardStreamSectionRepo: Repository<BoardStreamSection>,
+    @InjectRepository(BoardSection)
+    private readonly boardSectionRepo: Repository<BoardSection>,
     @InjectRepository(SectionSubject)
-    private readonly boardStreamSectionSubRepo: Repository<SectionSubject>,
+    private readonly sectionSubRepo: Repository<SectionSubject>,
+    @InjectRepository(Section)
+    private readonly sectionRepo: Repository<Section>,
+    @InjectRepository(Subject)
+    private readonly subjectRepo: Repository<Subject>,
+    private readonly dataSource: DataSource,
   ) {}
+
+  async addStreamsToBoard(
+    boardId: number,
+    streamIds: number[],
+  ): Promise<BoardStream[]> {
+    if (!streamIds || streamIds.length === 0) {
+      throw new BadRequestException('At least one streamId must be provided.');
+    }
+
+    // Deduplicate incoming stream IDs
+    const uniqueStreamIds = [...new Set(streamIds)];
+
+    // 1. Verify that the Board exists
+    const board = await this.educationBoardRepo.findOne({
+      where: { id: boardId },
+    });
+    if (!board) {
+      throw new NotFoundException(
+        `Education Board with ID ${boardId} not found.`,
+      );
+    }
+
+    // 2. Verify that all requested Streams exist
+    const existingStreams = await this.academicStreamRepo.findBy({
+      id: In(uniqueStreamIds),
+    });
+
+    if (existingStreams.length !== uniqueStreamIds.length) {
+      const foundIds = existingStreams.map((s) => s.id);
+      const missingIds = uniqueStreamIds.filter((id) => !foundIds.includes(id));
+      throw new NotFoundException(
+        `Academic Streams not found for IDs: [${missingIds.join(', ')}]`,
+      );
+    }
+
+    // 3. Find existing mappings to prevent duplicates
+    const existingMappings = await this.boardStreamRepo.find({
+      where: {
+        boardId,
+        streamId: In(uniqueStreamIds),
+      },
+    });
+
+    const existingStreamIds = existingMappings.map((m) => m.streamId);
+
+    // Filter out streams that are already mapped to this board
+    const newStreamIdsToMap = uniqueStreamIds.filter(
+      (id) => !existingStreamIds.includes(id),
+    );
+
+    // If all provided streams are already assigned, return existing mappings
+    if (newStreamIdsToMap.length === 0) {
+      return existingMappings;
+    }
+
+    // 4. Create and save new mappings inside a transaction
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const newEntities = newStreamIdsToMap.map((streamId) =>
+        queryRunner.manager.create(BoardStream, {
+          boardId,
+          streamId,
+        }),
+      );
+
+      const savedEntities = await queryRunner.manager.save(
+        BoardStream,
+        newEntities,
+      );
+
+      await queryRunner.commitTransaction();
+
+      // Return both existing and newly added mappings
+      return [...existingMappings, ...savedEntities];
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(
+        `Failed to attach streams to board: ${error.message}`,
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async addSectionsToBoard(
+    boardId: number,
+    dto: AddBoardSectionsDto,
+  ): Promise<BoardSection[]> {
+    // 1. Verify Board existence
+    const board = await this.educationBoardRepo.findOneBy({ id: boardId });
+    if (!board) {
+      throw new NotFoundException(
+        `Education Board with ID ${boardId} not found.`,
+      );
+    }
+
+    // 2. Extract and validate distinct section IDs
+    const sectionIds = [...new Set(dto.sections.map((s) => s.sectionId))];
+    const existingSections = await this.sectionRepo.findBy({
+      id: In(sectionIds),
+    });
+
+    if (existingSections.length !== sectionIds.length) {
+      const foundIds = existingSections.map((s) => s.id);
+      const missing = sectionIds.filter((id) => !foundIds.includes(id));
+      throw new NotFoundException(
+        `Sections not found for IDs: [${missing.join(', ')}]`,
+      );
+    }
+
+    const sectionMap = new Map(existingSections.map((s) => [s.id, s]));
+
+    // 3. Collect and validate provided boardStreamIds
+    const streamIds = [
+      ...new Set(
+        dto.sections
+          .map((s) => s.boardStreamId)
+          .filter((id): id is number => id !== undefined && id !== null),
+      ),
+    ];
+
+    if (streamIds.length > 0) {
+      const existingStreams = await this.boardStreamRepo.findBy({
+        id: In(streamIds),
+      });
+
+      if (existingStreams.length !== streamIds.length) {
+        const foundStreamIds = existingStreams.map((st) => st.id);
+        const missingStreams = streamIds.filter(
+          (id) => !foundStreamIds.includes(id),
+        );
+        throw new NotFoundException(
+          `BoardStreams not found for IDs: [${missingStreams.join(', ')}]`,
+        );
+      }
+
+      // Ensure streams belong to the target board
+      const invalidBoardStreams = existingStreams.filter(
+        (st) => st.boardId !== boardId,
+      );
+      if (invalidBoardStreams.length > 0) {
+        throw new BadRequestException(
+          `Some boardStreamIds do not belong to Board ID ${boardId}.`,
+        );
+      }
+    }
+
+    // 4. Custom validation rule: "Part 3" requires `boardStreamId`
+    for (const item of dto.sections) {
+      const section = sectionMap.get(item.sectionId);
+      const isPart3 =
+        section?.sectionCode === 'PART_3' ||
+        section?.sectionName.toLowerCase().includes('part 3');
+
+      if (isPart3 && !item.boardStreamId) {
+        throw new BadRequestException(
+          `Section '${section?.sectionName}' (ID: ${item.sectionId}) requires a valid boardStreamId.`,
+        );
+      }
+    }
+
+    // 5. Transactional bulk insert
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const entitiesToSave = dto.sections.map((item) =>
+        queryRunner.manager.create(BoardSection, {
+          boardId,
+          sectionId: item.sectionId,
+          boardStreamId: item.boardStreamId || null,
+          displayOrder: item.displayOrder ?? 1,
+          minSubject: item.minSubject ?? 1,
+          maxSubject: item.maxSubject ?? 1,
+          isRequired: item.isRequired ?? true,
+          isSelectable: item.isSelectable ?? false, // Added property mapping
+        }),
+      );
+
+      const savedBoardSections = await queryRunner.manager.save(
+        BoardSection,
+        entitiesToSave,
+      );
+
+      await queryRunner.commitTransaction();
+      return savedBoardSections;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(
+        `Failed to save board sections: ${error.message}`,
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  /**
+   * Bulk adds subjects to a specific BoardSection mapping
+   */
+  async addSubjectsToBoardSection(
+    boardSectionId: number, // BoardSection PK
+    dto: AddSectionSubjectsDto,
+  ): Promise<SectionSubject[]> {
+    if (!dto.subjects || dto.subjects.length === 0) {
+      throw new BadRequestException('At least one subject must be provided.');
+    }
+
+    // 1. Verify BoardSection existence
+    const boardSection = await this.boardSectionRepo.findOneBy({
+      id: boardSectionId,
+    });
+
+    if (!boardSection) {
+      throw new NotFoundException(
+        `BoardSection configuration with ID ${boardSectionId} not found.`,
+      );
+    }
+
+    // 2. Validate distinct subject IDs against Subject Master
+    const subjectIds = [...new Set(dto.subjects.map((s) => s.subjectId))];
+    const existingSubjects = await this.subjectRepo.findBy({
+      id: In(subjectIds),
+    });
+
+    if (existingSubjects.length !== subjectIds.length) {
+      const foundIds = existingSubjects.map((s) => s.id);
+      const missingIds = subjectIds.filter((id) => !foundIds.includes(id));
+      throw new NotFoundException(
+        `Subjects not found for IDs: [${missingIds.join(', ')}]`,
+      );
+    }
+
+    // 3. Check for existing subject mappings to prevent duplicates
+    const existingMappings = await this.sectionSubRepo.find({
+      where: { boardSectionId, subjectId: In(subjectIds) },
+    });
+
+    if (existingMappings.length > 0) {
+      const duplicateIds = existingMappings.map((m) => m.subjectId);
+      throw new BadRequestException(
+        `Subjects with IDs [${duplicateIds.join(', ')}] are already assigned to this section.`,
+      );
+    }
+
+    // 4. Save entities inside a single database transaction
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const entitiesToSave = dto.subjects.map((item) =>
+        queryRunner.manager.create(SectionSubject, {
+          boardSectionId, // BoardSection ID
+          subjectId: item.subjectId,
+          totalMark: item.totalMark ?? 100,
+          isOptional: item.isOptional ?? false,
+        }),
+      );
+
+      const savedSectionSubjects = await queryRunner.manager.save(
+        SectionSubject,
+        entitiesToSave,
+      );
+
+      await queryRunner.commitTransaction();
+      return savedSectionSubjects;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(
+        `Failed to add subjects to board section: ${error.message}`,
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  /**
+   * Fetch all mapped subjects for a specific BoardSection
+   */
+  async getSubjectsByBoardSection(
+    boardSectionId: number,
+  ): Promise<SectionSubject[]> {
+    return this.sectionSubRepo.find({
+      where: { boardSectionId },
+      relations: { subject: true },
+    });
+  }
 
   async findAllBoard(): Promise<EducationBoard[]> {
     return this.educationBoardRepo.find({
@@ -60,6 +365,51 @@ export class AcademicLookupService {
     return stream;
   }
 
+  /**
+   * Fetch all master sections (active only by default)
+   */
+  async getAllMasterSections(onlyActive = true): Promise<Section[]> {
+    return this.sectionRepo.find({
+      where: onlyActive ? { isActive: true } : {},
+      order: { displayOrder: 'ASC' },
+    });
+  }
+
+  async getMasterSectionById(id: number): Promise<Section> {
+    const section = await this.sectionRepo.findOne({ where: { id } });
+    if (!section) {
+      throw new NotFoundException(`Section with ID ${id} not found.`);
+    }
+    return section;
+  }
+
+  /**
+   * Fetch all configured sections for a specific Education Board
+   * Loads related master Section and BoardStream mapping details.
+   */
+  async getSectionsByBoardId(boardId: number): Promise<BoardSection[]> {
+    const boardSections = await this.boardSectionRepo.find({
+      where: { boardId },
+      relations: {
+        section: true,
+        boardStream: {
+          stream: true,
+        },
+      },
+      order: {
+        displayOrder: 'ASC',
+      },
+    });
+
+    if (!boardSections || boardSections.length === 0) {
+      throw new NotFoundException(
+        `No sections configured for Board ID ${boardId}.`,
+      );
+    }
+
+    return boardSections;
+  }
+
   async getStreamsByBoard(boardId: number): Promise<BoardStream[]> {
     const mappings = await this.boardStreamRepo.find({
       where: { boardId },
@@ -74,45 +424,53 @@ export class AcademicLookupService {
     return mappings;
   }
 
-  async getSections(boardStreamId: number): Promise<BoardStreamSection[]> {
-    return this.boardStreamSectionRepo.find({
-      where: { boardStreamId },
+  async getBoardSections(boardId: number): Promise<BoardSection[]> {
+    return this.boardSectionRepo.find({
+      where: { boardId },
+      relations: { section: true, sectionSubjects: { subject: true } },
       order: { displayOrder: 'ASC' },
     });
   }
 
-  async getSectionWithSubject(
-    boardStreamId: number,
-  ): Promise<BoardStreamSection[]> {
-    return this.boardStreamSectionRepo.find({
+  async getSectionWithSubject(boardStreamId: number): Promise<BoardSection[]> {
+    return this.boardSectionRepo.find({
       where: { boardStreamId },
-      relations: { subjects: { subject: true } },
-      select: { subjects: { id: true } },
+      relations: { sectionSubjects: { subject: true } },
+      select: { sectionSubjects: { id: true } },
       order: { displayOrder: 'ASC' },
     });
   }
 
-  async getSectionAndSubjects(
-    ids: number[],
+  async getSectionSubjectsBySubjectIds(
+    subjectIds: number[],
+    boardSectionIds: number[],
   ): Promise<SectionSubject[]> {
-    return this.boardStreamSectionSubRepo.find({
-      where: { id: In(ids) },
-      relations: ['section', 'subject'],
+    if (!subjectIds.length || !boardSectionIds.length) return [];
+
+    return await this.sectionSubRepo.find({
+      where: {
+        subjectId: In(subjectIds),
+        boardSectionId: In(boardSectionIds),
+      },
+      relations: {
+        subject: true,
+        boardSection: {
+          section: true,
+        },
+      },
     });
   }
 
-  async getSectionAndSubject(
-    id: number,
-  ): Promise<SectionSubject | null> {
-    return this.boardStreamSectionSubRepo.findOne({
+  async getSectionAndSubject(id: number): Promise<SectionSubject | null> {
+    return this.sectionSubRepo.findOne({
       where: { id },
-      relations: { section: true, subject: true },
+      relations: { boardSection: true, subject: true },
     });
   }
 
   async findAllSectionSubjects(): Promise<SectionSubject[]> {
-    return await this.boardStreamSectionSubRepo.find({
-      relations: { subject: true, section: true },
+    return await this.sectionSubRepo.find({
+      relations: { subject: true, boardSection: true },
     });
   }
 }

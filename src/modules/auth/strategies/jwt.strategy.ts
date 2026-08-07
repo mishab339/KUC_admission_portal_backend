@@ -8,7 +8,7 @@ import { first } from 'rxjs';
 import { UsersService } from '../../users/users.service';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { CollegeService } from '../../colleges/services/colleges.service';
-import { SectionStaffServices } from '../../sectionStaffs/section-staffs.service';
+import { SectionStaffServices } from '../../section-staffs/section-staffs.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -25,7 +25,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
   async validate(payload: JwtPayload) {
+    console.log('validate called');
+    console.log(payload);
+
     const user = await this.usersService.findById(payload.sub);
+    console.log('DB user:', user);
 
     // if (user.role === UserRole.COLLEGE) {
     //   const college = await this.collegeService.findByEmail(user.email);
@@ -36,7 +40,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     //   const staff = await this.sectionStaffService.findByEmail(user.email);
     //   payload.staffId = staff.id;
     // }
-
     if (!user) {
       throw new UnauthorizedException('User not fount');
     }

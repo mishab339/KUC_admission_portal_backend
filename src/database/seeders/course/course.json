@@ -1,0 +1,3728 @@
+[
+  {
+    "courseCode": "BSC-MATHS",
+    "courseName": "B.Sc. Mathematics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent) with Mathematics as one of the subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Mathematics"
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks of qualifying exam + marks secured in Mathematics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focused on core mathematical principles, algebra, calculus, and real-world analytical modeling.",
+    "subjects": ["Mathematics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-PHY",
+    "courseName": "B.Sc. Physics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Physics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent) with Physics as one of the subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Physics"
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks of qualifying exam + marks secured in Physics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focused on fundamental principles of physics, mechanics, electromagnetism, optics, and experimental methodologies.",
+    "subjects": ["Physics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-CHEM",
+    "courseName": "B.Sc. Chemistry",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Chemistry",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent) with Chemistry as one of the subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Chemistry"
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks of qualifying exam + marks secured in Chemistry.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering organic, inorganic, and physical chemistry principles along with practical laboratory methodologies.",
+    "subjects": ["Chemistry"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-ZOO",
+    "courseName": "B.Sc. Zoology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent) with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Biology"
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks of qualifying exam + marks secured in Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying animal biology, genetics, ecology, physiology, and evolutionary biology.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-BOT",
+    "courseName": "B.Sc. Botany",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent) with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Biology"
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks of qualifying exam + marks secured in Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focused on plant biology, taxonomy, physiology, biotechnology, and environmental science.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-GEOL",
+    "courseName": "B.Sc. Geology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "in": [
+            "Physics",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Chemistry",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Mathematics",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Geology",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Statistics",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with any ONE of: Physics, Chemistry, Mathematics, Geology or Statistics.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            { "in": ["Geology", { "var": "subjectsStudied" }] },
+            {
+              "*": [
+                0.15,
+                {
+                  "var": "subjectMarks.Geology"
+                }
+              ]
+            },
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 15% of marks obtained in Geology as weightage, ONLY for those who studied Geology (conditional bonus).",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying Earth processes, mineralogy, petrology, structural geology, and paleontology.",
+    "subjects": [
+      "Physics",
+      "Chemistry",
+      "Mathematics",
+      "Geology",
+      "Statistics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ],
+      "note": "Eligibility subject list is an OR condition (any one), not all required."
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-GEOG",
+    "courseName": "B.Sc. Geography",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). No specific subject mandated.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Geography", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks of qualifying exam + marks of Geography.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying physical geography, cartography, geomorphology, climate patterns, and spatial analysis.",
+    "subjects": ["Geography"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-HSC",
+    "courseName": "B.Sc. Home Science",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "and": [
+        {
+          "in": [
+            "Biology",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Chemistry",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology & Chemistry.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "var": ["subjectMarks.Home Science", 0]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 20% of marks for Home Science.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering nutrition, human development, resource management, textiles, and extension education.",
+    "subjects": ["Biology", "Chemistry", "Home Science"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-STAT",
+    "courseName": "B.Sc. Statistics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Mathematics under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured in Mathematics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering probability theory, statistical inference, data analysis, sampling techniques, and applied statistics.",
+    "subjects": ["Mathematics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-POLYCHEM",
+    "courseName": "B.Sc. Polymer Chemistry",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Chemistry",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Chemistry as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Chemistry", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured in Chemistry.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering polymer synthesis, physical chemistry, organic reactions, material characterization, and industrial applications.",
+    "subjects": ["Chemistry"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-BIOCHEM",
+    "courseName": "B.Sc. Biochemistry",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "and": [
+        {
+          "in": [
+            "Chemistry",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Biology",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Chemistry & Biology.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Chemistry", 0]
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Chemistry + marks secured for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering biomolecules, enzymology, metabolism, molecular biology, and biochemical techniques.",
+    "subjects": ["Chemistry", "Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-PSY",
+    "courseName": "B.Sc. Psychology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). No specific subject mandated.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Psychology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Psychology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program exploring human behavior, cognitive processes, developmental psychology, research methods, and psychological assessment.",
+    "subjects": ["Psychology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-MICRO",
+    "courseName": "B.Sc. Microbiology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying microorganisms, immunology, medical microbiology, industrial biotechnology, and microbial genetics.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-PLANTSCI",
+    "courseName": "B.Sc. Plant Science",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focusing on plant anatomy, physiology, genetics, ecology, plant biotechnology, and taxonomy.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-FORESTRY",
+    "courseName": "B.Sc. Forestry",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focusing on forestry, forest ecology, biodiversity conservation, and natural resource management.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-BIOINFO",
+    "courseName": "B.Sc. Bio Informatics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Interdisciplinary program combining biology, computer science, and information technology to analyze biological data.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-BIOTECH",
+    "courseName": "B.Sc. Biotechnology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Program emphasizing cellular and biomolecular processes, genetic engineering, and applied biotechnology.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-ELEC",
+    "courseName": "B.Sc. Electronics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Science",
+        {
+          "var": "streamStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": ["totalMarks", 0]
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                { "var": ["subjectMarks.ComputerScience", 0] },
+                { "var": ["subjectMarks.Electronics", 0] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Mathematics + 20% of marks for Computer Science/Electronics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Program covering analog/digital circuits, embedded systems, microprocessors, and electronic communications.",
+    "subjects": ["Mathematics", "Computer Science", "Electronics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-COMPMATHS",
+    "courseName": "B.Sc. Computational Mathematics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "and": [
+        {
+          "in": [
+            "Mathematics",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            {
+              "if": [
+                {
+                  "==": [
+                    {
+                      "var": "category"
+                    },
+                    "SC"
+                  ]
+                },
+                60,
+                {
+                  "if": [
+                    {
+                      "==": [
+                        {
+                          "var": "category"
+                        },
+                        "ST"
+                      ]
+                    },
+                    55,
+                    70
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in HSE with Mathematics as a major subject under science stream, with min. 70% aggregate (SC: 60%, ST: 55%).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Mathematics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Curriculum integrating pure mathematics with numerical algorithms, software development, and statistical modeling.",
+    "subjects": ["Mathematics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-LIFESCI-COMPBIO",
+    "courseName": "B.Sc. Life Science (Zoology) & Computational Biology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Biology",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Biology as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Biology", 0]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Biology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Dual-focus program combining foundational zoology and animal biology with modern computational data analysis techniques.",
+    "subjects": ["Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-HMCT",
+    "courseName": "B.Sc. Hotel Management and Catering Science",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      ">=": [
+        {
+          "var": "aggregatePercent"
+        },
+        50
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with minimum 50% marks in aggregate.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Total marks of the qualifying examination only.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Professional course covering hospitality operations, food production, beverage service, and catering management.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-FOODTECH",
+    "courseName": "B.Sc. Food Technology",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "and": [
+        {
+          "in": [
+            "Physics",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Chemistry",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Physics, Chemistry, and Biology/Mathematics as subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Physics"
+        },
+        {
+          "var": "subjectMarks.Chemistry"
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks secured for Physics and Chemistry.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Program focusing on food processing, preservation techniques, quality assurance, safety standards, and food chemistry.",
+    "subjects": ["Physics", "Chemistry", "Biology", "Mathematics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-PSYNEURO",
+    "courseName": "B.Sc. Psychology and Neurosciences",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      ">=": [
+        {
+          "var": "aggregatePercent"
+        },
+        50
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with minimum 50% marks in aggregate.",
+    "indexRule": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarks"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Psychology",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "*": [
+                  0.15,
+                  {
+                    "var": ["subjectMarks.Psychology", 0]
+                  }
+                ]
+              },
+              0
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Biology",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "*": [
+                  0.1,
+                  {
+                    "var": ["subjectMarks.Biology", 0]
+                  }
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "indexCalculationDescription": "Total marks + 15% of Psychology marks + 10% of Biology marks. If BOTH studied, only the 15% Psychology weightage applies.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Interdisciplinary study of human behavior, cognitive processes, biological mechanisms, and neuroanatomy.",
+    "subjects": ["Psychology", "Biology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-GEOINFO",
+    "courseName": "B.Sc. in Geoinformatics and Remote Sensing",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). No specific subject mandated.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "var": ["subjectMarks.GeoInfoRelated", 0]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 20% of marks scored in Geography/Geology/Mathematics/Statistics/Computer Science/Computer Applications.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Study of spatial data analysis, GIS mapping software, satellite imagery interpretation, and remote sensing technologies.",
+    "subjects": [
+      "Geography",
+      "Geology",
+      "Mathematics",
+      "Statistics",
+      "Computer Science",
+      "Computer Applications"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Science",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-CS",
+    "courseName": "B.Sc. Computer Science",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Mathematics as one of the subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": ["totalMarks", 0]
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                { "var": ["subjectMarks.Computer Science", 0] },
+                { "var": ["subjectMarks.Electronics", 0] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Mathematics + 20% of marks for Computer Science/Electronics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Comprehensive computer science program covering software engineering, data structures, algorithms, and database systems.",
+    "subjects": ["Mathematics", "Computer Science"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-CS-AIML",
+    "courseName": "B.Sc. Computer Science with Artificial Intelligence and Machine Learning",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with Mathematics as one of the subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                { "var": ["subjectMarks.Computer Science", 0] },
+                { "var": ["subjectMarks.Electronics"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Mathematics + 20% of marks for Computer Science/Electronics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Specialized computer science program focused on core AI principles, neural networks, machine learning models, and data analytics.",
+    "subjects": ["Mathematics", "Computer Science"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "ISC-CS-AIML",
+    "courseName": "Integrated M.Sc. in Computer Science (Artificial Intelligence and Machine Learning)",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in HSE with Mathematics as one of the major subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": "subjectMarks.Mathematics"
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                { "var": ["subjectMarks.Computer Science", 0] },
+                { "var": ["subjectMarks.Electronics"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks for Mathematics + 20% of marks for Computer Science/Electronics.",
+    "duration": 5,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Integrated master's program providing advanced theoretical and practical training in artificial intelligence, deep learning, machine learning algorithms, and intelligent software systems.",
+    "subjects": ["Mathematics", "Computer Science"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BCA",
+    "courseName": "Bachelor of Computer Application",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "in": [
+            "Computer Science",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Mathematics",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Computer Application",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "in": [
+            "Informatics Practice",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in HSE with Computer Science/Mathematics/Computer Application/Informatics Practice as one of the subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                { "var": ["subjectMarks.Computer Science", 0] },
+                { "var": ["subjectMarks.Electronics"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + marks of Maths + 20% of the marks of Computer Science/Electronics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program designed to build core skills in computer applications, web development, software engineering, and database management.",
+    "subjects": [
+      "Computer Science",
+      "Mathematics",
+      "Computer Application",
+      "Informatics Practice"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-CFD",
+    "courseName": "B.Sc. Costume and Fashion Designing",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). No specific subject mandated.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "==": [{ "var": "board" }, "VHSE"]
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + a flat weightage of 50 marks for VHSE students from the concerned area of specialisation.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Creative program covering apparel design, textile science, fashion illustration, garment construction, and costume history.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ],
+      "note": "50-mark bonus applies only to VHSE students in the relevant specialisation."
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-AIML",
+    "courseName": "B.Sc. Artificial Intelligence and Machine Learning",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in HSE with Mathematics as one of the major subjects.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                { "var": ["subjectMarks.Computer Science", 0] },
+                { "var": ["subjectMarks.Electronics"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Marks of the qualifying exam + Marks of Mathematics + 20% of the marks for Computer Science/Electronics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Specialized undergraduate program focused on artificial intelligence foundational models, data analytics, and machine learning techniques.",
+    "subjects": ["Mathematics", "Computer Science"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSC-CYBERSEC",
+    "courseName": "B.Sc. Cyber Security",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "in": [
+        "Mathematics",
+        {
+          "var": "subjectsStudied"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in HSE with Mathematics as one of the major subjects under science stream.",
+    "indexRule": {
+      "+": [
+        {
+          "var": ["totalMarks", 0]
+        },
+        {
+          "var": ["subjectMarks.Mathematics", 0]
+        },
+        {
+          "*": [
+            0.2,
+            {
+              "max": [
+                {
+                  "var": ["subjectMarks.ComputerScience", 0]
+                },
+                {
+                  "var": ["subjectMarks.Electronics", 0]
+                },
+                {
+                  "var": ["subjectMarks.InformaticsPractices", 0]
+                },
+                {
+                  "var": ["subjectMarks.ComputerApplications", 0]
+                },
+                {
+                  "var": ["subjectMarks.InformationTechnology", 0]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering network security, ethical hacking, digital forensics, cryptography, and information security management.",
+    "subjects": ["Mathematics", "Computer Science"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Technology",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-ECO",
+    "courseName": "B.A. Economics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            0.25,
+            {
+              "var": "subjectMarks.Economics"
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25% marks of Economics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying microeconomics, macroeconomics, econometrics, public finance, and economic development policies.",
+    "subjects": ["Economics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-DEVECO",
+    "courseName": "B.A. Development Economics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            0.25,
+            {
+              "var": "subjectMarks.Economics"
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25% marks of Economics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Program focusing on economic growth strategies, sustainable development, global trade, and socio-economic policy implementation.",
+    "subjects": ["Economics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-ARABIC-ISLHIST",
+    "courseName": "B.A. Arabic and Islamic History",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.ArabicOrIslamicHistory"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied Arabic/Islamic History.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Integrated study of Arabic language, literature, and Islamic civilization and history.",
+    "subjects": ["Arabic", "Islamic History"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-URDU-ISLHIST",
+    "courseName": "B.A. Urdu and Islamic History",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.UrduOrIslamicHistory"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied Urdu/Islamic History.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Interdisciplinary program focusing on Urdu language, prose, poetry, and Islamic history.",
+    "subjects": ["Urdu", "Islamic History"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-HIST",
+    "courseName": "B.A. History",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.History"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied History.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Comprehensive course covering ancient, medieval, modern Indian history, world history, and historiography.",
+    "subjects": ["History"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-PHIL",
+    "courseName": "B.A. Philosophy",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.LogicOrPsychology"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied Logic/Psychology.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate study of classical logic, ethics, Indian philosophy, Western thought, and epistemology.",
+    "subjects": ["Logic", "Psychology"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BSW",
+    "courseName": "Bachelor of Social Work (BSW)",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      ">=": [
+        {
+          "var": "aggregatePercent"
+        },
+        45
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary with minimum 45% marks.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Total marks of the qualifying examination only.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Professional program combining social work theory, community intervention methods, counseling skills, and practical fieldwork.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Humanities",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-POLSCI",
+    "courseName": "B.A. Political Science",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.PoliticalScienceOrCivics"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied Political Science/Civics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Study of political theory, international relations, public administration, and constitutional framework.",
+    "subjects": ["Political Science", "Civics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Social Sciences",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-SS-HIST",
+    "courseName": "B.A. Social Science - History",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.History"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied History.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Social science degree focusing on historical analysis, historical research methods, and social movements.",
+    "subjects": ["History"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Social Sciences",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-SS-ECO",
+    "courseName": "B.A. Social Science - Economics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.Economics"
+            },
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 50 marks for candidates who studied Economics.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Social science curriculum with an emphasis on economic structures, social economics, and developmental issues.",
+    "subjects": ["Economics"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Social Sciences",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-MAL",
+    "courseName": "B.A. Malayalam",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). VHSE-qualified candidates also eligible for this faculty.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.Malayalam"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.Malayalam"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of Malayalam as additional language. +20 marks bonus if Malayalam studied as optional at qualifying exam.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying Malayalam language, regional literature, poetry, prose, and linguistic history.",
+    "subjects": ["Malayalam"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-HIN",
+    "courseName": "B.A. Hindi",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). VHSE-qualified candidates also eligible for this faculty.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.Hindi"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.Hindi"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of Hindi as additional language. +20 marks bonus if Hindi studied as optional at qualifying exam.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program covering Hindi language, classical and modern literature, poetry, prose, and grammar.",
+    "subjects": ["Hindi"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-SANS",
+    "courseName": "B.A. Sanskrit",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). VHSE-qualified candidates also eligible for this faculty.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.Sanskrit"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.Sanskrit"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of Sanskrit as additional language. +20 marks bonus if Sanskrit studied as optional at qualifying exam.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Comprehensive study of Sanskrit literature, classical texts, grammar, philosophy, and cultural history.",
+    "subjects": ["Sanskrit"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-KAN",
+    "courseName": "B.A. Kannada",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). VHSE-qualified candidates also eligible for this faculty.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.Kannada"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.Kannada"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of Kannada as additional language. +20 marks bonus if Kannada studied as optional at qualifying exam.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Program focusing on Kannada language, regional literature, cultural heritage, prose, and linguistic analysis.",
+    "subjects": ["Kannada"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-ARABIC",
+    "courseName": "B.A. Arabic",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). VHSE-qualified candidates also eligible for this faculty.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.Arabic"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.Arabic"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of Arabic as additional language. +20 marks bonus if Arabic studied as optional at qualifying exam.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate degree in Arabic language, classical and contemporary literature, linguistics, and translation studies.",
+    "subjects": ["Arabic"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ],
+      "note": "Afsal-Ul-Ulama (Preliminary) certificate holders are also eligible."
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-AFSALULULAMA",
+    "courseName": "B.A. Afsal-Ul-Ulama",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "var": "hasHSEPass"
+        },
+        {
+          "var": "hasAfsalUlUlamaPreliminary"
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent), OR holders of the Afsal-Ul-Ulama (Preliminary) certificate.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Index calculation formula not distinctly tabulated in the prospectus for this programme (falls back to total qualifying-exam marks); verify with the University before use.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Advanced Islamic studies program covering Arabic language, Islamic jurisprudence, theology, and historical texts.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ],
+      "note": "PDF table formatting is ambiguous here — this row shares layout with 'Functional Hindi'. Defaulted indexRule to total marks only rather than guessing a language-style weightage. Confirm actual index formula with the University before relying on this value."
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-FUNC-HIN",
+    "courseName": "B.A. Functional Hindi",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.Hindi"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.Hindi"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of Hindi as additional language. +20 marks bonus if Hindi studied as optional.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Applied Hindi program covering corporate communication, translation techniques, journalism, and official language usage.",
+    "subjects": ["Hindi"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-ENG",
+    "courseName": "B.A. English",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Afsal-Ul-Ulama (Preliminary)(Regular) certificate from Calicut University also eligible.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.English"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.English"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of English. +20 marks bonus if English studied as optional.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program studying British, American, and World literature, literary criticism, and advanced rhetoric.",
+    "subjects": ["English"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-FUNC-ENG",
+    "courseName": "B.A. Functional English",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "*": [
+            2,
+            {
+              "var": "subjectMarks.English"
+            }
+          ]
+        },
+        {
+          "if": [
+            {
+              "var": "studiedAsOptional.CommEnglishOrJournalismOrMediaStudies"
+            },
+            20,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + twice the marks of English. +20 marks bonus if Communicative English/Functional English/Journalism/Media Studies & English Literature studied at Plus Two.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Practical English degree emphasizing linguistics, mass communication, professional editing, phonetics, and media writing.",
+    "subjects": ["English", "Journalism", "Media Studies"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Languages & Literature",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BCOM-FINANCE",
+    "courseName": "B.Com. Finance",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Specialized commerce degree focusing on financial accounting, corporate finance, auditing, taxation, and financial management.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BCOM-COOP",
+    "courseName": "B.Com. Co-operation",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Commerce program specializing in cooperative management, banking laws, cooperative auditing, and rural enterprise structures.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BCOM-MARKETING",
+    "courseName": "B.Com. Marketing",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focusing on commercial principles, marketing management, consumer behavior, brand strategy, and sales promotion.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BCOM-COMPAPP",
+    "courseName": "B.Com. Computer Application",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Commerce program integrating business accounting, financial systems, computerized accounting, software tools, and e-commerce.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BCOM-LOGISTICS",
+    "courseName": "B.Com. Logistics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Specialized curriculum combining core commerce concepts with supply chain management, logistics operation, and freight forwarding.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BTTM",
+    "courseName": "Bachelor of Tourism & Travel Management (B.T.T.M.)",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      ">=": [
+        {
+          "var": "aggregatePercent"
+        },
+        50
+      ]
+    },
+    "eligibilityDescription": "Minimum 50% marks in Higher Secondary Examination (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.Tourism"
+            },
+            75,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 75 marks bonus for applicants who studied Tourism at Higher Secondary level (VHSE/CBSE etc.).",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Professional degree in tourism operations, travel agency management, destination marketing, and hospitality fundamentals.",
+    "subjects": ["Tourism"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA",
+    "courseName": "Bachelor of Business Administration (B.B.A.)",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Total marks of the qualifying examination only.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate business management program covering organizational behavior, human resources, finance, and enterprise operations.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA-TTM",
+    "courseName": "B.B.A. (T.T.M.)",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Business administration course focused on tourism planning, travel management, and tour operations administration.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA-RETAIL",
+    "courseName": "B.B.A. Retail Management",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Management program covering retail store operations, merchandising, inventory control, and customer relationship strategy.",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "courseName": "B.B.A. (Aviation and Hospitality)",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.TravelTourismOrHospitality"
+            },
+            75,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 75-mark weightage for candidates who passed VHSE/CBSE Travel and Tourism / Catering and Hospitality Management (total weightage capped at 75).",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Program training students for roles in airline operations, passenger handling, flight logistics, and hospitality management.",
+    "subjects": ["Travel and Tourism", "Catering and Hospitality Management"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA-AVIATION-AIRPORT",
+    "courseName": "B.B.A. Aviation & Airport Management",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      ">=": [
+        {
+          "var": "aggregatePercent"
+        },
+        45
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent) with minimum 45% aggregate marks.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Total marks of the qualifying examination only.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Specialized BBA program focusing on airport ground management, terminal operations, aviation safety, and cargo administration.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA-HOSPITAL-ADMIN",
+    "courseName": "B.B.A. Hospital Administration",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Total marks of the qualifying examination only.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program focusing on healthcare management, hospital operations, patient care systems, and medical facility administration.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BBA-LOGISTICS",
+    "courseName": "B.B.A. Logistics",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "aggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
+    "indexRule": {
+      "var": "totalMarks"
+    },
+    "indexCalculationDescription": "Total marks of the qualifying examination only.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Business administration course covering supply chain dynamics, transport logistics, warehouse management, and distribution networks.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Commerce & Management Studies",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BMMC",
+    "courseName": "Bachelor of Multimedia & Communication",
+    "courseType": "UG",
+    "isInCap": true,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarks"
+        },
+        {
+          "if": [
+            {
+              "var": "studied.Journalism"
+            },
+            10,
+            0
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Total marks + 10 marks bonus for candidates who studied Journalism as optional at the qualifying exam.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Undergraduate program in electronic media production, digital publishing, video editing, audio design, and mass communication principles.",
+    "subjects": ["Journalism"],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Communication",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-CARNATIC-MUSIC",
+    "courseName": "B.A. Carnatic Music",
+    "courseType": "UG",
+    "isInCap": false,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Admission is via eligibility + College-conducted aptitude test, NOT through centralised allotment (CAP).",
+    "indexRule": {
+      "+": [
+        {
+          "*": [
+            0.5,
+            {
+              "var": "qualifyingExamMarks"
+            }
+          ]
+        },
+        {
+          "*": [
+            0.5,
+            {
+              "var": "aptitudeTestMarks"
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Index prepared on a 50:50 ratio between Qualifying Examination marks and an Aptitude Test in music/dance conducted by the College.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Specialized degree focusing on Carnatic vocal performance, ragas, talas, music history, and practical performance techniques.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Fine Arts",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ],
+      "note": "Candidates must register online and submit the printout directly to the college; not allotted via CAP."
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "courseCode": "BA-BHARATHANATYAM",
+    "courseName": "B.A. Bharathanatyam",
+    "courseType": "UG",
+    "isInCap": false,
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Admission is via eligibility + College-conducted aptitude test, NOT through centralised allotment (CAP).",
+    "indexRule": {
+      "+": [
+        {
+          "*": [
+            0.5,
+            {
+              "var": "qualifyingExamMarks"
+            }
+          ]
+        },
+        {
+          "*": [
+            0.5,
+            {
+              "var": "aptitudeTestMarks"
+            }
+          ]
+        }
+      ]
+    },
+    "indexCalculationDescription": "Index prepared on a 50:50 ratio between Qualifying Examination marks and an Aptitude Test in music/dance conducted by the College.",
+    "duration": 3,
+    "totalSeats": 60,
+    "courseFee": 15000.0,
+    "courseDescription": "Fine arts degree program covering practical Bharathanatyam dance compositions, abhinaya, nattuvangam, and Indian classical dance history.",
+    "subjects": [],
+    "departmentId": null,
+    "isActive": true,
+    "isAdmissionOpen": true,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "metadata": {
+      "faculty": "Fine Arts",
+      "admissionYear": "2025-26",
+      "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ],
+      "note": "Candidates must register online and submit the printout directly to the college; not allotted via CAP."
+    },
+    "createdBy": "SYSTEM_SEEDER",
+    "updatedBy": "SYSTEM_SEEDER"
+  }
+]

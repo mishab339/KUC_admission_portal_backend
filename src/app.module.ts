@@ -8,7 +8,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { CollegesModule } from './modules/colleges/colleges.module';
 import { CourseModule } from './modules/courses/courses.module';
 import { AnnouncementModule } from './modules/announcements/announcements.module';
-import { SectionStaffModule } from './modules/sectionStaffs/section-staffs.module';
+import { SectionStaffModule } from './modules/section-staffs/section-staffs.module';
 import { appConfig, databaseConfig, swaggerConfig } from './config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/users/users.module';
@@ -26,6 +26,8 @@ import { DocumentModule } from './modules/documents/documents.module';
 import { AcademicModule } from './modules/academics/academics.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from './modules/auth/guards/roles.guard';
+import { CorrectionModule } from './modules/correction/correction.module';
+import { ApplicantOptionModule } from './modules/applicant-option/applicant-option.module';
 
 const ENV = process.env.NODE_ENV;
 
@@ -75,6 +77,8 @@ const ENV = process.env.NODE_ENV;
     ApplicationModule,
     AcademicModule,
     DocumentModule,
+    CorrectionModule,
+    ApplicantOptionModule,
   ],
   controllers: [AppController],
   providers: [
@@ -87,13 +91,13 @@ const ENV = process.env.NODE_ENV;
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
     },
-    { 
-      provide: APP_GUARD, 
-      useClass: JwtAuthGuard 
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
-    { 
-      provide: APP_GUARD, 
-      useClass: RolesGuard 
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
   ],
 })

@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
@@ -8,18 +9,69 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   IsUrl,
   Matches,
   MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 
 import { CollegeCategory } from '../enums/college-category.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
 import { CollegeType } from '../enums/college-type.enum';
+import { CourseCategory } from '../enums/course-category.enum';
 
+// ============================================================================
+// 1. NESTED COLLEGE COURSE DTO
+// ============================================================================
+export class CreateCollegeCourseDto {
+  @ApiProperty({
+    example: 'b11a2180-230f-4889-a2e2-9d3e81cb89fa',
+    description: 'Course ID from the courses table',
+  })
+  @IsString()
+  @IsNotEmpty()
+  courseId!: string;
+
+  @ApiProperty({
+    enum: CourseCategory,
+    example: CourseCategory.AIDED,
+    description: 'Course seat allocation category (e.g., AIDED, UNAIDED)',
+  })
+  @IsEnum(CourseCategory)
+  category!: CourseCategory;
+
+  @ApiProperty({
+    example: 60,
+    description: 'Seat count for this specific course and category in this college',
+  })
+  @IsInt()
+  @Min(0)
+  seatsCount!: number;
+
+  @ApiPropertyOptional({
+    example: 15000.0,
+    description: 'College-specific fee for this course and category',
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  collegeSpecificFee?: number;
+
+  @ApiPropertyOptional({
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+// ============================================================================
+// 2. MAIN CREATE COLLEGE DTO
+// ============================================================================
 export class CreateCollegeDto {
   @ApiProperty({
     example: 'CLG001',
@@ -176,4 +228,15 @@ export class CreateCollegeDto {
   @IsOptional()
   @IsDateString()
   admissionEndDate?: string;
+
+  // List of courses mapped to this college along with Aided/Unaided status
+  @ApiPropertyOptional({
+    type: [CreateCollegeCourseDto],
+    description: 'Array of courses attached to this college',
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateCollegeCourseDto)
+  courses?: CreateCollegeCourseDto[];
 }

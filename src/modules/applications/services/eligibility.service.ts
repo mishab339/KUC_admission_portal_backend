@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { profile } from 'console';
 import { CollegeCourse } from '../../colleges/entities/college-course.entity';
-import { EligibilityRuleService } from '../../rules/services/course-eligibility.service';
+// import { EligibilityRuleService } from '../../rules/services/course-eligibility.service';
 import { CollegeCategory } from '../../colleges/enums/college-category.enum';
 import { ApplicantAcademic } from '../../academics/entities/applicant-academic.entity';
 import { ApplicantReservation } from '../../reservation/entities/applicant-reservation.entity';
@@ -21,13 +21,12 @@ export class EligibilityService {
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepo: Repository<CollegeCourse>,
 
-    private readonly ruleService: EligibilityRuleService,
+    // private readonly ruleService: EligibilityRuleService,
   ) {}
 
   async getApplicantEligibilityProfile(
     applicationId: string,
   ): Promise<StudentAcademicProfileDto> {
-    
     const [academic, reservation, profile] = await Promise.all([
       this.academicRepo.findOne({
         where: { applicationId },
@@ -57,13 +56,13 @@ export class EligibilityService {
 
     return {
       applicationId,
-      board: academic.boardStream.board as any,
-      stream: academic.boardStream.stream as any,
+      board: academic.educationBoard.name as any,
+      stream: academic.academicStream?.streamName as any,
       totalMarksObtained: academic.totalObtainedMark,
       totalMaxMarks: academic.totalMaxMark,
       yearAttempts: academic.numberOfAppearance,
       subjects: academic.subjectMarks.map((m) => ({
-        subjectName: m.sectionSubject.subject.subjectName,
+        subjectName: m.subject.subjectName,
         marksObtained: m.obtainedMarks,
         maxMarks: m.maxMarks,
       })),

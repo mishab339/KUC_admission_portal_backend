@@ -15,7 +15,7 @@ export class FilterCourseDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({ enum: CourseType, example: CourseType.BSC })
+  @ApiPropertyOptional({ enum: CourseType, example: CourseType.UG })
   @IsOptional()
   @IsEnum(CourseType)
   courseType?: CourseType;

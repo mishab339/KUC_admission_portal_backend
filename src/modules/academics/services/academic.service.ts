@@ -22,6 +22,8 @@ import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity'
 import { UploadUgApplicantAcademicDto } from '../dto/upload-academic.dto';
 import { AcademicLookupService } from './academic-lookup.service';
 import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
+import { Subject } from '../entities/plusTwo/academic-subject.entity';
+import { BoardSection } from '../entities/plusTwo/board-section.entity';
 
 @Injectable()
 export class AcademicService {
@@ -65,8 +67,9 @@ export class AcademicService {
     return await this.academicRepo.findOne({
       where: { applicationId },
       relations: {
-        boardStream: { board: true },
-        subjectMarks: { sectionSubject: { subject: true } },
+        educationBoard: true,
+        academicStream: true,
+        subjectMarks: { subject: true },
       },
     });
   }
@@ -143,7 +146,8 @@ export class AcademicService {
         typeOfExamination: dto.typeOfExamination,
         registerNumber: dto.registerNumber,
         passingMonthYear: dto.passingMonthYear,
-        boardStreamId: Number(dto.boardStreamId),
+        streamId: Number(dto.streamId),
+        boardId: Number(dto.boardId),
         numberOfAppearance: dto.numberOfAppearance,
         markOrGrade: dto.markOrGrade,
         isArabic: dto.isArabic ?? false,
@@ -164,118 +168,136 @@ export class AcademicService {
   private async ValidateAndCalculateAcademicMarks(
     dto: UploadUgApplicantAcademicDto,
   ) {
+    // 1. Fetch & validate Education Board existence
     const board = await this.academicLookUpService.findBoardById(dto.boardId);
-
     if (!board) {
       throw new NotFoundException(
-        'Selected education board not found or inactive.',
+        `Selected education board ID ${dto.boardId} was not found or is inactive.`,
       );
     }
 
-    const sections = await this.academicLookUpService.getSections(
-      dto.boardStreamId,
-    );
-
-    if (!sections.length) {
+    // 2. Cross-check frontend total max mark with board ceiling rules
+    if (board.maxMarks && dto.totalMaxMark > board.maxMarks) {
       throw new BadRequestException(
-        `No sections configured for Board Stream ID ${dto.boardStreamId}.`,
+        `Total maximum marks (${dto.totalMaxMark}) cannot exceed maximum limit allowed for ${board.name} (${board.maxMarks}).`,
       );
     }
 
-    const submittedMappingsIds = dto.subjectMarks.map(
-      (s) => s.sectionSubjectId,
-    );
+    // 3. Ensure frontend obtained mark does not exceed frontend total max mark
+    if (dto.totalObtainedMark > dto.totalMaxMark) {
+      throw new BadRequestException(
+        `Total obtained marks (${dto.totalObtainedMark}) cannot exceed total maximum marks (${dto.totalMaxMark}).`,
+      );
+    }
 
-    const sectionSubjects =
-      await this.academicLookUpService.getSectionAndSubjects(
-        submittedMappingsIds,
+    const boardSections: BoardSection[] =
+      await this.academicLookUpService.getBoardSections(dto.boardId);
+
+    if (!boardSections || boardSections.length === 0) {
+      throw new BadRequestException(
+        `No section configurations found for Board ID ${dto.boardId} and Stream ID ${dto.streamId}.`,
+      );
+    }
+
+    const submittedIds = dto.subjectMarks.map((s) => s.subjectId);
+    const uniqueSubmittedIds = new Set(submittedIds);
+
+    if (uniqueSubmittedIds.size !== submittedIds.length) {
+      throw new BadRequestException(
+        'Duplicate subjects submitted in subjectMarks list.',
+      );
+    }
+
+    // Map BoardSection ID -> Entity
+    const validBoardSectionIds = new Set(boardSections.map((sec) => sec.id));
+
+    const dbSectionSubjects: SectionSubject[] =
+      await this.academicLookUpService.getSectionSubjectsBySubjectIds(
+        Array.from(uniqueSubmittedIds),
+        Array.from(validBoardSectionIds),
       );
 
-    if (sectionSubjects.length !== dto.subjectMarks.length) {
+    if (dbSectionSubjects.length !== uniqueSubmittedIds.size) {
       throw new BadRequestException(
         'One or more submitted subject IDs are invalid or do not exist.',
       );
     }
 
-    // Map submitted IDs to DB subject mapping entities
+    // Map SectionSubject ID -> Entity for quick runtime access
     const dbSubjectMap = new Map<number, SectionSubject>(
-      sectionSubjects.map((item) => [item.id, item]),
+      dbSectionSubjects.map((item) => [item.subjectId, item]),
     );
 
-    // Group count of submitted subjects by sectionConfigId
+    // 5. Group submitted counts per BoardSection and verify section membership
     const sectionSubmissionCounts = new Map<number, number>();
 
-    for (const item of sectionSubjects) {
-      const sectionId = item.sectionId;
-      const count = sectionSubmissionCounts.get(sectionId) || 0;
-      sectionSubmissionCounts.set(sectionId, count + 1);
+    for (const mapping of dbSectionSubjects) {
+      // Validate that the subject belongs to a section configured for this Board/Stream
+      if (!validBoardSectionIds.has(mapping.boardSectionId)) {
+        throw new BadRequestException(
+          `Subject '${
+            mapping.subject?.subjectName ?? mapping.subjectId
+          }' does not belong to any allowed section for this Board/Stream configuration.`,
+        );
+      }
+      const currentCount =
+        sectionSubmissionCounts.get(mapping.boardSectionId) || 0;
+      sectionSubmissionCounts.set(mapping.boardSectionId, currentCount + 1);
     }
 
-    // -------------------------------------------------------------
-    // VALIDATION 1: Verify Section Min/Max Subject Requirements
-    // -------------------------------------------------------------
-    for (const section of sections) {
-      const submittedCount = sectionSubmissionCounts.get(section.id) || 0;
+    // 6. Validate min/max subject constraints against BoardSection rules
+    for (const boardSection of boardSections) {
+      const submittedCount = sectionSubmissionCounts.get(boardSection.id) || 0;
+      const sectionName =
+        boardSection.section?.sectionName || `Section ID ${boardSection.id}`;
 
-      // Check mandatory section requirements
-      if (section.isRequired && submittedCount < section.minSubject) {
+      if (boardSection.isRequired && submittedCount < boardSection.minSubject) {
         throw new BadRequestException(
-          `Section '${section.sectionName}' requires at least ${section.minSubject} subject(s), but ${submittedCount} was provided.`,
+          `Section '${sectionName}' requires at least ${boardSection.minSubject} subject(s), but ${submittedCount} were provided.`,
         );
       }
 
-      // Check max subject limit for the section
-      if (submittedCount > section.maxSubject) {
+      if (submittedCount > boardSection.maxSubject) {
         throw new BadRequestException(
-          `Section '${section.sectionName}' allows a maximum of ${section.maxSubject} subject(s), but ${submittedCount} were provided.`,
+          `Section '${sectionName}' allows a maximum of ${boardSection.maxSubject} subject(s), but ${submittedCount} were provided.`,
         );
       }
     }
 
-    let totalMaxMark = 0;
-    let totalObtainedMark = 0;
+    // 7. Marks calculation and per-subject thresholds validation
 
-    for (const mark of dto.subjectMarks) {
-      const dbSubjectMapping = dbSubjectMap.get(
-        mark.sectionSubjectId,
-      )!;
-      const grace = mark.graceMark || 0;
-      const totalSubjectObtained = mark.obtainedMarks + grace;
+    for (const markDto of dto.subjectMarks) {
+      const dbMapping = dbSubjectMap.get(markDto.subjectId)!;
+      const subjectName =
+        dbMapping.subject?.subjectName || `Subject ID ${dbMapping.subjectId}`;
 
-      if (mark.maxMarks !== dbSubjectMapping.totalMark) {
+      // Max mark comparison against DB configured total_mark
+      if (markDto.maxMarks !== dbMapping.totalMark) {
         throw new BadRequestException(
-          `Maximum marks for subject '${dbSubjectMapping.subject.subjectName}' must be ${dbSubjectMapping.totalMark}, but received ${mark.maxMarks}.`,
+          `Maximum marks for subject '${subjectName}' must be ${dbMapping.totalMark}, but received ${markDto.maxMarks}.`,
         );
       }
-
-      // Subject-level check against entity's `totalMark`
-      if (totalSubjectObtained > dbSubjectMapping.totalMark) {
+      // Obtained mark ceiling check
+      if (markDto.obtainedMarks > dbMapping.totalMark) {
         throw new BadRequestException(
-          `Obtained marks (${totalSubjectObtained}) for subject ID ${dbSubjectMapping.subjectId} exceed the allowed maximum (${dbSubjectMapping.totalMark}).`,
+          `Obtained marks (${markDto.obtainedMarks}) for subject '${subjectName}' exceed allowed maximum (${dbMapping.totalMark}).`,
         );
       }
-
-      totalMaxMark += dbSubjectMapping.totalMark;
-      totalObtainedMark += totalSubjectObtained;
     }
 
-    if (totalMaxMark !== board.maxMarks) {
-      throw new BadRequestException(
-        `Total maximum marks of selected subjects (${totalMaxMark}) must equal the total maximum marks allowed for ${board.name} (${board.maxMarks}).`,
-      );
-    }
-    // Board-level max marks ceiling check
-    if (totalObtainedMark > board.maxMarks) {
-      throw new BadRequestException(
-        `Total obtained marks (${totalObtainedMark}) exceed the maximum allowed limit (${board.maxMarks}) for board '${board.name}'.`,
-      );
-    }
-
+    // 9. Percentage calculation
     const percentage =
-      totalMaxMark > 0
-        ? parseFloat(((totalObtainedMark / totalMaxMark) * 100).toFixed(2))
+      dto.totalMaxMark > 0
+        ? parseFloat(
+            ((dto.totalObtainedMark / dto.totalMaxMark) * 100).toFixed(2),
+          )
         : 0;
 
-    return { totalMaxMark, totalObtainedMark, percentage };
+    return {
+      totalMaxMark: dto.totalMaxMark,
+      totalObtainedMark: dto.totalObtainedMark,
+      percentage,
+      dbSectionSubjects,
+    };
   }
 }

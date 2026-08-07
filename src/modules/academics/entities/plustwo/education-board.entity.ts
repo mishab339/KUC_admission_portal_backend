@@ -7,7 +7,7 @@ export class EducationBoard {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
-  @Column({ type: 'varchar', length: 150 })
+  @Column({ type: 'varchar', length: 150, unique: true })
   name!: string;
 
   @Column({ name: 'total_subjects', type: 'int' })

@@ -97,13 +97,41 @@ export class CollegeService {
         );
       }
 
+      const { courses, ...collegeData } = createCollegeDto;
+
       const college = queryRunner.manager.create(College, {
-        ...createCollegeDto,
+        ...collegeData,
         userId: savedUser.id,
         createdBy: userId,
       });
 
       const savedCollege = await queryRunner.manager.save(college);
+
+      if (courses && courses.length > 0) {
+        const courseIds = courses.map((c) => c.courseId);
+        const existingCourses = await queryRunner.manager.findBy(Course, {
+          id: In(courseIds),
+        });
+
+        if (existingCourses.length !== new Set(courseIds).size) {
+          throw new BadRequestException(
+            'One or more provided course IDs are invalid.',
+          );
+        }
+
+        const collegeCourses = courses.map((courseDto) =>
+          queryRunner.manager.create(CollegeCourse, {
+            collegeId: savedCollege.id,
+            courseId: courseDto.courseId,
+            category: courseDto.category,
+            seatsCount: courseDto.seatsCount,
+            collegeSpecificFee: courseDto.collegeSpecificFee,
+            isActive: courseDto.isActive ?? true,
+          }),
+        );
+
+        await queryRunner.manager.save(CollegeCourse, collegeCourses);
+      }
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
@@ -592,4 +620,6 @@ export class CollegeService {
     }
     return password;
   }
+
+  
 }

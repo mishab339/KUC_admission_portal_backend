@@ -19,6 +19,10 @@ import { SubmitApplicantProfileDto } from './dto/submit-profile.dto';
 import { StudentAcademicProfileDto } from './dto/academic-upload.dto';
 import { AcademicService } from '../academics/services/academic.service';
 import { ReservationService } from '../reservation/reservation.service';
+import {
+  CategoryType,
+  StudentEvaluationContext,
+} from './interfaces/student-evaluation.interface';
 
 export class ApplicantService {
   private readonly logger = new Logger(ApplicantService.name);
@@ -71,7 +75,7 @@ export class ApplicantService {
 
     await this.validateLocationRefs(dto);
 
-    const { email, mobileNumber, aadhaarNumber, ...updatableData } = dto;
+    const { email, mobileNumber, ...updatableData } = dto;
 
     Object.assign(profile, {
       ...updatableData,
@@ -108,7 +112,7 @@ export class ApplicantService {
 
   async getApplicantEligibilityAndIndexingData(
     applicationId: string,
-  ): Promise<StudentAcademicProfileDto> {
+  ): Promise<StudentEvaluationContext> {
     if (!applicationId) {
       throw new BadRequestException('Application ID must be provided');
     }
@@ -136,32 +140,44 @@ export class ApplicantService {
       );
     }
 
+    // Build the JSONLogic-ready dictionaries directly from the database query
+    const subjectsStudied: string[] = [];
+    const subjectMarks: Record<string, number> = {};
+    const subjectMaxMarks: Record<string, number> = {};
+
+    academic.subjectMarks?.forEach((m) => {
+      const name = m.subject.subjectName;
+      subjectsStudied.push(name);
+      subjectMarks[name] = m.obtainedMarks;
+      subjectMaxMarks[name] = m.maxMarks;
+    });
+
+    // Return the universal context
     return {
       applicationId,
-      board: academic.boardStream.board.name as any,
-      stream: academic.boardStream.stream as any,
+      board: academic.educationBoard.name as any,
+      stream: academic.academicStream?.streamName as any,
+      category: (reservation.category.name as CategoryType) || 'GENERAL',
+      districtId: profile.districtId ?? null,
+      yearAttempts: academic.numberOfAppearance,
+
       totalMarksObtained: academic.totalObtainedMark,
       totalMaxMarks: academic.totalMaxMark,
-      yearAttempts: academic.numberOfAppearance,
-      subjects: academic.subjectMarks.map((m) => ({
-        subjectName: m.sectionSubject.subject.subjectName,
-        marksObtained: m.obtainedMarks,
-        maxMarks: m.maxMarks,
-      })),
-      category: (reservation.category?.code || 'GENERAL') as any,
-      districtId: profile.district.id,
-      prefPrivate: reservation.prefPrivate ?? false,
-      // Boolean weightage flags
-      hasNss: reservation.hasNss,
-      hasNcc: reservation.hasNcc,
-      nccCertType: reservation.nccCertificateType,
-      hasSpc: reservation.hasSpc,
-      hasScouts: reservation.hasScouts,
-      isExServiceDependent: reservation.isExServiceDependent,
 
-      // Convenience flag: true if student has at least one of these weightages
-      nssOrNccOrSpc:
+      subjectsStudied,
+      subjectMarks,
+      subjectMaxMarks,
+
+      hasNss: Boolean(reservation.hasNss),
+      hasNcc: Boolean(reservation.hasNcc),
+      nccCertType: reservation.nccCertificateType || null,
+      hasSpc: Boolean(reservation.hasSpc),
+      hasScouts: Boolean(reservation.hasScouts),
+      isExServiceDependent: Boolean(reservation.isExServiceDependent),
+      nssOrNccOrSpc: Boolean(
         reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
+      ),
+      prefPrivate: Boolean(reservation.prefPrivate),
     };
   }
 

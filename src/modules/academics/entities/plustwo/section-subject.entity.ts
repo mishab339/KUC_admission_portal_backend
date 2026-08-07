@@ -6,7 +6,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { BoardStreamSection } from './board-stream-section.entity';
+import { BoardSection } from './board-section.entity';
 import { Subject } from './academic-subject.entity';
 
 @Entity('section_subject')
@@ -15,8 +15,8 @@ export class SectionSubject {
   id!: number;
 
   // 1. Link directly to the Section Configuration instead of the global BoardStream
-  @Column({ name: 'section_id', type: 'int' })
-  sectionId!: number;
+  @Column({ name: 'board_section_id', type: 'int' })
+  boardSectionId!: number;
 
   @Column({ name: 'subject_id', type: 'int' })
   subjectId!: number;
@@ -28,11 +28,11 @@ export class SectionSubject {
   isOptional: boolean = false;
 
   // -- Relations --
-  @ManyToOne(() => BoardStreamSection, (config) => config.subjects, {
+  @ManyToOne(() => BoardSection, (config) => config.sectionSubjects, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'section_id' })
-  section!: BoardStreamSection;
+  @JoinColumn({ name: 'board_section_id' })
+  boardSection!: BoardSection;
 
   @ManyToOne(() => Subject, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'subject_id' })

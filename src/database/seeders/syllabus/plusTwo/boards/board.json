@@ -1,0 +1,38 @@
+[
+  {
+    "name": "HSE",
+    "totalSubjects": 6,
+    "maxMarks": 1200,
+    "isActive": true
+  },
+  {
+    "name": "VHSE - kerala / HSE NSQF",
+    "totalSubjects": 6,
+    "maxMarks": 1200,
+    "isActive": true
+  },
+  {
+    "name": "CBSE",
+    "totalSubjects": 5,
+    "maxMarks": 500,
+    "isActive": true
+  },
+  {
+    "name": "ISC",
+    "totalSubjects": 5,
+    "maxMarks": 500,
+    "isActive": true
+  },
+  {
+    "name": "THSE",
+    "totalSubjects": 6,
+    "maxMarks": 1200,
+    "isActive": true
+  },
+  {
+    "name": "Others",
+    "totalSubjects": 5,
+    "maxMarks": 500,
+    "isActive": true
+  }
+]

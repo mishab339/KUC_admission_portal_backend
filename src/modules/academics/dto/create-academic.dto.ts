@@ -37,7 +37,11 @@ export class CreateApplicantAcademicDto {
 
   @IsInt()
   @Min(1)
-  boardStreamId!: number;
+  streamId!: number;
+
+  @IsInt()
+  @Min(1)
+  boardId!: number;
 
   @IsInt()
   @Min(1)

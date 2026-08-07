@@ -15,7 +15,7 @@ import { UserStatus } from '../enums/user-status.enum';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
 import { College } from '../../colleges/entities/college.entity';
-import { SectionStaff } from '../../sectionStaffs/entities/section-staff.entity';
+import { SectionStaff } from '../../section-staffs/entities/section-staff.entity';
 import { Application } from '../../applications/entities/application.entity';
 // import { Application } from '../../modules/applications/entities/application.entity';
 

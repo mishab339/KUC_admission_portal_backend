@@ -11,7 +11,7 @@ import { LocalStrategy } from './strategies/local.strategy';
 import { UserModule } from '../users/users.module';
 import { CaptchaService } from './services/captcha.service';
 import { CollegesModule } from '../colleges/colleges.module';
-import { SectionStaffModule } from '../sectionStaffs/section-staffs.module';
+import { SectionStaffModule } from '../section-staffs/section-staffs.module';
 import { JwtApplicantStrategy } from './strategies/applicant-local.strategy';
 
 @Module({
