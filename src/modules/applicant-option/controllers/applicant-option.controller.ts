@@ -1,17 +1,32 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApplicantOptionService } from './../services/applicant-option.service';
 import { FlatEligibleOptionsResponse } from '../interfaces/eligible-option-response.interfaces';
 import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
+import { ApplicantService } from '../../applicant/applicant.service';
+import { ApplicationService } from '../../applications/services/application.service';
+import { CurrentUser } from '../../auth/decorator/current-user.decorator';
 
 @Controller('applicant-option')
 export class ApplicantOptionController {
-  constructor(private readonly applicantOptionService: ApplicantOptionService) {}
+  constructor(
+    private readonly applicantOptionService: ApplicantOptionService,
+    private readonly applicantService: ApplicantService,
+    private readonly applicationService: ApplicationService,
+  ) {}
 
-  @Post('eligible-options')
+  @Get('eligible-options')
   @HttpCode(HttpStatus.OK)
   async getFlatEligibleOptions(
-    @Body() context: StudentEvaluationContext,
+    @CurrentUser('id') userId: string,
   ): Promise<FlatEligibleOptionsResponse> {
+
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+    const context =
+      await this.applicantService.getApplicantEligibilityAndIndexingData(
+        application.id,
+      );
+      
     return await this.applicantOptionService.getFlatEligibleOptions(context);
   }
 }

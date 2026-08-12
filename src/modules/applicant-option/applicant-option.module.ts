@@ -4,9 +4,15 @@ import { ApplicantOptionController } from './controllers/applicant-option.contro
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Course } from '../courses/entities/course.entity';
 import { CollegeCourse } from '../colleges/entities/college-course.entity';
+import { ApplicationModule } from '../applications/application.module';
+import { ApplicantModule } from '../applicant/applicant.module';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Course,CollegeCourse])],
+  imports: [
+    TypeOrmModule.forFeature([Course, CollegeCourse]),
+    ApplicationModule,
+    ApplicantModule,
+  ],
   controllers: [ApplicantOptionController],
   providers: [ApplicantOptionService],
 })

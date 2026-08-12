@@ -32,7 +32,6 @@ export class ApplicantOptionService {
     if (!allCourses || allCourses.length === 0) {
       throw new NotFoundException('No active courses found.');
     }
-
     // 2. Evaluate JSONLogic rules in-memory against StudentEvaluationContext
     const eligibleCourses = allCourses.filter((course) => {
       if (!course.eligibilityRule) return true; // Open to all if no rule defined
@@ -53,6 +52,8 @@ export class ApplicantOptionService {
 
     // 3. Extract eligible Course UUIDs and query CollegeCourse table
     const eligibleCourseIds: string[] = eligibleCourses.map((c) => c.id);
+
+    console.log(eligibleCourseIds);
 
     const activeCollegeCourses = await this.collegeCourseRepository.find({
       where: {

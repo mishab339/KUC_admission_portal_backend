@@ -3,6 +3,8 @@ import { AcademicController } from './controllers/academics.controller';
 import { AcademicService } from './services/academic.service';
 import { AcademicLookupController } from './controllers/academic-lookup.controller';
 import { AcademicLookupService } from './services/academic-lookup.service';
+import { AcademicAdminController } from './controllers/academic-admin.controller';
+import { AcademicAdminService } from './services/academic-admin.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApplicantAcademic } from './entities/applicant-academic.entity';
 import { ApplicantSubjectMark } from './entities/applicant-subject-mark.entity';
@@ -25,11 +27,11 @@ import { Subject } from './entities/plusTwo/academic-subject.entity';
       BoardSection,
       SectionSubject,
       Section,
-      Subject
+      Subject,
     ]),
   ],
-  controllers: [AcademicController, AcademicLookupController],
-  providers: [AcademicService, AcademicLookupService],
-  exports: [AcademicService, AcademicLookupService],
+  controllers: [AcademicController, AcademicLookupController, AcademicAdminController],
+  providers: [AcademicService, AcademicLookupService, AcademicAdminService],
+  exports: [AcademicService, AcademicLookupService, AcademicAdminService],
 })
 export class AcademicModule {}
