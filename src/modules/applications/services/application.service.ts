@@ -70,7 +70,7 @@ export class ApplicationService {
     private readonly reservationService: ReservationService,
     private readonly academicService: AcademicService,
     private readonly documentService: DocumentService,
-  ) {}
+  ) { }
 
   async create(
     dto: CreateApplicationDto,
@@ -186,7 +186,7 @@ export class ApplicationService {
   }
 
   async getApplicationByUserId(userId: string): Promise<Application> {
-    
+
     if (!userId) {
       throw new BadRequestException('User ID must be provided');
     }
@@ -197,9 +197,7 @@ export class ApplicationService {
     });
 
     if (!application) {
-      throw new NotFoundException(
-        `Application Number ${application} Not Found`,
-      );
+      throw new NotFoundException(`Application not found for user ${userId}`);
     }
 
     return application;
@@ -341,7 +339,7 @@ export class ApplicationService {
     }
   }
 
-  
+
   async saveApplicantOptions(
     applicationId: string,
     dto: SaveApplicantOptionsDto,

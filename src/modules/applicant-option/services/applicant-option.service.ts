@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In, IsNull } from 'typeorm';
 import * as jsonLogic from 'json-logic-js';
 import { Course } from '../../courses/entities/course.entity';
 import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
@@ -15,7 +15,7 @@ export class ApplicantOptionService {
 
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepository: Repository<CollegeCourse>,
-  ) {}
+  ) { }
 
   /**
    * Evaluates student context against all active courses using JSONLogic
@@ -26,11 +26,13 @@ export class ApplicantOptionService {
   ): Promise<FlatEligibleOptionsResponse> {
     // 1. Fetch ALL active open courses
     const allCourses = await this.courseRepository.find({
-      where: { isActive: true, isAdmissionOpen: true },
+      where: { isActive: true, isAdmissionOpen: true, deletedAt: IsNull() },
+      select: ['id', 'courseCode', 'courseName', 'eligibilityRule', 'eligibilityDescription'],
     });
 
+
     if (!allCourses || allCourses.length === 0) {
-      throw new NotFoundException('No active courses found.');
+      return { eligibleCourses: [], offeredColleges: [], collegeCourseMappings: [] };
     }
     // 2. Evaluate JSONLogic rules in-memory against StudentEvaluationContext
     const eligibleCourses = allCourses.filter((course) => {
@@ -53,8 +55,6 @@ export class ApplicantOptionService {
     // 3. Extract eligible Course UUIDs and query CollegeCourse table
     const eligibleCourseIds: string[] = eligibleCourses.map((c) => c.id);
 
-    console.log(eligibleCourseIds);
-
     const activeCollegeCourses = await this.collegeCourseRepository.find({
       where: {
         courseId: In(eligibleCourseIds),
@@ -62,6 +62,7 @@ export class ApplicantOptionService {
       },
       relations: {
         college: true,
+        course: true
       },
     });
 
@@ -84,6 +85,7 @@ export class ApplicantOptionService {
           collegeCourseId: cc.id,
           collegeId: cc.collegeId,
           courseId: cc.courseId, // UUID string
+          category: cc.category,
           totalSeats: cc.seatsCount,
         });
       }

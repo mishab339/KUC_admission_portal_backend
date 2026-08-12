@@ -34,6 +34,7 @@ import { PaginatedResult } from '../../../common/interfaces/paginated-response.i
 import { CollegeResponseDto } from '../dto/response/college-response.dto';
 import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
 import { CollegeCourse } from '../entities/college-course.entity';
+import { Public } from '../../auth/decorator/public.decorator';
 
 @ApiTags('Colleges')
 @Controller('colleges')

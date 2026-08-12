@@ -81,6 +81,7 @@ export class CourseController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Get all courses with filters' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Courses Retrieved' })
   async findAll(@Query() filterDto: FilterCourseDto, @Req() req: Request) {

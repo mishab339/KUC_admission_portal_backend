@@ -16,6 +16,7 @@ import SubjectSeeder from './syllabus/plusTwo/subjects/subject.seeder';
 import CourseSeeder from './course/courese.seeder';
 import GlobalRuleSeeder from './rule/global-rule.seeder';
 import GlobalRuleSetSeeder from './rule/global-rule-set.seeder';
+import CollegeSeeder from './college/college.seed';
 // import AcademicMasterSeeder from './academicMaster/academic-master.seeder';
 
 export default class MainSeeder implements Seeder {
@@ -39,6 +40,7 @@ export default class MainSeeder implements Seeder {
       await runSeeder(dataSource, CourseSeeder);
       await runSeeder(dataSource, GlobalRuleSetSeeder);
       await runSeeder(dataSource, GlobalRuleSeeder);
+      await runSeeder(dataSource,CollegeSeeder);
       
       // await runSeeder(dataSource, AcademicMasterSeeder);
       await queryRunner.commitTransaction();

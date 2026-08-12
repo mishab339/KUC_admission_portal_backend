@@ -29,9 +29,9 @@ export class College {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'uuid'})
-  @Index()
-  userId!: string;
+  @Column({ type: 'uuid',nullable:true})
+  // @Index()
+  userId!: string | null;
 
   @Column({ unique: true, length: 50 })
   collegeCode!: string;

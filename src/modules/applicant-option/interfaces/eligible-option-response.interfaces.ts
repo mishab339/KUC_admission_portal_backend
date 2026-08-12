@@ -1,5 +1,7 @@
 // src/modules/admission/interfaces/flat-eligible-options-response.interface.ts
 
+import { CourseCategory } from "../../colleges/enums/course-category.enum";
+
 export interface CourseLookupDto {
   courseId: string; // UUID
   courseCode: string;
@@ -17,6 +19,7 @@ export interface CollegeCourseMappingDto {
   collegeCourseId: string; // UUID Primary Key
   collegeId: string; // UUID
   courseId: string; // UUID
+  category:CourseCategory;
   totalSeats?: number;
 }
 

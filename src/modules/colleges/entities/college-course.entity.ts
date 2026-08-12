@@ -27,13 +27,13 @@ export class CollegeCourse {
   @ManyToOne(() => College, (college) => college.collegeCourses, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'collegeId' })
+  @JoinColumn({ name: 'college_id' })
   college!: College;
 
   @ManyToOne(() => Course, (course) => course.collegeCourses, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'courseId' })
+  @JoinColumn({ name: 'course_id' })
   course!: Course;
 
   // Distinguishes between Aided vs Unaided seat allocations
