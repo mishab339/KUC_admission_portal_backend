@@ -1,7 +1,11 @@
-import { BoardType, CategoryType, StreamType } from "../../applicant/dto/academic-upload.dto";
-import { StudentEvaluationContext } from "../../applicant/interfaces/student-evaluation.interface";
-import { CollegeCourse } from "../../colleges/entities/college-course.entity";
-import { Course } from "../../courses/entities/course.entity";
+import {
+  BoardType,
+  CategoryType,
+  StreamType,
+} from '../../applicant/dto/academic-upload.dto';
+import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
+import { CollegeCourse } from '../../colleges/entities/college-course.entity';
+import { Course } from '../../courses/entities/course.entity';
 
 // Course UUIDs
 export const COURSE_UUID_MATHS = 'a1b2c3d4-e5f6-7890-abcd-111111111111';
@@ -22,9 +26,10 @@ export const mockStudentContext: StudentEvaluationContext = {
   board: BoardType.KERALA_HSE,
   stream: StreamType.SCIENCE,
   category: CategoryType.GENERAL,
-  districtId:1,
+  districtId: 1,
   totalMarksObtained: 1120,
   totalMaxMarks: 1200,
+  aggregatePercent: 93,
   yearAttempts: 1,
   subjectsStudied: ['Mathematics', 'Physics', 'Chemistry', 'English'],
   subjectMarks: {

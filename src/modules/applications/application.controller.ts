@@ -184,20 +184,20 @@ export class ApplicationController {
     );
   }
 
-  @Get('/eligible/courses')
-  async getEligibleCourses(
-    @CurrentUser('id') userId: string,
-    @Query('collegeId') collegeId?: string,
-    @Query('courseId') courseId?: string,
-  ) {
-    const application =
-      await this.applicationService.getApplicationByUserId(userId);
-    return await this.eligibilityService.getEligibilityCollegeCourses(
-      application.id,
-      collegeId,
-      courseId,
-    );
-  }
+  // @Get('/eligible/courses')
+  // async getEligibleCourses(
+  //   @CurrentUser('id') userId: string,
+  //   @Query('collegeId') collegeId?: string,
+  //   @Query('courseId') courseId?: string,
+  // ) {
+  //   const application =
+  //     await this.applicationService.getApplicationByUserId(userId);
+  //   return await this.eligibilityService.getEligibilityCollegeCourses(
+  //     application.id,
+  //     collegeId,
+  //     courseId,
+  //   );
+  // }
 
   @Post('applicant/options')
   @HttpCode(HttpStatus.OK)

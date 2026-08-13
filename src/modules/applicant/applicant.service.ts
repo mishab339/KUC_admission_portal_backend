@@ -36,7 +36,7 @@ export class ApplicantService {
     private readonly academicService: AcademicService,
     private readonly reservationService: ReservationService,
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async create(
     dto: CreateApplicantProfileDto,
@@ -163,6 +163,12 @@ export class ApplicantService {
 
       totalMarksObtained: academic.totalObtainedMark,
       totalMaxMarks: academic.totalMaxMark,
+      aggregatePercent:
+        academic.totalMaxMark > 0
+          ? parseFloat(
+            ((academic.totalObtainedMark / academic.totalMaxMark) * 100).toFixed(2),
+          )
+          : 0,
 
       subjectsStudied,
       subjectMarks,

@@ -1,102 +1,188 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In, IsNull } from 'typeorm';
+import { Repository, In, IsNull, FindOptionsWhere } from 'typeorm';
 import * as jsonLogic from 'json-logic-js';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from 'cache-manager';
 import { Course } from '../../courses/entities/course.entity';
+import { CollegeCourse } from '../../colleges/entities/college-course.entity';
 import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
 import { FlatEligibleOptionsResponse } from '../interfaces/eligible-option-response.interfaces';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
+import { FlatEligibleOptionsFilterDto } from '../interfaces/eligible-option-filter.interface';
+import { ContextEnricherService } from '../../rules/services/context-enricher.service';
+
+const ACTIVE_COURSES_CACHE_KEY = 'courses:active_eligible';
+const COURSES_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 @Injectable()
 export class ApplicantOptionService {
+  private readonly logger = new Logger(ApplicantOptionService.name);
+
   constructor(
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
 
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepository: Repository<CollegeCourse>,
+
+    private readonly contextEnricher: ContextEnricherService,
+
+    @Inject(CACHE_MANAGER)
+    private readonly cacheManager: Cache,
   ) { }
 
+  // ─────────────────────────────────────────────────────────────────────────
+  //  Course cache
+  // ─────────────────────────────────────────────────────────────────────────
+
+  private async getActiveCourses(): Promise<Course[]> {
+    const cached = await this.cacheManager.get<Course[]>(ACTIVE_COURSES_CACHE_KEY);
+    if (cached) {
+      this.logger.debug('Course list served from cache');
+      return cached;
+    }
+
+    const courses = await this.courseRepository.find({
+      where: { isActive: true, isAdmissionOpen: true, deletedAt: IsNull() },
+      select: {
+        id: true,
+        courseCode: true,
+        courseName: true,
+        eligibilityRule: true,
+        eligibilityDescription: true,
+      },
+    });
+
+    await this.cacheManager.set(ACTIVE_COURSES_CACHE_KEY, courses, COURSES_TTL_MS);
+    this.logger.log(`Cached ${courses.length} active courses`);
+    return courses;
+  }
+
+  /** Call from CourseService whenever a course is created, updated, or deleted. */
+  async invalidateCoursesCache(): Promise<void> {
+    await this.cacheManager.del(ACTIVE_COURSES_CACHE_KEY);
+    this.logger.log('Active courses cache invalidated');
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  Eligibility rule evaluator
+  // ─────────────────────────────────────────────────────────────────────────
+
+  private evaluateRule(
+    rule: Record<string, any> | null | boolean,
+    context: StudentEvaluationContext,
+  ): boolean {
+    if (rule === null || rule === false) return false; // explicitly closed
+    if (rule === true) return true;            // open to all
+    try {
+      return Boolean(jsonLogic.apply(rule as object, context));
+    } catch {
+      return false;
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  Main method
+  // ─────────────────────────────────────────────────────────────────────────
+
   /**
-   * Evaluates student context against all active courses using JSONLogic
-   * and maps corresponding colleges for standalone dropdowns.
+   * Returns courses the student is eligible for, together with the colleges
+   * that offer them.
+   *
+   * Flow:
+   *  1. Load active courses (cache) + enrich context (relaxations) — parallel
+   *  2. Evaluate each course's eligibilityRule against the ENRICHED context
+   *  3. Fetch college-course mappings for eligible course IDs only
+   *  4. Build flat response
    */
   async getFlatEligibleOptions(
     context: StudentEvaluationContext,
+    filters?: FlatEligibleOptionsFilterDto,
   ): Promise<FlatEligibleOptionsResponse> {
-    // 1. Fetch ALL active open courses
-    const allCourses = await this.courseRepository.find({
-      where: { isActive: true, isAdmissionOpen: true, deletedAt: IsNull() },
-      select: ['id', 'courseCode', 'courseName', 'eligibilityRule', 'eligibilityDescription'],
-    });
 
+    const empty: FlatEligibleOptionsResponse = {
+      eligibleCourses: [],
+      offeredColleges: [],
+      collegeCourseMappings: [],
+    };
 
-    if (!allCourses || allCourses.length === 0) {
-      return { eligibleCourses: [], offeredColleges: [], collegeCourseMappings: [] };
-    }
-    // 2. Evaluate JSONLogic rules in-memory against StudentEvaluationContext
-    const eligibleCourses = allCourses.filter((course) => {
-      if (!course.eligibilityRule) return true; // Open to all if no rule defined
-      try {
-        return Boolean(jsonLogic.apply(course.eligibilityRule, context));
-      } catch {
-        return false;
-      }
-    });
+    // ── Step 1: parallel — load courses from cache + enrich context via global rules ──
+    const [allCourses, enrichedContext] = await Promise.all([
+      this.getActiveCourses(),
+      this.contextEnricher.enrichForEligibility(context),
+    ]);
 
-    if (eligibleCourses.length === 0) {
-      return {
-        eligibleCourses: [],
-        offeredColleges: [],
-        collegeCourseMappings: [],
-      };
+    if (!allCourses.length) return empty;
+
+    // ── Step 2: evaluate eligibility in-memory (no DB, rules already cached) ──
+    let eligibleCourses = allCourses.filter((course) =>
+      this.evaluateRule(course.eligibilityRule, enrichedContext),
+    );
+
+    // Optional: narrow to a specific course (used when a student pre-selects)
+    if (filters?.courseId) {
+      eligibleCourses = eligibleCourses.filter((c) => c.id === filters.courseId);
     }
 
-    // 3. Extract eligible Course UUIDs and query CollegeCourse table
-    const eligibleCourseIds: string[] = eligibleCourses.map((c) => c.id);
+    if (!eligibleCourses.length) return empty;
+
+    // ── Step 3: fetch college-course mappings for eligible courses ──
+    const eligibleCourseIds = eligibleCourses.map((c) => c.id);
+
+    const ccWhere: FindOptionsWhere<CollegeCourse> = {
+      courseId: In(eligibleCourseIds),
+      isActive: true,
+    };
+    if (filters?.collegeId) {
+      ccWhere.collegeId = filters.collegeId;
+    }
 
     const activeCollegeCourses = await this.collegeCourseRepository.find({
-      where: {
-        courseId: In(eligibleCourseIds),
-        isActive: true,
-      },
-      relations: {
-        college: true,
-        course: true
+      where: ccWhere,
+      relations: { college: true },
+      select: {
+        id: true,
+        collegeId: true,
+        courseId: true,
+        seatsCount: true,
+        category: true,
+        college: {
+          id: true,
+          collegeCode: true,
+          collegeName: true,
+          isActive: true,
+        },
       },
     });
 
-    // 4. Extract unique colleges and build flat lookup arrays
-    const collegeMap = new Map<
-      string,
-      { id: string; collegeCode: string; collegeName: string }
-    >();
+    // ── Step 4: build flat response ──
+    const collegeMap = new Map<string, { id: string; collegeCode: string; collegeName: string }>();
     const mappings: FlatEligibleOptionsResponse['collegeCourseMappings'] = [];
 
     for (const cc of activeCollegeCourses) {
-      if (cc.college && cc.college.isActive) {
-        collegeMap.set(cc.college.id, {
-          id: cc.college.id,
-          collegeCode: cc.college.collegeCode,
-          collegeName: cc.college.collegeName,
-        });
+      if (!cc.college?.isActive) continue;
 
-        mappings.push({
-          collegeCourseId: cc.id,
-          collegeId: cc.collegeId,
-          courseId: cc.courseId, // UUID string
-          category: cc.category,
-          totalSeats: cc.seatsCount,
-        });
-      }
+      collegeMap.set(cc.college.id, {
+        id: cc.college.id,
+        collegeCode: cc.college.collegeCode,
+        collegeName: cc.college.collegeName,
+      });
+
+      mappings.push({
+        collegeCourseId: cc.id,
+        collegeId: cc.collegeId,
+        courseId: cc.courseId,
+        category: cc.category,
+        totalSeats: cc.seatsCount,
+      });
     }
 
-    // 5. Keep only courses that have at least 1 college offering them
-    const validCourseIds = new Set(mappings.map((m) => m.courseId));
+    // Keep only courses that have at least one active college offering
+    const offeredCourseIds = new Set(mappings.map((m) => m.courseId));
     const finalCourses = eligibleCourses
-      .filter((c) => validCourseIds.has(c.id))
+      .filter((c) => offeredCourseIds.has(c.id))
       .map((c) => ({
-        courseId: c.id, // UUID string
+        courseId: c.id,
         courseCode: c.courseCode,
         courseName: c.courseName,
         eligibilityDescription: c.eligibilityDescription,
@@ -106,7 +192,7 @@ export class ApplicantOptionService {
       collegeId: col.id,
       collegeCode: col.collegeCode,
       collegeName: col.collegeName,
-    }));
+    }))
 
     return {
       eligibleCourses: finalCourses,
