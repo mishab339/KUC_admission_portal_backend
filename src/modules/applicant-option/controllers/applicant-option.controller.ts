@@ -46,24 +46,33 @@ export class ApplicantOptionController {
     return { statusCode: HttpStatus.OK, message: '...', data: result };
   }
 
-  // @Post('course/:courseId/college/:collegeId')
-  // @HttpCode(HttpStatus.OK)
-  // @ApiOperation({
-  //   summary: 'Calculate index mark for a course-college pair',
-  //   description:
-  //     'Evaluates base marks, global bonus/weightage rules (including college-district match), and deductions.',
-  // })
-  // @ApiParam({ name: 'courseId', description: 'UUID of the Course' })
-  // @ApiParam({ name: 'collegeId', description: 'UUID of the College' })
-  // @ApiOkResponse({ description: 'Calculated index mark result' })
-  // @ApiNotFoundResponse({ description: 'Course or College not found' })
-  // async calculateSingleOptionIndex(
-  //   @Param('courseId', ParseUUIDPipe) courseId: string,
-  //   @Param('collegeId', ParseUUIDPipe) collegeId: string,
-  // ): Promise<OptionIndexMarkResult> {
-  //   return this.indexService.calculateOptionIndexMark(
-  //     courseId,
-  //     collegeId,
-  //   );
-  // }
+  @Get('index/course/:courseId/college/:collegeId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Calculate index mark for a course-college pair',
+    description:
+      'Evaluates base marks, global bonus/weightage rules (including college-district match), and deductions.',
+  })
+  @ApiParam({ name: 'courseId', description: 'UUID of the Course' })
+  @ApiParam({ name: 'collegeId', description: 'UUID of the College' })
+  @ApiOkResponse({ description: 'Calculated index mark result' })
+  @ApiNotFoundResponse({ description: 'Course or College not found' })
+  async calculateSingleOptionIndex(
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('collegeId', ParseUUIDPipe) collegeId: string,
+    @CurrentUser('id') userId: string,
+  ): Promise<OptionIndexMarkResult> {
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+    const context =
+      await this.applicantService.getApplicantEligibilityAndIndexingData(
+        application.id,
+      );
+      
+    return this.indexService.calculateOptionIndexMark(
+      courseId,
+      collegeId,
+      context,
+    );
+  }
 }

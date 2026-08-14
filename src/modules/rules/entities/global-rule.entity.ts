@@ -76,6 +76,6 @@ export class GlobalRule {
   updatedAt!: Date;
 
   @ManyToOne(() => GlobalRuleSet, (rs) => rs.rules, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'ruleSetId' })
+  @JoinColumn({ name: 'rule_set_id' })
   ruleSet!: GlobalRuleSet;
 }

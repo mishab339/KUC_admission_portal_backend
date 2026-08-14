@@ -69,7 +69,9 @@ export class AcademicService {
       relations: {
         educationBoard: true,
         academicStream: true,
-        subjectMarks: { subject: true },
+        subjectMarks: {
+          sectionSubject: { subject: true, boardSection: { section: true } },
+        },
       },
     });
   }

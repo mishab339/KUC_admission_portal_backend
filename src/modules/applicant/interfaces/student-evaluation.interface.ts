@@ -38,11 +38,12 @@ export interface StudentEvaluationContext {
   stream: StreamType;
   category: CategoryType;
   districtId: number | null;
+  taluk: string | null;
 
   // Natively JSONLogic-friendly fields
   totalMarksObtained: number;
   totalMaxMarks: number;
-  aggregatePercent: number;        // (totalMarksObtained / totalMaxMarks) * 100
+  aggregatePercent: number; // (totalMarksObtained / totalMaxMarks) * 100
   yearAttempts: number;
   subjectsStudied: string[];
   subjectMarks: Record<string, number>;

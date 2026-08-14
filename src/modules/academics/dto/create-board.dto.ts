@@ -27,8 +27,8 @@ export class CreateBoardDto {
   @Min(1)
   maxMarks?: number;
 
-  @ApiPropertyOptional({ example: true, description: 'Whether board is active' })
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
+  // @ApiPropertyOptional({ example: true, description: 'Whether board is active' })
+  // @IsOptional()
+  // @IsBoolean()
+  // isActive?: boolean;
 }

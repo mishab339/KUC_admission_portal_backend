@@ -387,7 +387,7 @@ export class AcademicLookupService {
    * Fetch all configured sections for a specific Education Board
    * Loads related master Section and BoardStream mapping details.
    */
-  async getSectionsByBoardId(boardId: number): Promise<BoardSection[]> {
+  async getSectionsByBoardId(boardId: number): Promise<Section[]> {
     const boardSections = await this.boardSectionRepo.find({
       where: { boardId },
       relations: {
@@ -407,11 +407,11 @@ export class AcademicLookupService {
       );
     }
 
-    return boardSections;
+    return boardSections.map((item) => item.section);
   }
 
-  async getStreamsByBoard(boardId: number): Promise<BoardStream[]> {
-    const mappings = await this.boardStreamRepo.find({
+  async getStreamsByBoard(boardId: number): Promise<AcademicStream[]> {
+    const result = await this.boardStreamRepo.find({
       where: { boardId },
       relations: ['stream'],
       order: {
@@ -421,7 +421,7 @@ export class AcademicLookupService {
       },
     });
 
-    return mappings;
+    return result.map((item) => item.stream);
   }
 
   async getBoardSections(boardId: number): Promise<BoardSection[]> {
@@ -432,11 +432,11 @@ export class AcademicLookupService {
     });
   }
 
-  async getSectionWithSubject(boardStreamId: number): Promise<BoardSection[]> {
+  async getSectionWithSubject(boardId: number): Promise<BoardSection[]> {
     return this.boardSectionRepo.find({
-      where: { boardStreamId },
-      relations: { sectionSubjects: { subject: true } },
-      select: { sectionSubjects: { id: true } },
+      where: { boardId },
+      relations: { sectionSubjects: { subject: true }, section: true },
+      select: { sectionSubjects: { id: true} },
       order: { displayOrder: 'ASC' },
     });
   }
@@ -469,8 +469,39 @@ export class AcademicLookupService {
   }
 
   async findAllSectionSubjects(): Promise<SectionSubject[]> {
-    return await this.sectionSubRepo.find({
-      relations: { subject: true, boardSection: true },
+    const flatData = await this.sectionSubRepo.find({
+      relations: { subject: true },
+      select: {
+        id: true,
+        boardSectionId: true,
+        subject: {
+          subjectName: true,
+          isLanguage: true,
+        },
+      },
     });
+
+    const groupedMap = flatData.reduce(
+      (acc, current) => {
+        const sectionId = current.boardSectionId;
+
+        if (!acc[sectionId]) {
+          acc[sectionId] = {
+            sectionId: sectionId,
+            subjects: [],
+          };
+        }
+
+        acc[sectionId].subjects.push({
+          value: current.id,
+          label: current.subject.subjectName,
+          isLanguage: current.subject.isLanguage,
+        });
+        return acc;
+      },
+      {} as Record<number, any>,
+    );
+
+    return Object.values(groupedMap);
   }
 }

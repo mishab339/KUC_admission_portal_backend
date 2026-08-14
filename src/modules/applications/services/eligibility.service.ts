@@ -32,7 +32,13 @@ export class EligibilityService {
     const [academic, reservation, profile] = await Promise.all([
       this.academicRepo.findOne({
         where: { applicationId },
-        relations: { subjectMarks: { subject: true }, educationBoard: true, academicStream: true },
+        relations: {
+          subjectMarks: {
+            sectionSubject: { subject: true, boardSection: { section: true } },
+          },
+          educationBoard: true,
+          academicStream: true,
+        },
       }),
       this.reservationRepo.findOne({ where: { applicationId } }),
       this.applicantProfileRepo.findOne({ where: { applicationId } }),
@@ -62,7 +68,7 @@ export class EligibilityService {
       totalMaxMarks: academic.totalMaxMark,
       yearAttempts: academic.numberOfAppearance,
       subjects: academic.subjectMarks.map((m) => ({
-        subjectName: m.subject.subjectName,
+        subjectName: m.sectionSubject.subject.subjectName,
         marksObtained: m.obtainedMarks,
         maxMarks: m.maxMarks,
       })),

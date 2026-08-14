@@ -17,6 +17,7 @@ streams
  3. humanities
  4. physical science
  5. integrated science
+ 5. Arts
 
 streams in 1. HSE
  1. science

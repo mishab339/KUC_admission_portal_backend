@@ -25,11 +25,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
   async validate(payload: JwtPayload) {
-    console.log('validate called');
-    console.log(payload);
 
     const user = await this.usersService.findById(payload.sub);
-    console.log('DB user:', user);
 
     // if (user.role === UserRole.COLLEGE) {
     //   const college = await this.collegeService.findByEmail(user.email);

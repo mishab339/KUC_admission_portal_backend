@@ -140,13 +140,15 @@ export class ApplicantService {
       );
     }
 
+    console.log(academic)
+    
     // Build the JSONLogic-ready dictionaries directly from the database query
     const subjectsStudied: string[] = [];
     const subjectMarks: Record<string, number> = {};
     const subjectMaxMarks: Record<string, number> = {};
 
     academic.subjectMarks?.forEach((m) => {
-      const name = m.subject.subjectName;
+      const name = m.sectionSubject.subject.subjectName;
       subjectsStudied.push(name);
       subjectMarks[name] = m.obtainedMarks;
       subjectMaxMarks[name] = m.maxMarks;
@@ -159,6 +161,7 @@ export class ApplicantService {
       stream: academic.academicStream?.streamName as any,
       category: (reservation.category.name as CategoryType) || 'GENERAL',
       districtId: profile.districtId ?? null,
+      taluk:profile.taluk ?? null,
       yearAttempts: academic.numberOfAppearance,
 
       totalMarksObtained: academic.totalObtainedMark,

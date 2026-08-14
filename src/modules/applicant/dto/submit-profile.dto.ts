@@ -66,6 +66,10 @@ export class SubmitApplicantProfileDto {
   @MaxLength(150)
   postOffice!: string;
 
+  @IsString()
+  @MaxLength(150)
+  taluk!: string;
+
   @IsInt()
   @Min(1)
   districtId!: number;

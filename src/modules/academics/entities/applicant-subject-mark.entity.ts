@@ -21,8 +21,8 @@ export class ApplicantSubjectMark {
   @Column({ name: 'academic_summary_id', type: 'bigint' })
   academicSummaryId!: number;
 
-  @Column({ name: 'subject_id', type: 'int' })
-  subjectId!: number;
+  @Column({ name: 'section_subject_id', type: 'int' })
+  sectionSubjectId!: number;
 
   @Column({
     name: 'max_marks',
@@ -48,7 +48,7 @@ export class ApplicantSubjectMark {
   @JoinColumn({ name: 'academic_summary_id' })
   academic!: ApplicantAcademic;
 
-  @ManyToOne(() => Subject, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'subject_id' })
-  subject!: Subject;
+  @ManyToOne(() => SectionSubject, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'section_subject_id' })
+  sectionSubject!: SectionSubject;
 }

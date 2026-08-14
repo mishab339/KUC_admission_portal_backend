@@ -26,6 +26,7 @@ export const mockStudentContext: StudentEvaluationContext = {
   board: BoardType.KERALA_HSE,
   stream: StreamType.SCIENCE,
   category: CategoryType.GENERAL,
+  taluk:'',
   districtId: 1,
   totalMarksObtained: 1120,
   totalMaxMarks: 1200,

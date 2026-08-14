@@ -21,50 +21,12 @@ import { Public } from '../../auth/decorator/public.decorator';
 import { AddBoardSectionsDto } from '../dto/add-board-section.dto';
 import { AddSectionSubjectsDto } from '../dto/add-section-subject.dto';
 
-@Public()
 @Controller('/academic/lookup')
+@Public()
 export class AcademicLookupController {
   constructor(private readonly academicLookupService: AcademicLookupService) {}
 
-  @Post(':boardId/streams')
-  @Public()
-  async addStreamsToBoard(
-    @Param('boardId', ParseIntPipe) boardId: number,
-    @Body() dto: AddStreamsToBoardDto,
-  ) {
-    return this.academicLookupService.addStreamsToBoard(boardId, dto.streamIds);
-  }
-
-  @Post(':boardId/sections')
-  async addSectionsToBoard(
-    @Param('boardId', ParseIntPipe) boardId: number,
-    @Body() dto: AddBoardSectionsDto,
-  ) {
-    return this.academicLookupService.addSectionsToBoard(boardId, dto);
-  }
-
-  /**
-   * POST /board-sections/:sectionId/subjects
-   * Link an array of subjects to a configured BoardSection
-   */
-  @Post(':sectionId/subjects')
-  async addSubjects(
-    @Param('sectionId', ParseIntPipe) sectionId: number,
-    @Body() dto: AddSectionSubjectsDto,
-  ) {
-    return this.academicLookupService.addSubjectsToBoardSection(sectionId, dto);
-  }
-
-  /**
-   * GET /board-sections/:sectionId/subjects
-   * Retrieve all mapped subjects for a BoardSection
-   */
-  @Get(':sectionId/subjects')
-  async getSubjects(@Param('sectionId', ParseIntPipe) sectionId: number) {
-    return this.academicLookupService.getSubjectsByBoardSection(sectionId);
-  }
-
-  @Get('/boards')
+  @Get('boards')
   findAllBoards() {
     return this.academicLookupService.findAllBoard();
   }
@@ -84,33 +46,12 @@ export class AcademicLookupController {
   findStreamById(@Param('id', ParseIntPipe) id: number) {
     return this.academicLookupService.findStreamById(id);
   }
+
   @Get('/boards/:boardId/streams')
   getStreamsByBoard(@Param('boardId', ParseIntPipe) boardId: number) {
     return this.academicLookupService.getStreamsByBoard(boardId);
   }
 
-  @Get('/boards/streams/:boardStreamId/sections')
-  getSectionWithSubject(
-    @Param('boardStreamId', ParseIntPipe) boardStreamId: number,
-  ) {
-    return this.academicLookupService.getSectionWithSubject(boardStreamId);
-  }
-
-  @Get('/section/subject/:id')
-  getSectionAndSubject(@Param('id') id: number) {
-    return this.academicLookupService.getSectionAndSubject(id);
-  }
-
-  @Get('/section/subject')
-  getSectionSubjects(): Promise<SectionSubject[]> {
-    return this.academicLookupService.findAllSectionSubjects();
-  }
-
-  /**
-   * GET /sections
-   * Fetch all master sections
-   * Optional Query: /sections?onlyActive=true
-   */
   @Get('sections')
   async getAllSections(
     @Query('onlyActive', new ParseBoolPipe({ optional: true }))
@@ -119,21 +60,35 @@ export class AcademicLookupController {
     return this.academicLookupService.getAllMasterSections(onlyActive ?? true);
   }
 
-  /**
-   * GET /sections/board/:boardId
-   * Fetch configured sections for a given Board ID (with Stream info)
-   */
-  @Get('board/:boardId')
+  @Get('sections/:sectionId')
+  getSectionById(@Param('sectionId', ParseIntPipe) sectionId: number) {
+    return this.academicLookupService.getMasterSectionById(sectionId);
+  }
+
+  @Get('boards/:boardId/sections')
   async getSectionsByBoard(@Param('boardId', ParseIntPipe) boardId: number) {
     return this.academicLookupService.getSectionsByBoardId(boardId);
   }
 
-  /**
-   * GET /sections/:id
-   * Fetch a single master section by ID
-   */
-  @Get(':id')
-  async getSectionById(@Param('id', ParseIntPipe) id: number) {
-    return this.academicLookupService.getMasterSectionById(id);
+  @Get('section-subjects')
+  getSectionSubjects(): Promise<SectionSubject[]> {
+    return this.academicLookupService.findAllSectionSubjects();
+  }
+
+  @Get('/section/subject/:sectionSubjectId')
+  getSectionAndSubject(@Param('sectionSubjectId') sectionSubjectId: number) {
+    return this.academicLookupService.getSectionAndSubject(sectionSubjectId);
+  }
+
+  @Get('sections/:boardSectionId/subjects')
+  async getSubjects(
+    @Param('boardSectionId', ParseIntPipe) boardSectionId: number,
+  ) {
+    return this.academicLookupService.getSubjectsByBoardSection(boardSectionId);
+  }
+
+  @Get('/boards/streams/:boardId/sections')
+  getSectionWithSubject(@Param('boardId', ParseIntPipe) boardId: number) {
+    return this.academicLookupService.getSectionWithSubject(boardId);
   }
 }

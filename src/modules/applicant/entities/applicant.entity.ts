@@ -107,6 +107,9 @@ export class ApplicantProfile {
   })
   postOffice?: string;
 
+  @Column({ type: 'varchar', nullable: true })
+  taluk?: string | null;
+
   @Column({ name: 'district_id', nullable: true })
   districtId?: number;
 
