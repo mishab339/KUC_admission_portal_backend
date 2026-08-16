@@ -96,7 +96,7 @@ export class College {
 
   @ManyToMany(() => Course)
   @JoinTable({
-    name: 'college_courses',
+    name: 'college_courses_map',
     joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
   })

@@ -56,7 +56,7 @@ const ENV = process.env.NODE_ENV;
         autoLoadEntities: configService.get('database.autoLoadEntities'),
         namingStrategy: configService.get('database.namingStrategy'),
         synchronize: process.env.NODE_ENV !== 'production',
-        // logging:configService.get('NODE_ENV') === 'development'
+        logging: true
       }),
     }),
 
