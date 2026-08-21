@@ -63,8 +63,8 @@ export class CreateApplicantAcademicDto {
   @IsBoolean()
   isArabic!: boolean;
 
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateSubjectMarkDto)
-  subjectMarks!: CreateSubjectMarkDto[];
+  // @IsArray()
+  // @ValidateNested({ each: true })
+  // @Type(() => CreateSubjectMarkDto)
+  // subjectMarks!: CreateSubjectMarkDto[];
 }

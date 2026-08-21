@@ -33,6 +33,7 @@ import { UpdateSubjectDto } from '../dto/update-subject.dto';
 import { AddStreamsToBoardDto } from '../dto/add-stream-to-board.dto';
 import { AddBoardSectionAdminDto } from '../dto/add-board-section-admin.dto';
 import { AddSectionSubjectAdminDto } from '../dto/add-section-subject-admin.dto';
+import { Public } from '../../auth/decorator/public.decorator';
 
 @ApiTags('Academic Admin')
 @ApiBearerAuth()

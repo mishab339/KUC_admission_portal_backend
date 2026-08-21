@@ -19,7 +19,7 @@ export class ApplicantSubjectMark {
   id!: string;
 
   @Column({ name: 'academic_summary_id', type: 'uuid' })
-  academicSummaryId!: number;
+  academicSummaryId!: string;
 
   @Column({ name: 'section_subject_id', type: 'int' })
   sectionSubjectId!: number;

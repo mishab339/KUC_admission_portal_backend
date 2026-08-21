@@ -9,7 +9,7 @@ import {
 export class CreateSubjectMarkDto {
   @IsNumber()
   @Min(1)
-  subjectId!: number;
+  sectionSubjectId!: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)

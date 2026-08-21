@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { EducationBoard } from '../entities/plusTwo/education-board.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -20,9 +21,13 @@ import { AddStreamsToBoardDto } from '../dto/add-stream-to-board.dto';
 import { Public } from '../../auth/decorator/public.decorator';
 import { AddBoardSectionsDto } from '../dto/add-board-section.dto';
 import { AddSectionSubjectsDto } from '../dto/add-section-subject.dto';
+import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { GetBoardSectionsQueryDto } from '../dto/get-board-section-query.dto';
+import { Roles } from '../../auth/decorator/role.decorator';
+import { UserRole } from '../../users/enums/user-role.enum';
 
-@Controller('/academic/lookup')
-@Public()
+@Controller('/academic/application')
+@Roles(UserRole.APPLICANT)
 export class AcademicLookupController {
   constructor(private readonly academicLookupService: AcademicLookupService) {}
 
@@ -31,64 +36,91 @@ export class AcademicLookupController {
     return this.academicLookupService.findAllBoard();
   }
 
-  @Get('/boards/:id')
-  findBoardById(@Param('id', ParseIntPipe) id: number) {
-    return this.academicLookupService.findBoardById(id);
-  }
+  // @Get('/boards/:id')
+  // findBoardById(@Param('id', ParseIntPipe) id: number) {
+  //   return this.academicLookupService.findBoardById(id);
+  // }
 
-  @Get('/streams')
-  @Public()
-  findAllStreams() {
-    return this.academicLookupService.findAllStream();
-  }
+  // @Get('/streams')
+  // @Public()
+  // findAllStreams() {
+  //   return this.academicLookupService.findAllStream();
+  // }
 
-  @Get('/streams/:id')
-  findStreamById(@Param('id', ParseIntPipe) id: number) {
-    return this.academicLookupService.findStreamById(id);
-  }
+  // @Get('/streams/:id')
+  // findStreamById(@Param('id', ParseIntPipe) id: number) {
+  //   return this.academicLookupService.findStreamById(id);
+  // }
 
   @Get('/boards/:boardId/streams')
   getStreamsByBoard(@Param('boardId', ParseIntPipe) boardId: number) {
     return this.academicLookupService.getStreamsByBoard(boardId);
   }
 
-  @Get('sections')
-  async getAllSections(
-    @Query('onlyActive', new ParseBoolPipe({ optional: true }))
-    onlyActive?: boolean,
+  // @Get('sections')
+  // async getAllSections(
+  //   @Query('onlyActive', new ParseBoolPipe({ optional: true }))
+  //   onlyActive?: boolean,
+  // ) {
+  //   return this.academicLookupService.getAllMasterSections(onlyActive ?? true);
+  // }
+
+  // @Get('sections/:sectionId')
+  // getSectionById(@Param('sectionId', ParseIntPipe) sectionId: number) {
+  //   return this.academicLookupService.getMasterSectionById(sectionId);
+  // }
+
+  // @Get('boards/:boardId/sections')
+  // async getSectionsByBoard(@Param('boardId', ParseIntPipe) boardId: number) {
+  //   return this.academicLookupService.getSectionsByBoardId(boardId);
+  // }
+
+  // @Get('section-subjects')
+  // getSectionSubjects(): Promise<SectionSubject[]> {
+  //   return this.academicLookupService.findAllSectionSubjects();
+  // }
+
+  // @Get('/section/subject/:sectionSubjectId')
+  // getSectionAndSubject(@Param('sectionSubjectId') sectionSubjectId: number) {
+  //   return this.academicLookupService.getSectionAndSubject(sectionSubjectId);
+  // }
+
+  // @Get('sections/:boardSectionId/subjects')
+  // async getSubjects(
+  //   @Param('boardSectionId', ParseIntPipe) boardSectionId: number,
+  // ) {
+  //   return this.academicLookupService.getSubjectsByBoardSection(boardSectionId);
+  // }
+
+  // @Get('/boards/streams/:boardId/sections')
+  // getSectionWithSubject(@Param('boardId', ParseIntPipe) boardId: number) {
+  //   return this.academicLookupService.getSectionWithSubject(boardId);
+  // }
+
+  @Get(':boardId/sections')
+  @ApiOperation({
+    summary: 'Get board sections and associated subjects',
+    description:
+      'Fetches common board sections, and optionally includes stream-specific sections if streamId is provided.',
+  })
+  @ApiParam({
+    name: 'boardId',
+    type: Number,
+    description: 'ID of the education board',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'List of board sections with relations successfully retrieved.',
+  })
+  async getBoardSections(
+    @Param('boardId', ParseIntPipe) boardId: number,
+    @Query() query: GetBoardSectionsQueryDto,
   ) {
-    return this.academicLookupService.getAllMasterSections(onlyActive ?? true);
-  }
-
-  @Get('sections/:sectionId')
-  getSectionById(@Param('sectionId', ParseIntPipe) sectionId: number) {
-    return this.academicLookupService.getMasterSectionById(sectionId);
-  }
-
-  @Get('boards/:boardId/sections')
-  async getSectionsByBoard(@Param('boardId', ParseIntPipe) boardId: number) {
-    return this.academicLookupService.getSectionsByBoardId(boardId);
-  }
-
-  @Get('section-subjects')
-  getSectionSubjects(): Promise<SectionSubject[]> {
-    return this.academicLookupService.findAllSectionSubjects();
-  }
-
-  @Get('/section/subject/:sectionSubjectId')
-  getSectionAndSubject(@Param('sectionSubjectId') sectionSubjectId: number) {
-    return this.academicLookupService.getSectionAndSubject(sectionSubjectId);
-  }
-
-  @Get('sections/:boardSectionId/subjects')
-  async getSubjects(
-    @Param('boardSectionId', ParseIntPipe) boardSectionId: number,
-  ) {
-    return this.academicLookupService.getSubjectsByBoardSection(boardSectionId);
-  }
-
-  @Get('/boards/streams/:boardId/sections')
-  getSectionWithSubject(@Param('boardId', ParseIntPipe) boardId: number) {
-    return this.academicLookupService.getSectionWithSubject(boardId);
+    return await this.academicLookupService.getBoardSections(
+      boardId,
+      query.streamId,
+    );
   }
 }

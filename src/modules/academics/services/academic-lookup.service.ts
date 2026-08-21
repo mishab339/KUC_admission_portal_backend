@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
 import { EducationBoard } from '../entities/plusTwo/education-board.entity';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BoardStream } from '../entities/plusTwo/board-stream.entity';
 import { BoardSection } from '../entities/plusTwo/board-section.entity';
@@ -389,7 +389,7 @@ export class AcademicLookupService {
       where: { boardId },
       relations: {
         section: true,
-        sectionSubjects:true,
+        sectionSubjects: { subject: true },
         boardStream: {
           stream: true,
         },
@@ -409,7 +409,7 @@ export class AcademicLookupService {
     return boardSections;
   }
 
-  async getStreamsByBoard(boardId: number) {
+  async getStreamsByBoard(boardId: number): Promise<AcademicStream[]> {
     const result = await this.boardStreamRepo.find({
       where: { boardId },
       select: ['id', 'board'],
@@ -419,57 +419,50 @@ export class AcademicLookupService {
     return result.map((item) => item.stream);
   }
 
-  async getBoardSections(boardId: number, streamId?: number): Promise<BoardSection[]> {
-    // Always include common sections (boardStreamId IS NULL).
-    // When a streamId is provided, also include stream-specific sections
-    // that belong to the BoardStream for this board+stream combination.
+  async getBoardSections(
+    boardId: number,
+    streamId?: number,
+  ): Promise<BoardSection[]> {
+    // Base condition for common sections (boardStreamId IS NULL)
+    const whereConditions: Array<{ boardId: number; boardStreamId: any }> = [
+      { boardId, boardStreamId: IsNull() },
+    ];
+
     if (streamId) {
-      // Resolve boardStream ID for this board+stream pair
       const boardStream = await this.boardStreamRepo.findOne({
         where: { boardId, streamId },
+        select: ['id'],
       });
 
-      if (!boardStream) {
-        // No stream mapping — return only common (board-wide) sections
-        return this.boardSectionRepo.find({
-          where: { boardId, boardStreamId: null as any },
-          relations: { section: true, sectionSubjects: { subject: true } },
-          order: { displayOrder: 'ASC' },
-        });
+      // If a matching boardStream mapping exists for streamId 2, add it as an OR condition
+      if (boardStream) {
+        whereConditions.push({ boardId, boardStreamId: boardStream.id });
       }
-
-      // Return common sections + sections specific to this stream
-      const [common, streamSpecific] = await Promise.all([
-        this.boardSectionRepo.find({
-          where: { boardId, boardStreamId: null as any },
-          relations: { section: true, sectionSubjects: { subject: true } },
-          order: { displayOrder: 'ASC' },
-        }),
-        this.boardSectionRepo.find({
-          where: { boardId, boardStreamId: boardStream.id },
-          relations: { section: true, sectionSubjects: { subject: true } },
-          order: { displayOrder: 'ASC' },
-        }),
-      ]);
-
-      return [...common, ...streamSpecific];
     }
 
-    // No streamId — return all board sections (used by admin, not student submission)
-    return this.boardSectionRepo.find({
-      where: { boardId },
+    // 2. Fetch both common (null) and exact stream-specific sections in one single query
+    const result = await this.boardSectionRepo.find({
+      where: whereConditions,
       relations: { section: true, sectionSubjects: { subject: true } },
+      select: {
+        id: true,
+        displayOrder: true,
+        minSubject: true,
+        maxSubject: true,
+        isSelectable: true,
+        boardStreamId: true,
+        section: { id: true, sectionName: true },
+        sectionSubjects: {
+          id: true,
+          totalMark: true,
+          subject: { id: true, subjectName: true },
+        },
+      },
       order: { displayOrder: 'ASC' },
     });
-  }
 
-  async getSectionWithSubject(boardId: number): Promise<BoardSection[]> {
-    return this.boardSectionRepo.find({
-      where: { boardId },
-      relations: { sectionSubjects: { subject: true }, section: true },
-      select: { sectionSubjects: { id: true } },
-      order: { displayOrder: 'ASC' },
-    });
+    console.log(result);
+    return result;
   }
 
   async getSectionSubjectsBySubjectIds(
