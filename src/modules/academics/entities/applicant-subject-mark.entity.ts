@@ -18,7 +18,7 @@ export class ApplicantSubjectMark {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'academic_summary_id', type: 'bigint' })
+  @Column({ name: 'academic_summary_id', type: 'uuid' })
   academicSummaryId!: number;
 
   @Column({ name: 'section_subject_id', type: 'int' })

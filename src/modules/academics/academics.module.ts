@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AcademicController } from './controllers/academics.controller';
 import { AcademicService } from './services/academic.service';
 import { AcademicLookupController } from './controllers/academic-lookup.controller';
@@ -15,6 +15,7 @@ import { AcademicStream } from './entities/plusTwo/academic-stream.entity';
 import { SectionSubject } from './entities/plusTwo/section-subject.entity';
 import { Section } from './entities/plusTwo/section.entity';
 import { Subject } from './entities/plusTwo/academic-subject.entity';
+import { ApplicationModule } from '../applications/application.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { Subject } from './entities/plusTwo/academic-subject.entity';
       Section,
       Subject,
     ]),
+    forwardRef(() => ApplicationModule),
   ],
   controllers: [AcademicController, AcademicLookupController, AcademicAdminController],
   providers: [AcademicService, AcademicLookupService, AcademicAdminService],

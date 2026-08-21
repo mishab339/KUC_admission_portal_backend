@@ -61,7 +61,11 @@ export class ApplicantAcademic {
     precision: 10,
     scale: 2,
     nullable: true,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
+      transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) =>
+        value === null ? null : Number(value),
+    },
   })
   totalMaxMark!: number;
 
@@ -71,7 +75,11 @@ export class ApplicantAcademic {
     precision: 10,
     scale: 2,
     nullable: true,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) =>
+        value === null ? null : Number(value),
+    },
   })
   totalObtainedMark!: number;
 
@@ -90,7 +98,11 @@ export class ApplicantAcademic {
     precision: 5,
     scale: 2,
     nullable: true,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
+        transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) =>
+        value === null ? null : Number(value),
+    },
   })
   percentage!: number;
 
@@ -107,7 +119,7 @@ export class ApplicantAcademic {
   @JoinColumn({ name: 'academic_stream_id' })
   academicStream!: AcademicStream | null;
 
-  @OneToMany(() => ApplicantSubjectMark, (mark) => mark.academic, {
+  @OneToMany(() => ApplicantSubjectMark, (subjectMark) => subjectMark.academic, {
     cascade: true,
   })
   subjectMarks!: ApplicantSubjectMark[];

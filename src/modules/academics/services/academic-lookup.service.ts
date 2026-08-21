@@ -318,22 +318,19 @@ export class AcademicLookupService {
   /**
    * Fetch all mapped subjects for a specific BoardSection
    */
-  async getSubjectsByBoardSection(
-    boardSectionId: number,
-  ): Promise<SectionSubject[]> {
-    return this.sectionSubRepo.find({
+  async getSubjectsByBoardSection(boardSectionId: number): Promise<Subject[]> {
+    const result = await this.sectionSubRepo.find({
       where: { boardSectionId },
       relations: { subject: true },
     });
+
+    return result.map((item) => item.subject);
   }
 
   async findAllBoard(): Promise<EducationBoard[]> {
     return this.educationBoardRepo.find({
       where: {
         isActive: true,
-      },
-      order: {
-        name: 'ASC',
       },
     });
   }
@@ -387,11 +384,12 @@ export class AcademicLookupService {
    * Fetch all configured sections for a specific Education Board
    * Loads related master Section and BoardStream mapping details.
    */
-  async getSectionsByBoardId(boardId: number): Promise<Section[]> {
+  async getSectionsByBoardId(boardId: number) {
     const boardSections = await this.boardSectionRepo.find({
       where: { boardId },
       relations: {
         section: true,
+        sectionSubjects:true,
         boardStream: {
           stream: true,
         },
@@ -407,24 +405,57 @@ export class AcademicLookupService {
       );
     }
 
-    return boardSections.map((item) => item.section);
+    // return boardSections.map((item) => item.section);
+    return boardSections;
   }
 
-  async getStreamsByBoard(boardId: number): Promise<AcademicStream[]> {
+  async getStreamsByBoard(boardId: number) {
     const result = await this.boardStreamRepo.find({
       where: { boardId },
-      relations: ['stream'],
-      order: {
-        stream: {
-          streamName: 'ASC',
-        },
-      },
+      select: ['id', 'board'],
+      relations: ['stream', 'board'],
     });
 
     return result.map((item) => item.stream);
   }
 
-  async getBoardSections(boardId: number): Promise<BoardSection[]> {
+  async getBoardSections(boardId: number, streamId?: number): Promise<BoardSection[]> {
+    // Always include common sections (boardStreamId IS NULL).
+    // When a streamId is provided, also include stream-specific sections
+    // that belong to the BoardStream for this board+stream combination.
+    if (streamId) {
+      // Resolve boardStream ID for this board+stream pair
+      const boardStream = await this.boardStreamRepo.findOne({
+        where: { boardId, streamId },
+      });
+
+      if (!boardStream) {
+        // No stream mapping — return only common (board-wide) sections
+        return this.boardSectionRepo.find({
+          where: { boardId, boardStreamId: null as any },
+          relations: { section: true, sectionSubjects: { subject: true } },
+          order: { displayOrder: 'ASC' },
+        });
+      }
+
+      // Return common sections + sections specific to this stream
+      const [common, streamSpecific] = await Promise.all([
+        this.boardSectionRepo.find({
+          where: { boardId, boardStreamId: null as any },
+          relations: { section: true, sectionSubjects: { subject: true } },
+          order: { displayOrder: 'ASC' },
+        }),
+        this.boardSectionRepo.find({
+          where: { boardId, boardStreamId: boardStream.id },
+          relations: { section: true, sectionSubjects: { subject: true } },
+          order: { displayOrder: 'ASC' },
+        }),
+      ]);
+
+      return [...common, ...streamSpecific];
+    }
+
+    // No streamId — return all board sections (used by admin, not student submission)
     return this.boardSectionRepo.find({
       where: { boardId },
       relations: { section: true, sectionSubjects: { subject: true } },
@@ -436,7 +467,7 @@ export class AcademicLookupService {
     return this.boardSectionRepo.find({
       where: { boardId },
       relations: { sectionSubjects: { subject: true }, section: true },
-      select: { sectionSubjects: { id: true} },
+      select: { sectionSubjects: { id: true } },
       order: { displayOrder: 'ASC' },
     });
   }
@@ -457,6 +488,29 @@ export class AcademicLookupService {
         boardSection: {
           section: true,
         },
+      },
+    });
+  }
+
+  /**
+   * Looks up SectionSubject rows directly by their own IDs,
+   * scoped to the provided boardSectionIds.
+   * Used during student submission where the frontend sends sectionSubjectId.
+   */
+  async getSectionSubjectsByIds(
+    sectionSubjectIds: number[],
+    boardSectionIds: number[],
+  ): Promise<SectionSubject[]> {
+    if (!sectionSubjectIds.length || !boardSectionIds.length) return [];
+
+    return this.sectionSubRepo.find({
+      where: {
+        id: In(sectionSubjectIds),
+        boardSectionId: In(boardSectionIds),
+      },
+      relations: {
+        subject: true,
+        boardSection: { section: true },
       },
     });
   }
