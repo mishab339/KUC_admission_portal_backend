@@ -6,10 +6,11 @@ import {
   OneToMany,
   JoinColumn,
 } from 'typeorm';
-import { EducationBoard } from './education-board.entity';
-import { BoardStream } from './board-stream.entity';
-import { Section } from './section.entity';
+
 import { SectionSubject } from './section-subject.entity';
+import { BoardStream } from './board-stream.entity';
+import { EducationBoard } from './education-board.entity';
+import { Section } from './section.entity';
 
 @Entity('board_section')
 export class BoardSection {
