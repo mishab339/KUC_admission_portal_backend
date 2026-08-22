@@ -118,7 +118,7 @@ export class AcademicLookupController {
     @Param('boardId', ParseIntPipe) boardId: number,
     @Query() query: GetBoardSectionsQueryDto,
   ) {
-    return await this.academicLookupService.getBoardSections(
+    return await this.academicLookupService.getBoardSectionsSubject(
       boardId,
       query.streamId,
     );

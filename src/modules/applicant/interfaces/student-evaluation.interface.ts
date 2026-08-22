@@ -48,6 +48,7 @@ export interface StudentEvaluationContext {
   subjectsStudied: string[];
   subjectMarks: Record<string, number>;
   subjectMaxMarks: Record<string, number>;
+  optionalSubject: string[] | null;
 
   // Boolean Flags
   hasNss: boolean;

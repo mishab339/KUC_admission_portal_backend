@@ -418,8 +418,44 @@ export class AcademicLookupService {
 
     return result.map((item) => item.stream);
   }
-
   async getBoardSections(
+    boardId: number,
+    streamId?: number,
+  ): Promise<BoardSection[]> {
+    // Base condition for common sections (boardStreamId IS NULL)
+    const whereConditions: Array<{ boardId: number; boardStreamId: any }> = [
+      { boardId, boardStreamId: IsNull() },
+    ];
+
+    if (streamId) {
+      const boardStream = await this.boardStreamRepo.findOne({
+        where: { boardId, streamId },
+        select: ['id'],
+      });
+
+      // If a matching boardStream mapping exists for streamId 2, add it as an OR condition
+      if (boardStream) {
+        whereConditions.push({ boardId, boardStreamId: boardStream.id });
+      }
+    }
+
+    // 2. Fetch both common (null) and exact stream-specific sections in one single query
+    const result = await this.boardSectionRepo.find({
+      where: whereConditions,
+      relations: { section: true },
+      select: {
+        id: true,
+        minSubject: true,
+        maxSubject: true,
+        section: { id: true, sectionName: true },
+      },
+      order: { displayOrder: 'ASC' },
+    });
+
+    return result;
+  }
+
+  async getBoardSectionsSubject(
     boardId: number,
     streamId?: number,
   ): Promise<BoardSection[]> {
@@ -461,7 +497,6 @@ export class AcademicLookupService {
       order: { displayOrder: 'ASC' },
     });
 
-    console.log(result);
     return result;
   }
 

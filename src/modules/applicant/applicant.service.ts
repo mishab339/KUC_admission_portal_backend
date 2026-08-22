@@ -36,7 +36,7 @@ export class ApplicantService {
     private readonly academicService: AcademicService,
     private readonly reservationService: ReservationService,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async create(
     dto: CreateApplicantProfileDto,
@@ -140,15 +140,20 @@ export class ApplicantService {
       );
     }
 
-    console.log(academic)
-    
+    console.log(academic);
+
     // Build the JSONLogic-ready dictionaries directly from the database query
     const subjectsStudied: string[] = [];
+    const optionalSubject: string[] = [];
     const subjectMarks: Record<string, number> = {};
     const subjectMaxMarks: Record<string, number> = {};
 
     academic.subjectMarks?.forEach((m) => {
       const name = m.sectionSubject.subject.subjectName;
+      const isOptional = m.sectionSubject.boardSection.isElective;
+      if (isOptional) {
+        optionalSubject.push(name);
+      }
       subjectsStudied.push(name);
       subjectMarks[name] = m.obtainedMarks;
       subjectMaxMarks[name] = m.maxMarks;
@@ -161,7 +166,7 @@ export class ApplicantService {
       stream: academic.academicStream?.streamName as any,
       category: (reservation.category.name as CategoryType) || 'GENERAL',
       districtId: profile.districtId ?? null,
-      taluk:profile.taluk ?? null,
+      taluk: profile.taluk ?? null,
       yearAttempts: academic.numberOfAppearance,
 
       totalMarksObtained: academic.totalObtainedMark,
@@ -169,13 +174,17 @@ export class ApplicantService {
       aggregatePercent:
         academic.totalMaxMark > 0
           ? parseFloat(
-            ((academic.totalObtainedMark / academic.totalMaxMark) * 100).toFixed(2),
-          )
+              (
+                (academic.totalObtainedMark / academic.totalMaxMark) *
+                100
+              ).toFixed(2),
+            )
           : 0,
 
       subjectsStudied,
       subjectMarks,
       subjectMaxMarks,
+      optionalSubject,
 
       hasNss: Boolean(reservation.hasNss),
       hasNcc: Boolean(reservation.hasNcc),

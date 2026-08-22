@@ -25,7 +25,7 @@ export class AcademicService {
     private readonly subjectMarkRepo: Repository<ApplicantSubjectMark>,
     private readonly academicLookUpService: AcademicLookupService,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async create(
     applicationId: string,
@@ -185,7 +185,7 @@ export class AcademicService {
           maxMarks: m.maxMarks, // server-derived from SectionSubject.totalMark
         }),
       );
-      
+
       await queryRunner.manager.save(ApplicantSubjectMark, markEntities);
 
       await queryRunner.commitTransaction();
@@ -282,6 +282,7 @@ export class AcademicService {
       obtainedMarks: number;
       maxMarks: number;
     }> = [];
+
     let derivedTotalMaxMark = 0;
 
     for (const markDto of dto.subjectMarks) {
@@ -293,7 +294,7 @@ export class AcademicService {
       if (markDto.obtainedMarks > ss.totalMark) {
         throw new BadRequestException(
           `Obtained marks (${markDto.obtainedMarks}) for '${subjectName}' exceed ` +
-          `allowed maximum (${ss.totalMark}).`,
+            `allowed maximum (${ss.totalMark}).`,
         );
       }
 
@@ -310,7 +311,7 @@ export class AcademicService {
     if (board.maxMarks && derivedTotalMaxMark > board.maxMarks) {
       throw new BadRequestException(
         `Derived total maximum marks (${derivedTotalMaxMark}) exceeds board ceiling ` +
-        `(${board.maxMarks}) for ${board.name}.`,
+          `(${board.maxMarks}) for ${board.name}.`,
       );
     }
 
@@ -319,10 +320,18 @@ export class AcademicService {
       (sum, m) => sum + m.obtainedMarks,
       0,
     );
+
     if (Math.abs(dto.totalObtainedMark - derivedObtainedMark) > 0.01) {
       throw new BadRequestException(
         `Total obtained marks (${dto.totalObtainedMark}) does not match the sum of ` +
-        `individual subject marks (${derivedObtainedMark}). Please re-check your entries.`,
+          `individual subject marks (${derivedObtainedMark}). Please re-check your entries.`,
+      );
+    }
+
+    if (Math.abs(dto.totalMaxMark - derivedTotalMaxMark) > 0.01) {
+      throw new BadRequestException(
+        `Total Max marks (${dto.totalMaxMark}) does not match the sum of ` +
+          `individual subject marks (${derivedTotalMaxMark}). Please re-check your entries.`,
       );
     }
 
@@ -341,21 +350,23 @@ export class AcademicService {
       );
     }
 
+    console.log(sectionSubmissionCount)
     for (const boardSection of boardSections) {
       const submitted = sectionSubmissionCount.get(boardSection.id) ?? 0;
       const name =
         boardSection.section?.sectionName ?? `Section ID ${boardSection.id}`;
 
-      if (boardSection.isRequired && submitted < boardSection.minSubject) {
+      // if (boardSection.isRequired && submitted < boardSection.minSubject) {
+      if (submitted < boardSection.minSubject) {
         throw new BadRequestException(
           `Section '${name}' requires at least ${boardSection.minSubject} subject(s), ` +
-          `but ${submitted} were submitted.`,
+            `but ${submitted} were submitted.`,
         );
       }
       if (submitted > boardSection.maxSubject) {
         throw new BadRequestException(
           `Section '${name}' allows at most ${boardSection.maxSubject} subject(s), ` +
-          `but ${submitted} were submitted.`,
+            `but ${submitted} were submitted.`,
         );
       }
     }
@@ -364,8 +375,8 @@ export class AcademicService {
     const percentage =
       derivedTotalMaxMark > 0
         ? parseFloat(
-          ((derivedObtainedMark / derivedTotalMaxMark) * 100).toFixed(2),
-        )
+            ((derivedObtainedMark / derivedTotalMaxMark) * 100).toFixed(2),
+          )
         : 0;
 
     return {
