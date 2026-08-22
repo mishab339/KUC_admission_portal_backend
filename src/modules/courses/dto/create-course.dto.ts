@@ -39,14 +39,10 @@ export class CreateCourseDto {
 
   @ApiProperty({ example: false, description: 'Is IN CAP enabled' })
   @IsBoolean()
-<<<<<<< HEAD
   @Transform(({ value }) => {
     if (typeof value === 'boolean') return value;
     return value === 'true';
   })
-=======
-  @Transform(({ value }) => value === 'true' || value === true)
->>>>>>> c612aa251c9d81db80f405f7cc1cb85486c1414b
   isInCap!: boolean;
 
   @ApiPropertyOptional({
