@@ -132,6 +132,7 @@ export class CollegeService {
 
         await queryRunner.manager.save(CollegeCourse, collegeCourses);
       }
+
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
@@ -178,6 +179,7 @@ export class CollegeService {
 
       console.log(isInCap);
       const queryBuilder = this.collegeRepository.createQueryBuilder('college');
+      queryBuilder.leftJoinAndSelect('college.courses', 'courses');
 
       queryBuilder
         .select([
@@ -263,6 +265,7 @@ export class CollegeService {
       );
 
       const skip = (page - 1) * limit;
+      queryBuilder.leftJoinAndSelect('college.courses', 'courses');
       queryBuilder.skip(skip).take(limit);
 
       const [data, total] = await queryBuilder.getManyAndCount();
@@ -296,10 +299,12 @@ export class CollegeService {
     try {
       const college = await this.collegeRepository.findOne({
         where: { id, deletedAt: IsNull() },
+        relations: ['courses'],
       });
       if (!college) {
         throw new NotFoundException(`College with ID ${id} is Not Found`);
       }
+
       return college;
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -369,11 +374,12 @@ export class CollegeService {
           );
         }
       }
+
       Object.assign(college, {
         ...updateCollegeDto,
         updatedBy: userId,
       });
-      console.log(college);
+
       const updatedCollege = await this.collegeRepository.save(college);
       this.logger.log(`college updated with ID:${id}`);
       return updatedCollege;
@@ -597,7 +603,10 @@ export class CollegeService {
     updateData: Partial<UpdateCollegeDto>,
   ): Promise<{ updated: number }> {
     try {
-      const result = await this.collegeRepository.update(ids, updateData);
+      const result = await this.collegeRepository.update(
+        ids,
+        updateData as any,
+      );
 
       this.logger.log(`Bulk updated ${result.affected} colleges`);
 
@@ -620,6 +629,4 @@ export class CollegeService {
     }
     return password;
   }
-
-  
 }

@@ -94,6 +94,17 @@ export class College {
   @OneToMany(() => CollegeCourse, (collegeCourses) => collegeCourses.college)
   collegeCourses!: CollegeCourse[];
 
+  @ManyToMany(() => Course)
+  @JoinTable({
+    name: 'college_courses_map',
+    joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
+  })
+  courses?: Course[];
+
+  // @Column({ type: 'json', nullable: true })
+  // courseCategories?: Record<string, string>;
+
   @ManyToMany(() => Department, (department) => department.colleges, {
     nullable: true,
   })
@@ -131,19 +142,19 @@ export class College {
   @ManyToOne(() => User, {
     onDelete: 'RESTRICT',
   })
-  @JoinColumn({ name: 'createdBy' })
+  @JoinColumn({ name: 'created_by' })
   createdByUser?: User;
 
   @ManyToOne(() => User, {
     onDelete: 'RESTRICT',
   })
-  @JoinColumn({ name: 'updatedBy' })
+  @JoinColumn({ name: 'updated_by' })
   updatedByUser?: User;
 
   @OneToOne(() => User, (user) => user.college, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'userId' })
+  @JoinColumn({ name: 'user_id' })
   user!: User;
 
   @ManyToOne(() => State, {

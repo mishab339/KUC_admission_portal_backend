@@ -114,21 +114,47 @@ export class CreateCollegeDto {
   @IsEnum(CollegeType, { each: true })
   collegeTypes!: CollegeType[];
 
-  @ApiProperty({
+  // @ApiPropertyOptional({
+  //   example: ['uuid-1', 'uuid-2'],
+  //   description: 'List of course IDs offered by college',
+  //   isArray: true,
+  // })
+  // @IsOptional()
+  // @IsArray()
+  // courseIds?: string[];
+
+  // @ApiPropertyOptional({
+  //   example: [{ id: 'uuid-1', category: 'Aided' }],
+  //   description: 'List of course objects or IDs offered by college',
+  //   isArray: true,
+  // })
+  // @IsOptional()
+  // @IsArray()
+  // courses?: any[];
+
+  @ApiPropertyOptional({
+    description: 'Mapping of course ID to category (Aided/Non-Aided)',
+  })
+  @IsOptional()
+  courseCategories?: Record<string, string>;
+
+  @ApiPropertyOptional({
     example: 1,
     description: 'State ID',
   })
   @IsInt()
   @Min(1)
-  stateId!: number;
+  @IsOptional()
+  stateId?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 14,
     description: 'District ID',
   })
   @IsInt()
   @Min(1)
-  districtId!: number;
+  @IsOptional()
+  districtId?: number;
 
   @ApiProperty({
     example: 'Kannur',

@@ -29,14 +29,12 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     context: ExecutionContext,
     status?: any,
   ): TUser {
-    console.log('err:', err);
-    console.log('user:', user);
-    console.log('info:', info);
-
     if (err || !user) {
+      const authError = info?.message || err?.message || 'Invalid token or user not authenticated';
+      console.error('Authentication Failed in JwtAuthGuard:', { error: authError, info, err });
       throw (
         err ||
-        new UnauthorizedException('Invalid token or user not authenticated')
+        new UnauthorizedException(authError)
       );
     }
     return user;
