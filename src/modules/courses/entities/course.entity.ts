@@ -25,6 +25,15 @@ export class Course {
   @Column({ length: 255 })
   courseName!: string;
 
+  // Defines the primary subject mark used for tie-breaking
+  @Column({
+    name: 'tie_breaker_subject_name',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
+  tieBreakerSubjectName!: string | null; // e.g., "MATHEMATICS", "ACCOUNTANCY", "ENGLISH"
+
   @Column({ type: 'enum', enum: CourseType })
   courseType!: CourseType;
 
@@ -67,7 +76,9 @@ export class Course {
   @Column({ type: 'json', nullable: true })
   metadata?: Record<string, any>;
 
-  @ManyToOne(() => Department, (department) => department.courses, { nullable: true })
+  @ManyToOne(() => Department, (department) => department.courses, {
+    nullable: true,
+  })
   @JoinColumn({ name: 'departmentId' })
   department!: Department;
 

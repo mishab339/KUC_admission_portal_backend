@@ -29,8 +29,8 @@ export default class CollegeSeeder implements Seeder {
                     `[CollegeSeeder] Updated course: ${collegePayload.courseCode} (${collegePayload.courseName})`,
                 );
             } else {
-                const newCoures = repository.create(collegePayload)
-                await repository.save(newCoures);
+                const newCourse = repository.create(collegePayload)
+                await repository.save(newCourse);
                 console.log(
                     `[CollegeSeeder] Inserted college: ${collegePayload.collegeCode} (${collegePayload.collegeName})`,
                 );

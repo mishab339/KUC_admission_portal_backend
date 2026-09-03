@@ -47,7 +47,7 @@ export default class AdminSeeder implements Seeder {
       if (process.env.NODE_ENV !== 'production') {
         const userFactory = factoryManager.get(User);
         console.log(userFactory);
-        await userFactory.saveMany(50);
+        await userFactory.saveMany(1000);
       }
 
       console.log(

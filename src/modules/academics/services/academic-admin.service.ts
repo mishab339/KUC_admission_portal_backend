@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { EducationBoard } from '../entities/plusTwo/education-board.entity';
 import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
 import { BoardStream } from '../entities/plusTwo/board-stream.entity';
@@ -154,6 +154,7 @@ export class AcademicAdminService {
     const existingSections = await this.sectionRepo.findBy({
       id: In(sectionIds),
     });
+
     if (existingSections.length !== sectionIds.length) {
       const found = existingSections.map((s) => s.id);
       const missing = sectionIds.filter((id) => !found.includes(id));
@@ -163,55 +164,65 @@ export class AcademicAdminService {
     }
 
     // 3. Collect and validate all referenced boardStreamIds
-    const boardStreamIds = [
+    const streamIds = [
       ...new Set(
         dto.sections
-          .map((s) => s.boardStreamId)
+          .map((s) => s.streamId)
           .filter((id): id is number => id != null),
       ),
     ];
 
-    if (boardStreamIds.length) {
+    // Map to easily lookup boardStreamId by streamId
+    const streamToBoardStreamMap = new Map<number, number>();
+
+    if (streamIds.length) {
       const existingBoardStreams = await this.boardStreamRepo.findBy({
-        id: In(boardStreamIds),
+        streamId: In(streamIds),
+        boardId: boardId,
       });
 
-      if (existingBoardStreams.length !== boardStreamIds.length) {
-        const found = existingBoardStreams.map((bs) => bs.id);
-        const missing = boardStreamIds.filter((id) => !found.includes(id));
+      const foundStreamIds = existingBoardStreams.map((item) => item.streamId);
+      const missingStreamIds = streamIds.filter(
+        (streamId) => !foundStreamIds.includes(streamId),
+      );
+
+      if (missingStreamIds.length) {
         throw new NotFoundException(
-          `BoardStream mappings not found for IDs: [${missing.join(', ')}]`,
+          `BoardStream mappings not found for stream IDs: [${missingStreamIds.join(', ')}] on Board id=${boardId}`,
         );
       }
 
-      // Ensure every boardStream actually belongs to this board
-      const wrongBoard = existingBoardStreams.filter(
-        (bs) => bs.boardId !== boardId,
+      existingBoardStreams.forEach((item) =>
+        streamToBoardStreamMap.set(item.streamId, item.id),
       );
-      if (wrongBoard.length) {
-        throw new BadRequestException(
-          `BoardStream IDs [${wrongBoard.map((bs) => bs.id).join(', ')}] do not belong to Board id=${boardId}.`,
-        );
-      }
     }
 
-    // 4. Skip entries that already exist (boardId + sectionId + boardStreamId)
+    const sectionWithResolvedIds = dto.sections.map((item) => ({
+      ...item,
+      resolvedBoardStreamId: item.streamId
+        ? (streamToBoardStreamMap.get(item.streamId) ?? null)
+        : null,
+    }));
+
     const alreadyMapped = await this.boardSectionRepo.find({
-      where: dto.sections.map((s) => ({
+      where: sectionWithResolvedIds.map((item) => ({
         boardId,
-        sectionId: s.sectionId,
-        boardStreamId: s.boardStreamId,
+        sectionId: item.sectionId,
+        boardStreamId: item.resolvedBoardStreamId ?? IsNull(),
       })),
     });
 
-    const isDuplicate = (entry: (typeof dto.sections)[number]) =>
+    const isDuplicate = (entry: (typeof sectionWithResolvedIds)[number]) =>
       alreadyMapped.some(
-        (m) =>
-          m.sectionId === entry.sectionId &&
-          (m.boardStreamId ?? null) === (entry.boardStreamId ?? null),
+        (item) =>
+          item.sectionId === entry.sectionId &&
+          (item.boardStreamId ?? null) ===
+            (entry.resolvedBoardStreamId ?? null),
       );
 
-    const toInsert = dto.sections.filter((s) => !isDuplicate(s));
+    const toInsert = sectionWithResolvedIds.filter(
+      (item) => !isDuplicate(item),
+    );
 
     if (!toInsert.length) {
       this.logger.log(
@@ -220,6 +231,48 @@ export class AcademicAdminService {
       return alreadyMapped;
     }
 
+    // if (existingBoardStreams.length !== boardStreamIds.length) {
+    //   const found = existingBoardStreams.map((bs) => bs.id);
+    //   const missing = boardStreamIds.filter((id) => !found.includes(id));
+    //   throw new NotFoundException(
+    //     `BoardStream mappings not found for IDs: [${missing.join(', ')}]`,
+    //   );
+    // }
+
+    // Ensure every boardStream actually belongs to this board
+    // const wrongBoard = existingBoardStreams.filter(
+    //   (bs) => bs.boardId !== boardId,
+    // );
+    // if (wrongBoard.length) {
+    //   throw new BadRequestException(
+    //     `BoardStream IDs [${wrongBoard.map((bs) => bs.id).join(', ')}] do not belong to Board id=${boardId}.`,
+    //   );
+    // }
+
+    // 4. Skip entries that already exist (boardId + sectionId + boardStreamId)
+    // const alreadyMapped = await this.boardSectionRepo.find({
+    //   where: dto.sections.map((s) => ({
+    //     boardId,
+    //     sectionId: s.sectionId,
+    //     boardStreamId: s.boardStreamId,
+    //   })),
+    // });
+
+    // const isDuplicate = (entry: (typeof dto.sections)[number]) =>
+    //   alreadyMapped.some(
+    //     (m) =>
+    //       m.sectionId === entry.sectionId &&
+    //       (m.boardStreamId ?? null) === (entry.boardStreamId ?? null),
+    //   );
+
+    // const toInsert = dto.sections.filter((s) => !isDuplicate(s));
+
+    // if (!toInsert.length) {
+    //   this.logger.log(
+    //     `All sections already mapped to board id=${boardId}. Nothing to insert.`,
+    //   );
+    //   return alreadyMapped;
+    // }
     // 5. Transactional bulk insert
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -230,7 +283,7 @@ export class AcademicAdminService {
         queryRunner.manager.create(BoardSection, {
           boardId,
           sectionId: item.sectionId,
-          boardStreamId: item.boardStreamId ?? null,
+          boardStreamId: item.resolvedBoardStreamId ?? null,
           displayOrder: item.displayOrder ?? 1,
           minSubject: item.minSubject ?? 1,
           maxSubject: item.maxSubject ?? 1,

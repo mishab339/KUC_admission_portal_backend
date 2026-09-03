@@ -2,7 +2,7 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import {
   ApplicantProfile,
   SubmissionStatus,
-} from './entities/applicant.entity';
+} from './entities/applicant-profile.entity';
 import { RegisterApplicantDto } from '../applications/dto/register-applicant.dto';
 import {
   BadRequestException,
@@ -140,8 +140,6 @@ export class ApplicantService {
       );
     }
 
-    console.log(academic);
-
     // Build the JSONLogic-ready dictionaries directly from the database query
     const subjectsStudied: string[] = [];
     const optionalSubject: string[] = [];
@@ -158,16 +156,16 @@ export class ApplicantService {
       subjectMarks[name] = m.obtainedMarks;
       subjectMaxMarks[name] = m.maxMarks;
     });
-
     // Return the universal context
     return {
       applicationId,
+      dob: new Date(profile.dateOfBirth).toISOString().split('T')[0],
       board: academic.educationBoard.name as any,
       stream: academic.academicStream?.streamName as any,
       category: (reservation.category.name as CategoryType) || 'GENERAL',
       districtId: profile.districtId ?? null,
       taluk: profile.taluk ?? null,
-      yearAttempts: academic.numberOfAppearance,
+      numberOfAppearance: academic.numberOfAppearance,
 
       totalMarksObtained: academic.totalObtainedMark,
       totalMaxMarks: academic.totalMaxMark,
@@ -192,9 +190,9 @@ export class ApplicantService {
       hasSpc: Boolean(reservation.hasSpc),
       hasScouts: Boolean(reservation.hasScouts),
       isExServiceDependent: Boolean(reservation.isExServiceDependent),
-      nssOrNccOrSpc: Boolean(
-        reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
-      ),
+      // nssOrNccOrSpc: Boolean(
+      //   reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
+      // ),
       prefPrivate: Boolean(reservation.prefPrivate),
     };
   }

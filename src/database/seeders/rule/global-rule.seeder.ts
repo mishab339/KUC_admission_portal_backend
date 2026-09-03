@@ -1,9 +1,13 @@
 // seeders/2-global-rules.seeder.ts
 import { DataSource } from 'typeorm';
 import { Seeder } from 'typeorm-extension';
-import { GlobalRuleType, RelaxationType } from '../../../modules/rules/enum/rule-type.enum';
+import {
+  GlobalRuleType,
+  RelaxationType,
+} from '../../../modules/rules/enum/rule-type.enum';
 import { GlobalRuleSet } from '../../../modules/rules/entities/global-rule-set.entity';
 import { GlobalRule } from '../../../modules/rules/entities/global-rule.entity';
+import { CollegeCategory } from '../../../modules/colleges/enums/college-category.enum';
 
 export const globalRulesDataset = [
   {
@@ -17,10 +21,10 @@ export const globalRulesDataset = [
     marks: 15.0,
     condition: {
       or: [
-        { var: 'certificates.NCC' },
-        { var: 'certificates.NSS' },
-        { var: 'certificates.SPC' },
-        { var: 'certificates.ScoutsGuides' },
+        { var: 'hasNss' },
+        { var: 'hasNcc' },
+        { var: 'hasSpc' },
+        { var: 'hasScouts' },
       ],
     },
     formula: null,
@@ -82,7 +86,7 @@ export const globalRulesDataset = [
     mutualExclusionGroup: null,
     priority: 0,
     marks: 15.0,
-    condition: { var: 'isExServiceman' },
+    condition: { var: 'isExServiceDependent' },
     formula: null,
     relaxationType: null,
     relaxationValue: null,
@@ -99,8 +103,13 @@ export const globalRulesDataset = [
     marks: 10.0,
     condition: {
       and: [
-        { in: [{ var: 'collegeType' }, ['GOVT', 'AIDED']] },
-        { '==': [{ var: 'candidateDistrict' }, { var: 'collegeDistrict' }] },
+        {
+          in: [
+            { var: 'collegeType' },
+            [CollegeCategory.GOVERNMENT, CollegeCategory.AIDED],
+          ],
+        },
+        { '==': [{ var: 'districtId' }, { var: 'collegeDistrict' }] },
       ],
     },
     formula: null,
@@ -118,7 +127,7 @@ export const globalRulesDataset = [
     marks: 10.0,
     condition: {
       and: [
-        { '==': [{ var: 'collegeType' }, 'UNAIDED'] },
+        { '==': [{ var: 'collegeType' }, CollegeCategory.SELF_FINANCE] },
         { '==': [{ var: 'candidateTaluk' }, { var: 'collegeTaluk' }] },
       ],
     },
@@ -139,8 +148,8 @@ export const globalRulesDataset = [
     condition: {
       and: [
         { '==': [{ var: 'category' }, 'ST'] },
-        { '==': [{ var: 'candidateDistrict' }, 'WAYANAD'] },
-        { '==': [{ var: 'collegeDistrict' }, 'WAYANAD'] },
+        { '==': [{ var: 'districtId' }, 306] },
+        { '==': [{ var: 'collegeDistrict' }, 306] },
       ],
     },
     formula: null,
@@ -161,7 +170,7 @@ export const globalRulesDataset = [
     formula: {
       min: [
         {
-          '*': [10, { max: [{ '-': [{ var: 'numberOfAttempts' }, 1] }, 0] }],
+          '*': [10, { max: [{ '-': [{ var: 'numberOfAppearance' }, 1] }, 0] }],
         },
         25,
       ],

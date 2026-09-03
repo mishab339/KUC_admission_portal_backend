@@ -4,9 +4,6 @@
     "collegeName": "GovindaPai Memorial Govt. College, Manjeswaram, Kasaragod",
     "collegeAddress": "GovindaPai Memorial Govt. College, Manjeswaram, Kasaragod",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Manjeswaram",
     "pincode": "671309",
@@ -31,9 +28,6 @@
     "collegeName": "Govt. College Kasaragod, Vidyanagar PO, Kasaragod",
     "collegeAddress": "Govt. College Kasaragod, Vidyanagar PO, Kasaragod",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Vidyanagar PO",
     "pincode": "671209",
@@ -58,9 +52,6 @@
     "collegeName": "E.K. Nayanar Memorial Govt. College, Elerithattu, Nileswaram, Kasaragod",
     "collegeAddress": "E.K. Nayanar Memorial Govt. College, Elerithattu, Nileswaram, Kasaragod",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Nileswaram",
     "pincode": "671149",
@@ -85,9 +76,6 @@
     "collegeName": "Govt. Arts & Science College, Uduma, Pallaram, Kasaragod",
     "collegeAddress": "Govt. Arts & Science College, Uduma, Pallaram, Kasaragod",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Pallaram",
     "pincode": "671429",
@@ -112,9 +100,6 @@
     "collegeName": "Govt. Arts & Science College, Kinanoor-Karinthalam, Kasaragod",
     "collegeAddress": "Govt. Arts & Science College, Kinanoor-Karinthalam, Kasaragod",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kinanoor-Karinthalam",
     "pincode": "670198",
@@ -139,9 +124,6 @@
     "collegeName": "K.M.M. Govt. Women's College, Pallikkunnu, Kannur",
     "collegeAddress": "K.M.M. Govt. Women's College, Pallikkunnu, Kannur",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Pallikkunnu",
     "pincode": "670161",
@@ -166,9 +148,6 @@
     "collegeName": "Govt. Brennen College, Dhamadam, Thalassery",
     "collegeAddress": "Govt. Brennen College, Dhamadam, Thalassery",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Dhamadam",
     "pincode": "671583",
@@ -193,9 +172,6 @@
     "collegeName": "K.B.M. Govt. College Thalassery, Chokli, Olavilam PO, Kannur",
     "collegeAddress": "K.B.M. Govt. College Thalassery, Chokli, Olavilam PO, Kannur",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Olavilam PO",
     "pincode": "670758",
@@ -220,9 +196,6 @@
     "collegeName": "Govt. College, Peringome, Peringome PO, Payyannur, Kannur",
     "collegeAddress": "Govt. College, Peringome, Peringome PO, Payyannur, Kannur",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Payyannur",
     "pincode": "670946",
@@ -247,9 +220,6 @@
     "collegeName": "Govt. College, Mananthawady, Nallornad PO, Wayanad",
     "collegeAddress": "Govt. College, Mananthawady, Nallornad PO, Wayanad",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 306,
     "taluk": "Nallornad PO",
     "pincode": "670821",
@@ -274,9 +244,6 @@
     "collegeName": "Govt. Model Degree College-RUSA, Thrissilery, Mananthavady, Wayanad",
     "collegeAddress": "Govt. Model Degree College-RUSA, Thrissilery, Mananthavady, Wayanad",
     "collegeCategory": "government",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 306,
     "taluk": "Mananthavady",
     "pincode": "670292",
@@ -301,9 +268,6 @@
     "collegeName": "N.A.M. College, Kallikandy, Thuvakunnu PO, Kannur",
     "collegeAddress": "N.A.M. College, Kallikandy, Thuvakunnu PO, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thuvakunnu PO",
     "pincode": "670817",
@@ -328,9 +292,6 @@
     "collegeName": "Sir Syed College, Karimbam PO, Thaliparamba, Kannur",
     "collegeAddress": "Sir Syed College, Karimbam PO, Thaliparamba, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thaliparamba",
     "pincode": "671285",
@@ -355,9 +316,6 @@
     "collegeName": "Sree Narayana College, Kannur, Thottada PO, Kannur",
     "collegeAddress": "Sree Narayana College, Kannur, Thottada PO, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thottada PO",
     "pincode": "670514",
@@ -382,9 +340,6 @@
     "collegeName": "St. Pius X College, Rajapuram, Kanhangad, Kasaragod",
     "collegeAddress": "St. Pius X College, Rajapuram, Kanhangad, Kasaragod",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kanhangad",
     "pincode": "670323",
@@ -409,9 +364,6 @@
     "collegeName": "Mary Matha Arts & Science College, Vemom PO, Mananthawady, Wayanad",
     "collegeAddress": "Mary Matha Arts & Science College, Vemom PO, Mananthawady, Wayanad",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 306,
     "taluk": "Mananthawady",
     "pincode": "671247",
@@ -436,9 +388,6 @@
     "collegeName": "Pazhassiraja N.S.S College, Mattannur, Kannur",
     "collegeAddress": "Pazhassiraja N.S.S College, Mattannur, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Mattannur",
     "pincode": "671000",
@@ -463,9 +412,6 @@
     "collegeName": "Nehru Arts & Science College, Kanhangad",
     "collegeAddress": "Nehru Arts & Science College, Kanhangad",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kasaragod",
     "pincode": "670175",
@@ -490,9 +436,6 @@
     "collegeName": "Mahatma Gandhi College, Keezhur PO, Iritty, Kannur",
     "collegeAddress": "Mahatma Gandhi College, Keezhur PO, Iritty, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Iritty",
     "pincode": "671080",
@@ -517,9 +460,6 @@
     "collegeName": "Co-operative Arts & Science College, Pazhayangadi RS, Madai, Kannur",
     "collegeAddress": "Co-operative Arts & Science College, Pazhayangadi RS, Madai, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Madai",
     "pincode": "671842",
@@ -544,9 +484,6 @@
     "collegeName": "Payyannur College, Edat PO, Payyannur, Kannur",
     "collegeAddress": "Payyannur College, Edat PO, Payyannur, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Payyannur",
     "pincode": "671134",
@@ -571,9 +508,6 @@
     "collegeName": "S.E.S. College, Sreekandapuram, Kannur",
     "collegeAddress": "S.E.S. College, Sreekandapuram, Kannur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Sreekandapuram",
     "pincode": "671760",
@@ -598,9 +532,6 @@
     "collegeName": "BEJA Model College of Arts & Science, Sankanamoola, Beja, Nettanige PO, Mulleria, Kasaragod",
     "collegeAddress": "BEJA Model College of Arts & Science, Sankanamoola, Beja, Nettanige PO, Mulleria, Kasaragod",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Mulleria",
     "pincode": "671481",
@@ -625,9 +556,6 @@
     "collegeName": "Nusrathul Islam Arabic College, Kadavathur",
     "collegeAddress": "Nusrathul Islam Arabic College, Kadavathur",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kannur",
     "pincode": "671349",
@@ -652,9 +580,6 @@
     "collegeName": "Darul Irshad Arabic College, Thalassery",
     "collegeAddress": "Darul Irshad Arabic College, Thalassery",
     "collegeCategory": "aided",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kannur",
     "pincode": "671491",
@@ -679,9 +604,6 @@
     "collegeName": "College of Applied Science, Pettikundu PO (Cheemeni), Kasaragod",
     "collegeAddress": "College of Applied Science, Pettikundu PO (Cheemeni), Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Pettikundu PO (Cheemeni)",
     "pincode": "670375",
@@ -706,9 +628,6 @@
     "collegeName": "College of Applied Science, Manjeswaram, Kumbala PO, Kasaragod",
     "collegeAddress": "College of Applied Science, Manjeswaram, Kumbala PO, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kumbala PO",
     "pincode": "671712",
@@ -733,9 +652,6 @@
     "collegeName": "College of Applied Science (Pattuvam), Kayyamthadam, Ariyil PO, Taliparamba, Kannur",
     "collegeAddress": "College of Applied Science (Pattuvam), Kayyamthadam, Ariyil PO, Taliparamba, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Taliparamba",
     "pincode": "671848",
@@ -760,9 +676,6 @@
     "collegeName": "College of Applied Sciences, Kuthuparamba PO, Kannur",
     "collegeAddress": "College of Applied Sciences, Kuthuparamba PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kuthuparamba PO",
     "pincode": "671426",
@@ -787,9 +700,6 @@
     "collegeName": "EMS Memorial College of Applied Science, Vallithode, Iritty, Kannur",
     "collegeAddress": "EMS Memorial College of Applied Science, Vallithode, Iritty, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Iritty",
     "pincode": "670124",
@@ -814,9 +724,6 @@
     "collegeName": "College of Applied Science, Pinarayi, Kannur",
     "collegeAddress": "College of Applied Science, Pinarayi, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Pinarayi",
     "pincode": "671967",
@@ -841,9 +748,6 @@
     "collegeName": "College of Applied Science, Neruvambram, Payyannur, Kannur",
     "collegeAddress": "College of Applied Science, Neruvambram, Payyannur, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Payyannur",
     "pincode": "671928",
@@ -868,9 +772,6 @@
     "collegeName": "Model College (IHRD) Madikai, Kanhirapoil PO, Via Anandashram, Kanhangad, Kasaragod",
     "collegeAddress": "Model College (IHRD) Madikai, Kanhirapoil PO, Via Anandashram, Kanhangad, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kanhangad",
     "pincode": "671157",
@@ -895,9 +796,6 @@
     "collegeName": "Malabar Islamic Complex - Arts & Science College, Chattanchal, Kasaragod",
     "collegeAddress": "Malabar Islamic Complex - Arts & Science College, Chattanchal, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Chattanchal",
     "pincode": "671375",
@@ -922,9 +820,6 @@
     "collegeName": "Sa-Adiya Arts & Science College, Kalanad PO, Koliyadukkam, Kasaragod",
     "collegeAddress": "Sa-Adiya Arts & Science College, Kalanad PO, Koliyadukkam, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Koliyadukkam",
     "pincode": "670150",
@@ -949,9 +844,6 @@
     "collegeName": "Nalanda College of Arts & Science, Perla PO, Kasaragod",
     "collegeAddress": "Nalanda College of Arts & Science, Perla PO, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Perla PO",
     "pincode": "670583",
@@ -976,9 +868,6 @@
     "collegeName": "C.K. Nair Arts & Management College, Padnekat, Kanhangad, Kasaragod",
     "collegeAddress": "C.K. Nair Arts & Management College, Padnekat, Kanhangad, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kanhangad",
     "pincode": "671908",
@@ -1003,9 +892,6 @@
     "collegeName": "St. Mary's College, Bela, Kasaragod",
     "collegeAddress": "St. Mary's College, Bela, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Bela",
     "pincode": "671238",
@@ -1030,9 +916,6 @@
     "collegeName": "Malik Deenar College of Graduate Studies, Seethangoli, Kasaragod",
     "collegeAddress": "Malik Deenar College of Graduate Studies, Seethangoli, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Seethangoli",
     "pincode": "671299",
@@ -1057,9 +940,6 @@
     "collegeName": "Sir Syed Institute for Technical Studies, Karimbam PO, Taliparamba, Kannur",
     "collegeAddress": "Sir Syed Institute for Technical Studies, Karimbam PO, Taliparamba, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Taliparamba",
     "pincode": "671129",
@@ -1084,9 +964,6 @@
     "collegeName": "Taliparamba Arts & Science College, Kanhirangad PO, Taliparamba, Kannur",
     "collegeAddress": "Taliparamba Arts & Science College, Kanhirangad PO, Taliparamba, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Taliparamba",
     "pincode": "671192",
@@ -1111,9 +988,6 @@
     "collegeName": "Mahatma Gandhi Arts & Science College, Chendayad PO, Panoor, Kannur",
     "collegeAddress": "Mahatma Gandhi Arts & Science College, Chendayad PO, Panoor, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Panoor",
     "pincode": "670430",
@@ -1138,9 +1012,6 @@
     "collegeName": "ITM College of Arts & Science, Mayyil, Kannur",
     "collegeAddress": "ITM College of Arts & Science, Mayyil, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Mayyil",
     "pincode": "671999",
@@ -1165,9 +1036,6 @@
     "collegeName": "Chinmaya Arts & Science College for Women, Govindagiri, Chala, Kannur",
     "collegeAddress": "Chinmaya Arts & Science College for Women, Govindagiri, Chala, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Chala",
     "pincode": "671612",
@@ -1192,9 +1060,6 @@
     "collegeName": "Don Bosco Arts & Science College, Angadikadavu, Kannur",
     "collegeAddress": "Don Bosco Arts & Science College, Angadikadavu, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Angadikadavu",
     "pincode": "671680",
@@ -1219,9 +1084,6 @@
     "collegeName": "St. Joseph's College, Pilathara, Kannur",
     "collegeAddress": "St. Joseph's College, Pilathara, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Pilathara",
     "pincode": "670719",
@@ -1246,9 +1108,6 @@
     "collegeName": "M.E.S College, Naravoor South, Kuthuparamba PO, Kannur",
     "collegeAddress": "M.E.S College, Naravoor South, Kuthuparamba PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kuthuparamba PO",
     "pincode": "671971",
@@ -1273,9 +1132,6 @@
     "collegeName": "Pilathara Co-operative Arts & Science College, Pazhichiyil, Nareekamvalli PO, Kannur",
     "collegeAddress": "Pilathara Co-operative Arts & Science College, Pazhichiyil, Nareekamvalli PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Nareekamvalli PO",
     "pincode": "671047",
@@ -1300,9 +1156,6 @@
     "collegeName": "Wadihuda Institute of Research and Advanced Studies, Vilayancode, Kannur",
     "collegeAddress": "Wadihuda Institute of Research and Advanced Studies, Vilayancode, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Vilayancode",
     "pincode": "671895",
@@ -1327,9 +1180,6 @@
     "collegeName": "Navajyothi College, Cherupuzha, Chunda PO, Kannur",
     "collegeAddress": "Navajyothi College, Cherupuzha, Chunda PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Chunda PO",
     "pincode": "671474",
@@ -1354,9 +1204,6 @@
     "collegeName": "Naher Arts & Science College, Kanhirode, Kannur",
     "collegeAddress": "Naher Arts & Science College, Kanhirode, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kanhirode",
     "pincode": "670392",
@@ -1381,9 +1228,6 @@
     "collegeName": "Concord Arts & Science College, Muttannur, Kannur",
     "collegeAddress": "Concord Arts & Science College, Muttannur, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Muttannur",
     "pincode": "670622",
@@ -1408,9 +1252,6 @@
     "collegeName": "MM Knowledge Arts & Science College, Thaliparamba, Kannur",
     "collegeAddress": "MM Knowledge Arts & Science College, Thaliparamba, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thaliparamba",
     "pincode": "671383",
@@ -1435,9 +1276,6 @@
     "collegeName": "De Paul Arts & Science College, Edathotty, Kakkayanagad PO, Iritty, Kannur",
     "collegeAddress": "De Paul Arts & Science College, Edathotty, Kakkayanagad PO, Iritty, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Iritty",
     "pincode": "670191",
@@ -1462,9 +1300,6 @@
     "collegeName": "Sree Narayana Guru College of Advanced Studies, Thottada, Kannur",
     "collegeAddress": "Sree Narayana Guru College of Advanced Studies, Thottada, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thottada",
     "pincode": "671251",
@@ -1489,9 +1324,6 @@
     "collegeName": "WMO Imam Gazzali Arts & Science College, Koolivayal, Panamaram, Wayanad",
     "collegeAddress": "WMO Imam Gazzali Arts & Science College, Koolivayal, Panamaram, Wayanad",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 306,
     "taluk": "Panamaram",
     "pincode": "670302",
@@ -1516,9 +1348,6 @@
     "collegeName": "Sharaf Arts & Science College, Padanna, Kasaragod",
     "collegeAddress": "Sharaf Arts & Science College, Padanna, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Padanna",
     "pincode": "670510",
@@ -1543,9 +1372,6 @@
     "collegeName": "Sanatana Arts & Science College, Kottappara, Kanhangad, Kasaragod",
     "collegeAddress": "Sanatana Arts & Science College, Kottappara, Kanhangad, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kanhangad",
     "pincode": "671254",
@@ -1570,9 +1396,6 @@
     "collegeName": "College for Costume and Fashion Designing under IIHT, Thottada PO, Kannur",
     "collegeAddress": "College for Costume and Fashion Designing under IIHT, Thottada PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thottada PO",
     "pincode": "671720",
@@ -1597,9 +1420,6 @@
     "collegeName": "Marthoma College for Hearing Impaired, Cherkkala, Chengala PO, Kasaragod",
     "collegeAddress": "Marthoma College for Hearing Impaired, Cherkkala, Chengala PO, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Chengala PO",
     "pincode": "670556",
@@ -1624,9 +1444,6 @@
     "collegeName": "Nirmalagiri College of Advanced Studies, Nirmalagiri, Kuthuparamba, Kannur",
     "collegeAddress": "Nirmalagiri College of Advanced Studies, Nirmalagiri, Kuthuparamba, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kuthuparamba",
     "pincode": "671446",
@@ -1651,9 +1468,6 @@
     "collegeName": "Tellichery Institute of Advanced Studies, Kundurmala, Thalassery, Kannur",
     "collegeAddress": "Tellichery Institute of Advanced Studies, Kundurmala, Thalassery, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thalassery",
     "pincode": "670423",
@@ -1678,9 +1492,6 @@
     "collegeName": "Lourde Institute of Science and Technology, Taliparamba, Kannur",
     "collegeAddress": "Lourde Institute of Science and Technology, Taliparamba, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Taliparamba",
     "pincode": "670611",
@@ -1705,9 +1516,6 @@
     "collegeName": "MSS College of Arts & Science, Tharuvana, Mananathavady, Wayanad",
     "collegeAddress": "MSS College of Arts & Science, Tharuvana, Mananathavady, Wayanad",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 306,
     "taluk": "Mananathavady",
     "pincode": "670892",
@@ -1732,9 +1540,6 @@
     "collegeName": "Dr. APJ Abdul Kalam College of Professional Studies, Ulikkal, Iritty, Kannur",
     "collegeAddress": "Dr. APJ Abdul Kalam College of Professional Studies, Ulikkal, Iritty, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Iritty",
     "pincode": "671093",
@@ -1759,9 +1564,6 @@
     "collegeName": "Kuniya College of Arts & Science, Kuniya, Periya, Kasaragod",
     "collegeAddress": "Kuniya College of Arts & Science, Kuniya, Periya, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Periya",
     "pincode": "670372",
@@ -1786,9 +1588,6 @@
     "collegeName": "Vidyamandir Arts & Science College, Alakkad, Kankol, Payyannur, Kannur",
     "collegeAddress": "Vidyamandir Arts & Science College, Alakkad, Kankol, Payyannur, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Payyannur",
     "pincode": "670569",
@@ -1813,9 +1612,6 @@
     "collegeName": "Sibga Institute of Advanced Studies, Kalliad PO, Irikkur, Kannur",
     "collegeAddress": "Sibga Institute of Advanced Studies, Kalliad PO, Irikkur, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Irikkur",
     "pincode": "671331",
@@ -1840,9 +1636,6 @@
     "collegeName": "Sunrise College of Advanced Studies, SRC Campus, Kuttur PO, Mathamangalam",
     "collegeAddress": "Sunrise College of Advanced Studies, SRC Campus, Kuttur PO, Mathamangalam",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kuttur PO",
     "pincode": "670258",
@@ -1867,9 +1660,6 @@
     "collegeName": "NEST Institute of Humanities and Basic Sciences, Karivellur, Kannur",
     "collegeAddress": "NEST Institute of Humanities and Basic Sciences, Karivellur, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Karivellur",
     "pincode": "671243",
@@ -1894,9 +1684,6 @@
     "collegeName": "Wings Arts & Science College, Padanna",
     "collegeAddress": "Wings Arts & Science College, Padanna",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kasaragod",
     "pincode": "670812",
@@ -1921,9 +1708,6 @@
     "collegeName": "Chinmaya Institute of Technology, Chala",
     "collegeAddress": "Chinmaya Institute of Technology, Chala",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kannur",
     "pincode": "671602",
@@ -1948,9 +1732,6 @@
     "collegeName": "Dr. Ambedkar Arts & Science College, Periya, Sreesailam PO, Kasaragod",
     "collegeAddress": "Dr. Ambedkar Arts & Science College, Periya, Sreesailam PO, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Sreesailam PO",
     "pincode": "671739",
@@ -1975,9 +1756,6 @@
     "collegeName": "Sree Narayana College of Management Studies, Periya, Haripuram, Kasaragod",
     "collegeAddress": "Sree Narayana College of Management Studies, Periya, Haripuram, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Haripuram",
     "pincode": "671502",
@@ -2002,9 +1780,6 @@
     "collegeName": "BLM College of Applied Science, Timiri, Kannur",
     "collegeAddress": "BLM College of Applied Science, Timiri, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Timiri",
     "pincode": "670660",
@@ -2029,9 +1804,6 @@
     "collegeName": "Al-Maquar Arabic College, Darulaman, Nadukani, Taliparamba",
     "collegeAddress": "Al-Maquar Arabic College, Darulaman, Nadukani, Taliparamba",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Nadukani",
     "pincode": "670688",
@@ -2056,9 +1828,6 @@
     "collegeName": "Peoples Co-operative Arts & Science College, Munnad PO, Kasaragod",
     "collegeAddress": "Peoples Co-operative Arts & Science College, Munnad PO, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Munnad PO",
     "pincode": "670572",
@@ -2083,9 +1852,6 @@
     "collegeName": "Gurudev Arts & Science College, Mathil, Payyannur, Kannur",
     "collegeAddress": "Gurudev Arts & Science College, Mathil, Payyannur, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Payyannur",
     "pincode": "671000",
@@ -2110,9 +1876,6 @@
     "collegeName": "Deva Matha Arts & Science College, Paisakary, Kannur",
     "collegeAddress": "Deva Matha Arts & Science College, Paisakary, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Paisakary",
     "pincode": "670828",
@@ -2137,9 +1900,6 @@
     "collegeName": "AMSTECK Arts & Science College, Kalliassery, Anchampeedika PO, Kannur",
     "collegeAddress": "AMSTECK Arts & Science College, Kalliassery, Anchampeedika PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Anchampeedika PO",
     "pincode": "671527",
@@ -2164,9 +1924,6 @@
     "collegeName": "Sree Narayana Guru College of Arts & Science, Iritty, Veerpad, Kannur",
     "collegeAddress": "Sree Narayana Guru College of Arts & Science, Iritty, Veerpad, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Veerpad",
     "pincode": "671477",
@@ -2191,9 +1948,6 @@
     "collegeName": "Lasya College of Fine Arts, Pilathara",
     "collegeAddress": "Lasya College of Fine Arts, Pilathara",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Kannur",
     "pincode": "671483",
@@ -2218,9 +1972,6 @@
     "collegeName": "MVR Institute of Life Science and Research Studies, Parassinikkadavu, Kannur",
     "collegeAddress": "MVR Institute of Life Science and Research Studies, Parassinikkadavu, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Parassinikkadavu",
     "pincode": "670367",
@@ -2245,9 +1996,6 @@
     "collegeName": "Morazha Co-operative Arts & Science College (STEMS), Morazha PO, Kannur",
     "collegeAddress": "Morazha Co-operative Arts & Science College (STEMS), Morazha PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Morazha PO",
     "pincode": "671428",
@@ -2272,9 +2020,6 @@
     "collegeName": "Kerala Institute of Hospitality Management, Chonadam, Thalassery, Kannur",
     "collegeAddress": "Kerala Institute of Hospitality Management, Chonadam, Thalassery, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Thalassery",
     "pincode": "670697",
@@ -2299,9 +2044,6 @@
     "collegeName": "Bhuvaneswari Arts & Science College, Cheemeni, Kasaragod",
     "collegeAddress": "Bhuvaneswari Arts & Science College, Cheemeni, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Cheemeni",
     "pincode": "671181",
@@ -2326,9 +2068,6 @@
     "collegeName": "St. Mary's Arts & Science College, Cherupanathady, Panathady PO, Rajapuram Via, Kasaragod",
     "collegeAddress": "St. Mary's Arts & Science College, Cherupanathady, Panathady PO, Rajapuram Via, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Rajapuram Via",
     "pincode": "671565",
@@ -2353,9 +2092,6 @@
     "collegeName": "Ideal Arabic College, Uliyil PO, Kannur",
     "collegeAddress": "Ideal Arabic College, Uliyil PO, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Uliyil PO",
     "pincode": "670608",
@@ -2380,9 +2116,6 @@
     "collegeName": "Sa-Adiya Arabic College, Deli, Kannur",
     "collegeAddress": "Sa-Adiya Arabic College, Deli, Kannur",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 296,
     "taluk": "Deli",
     "pincode": "671281",
@@ -2407,9 +2140,6 @@
     "collegeName": "Khansa Women's College for Advanced Studies, Kumbala PO, Kasaragod",
     "collegeAddress": "Khansa Women's College for Advanced Studies, Kumbala PO, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Kumbala PO",
     "pincode": "670005",
@@ -2434,9 +2164,6 @@
     "collegeName": "Thanbeehul Islam Women's College, Naimarmoola, Kasaragod",
     "collegeAddress": "Thanbeehul Islam Women's College, Naimarmoola, Kasaragod",
     "collegeCategory": "self_finance",
-    "collegeTypes": [
-      "ug"
-    ],
     "districtId": 297,
     "taluk": "Naimarmoola",
     "pincode": "671439",

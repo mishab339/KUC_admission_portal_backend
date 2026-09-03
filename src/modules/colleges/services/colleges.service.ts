@@ -24,9 +24,11 @@ import { Course } from '../../courses/entities/course.entity';
 import { CollegeResponseDto } from '../dto/response/college-response.dto';
 import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
 import { plainToInstance } from 'class-transformer';
-import { CollegeType } from '../enums/college-type.enum';
+// import { CollegeType } from '../enums/college-type.enum';
 import { CollegeCategory } from '../enums/college-category.enum';
 import { CourseCategory } from '../enums/course-category.enum';
+import { CollegeType } from '../entities/college-type.entity';
+import { CollegeTypeMapping } from '../entities/college-type-mapping.entity';
 
 @Injectable()
 export class CollegeService {
@@ -38,6 +40,8 @@ export class CollegeService {
     private readonly collegeCourseRepository: Repository<CollegeCourse>,
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
+    @InjectRepository(CollegeType)
+    private readonly collegeTypeRepo: Repository<CollegeType>,
 
     private readonly dataSource: DataSource,
     private readonly mailService: MailServices,
@@ -97,7 +101,7 @@ export class CollegeService {
         );
       }
 
-      const { courses, ...collegeData } = createCollegeDto;
+      const { courses, collegeTypes, ...collegeData } = createCollegeDto;
 
       const college = queryRunner.manager.create(College, {
         ...collegeData,
@@ -108,7 +112,7 @@ export class CollegeService {
       const savedCollege = await queryRunner.manager.save(college);
 
       if (courses && courses.length > 0) {
-        const courseIds = courses.map((c) => c.courseId);
+        const courseIds = courses.map((course) => course.courseId);
         const existingCourses = await queryRunner.manager.findBy(Course, {
           id: In(courseIds),
         });
@@ -119,20 +123,42 @@ export class CollegeService {
           );
         }
 
-        const collegeCourses = courses.map((courseDto) =>
+        const collegeCourses = courses.map((course) =>
           queryRunner.manager.create(CollegeCourse, {
             collegeId: savedCollege.id,
-            courseId: courseDto.courseId,
-            category: courseDto.category,
-            seatsCount: courseDto.seatsCount,
-            collegeSpecificFee: courseDto.collegeSpecificFee,
-            isActive: courseDto.isActive ?? true,
+            courseId: course.courseId,
+            category: course.category,
+            seatsCount: course.seatsCount,
+            collegeSpecificFee: course.collegeSpecificFee,
+            isActive: course.isActive ?? true,
           }),
         );
 
         await queryRunner.manager.save(CollegeCourse, collegeCourses);
       }
 
+      if (collegeTypes && collegeTypes.length > 0) {
+        const existingCollegeType = await queryRunner.manager.findBy(
+          CollegeType,
+          {
+            id: In(collegeTypes),
+          },
+        );
+
+        if (existingCollegeType.length !== new Set(collegeTypes).size) {
+          throw new BadRequestException(
+            'One or more provided college type IDs are invalid.',
+          );
+        }
+
+        const collegeTypeMapping = collegeTypes.map((item) =>
+          queryRunner.manager.create(CollegeTypeMapping, {
+            collegeId: savedCollege.id,
+            collegeTypeId: item,
+          }),
+        );
+        await queryRunner.manager.save(CollegeTypeMapping, collegeTypeMapping);
+      }
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 

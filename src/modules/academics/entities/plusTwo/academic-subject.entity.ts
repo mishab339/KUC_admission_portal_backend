@@ -1,4 +1,3 @@
-// src/modules/academic/entities/subject-master.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { SectionSubject } from './section-subject.entity';
 
@@ -6,6 +5,14 @@ import { SectionSubject } from './section-subject.entity';
 export class Subject {
   @PrimaryGeneratedColumn('increment')
   id!: number;
+
+  @Column({
+    name: 'subject_code',
+    type: 'varchar',
+    length: 20,
+    unique: true,
+  })
+  subjectCode!: string; // e.g., 'ENG', 'ENG_CORE', '101'
 
   @Column({ name: 'subject_name', type: 'varchar', length: 100, unique: true })
   subjectName!: string;

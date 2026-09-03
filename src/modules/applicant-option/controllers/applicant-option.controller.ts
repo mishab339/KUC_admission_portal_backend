@@ -15,14 +15,19 @@ import { ApplicantService } from '../../applicant/applicant.service';
 import { ApplicationService } from '../../applications/services/application.service';
 import { CurrentUser } from '../../auth/decorator/current-user.decorator';
 import {
+  ApiBadRequestResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiTags,
 } from '@nestjs/swagger';
 import { OptionIndexMarkResult } from '../../rules/interfaces/option-index-mark.interface';
 import { IndexCalculationService } from '../../rules/services/index-calculation.service';
+import { ApplicantOption } from '../entities/applicant-option.entity';
+import { UploadApplicantOptionsDto } from '../dto/save-opton.dto';
 
+@ApiTags('Applicant Option')
 @Controller('applicant-option')
 export class ApplicantOptionController {
   constructor(
@@ -68,11 +73,95 @@ export class ApplicantOptionController {
       await this.applicantService.getApplicantEligibilityAndIndexingData(
         application.id,
       );
-      
+
     return this.indexService.calculateOptionIndexMark(
       courseId,
       collegeId,
       context,
+    );
+  }
+
+  // @Post()
+  // @HttpCode(HttpStatus.OK)
+  // @ApiOperation({
+  //   summary: 'Submit or update applicant course options',
+  //   description:
+  //     'Replaces previous options, evaluates course eligibility, computes index marks and breakdown via JSONLogic engine, and stores up to 20 ranked choices.',
+  // })
+  // @ApiOkResponse({
+  //   description:
+  //     'Options saved successfully with calculated index mark breakdown.',
+  //   type: [ApplicantOption],
+  // })
+  // @ApiBadRequestResponse({
+  //   description:
+  //     'Validation error (e.g., >20 options, duplicate priority ranks, or missing required fields).',
+  // })
+  // @ApiNotFoundResponse({
+  //   description: 'Application or academic profile not found for the given ID.',
+  // })
+  // async saveOptions(
+  //   @CurrentUser('id') userId: string,
+  //   @Body() dto: UploadApplicantOptionsDto,
+  // ): Promise<ApplicantOption[]> {
+  //   const application =
+  //     await this.applicationService.getApplicationByUserId(userId);
+  //   return await this.applicantOptionService.saveApplicantOptions(
+  //     application,
+  //     dto,
+  //   );
+  // }
+
+  @Get()
+  @ApiOperation({
+    summary: 'Retrieve submitted options for an application',
+    description:
+      'Fetches all saved options ordered sequentially by priority rank (1 to 20).',
+  })
+  @ApiOkResponse({
+    description: 'List of applicant options sorted by priority number.',
+    type: [ApplicantOption],
+  })
+  @ApiNotFoundResponse({
+    description: 'Application not found.',
+  })
+  async getOptions(
+    @CurrentUser('id') userId: string,
+  ): Promise<ApplicantOption[]> {
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+    return await this.applicantOptionService.getApplicantOptions(
+      application.id,
+    );
+  }
+
+  /**
+   * POST body = { options: [{ collegeCourseId, priority }, ...] }
+   * Upserts the student's active option list; triggers async (or inline,
+   * per config) index computation for any newly-added college courses.
+   */
+  @Post('/submit-option')
+  async submitOptions(
+    // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: UploadApplicantOptionsDto,
+  ) {
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+    return this.applicantOptionService.submitOptions(application, userId, dto);
+  }
+
+  /** Returns active options with their computed index status/marks attached */
+  @Get('/get-option')
+  async list(
+    // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+    return this.applicantOptionService.getOptionsWithStatus(
+      application,
+      userId,
     );
   }
 }

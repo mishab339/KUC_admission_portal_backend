@@ -34,8 +34,7 @@ import {
   DocumentVerificationStatus,
 } from '../entities/applicant-document.entity';
 import { EligibleOption } from '../interfaces/eligible-option.interface';
-import { SaveApplicantOptionsDto } from '../dto/save-opton.dto';
-import { ApplicantOption } from '../entities/applicant-options.entity';
+// import { ApplicantOption } from '../entities/applicant-options.entity';
 import { ApplicantService } from '../../applicant/applicant.service';
 import { UsersService } from '../../users/users.service';
 import { RegisterDto } from '../../auth/dto/register.dto';
@@ -48,11 +47,13 @@ import { InitializeAcademicDto } from '../../academics/dto/initialize-academic.d
 import {
   ApplicantProfile,
   SubmissionStatus,
-} from '../../applicant/entities/applicant.entity';
+} from '../../applicant/entities/applicant-profile.entity';
 import { State } from '../../location/entities/state.entity';
 import { CreateApplicantReservationDto } from '../../reservation/dto/create-reservation.dto';
 import { UploadUgApplicantAcademicDto } from '../../academics/dto/upload-academic.dto';
 import { DocumentService } from '../../documents/documents.service';
+import { ApplicantOption } from '../../applicant-option/entities/applicant-option.entity';
+import { UploadApplicantOptionsDto } from '../../applicant-option/dto/save-opton.dto';
 // import { StudentAcademicUploadDto } from '../../rules/dto/academic-upload.dto';
 
 @Injectable()
@@ -70,7 +71,7 @@ export class ApplicationService {
     private readonly reservationService: ReservationService,
     private readonly academicService: AcademicService,
     private readonly documentService: DocumentService,
-  ) { }
+  ) {}
 
   async create(
     dto: CreateApplicationDto,
@@ -186,7 +187,6 @@ export class ApplicationService {
   }
 
   async getApplicationByUserId(userId: string): Promise<Application> {
-
     if (!userId) {
       throw new BadRequestException('User ID must be provided');
     }
@@ -339,10 +339,9 @@ export class ApplicationService {
     }
   }
 
-
   async saveApplicantOptions(
     applicationId: string,
-    dto: SaveApplicantOptionsDto,
+    dto: UploadApplicantOptionsDto,
   ): Promise<ApplicantOption[]> {
     const { options } = dto;
 
@@ -378,21 +377,6 @@ export class ApplicationService {
       );
 
       return await entityManager.save(ApplicantOption, newOptionEntries);
-    });
-  }
-
-  /**
-   * Retrieves active options ordered by priority
-   */
-  async getApplicantOptions(applicationId: string): Promise<ApplicantOption[]> {
-    return await this.dataSource.getRepository(ApplicantOption).find({
-      where: { applicationId, isActive: true },
-      order: { priorityNumber: 'ASC' },
-      relations: [
-        'collegeCourse',
-        'collegeCourse.college',
-        'collegeCourse.course',
-      ],
     });
   }
 

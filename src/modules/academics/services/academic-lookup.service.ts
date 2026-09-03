@@ -491,7 +491,7 @@ export class AcademicLookupService {
         sectionSubjects: {
           id: true,
           totalMark: true,
-          subject: { id: true, subjectName: true },
+          subject: { id: true, subjectName: true, subjectCode: true },
         },
       },
       order: { displayOrder: 'ASC' },

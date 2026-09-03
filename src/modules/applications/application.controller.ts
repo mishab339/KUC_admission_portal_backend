@@ -22,7 +22,6 @@ import { ApplicationService } from './services/application.service';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { UploadPhotoSignatureResponseDto } from './dto/document.dto';
 import { EligibilityService } from './services/eligibility.service';
-import { SaveApplicantOptionsDto } from './dto/save-opton.dto';
 import { SubmitApplicantProfileDto } from '../applicant/dto/submit-profile.dto';
 import { InitializeAcademicDto } from '../academics/dto/initialize-academic.dto';
 import { CreateApplicantReservationDto } from '../reservation/dto/create-reservation.dto';
@@ -32,6 +31,7 @@ import { Roles } from '../auth/decorator/role.decorator';
 import { UserRole } from '../users/enums/user-role.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Public } from '../auth/decorator/public.decorator';
+import { UploadApplicantOptionsDto } from '../applicant-option/dto/save-opton.dto';
 // import { Applicant } from './entities/applicant.entity';
 
 @ApiTags('Application')
@@ -202,7 +202,7 @@ export class ApplicationController {
   @Post('applicant/options')
   @HttpCode(HttpStatus.OK)
   async saveOptions(
-    @Body() dto: SaveApplicantOptionsDto,
+    @Body() dto: UploadApplicantOptionsDto,
     @CurrentUser('id') userId: string,
   ) {
     const application =
@@ -219,15 +219,15 @@ export class ApplicationController {
     };
   }
 
-  @Get('applicant-options/:applicationId')
-  async getOptions(
-    @Param('applicationId', ParseUUIDPipe) applicationId: string,
-  ) {
-    const options =
-      await this.applicationService.getApplicantOptions(applicationId);
-    return {
-      statusCode: HttpStatus.OK,
-      data: options,
-    };
-  }
+  // @Get('applicant-options/:applicationId')
+  // async getOptions(
+  //   @Param('applicationId', ParseUUIDPipe) applicationId: string,
+  // ) {
+  //   const options =
+  //     await this.applicationService.getApplicantOptions(applicationId);
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     data: options,
+  //   };
+  // }
 }

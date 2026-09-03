@@ -23,6 +23,7 @@ import { CollegeCategory } from '../enums/college-category.enum';
 import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
 import { CollegeType } from '../enums/college-type.enum';
 import { CourseCategory } from '../enums/course-category.enum';
+import { AssignCoursesToCollegeDto } from './assign-course.dto';
 
 // ============================================================================
 // 1. NESTED COLLEGE COURSE DTO
@@ -46,7 +47,8 @@ export class CreateCollegeCourseDto {
 
   @ApiProperty({
     example: 60,
-    description: 'Seat count for this specific course and category in this college',
+    description:
+      'Seat count for this specific course and category in this college',
   })
   @IsInt()
   @Min(0)
@@ -105,14 +107,14 @@ export class CreateCollegeDto {
   collegeCategory!: CollegeCategory;
 
   @ApiProperty({
-    enum: CollegeType,
-    isArray: true,
-    example: [CollegeType.UG, CollegeType.PG],
+    name: 'collegeTypes',
+    type: [Number],
+    example: [1, 2],
   })
   @IsArray()
   @ArrayMinSize(1)
-  @IsEnum(CollegeType, { each: true })
-  collegeTypes!: CollegeType[];
+  @IsInt({ each: true })
+  collegeTypes!: number[];
 
   // @ApiPropertyOptional({
   //   example: ['uuid-1', 'uuid-2'],
@@ -130,7 +132,7 @@ export class CreateCollegeDto {
   // })
   // @IsOptional()
   // @IsArray()
-  // courses?: any[];
+  // courses?: AssignCoursesToCollegeDto;
 
   @ApiPropertyOptional({
     description: 'Mapping of course ID to category (Aided/Non-Aided)',

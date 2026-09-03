@@ -18,13 +18,14 @@ export const dataSourceOptions: DataSourceOptions & SeederOptions = {
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   entities: [join(__dirname, '/../modules/**/*.entity{.ts,.js}')],
-  migrations: ['src/database/migrations/**/*{.ts,.js}'],
-
+  // migrations: ['src/database/migrations/**/*{.ts,.js}'],
+  migrations: [`${__dirname}/migrations/*{.ts,.js}`],
   factories: ['src/database/factories/**/*{.ts,.js}'],
   seeds: [MainSeeder],
   synchronize: true,
-  // logging: ['query', 'error'],
-  logging: false,
+  migrationsRun: false,
+  logging: process.env.DB_LOGGING === 'true' ? ['query', 'error'] : ['error'],
+  logger: 'advanced-console',
   namingStrategy: new SnakeNamingStrategy(),
 };
 

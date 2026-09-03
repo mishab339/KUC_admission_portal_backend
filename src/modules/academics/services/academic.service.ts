@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   AcademicLevel,
@@ -15,6 +15,7 @@ import { InitializeAcademicDto } from '../dto/initialize-academic.dto';
 import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity';
 import { UploadUgApplicantAcademicDto } from '../dto/upload-academic.dto';
 import { AcademicLookupService } from './academic-lookup.service';
+import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
 
 @Injectable()
 export class AcademicService {
@@ -135,6 +136,32 @@ export class AcademicService {
       throw new BadRequestException('At least one subject mark is required.');
     }
 
+    const sectionSubjectIds = dto.subjectMarks.map(
+      (item) => item.sectionSubjectId,
+    );
+
+    const englishSectionSubject = await this.dataSource
+      .getRepository(SectionSubject)
+      .find({
+        where: {
+          id: In(sectionSubjectIds),
+          subject: {
+            subjectCode: 'ENG',
+          },
+        },
+        relations: ['subject'],
+      });
+
+    const englishSubjectMark = new Set(
+      englishSectionSubject.map((item) => item.id),
+    );
+
+    const englishRecord = dto.subjectMarks.find((item) =>
+      englishSubjectMark.has(item.sectionSubjectId),
+    );
+
+    const englishMark = englishRecord?.obtainedMarks;
+
     // Validate everything and get server-derived mark totals + enriched mark rows
     const { totalMaxMark, totalObtainedMark, percentage, enrichedMarks } =
       await this.validateAndCalculateAcademicMarks(dto);
@@ -169,6 +196,7 @@ export class AcademicService {
         totalMaxMark,
         totalObtainedMark,
         percentage,
+        englishMark,
       });
 
       const savedAcademic = await queryRunner.manager.save(
@@ -350,7 +378,7 @@ export class AcademicService {
       );
     }
 
-    console.log(sectionSubmissionCount)
+    console.log(sectionSubmissionCount);
     for (const boardSection of boardSections) {
       const submitted = sectionSubmissionCount.get(boardSection.id) ?? 0;
       const name =

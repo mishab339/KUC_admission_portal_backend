@@ -61,10 +61,9 @@ export class ApplicantAcademic {
     precision: 10,
     scale: 2,
     nullable: true,
-      transformer: {
+    transformer: {
       to: (value: number | null) => value,
-      from: (value: string | null) =>
-        value === null ? null : Number(value),
+      from: (value: string | null) => (value === null ? null : Number(value)),
     },
   })
   totalMaxMark!: number;
@@ -77,11 +76,13 @@ export class ApplicantAcademic {
     nullable: true,
     transformer: {
       to: (value: number | null) => value,
-      from: (value: string | null) =>
-        value === null ? null : Number(value),
+      from: (value: string | null) => (value === null ? null : Number(value)),
     },
   })
   totalObtainedMark!: number;
+
+  @Column({ name: 'english_mark', type: 'int', nullable: true })
+  englishMark!: number | null;
 
   @Column({ name: 'number_of_appearance', type: 'int', default: 1 })
   numberOfAppearance!: number;
@@ -98,10 +99,9 @@ export class ApplicantAcademic {
     precision: 5,
     scale: 2,
     nullable: true,
-        transformer: {
+    transformer: {
       to: (value: number | null) => value,
-      from: (value: string | null) =>
-        value === null ? null : Number(value),
+      from: (value: string | null) => (value === null ? null : Number(value)),
     },
   })
   percentage!: number;
@@ -119,8 +119,12 @@ export class ApplicantAcademic {
   @JoinColumn({ name: 'academic_stream_id' })
   academicStream!: AcademicStream | null;
 
-  @OneToMany(() => ApplicantSubjectMark, (subjectMark) => subjectMark.academic, {
-    cascade: true,
-  })
+  @OneToMany(
+    () => ApplicantSubjectMark,
+    (subjectMark) => subjectMark.academic,
+    {
+      cascade: true,
+    },
+  )
   subjectMarks!: ApplicantSubjectMark[];
 }

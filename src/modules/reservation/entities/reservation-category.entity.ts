@@ -49,7 +49,6 @@ export class ReservationCategory {
   @ManyToOne(() => Religion, (religion) => religion.reservationCategories, {
     onDelete: 'SET NULL',
   })
-
   @JoinColumn({ name: 'religion_id' })
   religion!: Religion;
 

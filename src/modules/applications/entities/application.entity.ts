@@ -4,6 +4,7 @@ import {
   Entity,
   Index,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -14,7 +15,8 @@ import { ApplicationType } from '../enum/application-type.enum';
 import { ApplicationSteps } from '../enum/application-steps.enum';
 import { UUID } from 'crypto';
 import { FeeCategory } from '../enum/fee-category.enum';
-import { ApplicantProfile } from '../../applicant/entities/applicant.entity';
+import { ApplicantProfile } from '../../applicant/entities/applicant-profile.entity';
+import { ApplicantOption } from '../../applicant-option/entities/applicant-option.entity';
 
 @Entity('applications')
 @Index(['userId', 'applicationType'])
@@ -46,11 +48,6 @@ export class Application {
     unique: true,
   })
   applicationNumber!: string;
-
-  @OneToOne(() => ApplicantProfile, (details) => details.application, {
-    cascade: true,
-  })
-  applicantProfile!: ApplicantProfile;
 
   @Column({
     type: 'enum',
@@ -98,4 +95,15 @@ export class Application {
     name: 'created_at',
   })
   createdAt!: Date;
+
+  @OneToOne(() => ApplicantProfile, (details) => details.application, {
+    cascade: true,
+  })
+  applicantProfile!: ApplicantProfile;
+
+  // --- Added Relation ---
+  @OneToMany(() => ApplicantOption, (option) => option.application, {
+    cascade: true,
+  })
+  options!: ApplicantOption[];
 }

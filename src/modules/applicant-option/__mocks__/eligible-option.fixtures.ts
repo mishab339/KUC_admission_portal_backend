@@ -26,12 +26,13 @@ export const mockStudentContext: StudentEvaluationContext = {
   board: BoardType.KERALA_HSE,
   stream: StreamType.SCIENCE,
   category: CategoryType.GENERAL,
+  dob: '31-07-2002',
   taluk: '',
   districtId: 1,
   totalMarksObtained: 1120,
   totalMaxMarks: 1200,
   aggregatePercent: 93,
-  yearAttempts: 1,
+  numberOfAppearance: 1,
   subjectsStudied: ['Mathematics', 'Physics', 'Chemistry', 'English'],
   subjectMarks: {
     Mathematics: 195,
@@ -52,7 +53,6 @@ export const mockStudentContext: StudentEvaluationContext = {
   hasSpc: false,
   hasScouts: false,
   isExServiceDependent: false,
-  nssOrNccOrSpc: true,
   prefPrivate: false,
 };
 

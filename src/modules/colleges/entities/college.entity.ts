@@ -22,6 +22,7 @@ import { User } from '../../users/entities/user.entity';
 import { CollegeCourse } from './college-course.entity';
 import { State } from '../../location/entities/state.entity';
 import { District } from '../../location/entities/district.entity';
+import { CollegeTypeMapping } from './college-type-mapping.entity';
 
 @Entity('colleges')
 @Index(['districtId', 'taluk'])
@@ -29,7 +30,7 @@ export class College {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'uuid',nullable:true})
+  @Column({ type: 'uuid', nullable: true })
   // @Index()
   userId!: string | null;
 
@@ -46,8 +47,8 @@ export class College {
   @Column({ type: 'enum', enum: CollegeCategory })
   collegeCategory!: CollegeCategory;
 
-  @Column({ type: 'simple-json' })
-  collegeTypes!: CollegeType[];
+  // @Column({ type: 'simple-json' })
+  // collegeTypes!: CollegeType[];
 
   @Column({ name: 'district_id' })
   @Index()
@@ -76,16 +77,16 @@ export class College {
   @Column({ length: 255, unique: true })
   email!: string;
 
-  @Column({type:'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   websiteUrl!: string | null;
 
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
-  @Column({type:'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   logoUrl!: string | null;
 
-  @Column({type:'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   imageUrl!: string | null;
 
   @Column({ default: true })
@@ -170,4 +171,7 @@ export class College {
   })
   @JoinColumn({ name: 'district_id' })
   district!: District;
+
+  @OneToMany(() => CollegeTypeMapping, (mapping) => mapping.college)
+  typeMapping!: CollegeTypeMapping[];
 }

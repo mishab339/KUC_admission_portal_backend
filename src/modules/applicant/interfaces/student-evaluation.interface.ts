@@ -34,6 +34,7 @@ export enum NccCertificateType {
 // src/modules/academic/interfaces/student-evaluation-context.interface.ts
 export interface StudentEvaluationContext {
   applicationId: string;
+  dob:string;
   board: BoardType;
   stream: StreamType;
   category: CategoryType;
@@ -44,7 +45,7 @@ export interface StudentEvaluationContext {
   totalMarksObtained: number;
   totalMaxMarks: number;
   aggregatePercent: number; // (totalMarksObtained / totalMaxMarks) * 100
-  yearAttempts: number;
+  numberOfAppearance: number;
   subjectsStudied: string[];
   subjectMarks: Record<string, number>;
   subjectMaxMarks: Record<string, number>;
@@ -57,6 +58,6 @@ export interface StudentEvaluationContext {
   hasSpc: boolean;
   hasScouts: boolean;
   isExServiceDependent: boolean;
-  nssOrNccOrSpc: boolean;
+  // nssOrNccOrSpc: boolean;
   prefPrivate: boolean;
 }

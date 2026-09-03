@@ -19,15 +19,26 @@ export class BoardSectionEntryDto {
   @IsNotEmpty()
   sectionId!: number;
 
+  // @ApiPropertyOptional({
+  //   example: 3,
+  //   description:
+  //     'BoardStream ID — only required for stream-specific sections (e.g. Part 3 subjects that differ per stream). Leave empty for common sections that apply to all streams.',
+  // })
+  // @IsOptional()
+  // @IsInt()
+  // @Min(1)
+  // boardStreamId?: number;
+
+  
   @ApiPropertyOptional({
     example: 3,
     description:
-      'BoardStream ID — only required for stream-specific sections (e.g. Part 3 subjects that differ per stream). Leave empty for common sections that apply to all streams.',
+      'Stream ID — only required for stream-specific sections (e.g. Part 3 subjects that differ per stream). Leave empty for common sections that apply to all streams.',
   })
   @IsOptional()
   @IsInt()
   @Min(1)
-  boardStreamId?: number;
+  streamId?: number;
 
   @ApiPropertyOptional({ example: 1, description: 'UI display order (default 1)' })
   @IsOptional()

@@ -6,4 +6,5 @@ export enum ApplicationStatus {
   ALLOTTED, // Seat assigned
   ADMITTED, // Process complete
   CORRECTION_MODE,
+  LOCKED
 }

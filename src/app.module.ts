@@ -28,8 +28,11 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from './modules/auth/guards/roles.guard';
 import { CorrectionModule } from './modules/correction/correction.module';
 import { ApplicantOptionModule } from './modules/applicant-option/applicant-option.module';
+import { BullModule } from '@nestjs/bullmq';
+import { RankListModule } from './modules/ranklists/rankLIst.module';
 
 const ENV = process.env.NODE_ENV;
+console.log(ENV)
 
 @Module({
   imports: [
@@ -39,6 +42,7 @@ const ENV = process.env.NODE_ENV;
       load: [appConfig, databaseConfig, swaggerConfig, aiConfig],
       validationSchema: envValidation,
     }),
+
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'uploads'),
       serveRoot: '/uploads',
@@ -64,8 +68,18 @@ const ENV = process.env.NODE_ENV;
 
     CacheModule.register({ ttl: 300000, isGlobal: true }),
 
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.get('REDIS_HOST'),
+          port: config.get<number>('REDIS_PORT'),
+          maxRetriesPerRequest: null,
+        },
+      }),
+    }),
     AIModule,
-    ApplicationModule,
     NotificationModule,
     UserModule,
     AuthModule,
@@ -79,6 +93,7 @@ const ENV = process.env.NODE_ENV;
     DocumentModule,
     CorrectionModule,
     ApplicantOptionModule,
+    RankListModule
   ],
   controllers: [AppController],
   providers: [
@@ -101,4 +116,4 @@ const ENV = process.env.NODE_ENV;
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

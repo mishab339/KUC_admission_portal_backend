@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ApplicantAcademic } from '../../academics/entities/applicant-academic.entity';
 import { ApplicantReservation } from '../../reservation/entities/applicant-reservation.entity';
-import { ApplicantProfile } from '../../applicant/entities/applicant.entity';
+import { ApplicantProfile } from '../../applicant/entities/applicant-profile.entity';
 import { StudentAcademicProfileDto } from '../../applicant/dto/academic-upload.dto';
 
 /**

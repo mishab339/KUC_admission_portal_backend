@@ -33,6 +33,7 @@ export class IndexCalculationService {
     const course = await this.courseRepository.findOne({
       where: { id: courseId },
     });
+
     if (!course) {
       throw new NotFoundException(`Course with ID ${courseId} not found`);
     }
@@ -59,13 +60,14 @@ export class IndexCalculationService {
       ...context,
       collegeId: college.id,
       collegeDistrict: college.districtId,
-      collegeCategory:college.collegeCategory,
+      collegeCategory: college.collegeCategory,
       isHomeDistrict:
         context.districtId && college.districtId
           ? context.districtId === college.districtId
           : false,
     };
 
+    console.log(enrichedContext);
     // 4. Calculate base course mark using enriched context
     const baseMark = this.calculateBaseCourseMark(course, enrichedContext);
 
@@ -98,7 +100,7 @@ export class IndexCalculationService {
       baseMark,
       totalBonus: bonusResult.totalMarks,
       totalWeightage: weightageResult.totalMarks,
-      totalDeduction: weightageResult.totalMarks,
+      totalDeduction: deductionResult.totalMarks,
       finalIndexMark,
       breakdown: {
         appliedBonusRules: bonusResult.appliedRules,
@@ -109,11 +111,11 @@ export class IndexCalculationService {
   }
 
   private calculateBaseCourseMark(course: Course, context: any): number {
-    
     if (course.indexRule) {
       try {
+        console.log(course.indexRule);
         const result = Number(jsonLogic.apply(course.indexRule, context)) || 0;
-        console.log(result)
+        console.log(result);
         return result;
       } catch (error) {
         console.error(

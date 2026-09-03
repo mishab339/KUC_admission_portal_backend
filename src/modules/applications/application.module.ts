@@ -19,7 +19,7 @@ import { AcademicModule } from '../academics/academics.module';
 import { EligibilityService } from './services/eligibility.service';
 import { ApplicantAcademic } from '../academics/entities/applicant-academic.entity';
 import { ApplicantReservation } from '../reservation/entities/applicant-reservation.entity';
-import { ApplicantProfile } from '../applicant/entities/applicant.entity';
+import { ApplicantProfile } from '../applicant/entities/applicant-profile.entity';
 import { CollegeCourse } from '../colleges/entities/college-course.entity';
 
 @Module({

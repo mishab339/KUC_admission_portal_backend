@@ -26,6 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
   async validate(payload: JwtPayload) {
 
+    console.log(payload)
     const user = await this.usersService.findById(payload.sub);
 
     // if (user.role === UserRole.COLLEGE) {
