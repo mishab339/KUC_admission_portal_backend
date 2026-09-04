@@ -36,7 +36,7 @@ interface GeneralRankRow {
 export class RankListService {
   private readonly logger = new Logger(RankListService.name);
 
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) { }
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
   async generateRankListForCollegeCourse(
     collegeCourseId: string,
@@ -52,19 +52,22 @@ export class RankListService {
           [collegeCourseId],
         );
         if (!lockedCourse) {
-          throw new NotFoundException(`College course ${collegeCourseId} not found`);
+          throw new NotFoundException(
+            `College course ${collegeCourseId} not found`,
+          );
         }
       } catch (err: any) {
         if (err?.code === 'ER_LOCK_NOWAIT') {
-          throw new ConflictException(`Rank list already in progress for ${collegeCourseId}`);
+          throw new ConflictException(
+            `Rank list already in progress for ${collegeCourseId}`,
+          );
         }
         throw err;
       }
 
-
       // 2. CHECK STATUS: Ensure no active run exists in status 'running'
       const [activeRun] = await manager.query(
-        `SELECT id FROM rank_list_runs WHERE collegeCourseId = ? AND status = 'running'`,
+        `SELECT id FROM rank_list_runs WHERE college_course_id = ? AND status = 'running'`,
         [collegeCourseId],
       );
 
@@ -78,14 +81,14 @@ export class RankListService {
       await manager.query(
         `UPDATE rank_list_runs
          SET status = 'superseded'
-         WHERE collegeCourseId = ? AND status = 'completed'`,
+         WHERE college_course_id = ? AND status = 'completed'`,
         [collegeCourseId],
       );
 
       //   // 2. Generate UUID in Node.js to eliminate SELECT LIMIT 1 race conditions
       const rankListRunId = uuidv4();
       await manager.query(
-        `INSERT INTO rank_list_runs (id, collegeCourseId, status, startedAt, triggeredBy) VALUES (?, ?, 'running', NOW(6), ?)`,
+        `INSERT INTO rank_list_runs (id, college_course_id, status, started_at, triggered_by) VALUES (?, ?, 'running', NOW(6), ?)`,
         [rankListRunId, collegeCourseId, triggeredBy],
       );
 
@@ -109,20 +112,20 @@ export class RankListService {
           ai.total_index             AS indexTotal,
           ai.subject_mark            AS subjectMark,
           acs.english_mark           AS englishMark,
-          ap.dob                    AS dob,
+          ap.date_of_birth             AS dob,
           ap.full_name               AS studentName,
           ar.category_id             AS studentCategory,
           ap.gender                 AS gender,
-          ar.isPwbd                 AS pwdStatus,
+          ar.is_pwbd                 AS pwdStatus,
           ap.is_keralite             AS keralite,
           RANK() OVER (
             ORDER BY 
               ai.total_index DESC, 
               ai.subject_mark DESC, 
               acs.english_mark DESC, 
-              ap.dob ASC, 
+              ap.date_of_birth ASC, 
               ao.application_id ASC
-          )  AS rank_general
+          )  AS rankGeneral
 
         FROM applicant_options ao 
         JOIN applicant_indices ai 
@@ -156,6 +159,7 @@ export class RankListService {
         // Bulk insert in chunks to stay well under MySQL's max_allowed_packet /
         // placeholder-count limits on very large candidate pools.
         const CHUNK_SIZE = 500;
+
         for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
           const chunk = rows.slice(i, i + CHUNK_SIZE);
           const values: unknown[] = [];
@@ -184,21 +188,21 @@ export class RankListService {
           await manager.query(
             `INSERT INTO general_rank_list_entries ( 
               id, 
-              rankListRunId, 
-              collegeCourseId, 
-              applicationId, 
-              rankGeneral, 
-              preferenceNo,
-              indexTotal, 
-              subjectMark, 
-              englishMark, 
+              rank_list_run_id, 
+              college_course_id, 
+              application_id, 
+              rank_general, 
+              preference_no,
+              index_total, 
+              subject_mark, 
+              english_mark, 
               dob, 
-              studentName, 
-              studentCategory,
+              student_name, 
+              student_category,
               gender, 
-              pwdStatus, 
+              pwd_status, 
               keralite, 
-              createdAt
+              created_at
             ) VALUES ${placeholder}`,
             values,
           );
@@ -236,7 +240,7 @@ export class RankListService {
         //     );
         // 5. Mark run as completed
         await manager.query(
-          `UPDATE rank_list_runs SET status = 'completed', totalCandidates = ?, completedAt = NOW(6) WHERE id = ?`,
+          `UPDATE rank_list_runs SET status = 'completed', total_candidates = ?, completed_at = NOW(6) WHERE id = ?`,
           [rows.length, rankListRunId],
         );
         return { rankListRunId, totalCandidate: rows.length };
@@ -246,7 +250,7 @@ export class RankListService {
           error?.stack,
         );
         await manager.query(
-          `UPDATE rank_list_runs SET status = 'failed', errorMessage = ? WHERE id = ?`,
+          `UPDATE rank_list_runs SET status = 'failed', error_message = ? WHERE id = ?`,
           [error?.message ?? 'Unknown error', rankListRunId],
         );
         throw error;

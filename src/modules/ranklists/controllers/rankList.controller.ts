@@ -31,7 +31,7 @@ export class RanListController {
   }
 
   /** Queue rank list generation across every (or a specified subset of) college_courses*/
-  @Post('rounds/generate')
+  @Post('/generate/general')
   generateRound(
     @CurrentUser('id') userId: string,
     @Body('collegeCourseIds') collegeCourseIds: string[] | undefined,

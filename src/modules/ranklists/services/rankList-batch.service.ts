@@ -21,7 +21,7 @@ export class RankListBatchService {
     @InjectQueue(RANK_LIST_GENERATION_QUEUE) private readonly queue: Queue,
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepo: Repository<CollegeCourse>,
-  ) { }
+  ) {}
 
   /**
    * Enqueues one ranklist-generation job per active college_course for a
@@ -36,14 +36,20 @@ export class RankListBatchService {
   ): Promise<number> {
     const targets = collegeCourseIds?.length
       ? collegeCourseIds
-      : (await this.collegeCourseRepo.find({ select: ['id'], where: { isActive: true } })).map(
-        (c) => c.id,
-      );
+      : (
+          await this.collegeCourseRepo.find({
+            select: ['id'],
+            where: { isActive: true },
+          })
+        ).map((c) => c.id);
+
+        console.log(targets)
+        
     await this.queue.addBulk(
       targets.map((collegeCourseId) => ({
         name: 'generate-rank-list',
         data: { collegeCourseId, triggeredBy } as RankListGenerationJobData,
-        opts: { jobId: `${collegeCourseId}` }, // idempotent — resubmitting the same round dedupes
+        opts: { jobId: `${collegeCourseId}${Date.now()}` }, // idempotent — resubmitting the same round dedupes
       })),
     );
 
