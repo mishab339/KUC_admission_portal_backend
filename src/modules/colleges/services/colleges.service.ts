@@ -306,7 +306,7 @@ export class CollegeService {
         meta: {
           totalItems: total,
           itemCount: dtoData.length,
-          itemsPerPage: limit,
+          // itemsPerPage: limit,
           totalPages: Math.ceil(total / limit),
           currentPage: page,
         },

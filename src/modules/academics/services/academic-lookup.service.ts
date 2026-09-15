@@ -418,6 +418,7 @@ export class AcademicLookupService {
 
     return result.map((item) => item.stream);
   }
+  
   async getBoardSections(
     boardId: number,
     streamId?: number,

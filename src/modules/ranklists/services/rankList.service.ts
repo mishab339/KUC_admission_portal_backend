@@ -255,7 +255,7 @@ export class RankListService {
   }
   async getLatestCompletedRun(collegeCourseId: string) {
     const [run] = await this.dataSource.query(
-      `SELECT * FROM rank_list_runs WHERE collegeCourseId = ? AND status = 'completed' ORDER BY completedAt DESC LIMIT 1`,
+      `SELECT * FROM rank_list_runs WHERE college_course_id = ? AND status = 'completed' ORDER BY completed_at DESC LIMIT 1`,
       [collegeCourseId],
     );
 
@@ -269,7 +269,7 @@ export class RankListService {
 
   async getGeneralEntries(rankListRunId: string) {
     return this.dataSource.query(
-      `SELECT * FROM general_rank_list_entries WHERE rankListRunId = ? ORDER BY rankGeneral ASC`,
+      `SELECT * FROM general_rank_list_entries WHERE rank_list_run_id = ? ORDER BY rank_general ASC`,
       [rankListRunId],
     );
   }

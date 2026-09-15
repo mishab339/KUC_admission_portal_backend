@@ -76,7 +76,7 @@ export class ApplicantOptionService {
 
     @Inject(CACHE_MANAGER)
     private readonly cacheManager: Cache,
-  ) { }
+  ) {}
 
   // ─────────────────────────────────────────────────────────────────────────
   //  Course cache
