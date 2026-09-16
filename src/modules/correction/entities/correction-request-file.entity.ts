@@ -1,39 +1,43 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  CreateDateColumn,
-} from 'typeorm';
-import { CorrectionRequest } from './correction-request.entity';
+//
 
-@Entity('correction_request_files')
-export class CorrectionRequestFile {
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { CorrectionRequestMessage } from './correction-request-message.entity';
+
+@Entity('correction_request_attachments')
+export class CorrectionRequestAttachments {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'correction_request_id' })
-  correctionRequestId!: string;
-
-  @ManyToOne(() => CorrectionRequest, (req) => req.proofFiles, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'correction_request_id' })
-  correctionRequest!: CorrectionRequest;
+  @Column({ type: 'uuid' })
+  correctionRequestMessageId!: string;
 
   @Column({ type: 'varchar', length: 255 })
-  originalName!: string; // e.g., "10th_marksheet_corrected.pdf"
+  originalFileName!: string;
+  /** UUID-based stored filename on disk — never trust/use the original filename for storage paths */
+  @Column({ type: 'varchar', length: 255 })
+  storedFileName!: string;
 
+  /** Date-partitioned relative path, matching your existing document-upload convention */
   @Column({ type: 'varchar', length: 500 })
-  fileUrl!: string; // S3 URL / File storage key
+  filePath!: string;
 
   @Column({ type: 'varchar', length: 100 })
-  mimeType!: string; // e.g., "application/pdf"
+  mimeType!: string;
 
-  @Column({ type: 'integer' })
-  fileSizeInBytes!: number;
+  @Column({ type: 'int' })
+  fileSizeBytes!: number;
 
-  @CreateDateColumn({ type: 'timestamp' })
+  @CreateDateColumn()
   createdAt!: Date;
+
+  @ManyToOne(() => CorrectionRequestMessage, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'correctionRequestMessageId' })
+  message!: CorrectionRequestMessage;
 }

@@ -36,7 +36,7 @@ export class RanListController {
     @CurrentUser('id') userId: string,
     @Body('collegeCourseIds') collegeCourseIds: string[] | undefined,
   ) {
-    return this.rankListBatchService.generateRankList(userId, collegeCourseIds);
+    return this.rankListBatchService.generateGeneralRankList(userId, collegeCourseIds);
   }
 
   @Get('college-courses/:collegeCourseId/general')

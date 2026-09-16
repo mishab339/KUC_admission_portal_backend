@@ -5,10 +5,19 @@ import { CollegeCourse } from '../../colleges/entities/college-course.entity';
 import { Repository } from 'typeorm';
 import { Job, Queue } from 'bullmq';
 import { RankListService } from './rankList.service';
+import { CategoryRankListService } from './category-rank-list.service';
 
-export const RANK_LIST_GENERATION_QUEUE = 'rank-list-generation';
+export const GENERAL_RANK_LIST_GENERATION_QUEUE = 'rank-list-generation';
 
 export interface RankListGenerationJobData {
+  collegeCourseId: string;
+  triggeredBy: string | null;
+}
+
+export const CATEGORY_RANK_LIST_GENERATION_QUEUE =
+  'category-rank-list-generation';
+
+export interface CategoryRankListGenerationJobData {
   collegeCourseId: string;
   triggeredBy: string | null;
 }
@@ -18,7 +27,10 @@ export class RankListBatchService {
   private readonly logger = new Logger(RankListBatchService.name);
 
   constructor(
-    @InjectQueue(RANK_LIST_GENERATION_QUEUE) private readonly queue: Queue,
+    @InjectQueue(GENERAL_RANK_LIST_GENERATION_QUEUE)
+    private readonly generalRankListQueue: Queue,
+    @InjectQueue(CATEGORY_RANK_LIST_GENERATION_QUEUE)
+    private readonly categoryRankListQueue: Queue,
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepo: Repository<CollegeCourse>,
   ) {}
@@ -30,7 +42,7 @@ export class RankListBatchService {
    * ~250 college_courses × thousands of candidates each.
    */
 
-  async generateRankList(
+  async generateGeneralRankList(
     triggeredBy: string | null,
     collegeCourseIds?: string[],
   ): Promise<number> {
@@ -43,9 +55,7 @@ export class RankListBatchService {
           })
         ).map((c) => c.id);
 
-        console.log(targets)
-        
-    await this.queue.addBulk(
+    await this.generalRankListQueue.addBulk(
       targets.map((collegeCourseId) => ({
         name: 'generate-rank-list',
         data: { collegeCourseId, triggeredBy } as RankListGenerationJobData,
@@ -58,11 +68,61 @@ export class RankListBatchService {
     );
     return targets.length;
   }
+
+  async generateCategoryRankList(
+    triggeredBy: string | null,
+    collegeCourseIds?: string[],
+  ) {
+    const targets = collegeCourseIds?.length
+      ? collegeCourseIds
+      : (
+          await this.collegeCourseRepo.find({
+            select: ['id'],
+            where: { isActive: true },
+          })
+        ).map((c) => c.id);
+
+    console.log(targets);
+    await this.categoryRankListQueue.addBulk(
+      targets.map((collegeCourseId) => ({
+        name: 'generate-category-rank-list',
+        data: {
+          collegeCourseId,
+          triggeredBy,
+        } as CategoryRankListGenerationJobData,
+        opts: { jobId: `category-${collegeCourseId}${Date.now()}` }, // idempotent — resubmitting the same round dedupes
+      })),
+    );
+
+    this.logger.log(
+      `Queued category rank list generation for ${targets.length} college courses`,
+    );
+    return targets.length;
+  }
 }
 
-@Processor(RANK_LIST_GENERATION_QUEUE, { concurrency: 5 }) // lower than index-computation — each job is now heavier (full window-function pass)
-export class RankLIstGenerationProcessor extends WorkerHost {
-  private readonly logger = new Logger(RankLIstGenerationProcessor.name);
+@Processor(CATEGORY_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 })
+export class CategoryRankListGenerationProcessor extends WorkerHost {
+  private readonly logger = new Logger(
+    CategoryRankListGenerationProcessor.name,
+  );
+  constructor(
+    private readonly categoryRankListService: CategoryRankListService,
+  ) {
+    super();
+  }
+  async process(job: Job<CategoryRankListGenerationJobData>): Promise<any> {
+    const { collegeCourseId, triggeredBy } = job.data;
+    this.logger.log(
+      `Generating category rank list: collegeCourse=${collegeCourseId}`,
+    );
+    await this.categoryRankListService.generate(collegeCourseId,triggeredBy);
+  }
+}
+
+@Processor(GENERAL_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 }) // lower than index-computation — each job is now heavier (full window-function pass)
+export class RankListGenerationProcessor extends WorkerHost {
+  private readonly logger = new Logger(RankListGenerationProcessor.name);
 
   constructor(private readonly rankListService: RankListService) {
     super();
