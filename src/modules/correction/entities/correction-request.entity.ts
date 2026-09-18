@@ -58,12 +58,11 @@ export class CorrectionRequest {
   })
   category!: CorrectionRequestCategory;
 
-  // Student inputs
   @Column({ type: 'varchar', length: 255 })
-  title!: string;
+  subject!: string;
 
-  @Column({ type: 'text' })
-  message!: string;
+  // @Column({ type: 'text' })
+  // message!: string;
 
   // Lifecycle status
   @Column({
@@ -90,15 +89,11 @@ export class CorrectionRequest {
   reviewedAt!: Date | null;
 
   // Assigned Staff / Verifier details
-  @Column({ type: 'int', name: 'reviewed_by_user_id', nullable: true })
-  reviewedByUserId!: number | null;
+  // @Column({ type: 'int', name: 'reviewed_by_user_id', nullable: true })
+  // reviewedByUserId!: number | null;
 
-  @Column({ type: 'varchar', length: 100, nullable: true })
-  reviewedByRole!: string | null; // e.g., 'SECTION_OFFICER', 'SUPER_ADMIN'
-
-  @ManyToOne(() => Application, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'application_id' })
-  application!: Application;
+  // @Column({ type: 'varchar', length: 100, nullable: true })
+  // reviewedByRole!: string | null; // e.g., 'SECTION_OFFICER', 'SUPER_ADMIN'
 
   // // Relationships
   // @OneToMany(() => CorrectionRequestAttachments, (file) => file.correctionRequest, {
@@ -106,14 +101,18 @@ export class CorrectionRequest {
   // })
   // proofFiles!: CorrectionRequestFile[];
 
-  @OneToMany(() => CorrectionRequestMessage, (item) => item.correctionRequest, {
-    cascade: true,
-  })
-  messages!: CorrectionRequestMessage[];
-
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date;
 
   @UpdateDateColumn({ type: 'timestamp' })
   updatedAt!: Date;
+
+  @ManyToOne(() => Application, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'application_id' })
+  application!: Application;
+
+  @OneToMany(() => CorrectionRequestMessage, (item) => item.correctionRequest, {
+    cascade: true,
+  })
+  messages!: CorrectionRequestMessage[];
 }

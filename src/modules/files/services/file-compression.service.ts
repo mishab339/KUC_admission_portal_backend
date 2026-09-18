@@ -21,7 +21,7 @@ export class FileCompressionService {
         this.logger.error(`JPEG repair failed: ${err.message}`);
         return buffer;
       }
-      throw err
+      throw err;
     }
   }
 
@@ -40,6 +40,9 @@ export class FileCompressionService {
 
       let processedBuffer = file.buffer;
       let processedFilename = `${timestamp}-${file.originalname}`;
+
+      console.log('File Buffer Exists?:', !!file.buffer);
+      console.log('File Path Exists?:', file.path);
 
       if (file.mimetype.startsWith('image/')) {
         if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/jpg') {

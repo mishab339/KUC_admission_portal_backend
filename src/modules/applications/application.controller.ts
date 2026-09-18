@@ -32,6 +32,7 @@ import { UserRole } from '../users/enums/user-role.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Public } from '../auth/decorator/public.decorator';
 import { UploadApplicantOptionsDto } from '../applicant-option/dto/save-opton.dto';
+import { multerOptions } from '../correction/config/correction-attatchement-multer.config';
 // import { Applicant } from './entities/applicant.entity';
 
 @ApiTags('Application')
@@ -163,10 +164,13 @@ export class ApplicationController {
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'photo', maxCount: 1 },
-      { name: 'signature', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'photo', maxCount: 1 },
+        { name: 'signature', maxCount: 1 },
+      ],
+      // multerOptions,
+    ),
   )
   async uploadPhotoAndSignature(
     @UploadedFiles()
@@ -176,6 +180,8 @@ export class ApplicationController {
     },
     @CurrentUser('id') userId: string,
   ): Promise<UploadPhotoSignatureResponseDto> {
+
+    console.log(files)
     const application =
       await this.applicationService.getApplicationByUserId(userId);
     return this.applicationService.uploadPhotoAndSignature(

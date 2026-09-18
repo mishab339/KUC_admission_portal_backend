@@ -7,6 +7,9 @@ import { CorrectionRequest } from './entities/correction-request.entity';
 import { CorrectionRequestMessage } from './entities/correction-request-message.entity';
 import { CorrectionRequestAttachments } from './entities/correction-request-file.entity';
 import { Application } from '../applications/entities/application.entity';
+import { CorrectionController } from './correction.controller';
+import { ApplicationModule } from '../applications/application.module';
+import { FilesModule } from '../files/file.module';
 
 // ADJUST: import your real Application entity + notification/mail modules
 // import { NotificationModule } from '../notifications/notification.module';
@@ -22,8 +25,14 @@ import { Application } from '../applications/entities/application.entity';
     ]),
     // NotificationModule,
     // MailModule,
+    ApplicationModule,
+    FilesModule
   ],
-  controllers: [CorrectionRequestController, AdminCorrectionRequestController],
+  controllers: [
+    CorrectionRequestController,
+    AdminCorrectionRequestController,
+    CorrectionController,
+  ],
   providers: [CorrectionRequestService],
   exports: [CorrectionRequestService],
 })

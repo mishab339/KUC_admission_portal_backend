@@ -1,0 +1,7 @@
+import { ulid } from 'ulid';
+
+export function generateCorrectionTicketNumber(prefix = 'CR'): string {
+  // Format example: CR-202609-01HV8Z7K2M9N3P4Q5R6S7T8U9V
+  // Or slice ULID for shorter IDs: CR-202609-01HV8Z7K2M
+  return `${prefix}-${new Date().toISOString().slice(0, 7).replace('-', '')}-${ulid().slice(0, 10)}`;
+}

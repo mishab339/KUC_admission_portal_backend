@@ -10,12 +10,14 @@ import {
 } from '@nestjs/common';
 import { CorrectionRequestService } from '../correction-request.service';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { correctionAttachmentMulterOptions } from '../config/correction-attatchement-multer.config';
+import { multerOptions } from '../config/correction-attatchement-multer.config';
 import { CurrentUser } from '../../auth/decorator/current-user.decorator';
 import {
   AddMessageDto,
   CreateCorrectionRequestDto,
 } from '../dto/correction-request.dto';
+import { ApplicationService } from '../../applications/services/application.service';
+import { FilesService } from '../../files/services/files.service';
 
 function toFileInfo(files: Express.Multer.File[] = []) {
   return files.map((f) => ({
@@ -26,27 +28,30 @@ function toFileInfo(files: Express.Multer.File[] = []) {
     fileSizeBytes: f.size,
   }));
 }
-@Controller('applications/:applicationId/correction-requests')
+
+@Controller('applications/correction-requests')
 export class CorrectionRequestController {
   constructor(
     private readonly correctionRequestService: CorrectionRequestService,
+    private readonly applicationService: ApplicationService,
   ) {}
   /** multipart/form-data: subject, category, description, files[] */
   @Post()
-  @UseInterceptors(
-    FilesInterceptor('files', 5, correctionAttachmentMulterOptions),
-  )
+  @UseInterceptors(FilesInterceptor('files', 5))
   async create(
-    @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
+    // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
     @CurrentUser('id') userId: string,
-    @Body() body: CreateCorrectionRequestDto,
+    @Body() dto: CreateCorrectionRequestDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
     return this.correctionRequestService.createRequest(
-      applicationId,
+      application.id,
       userId,
-      body,
-      toFileInfo(files),
+      dto,
+      // toFileInfo(files)
+      files,
     );
   }
 
@@ -68,20 +73,19 @@ export class CorrectionRequestController {
 
   /** multipart/form-data: body, files[] — follow-up message on an existing thread */
   @Post(':requestId/messages')
-  @UseInterceptors(
-    FilesInterceptor('files', 5, correctionAttachmentMulterOptions),
-  )
+  @UseInterceptors(FilesInterceptor('files', 5, multerOptions))
   addMessage(
     @Param('requestId', new ParseUUIDPipe()) requestId: string,
     @CurrentUser('id') userId: string,
     @Body() body: AddMessageDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
+    
     return this.correctionRequestService.addStudentMessage(
       requestId,
       userId,
       body,
-      toFileInfo(files),
+      files
     );
   }
 }

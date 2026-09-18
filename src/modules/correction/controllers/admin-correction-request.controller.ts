@@ -15,11 +15,13 @@ import { CorrectionRequestService } from '../correction-request.service';
 import { CorrectionRequestStatus } from '../enums/correction-request.enum';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../../auth/decorator/current-user.decorator';
-import { correctionAttachmentMulterOptions } from '../config/correction-attatchement-multer.config';
+import { multerOptions } from '../config/correction-attatchement-multer.config';
 import {
   AdminChangeStatusDto,
   AdminReplyCorrectionRequestDto,
 } from '../dto/correction-request.dto';
+import { UserRole } from '../../users/enums/user-role.enum';
+import { Roles } from '../../auth/decorator/role.decorator';
 
 function toFileInfo(files: Express.Multer.File[] = []) {
   return files.map((f) => ({
@@ -31,6 +33,7 @@ function toFileInfo(files: Express.Multer.File[] = []) {
   }));
 }
 
+@Roles(UserRole.ADMIN)
 @Controller('admin/correction-request')
 export class AdminCorrectionRequestController {
   constructor(
@@ -40,14 +43,14 @@ export class AdminCorrectionRequestController {
   @Get()
   list(
     @Query('status') status: CorrectionRequestStatus | undefined,
-    @Query('assignedAdminId') assignedAdminId: string | undefined,
+    // @Query('assignedAdminId') assignedAdminId: string | undefined,
     @Query('page', new ParseIntPipe({ optional: true })) page = 1,
-    @Query('pageSize', new ParseIntPipe({ optional: true })) pageSize = 25,
+    @Query('limit', new ParseIntPipe({ optional: true })) limit = 25,
   ) {
     return this.correctionRequestService.listForAdmin(
-      { status, assignedAdminId },
+      { status },
       page,
-      pageSize,
+      limit,
     );
   }
 
@@ -65,9 +68,7 @@ export class AdminCorrectionRequestController {
    */
 
   @Post(':requestId/messages')
-  @UseInterceptors(
-    FilesInterceptor('files', 5, correctionAttachmentMulterOptions),
-  )
+  @UseInterceptors(FilesInterceptor('files', 5))
   reply(
     @Param('requestId', new ParseUUIDPipe()) requestId: string,
     @CurrentUser('id') adminUserId: string,
@@ -78,7 +79,7 @@ export class AdminCorrectionRequestController {
       requestId,
       adminUserId,
       dto,
-      toFileInfo(files),
+      files,
     );
   }
 

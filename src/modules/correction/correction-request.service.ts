@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { CorrectionRequest } from './entities/correction-request.entity';
 import { CorrectionRequestMessage } from './entities/correction-request-message.entity';
 import { Application } from '../applications/entities/application.entity';
@@ -21,6 +21,9 @@ import {
   AdminReplyCorrectionRequestDto,
   CreateCorrectionRequestDto,
 } from './dto/correction-request.dto';
+import { FilesService } from '../files/services/files.service';
+import { FileCategory } from '../files/enums/file-category.enum';
+import { generateCorrectionTicketNumber } from '../../utils/ticke-generator.util';
 
 // ADJUST: import your real Application entity + notification services
 // import { NotificationService } from '../../notifications/notification.service';
@@ -45,27 +48,33 @@ export class CorrectionRequestService {
     private readonly applicationRepo: Repository<Application>,
     // private readonly notificationService: NotificationService, // ADJUST: wire your existing notification service
     // private readonly mailService: MailService,
+
+    private readonly fileService: FilesService,
   ) {}
 
   async createRequest(
     applicationId: string,
     studentUserId: string,
     dto: CreateCorrectionRequestDto,
-    files: UploadedFileInfo[],
+    // files: UploadedFileInfo[],
+    files: Express.Multer.File[],
   ): Promise<CorrectionRequest> {
     const { subject, category, description } = dto;
     await this.assertOwnsApplication(applicationId, studentUserId);
+    const ticketNumber = await generateCorrectionTicketNumber();
     return this.dataSource.transaction(async (manager) => {
       const now = new Date();
       const request = await manager.save(
         manager.create(CorrectionRequest, {
           applicationId,
+          ticketNumber,
           subject,
           category,
           status: CorrectionRequestStatus.SUBMITTED,
           lastActivityAt: now,
         }),
       );
+
       const message = await manager.save(
         manager.create(CorrectionRequestMessage, {
           correctionRequestId: request.id,
@@ -77,16 +86,26 @@ export class CorrectionRequestService {
         }),
       );
 
-      if (files.length > 0) {
-        await manager.save(
-          CorrectionRequestAttachments,
-          files.map((f) =>
-            manager.create(CorrectionRequestAttachments, {
-              correctionRequestMessageId: message.id,
-              ...f,
-            }),
+      if (files?.length > 0) {
+        const uploadedFile = await Promise.all(
+          files.map((file) =>
+            this.fileService.uploadFile(
+              file,
+              FileCategory.CORRECTION,
+              undefined,
+              manager,
+            ),
           ),
         );
+
+        const attachmentEntities = uploadedFile.map((file) =>
+          manager.create(CorrectionRequestAttachments, {
+            messageId: message.id,
+            fileId: file.id,
+          }),
+        );
+        // 3. Persist mappings within transaction
+        await manager.save(CorrectionRequestAttachments, attachmentEntities);
       }
       // ADJUST: notify admins a new correction request came in
       // await this.notificationService.notifyRole('admin', { type: 'CORRECTION_REQUEST_CREATED', requestId: request.id });
@@ -98,7 +117,7 @@ export class CorrectionRequestService {
     requestId: string,
     studentUserId: string,
     dto: AddMessageDto,
-    files: UploadedFileInfo[],
+    files?: Express.Multer.File[],
   ): Promise<CorrectionRequestMessage> {
     const request = await this.requestRepo.findOne({
       where: { id: requestId },
@@ -135,16 +154,26 @@ export class CorrectionRequestService {
           newStatus,
         }),
       );
-      if (files.length > 0) {
-        await manager.save(
-          CorrectionRequestAttachments,
+      if (files && files.length > 0) {
+        const uploadedFile = await Promise.all(
           files.map((file) =>
-            manager.create(CorrectionRequestAttachments, {
-              correctionRequestMessageId: message.id,
-              ...file,
-            }),
+            this.fileService.uploadFile(
+              file,
+              FileCategory.CORRECTION,
+              undefined,
+              manager,
+            ),
           ),
         );
+
+        const attachmentEntities = uploadedFile.map((file) =>
+          manager.create(CorrectionRequestAttachments, {
+            messageId: message.id,
+            fileId: file.id,
+          }),
+        );
+
+        await manager.save(CorrectionRequestAttachments, attachmentEntities);
       }
 
       await manager.update(
@@ -178,7 +207,7 @@ export class CorrectionRequestService {
   ): Promise<CorrectionRequest> {
     const request = await this.requestRepo.findOne({
       where: { id: requestId },
-      relations: ['messages', 'message.attachments'],
+      relations: ['messages', 'messages.attachments'],
       order: { messages: { createdAt: 'ASC' } },
     });
     if (!request)
@@ -193,25 +222,25 @@ export class CorrectionRequestService {
   // -----------------------------------------------------------------------
 
   async listForAdmin(
-    filters: { status?: CorrectionRequestStatus; assignedAdminId?: string },
+    filters: { status?: CorrectionRequestStatus },
     page = 1,
-    pageSize = 25,
+    limit = 25,
   ) {
     const qb = this.requestRepo.createQueryBuilder('request');
     if (filters.status)
-      qb.andWhere('r.status = :status', { status: filters.status });
+      qb.andWhere('request.status = :status', { status: filters.status });
 
-    if (filters.assignedAdminId) {
-      qb.andWhere('request.AssignedAdminId = :assignAdminId', {
-        assignedAdminId: filters.assignedAdminId,
-      });
-    }
-    qb.orderBy('r.lastActivityAt', 'DESC')
-      .skip((page - 1) * pageSize)
-      .take(pageSize);
+    // if (filters.assignedAdminId) {
+    //   qb.andWhere('request.AssignedAdminId = :assignAdminId', {
+    //     assignedAdminId: filters.assignedAdminId,
+    //   });
+    // }
+    qb.orderBy('request.last_activity_at', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
 
     const [items, total] = await qb.getManyAndCount();
-    return { items, total, page, pageSize };
+    return { items, total, page, limit };
   }
 
   async getThreadForAdmin(requestId: string) {
@@ -237,7 +266,7 @@ export class CorrectionRequestService {
     requestId: string,
     adminUserId: string,
     dto: AdminReplyCorrectionRequestDto,
-    files: UploadedFileInfo[],
+    files: Express.Multer.File[],
   ): Promise<CorrectionRequestMessage> {
     const request = await this.requestRepo.findOne({
       where: { id: requestId },
@@ -269,14 +298,34 @@ export class CorrectionRequestService {
       );
 
       if (files.length > 0) {
-        await manager.save(
+        // await manager.save(
+        //   files.map((file) =>
+        //     manager.create(CorrectionRequestAttachments, {
+        //       messageId: message.id,
+        //       ...file,
+        //     }),
+        //   ),
+        // );
+
+        const uploadedFile = await Promise.all(
           files.map((file) =>
-            manager.create(CorrectionRequestAttachments, {
-              correctionRequestMessageId: message.id,
-              ...file,
-            }),
+            this.fileService.uploadFile(
+              file,
+              FileCategory.CORRECTION,
+              undefined,
+              manager,
+            ),
           ),
         );
+
+        const attachmentEntities = uploadedFile.map((file) =>
+          manager.create(CorrectionRequestAttachments, {
+            messageId: message.id,
+            fileId: file.id,
+          }),
+        );
+
+        await manager.save(CorrectionRequestAttachments, attachmentEntities);
       }
       await manager.update(
         CorrectionRequest,

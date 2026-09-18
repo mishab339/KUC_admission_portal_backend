@@ -32,7 +32,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { RankListModule } from './modules/ranklists/rankLIst.module';
 
 const ENV = process.env.NODE_ENV;
-console.log(ENV)
+console.log(ENV);
 
 @Module({
   imports: [
@@ -93,7 +93,8 @@ console.log(ENV)
     DocumentModule,
     CorrectionModule,
     ApplicantOptionModule,
-    RankListModule
+    RankListModule,
+    CorrectionModule,
   ],
   controllers: [AppController],
   providers: [
@@ -116,4 +117,4 @@ console.log(ENV)
     },
   ],
 })
-export class AppModule { }
+export class AppModule {}

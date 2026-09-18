@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { Job, Queue } from 'bullmq';
 import { RankListService } from './rankList.service';
 import { CategoryRankListService } from './category-rank-list.service';
+import { GenerateRankListDto } from '../dto/generat-category-rank-list.dto';
 
 export const GENERAL_RANK_LIST_GENERATION_QUEUE = 'rank-list-generation';
 
@@ -44,10 +45,10 @@ export class RankListBatchService {
 
   async generateGeneralRankList(
     triggeredBy: string | null,
-    collegeCourseIds?: string[],
+    dto?: GenerateRankListDto,
   ): Promise<number> {
-    const targets = collegeCourseIds?.length
-      ? collegeCourseIds
+    const targets = dto?.collegeCourseIds?.length
+      ? dto.collegeCourseIds
       : (
           await this.collegeCourseRepo.find({
             select: ['id'],

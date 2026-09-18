@@ -13,26 +13,29 @@ import { ProcessAndSaveImageInterceptor } from '../../common/interceptors/image-
 export class CorrectionController {
   constructor() {}
 
-  @Post('upload')
+  @Post('/upload')
   @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: {
-        fileSize: 10 * 1024 * 1024,
-      },
-      fileFilter: (req, file, callback) => {
-        if (!file.mimetype.match(/^image\/(jpeg|png|webp|gif)$/)) {
-          return callback(
-            new BadRequestException('Only image files are allowed!'),
-            false,
-          );
-        }
-        callback(null, true);
-      },
-    }),
+    FileInterceptor('file', 
+      // {
+    //   storage: memoryStorage(),
+    //   limits: {
+    //     fileSize: 10 * 1024 * 1024,
+    //   },
+    //   fileFilter: (req, file, callback) => {
+    //     if (!file.mimetype.match(/^image\/(jpeg|png|webp|gif)$/)) {
+    //       return callback(
+    //         new BadRequestException('Only image files are allowed!'),
+    //         false,
+    //       );
+    //     }
+    //     callback(null, true);
+    //   },
+    // }
+  ),
     ProcessAndSaveImageInterceptor,
   )
   async upload(@Req() req: any) {
+    console.log(req)
     const fileData = req.processedFile;
     return {
       message: 'File processed, compressed, and saved successfully',

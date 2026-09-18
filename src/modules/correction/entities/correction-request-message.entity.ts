@@ -63,8 +63,15 @@ export class CorrectionRequestMessage {
   // @Column({ type: 'boolean', default: false })
   // isApplied!: boolean;
 
+  @CreateDateColumn({ type: 'timestamp' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ type: 'timestamp' })
+  updatedAt!: Date;
+
+  
   @ManyToOne(() => CorrectionRequest, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'correctionRequestId' })
+  @JoinColumn({ name: 'correction_request_id' })
   correctionRequest!: CorrectionRequest;
 
   @OneToMany(
@@ -72,10 +79,4 @@ export class CorrectionRequestMessage {
     (attachment) => attachment.message,
   )
   attachments!: CorrectionRequestAttachments[];
-
-  @CreateDateColumn({ type: 'timestamp' })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ type: 'timestamp' })
-  updatedAt!: Date;
 }
