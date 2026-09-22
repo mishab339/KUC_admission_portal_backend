@@ -8,7 +8,7 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { CorrectionRequestService } from '../correction-request.service';
+import { CorrectionRequestService } from '../services/correction-request.service';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { multerOptions } from '../config/correction-attatchement-multer.config';
 import { CurrentUser } from '../../auth/decorator/current-user.decorator';

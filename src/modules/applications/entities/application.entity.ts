@@ -85,6 +85,18 @@ export class Application {
   isFrozen!: boolean;
 
   @Column({
+    name:'is_correction_fee_paid',
+    default:false
+  })
+  isCorrectionFeePaid!:boolean
+
+    @Column({
+    name:'is_application_fee_paid',
+    default:false
+  })
+  isApplicationFeePaid!:boolean
+
+  @Column({
     name: 'submitted_at',
     type: 'timestamp',
     nullable: true,

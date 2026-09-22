@@ -456,6 +456,7 @@ export class ApplicantOptionService {
     const collegeCourseIds = dto.options.map(
       (option) => option.collegeCourseId,
     );
+    
     const collegeCourse = await this.collegeCourseRepository.findBy({
       id: In(collegeCourseIds),
     });

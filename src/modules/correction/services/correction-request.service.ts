@@ -6,24 +6,24 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { CorrectionRequest } from './entities/correction-request.entity';
-import { CorrectionRequestMessage } from './entities/correction-request-message.entity';
-import { Application } from '../applications/entities/application.entity';
+import { CorrectionRequest } from '../entities/correction-request.entity';
+import { CorrectionRequestMessage } from '../entities/correction-request-message.entity';
+import { Application } from '../../applications/entities/application.entity';
 import {
   ALLOWED_STATUS_TRANSITIONS,
   CorrectionMessageSenderType,
   CorrectionRequestStatus,
-} from './enums/correction-request.enum';
-import { CorrectionRequestAttachments } from './entities/correction-request-file.entity';
+} from '../enums/correction-request.enum';
+import { CorrectionRequestAttachments } from '../entities/correction-request-file.entity';
 import {
   AddMessageDto,
   AdminChangeStatusDto,
   AdminReplyCorrectionRequestDto,
   CreateCorrectionRequestDto,
-} from './dto/correction-request.dto';
-import { FilesService } from '../files/services/files.service';
-import { FileCategory } from '../files/enums/file-category.enum';
-import { generateCorrectionTicketNumber } from '../../utils/ticke-generator.util';
+} from '../dto/correction-request.dto';
+import { FilesService } from '../../files/services/files.service';
+import { FileCategory } from '../../files/enums/file-category.enum';
+import { generateCorrectionTicketNumber } from '../../../utils/ticke-generator.util';
 
 // ADJUST: import your real Application entity + notification services
 // import { NotificationService } from '../../notifications/notification.service';

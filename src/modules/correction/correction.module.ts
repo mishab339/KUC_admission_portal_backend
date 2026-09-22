@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CorrectionRequestService } from './correction-request.service';
+import { CorrectionRequestService } from './services/correction-request.service';
 import { CorrectionRequestController } from './controllers/correction-request.controller';
 import { AdminCorrectionRequestController } from './controllers/admin-correction-request.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -10,6 +10,9 @@ import { Application } from '../applications/entities/application.entity';
 import { CorrectionController } from './correction.controller';
 import { ApplicationModule } from '../applications/application.module';
 import { FilesModule } from '../files/file.module';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
+import { ApplicantOption } from '../applicant-option/entities/applicant-option.entity';
+import { OptionChangeRequest } from './entities/option-change-request.entity';
 
 // ADJUST: import your real Application entity + notification/mail modules
 // import { NotificationModule } from '../notifications/notification.module';
@@ -22,11 +25,14 @@ import { FilesModule } from '../files/file.module';
       CorrectionRequestMessage,
       CorrectionRequestAttachments,
       Application,
+      ApplicantOption,
+      OptionChangeRequest,
     ]),
     // NotificationModule,
     // MailModule,
     ApplicationModule,
-    FilesModule
+    FilesModule,
+    SystemSettingsModule,
   ],
   controllers: [
     CorrectionRequestController,

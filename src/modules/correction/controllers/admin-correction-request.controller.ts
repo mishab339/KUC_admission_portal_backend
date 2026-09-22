@@ -11,7 +11,7 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { CorrectionRequestService } from '../correction-request.service';
+import { CorrectionRequestService } from '../services/correction-request.service';
 import { CorrectionRequestStatus } from '../enums/correction-request.enum';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../../auth/decorator/current-user.decorator';
