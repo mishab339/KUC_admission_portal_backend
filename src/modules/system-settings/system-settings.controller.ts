@@ -4,16 +4,13 @@ import { Controller, Get, Put, Body, UseGuards, Req } from '@nestjs/common';
 import { SystemSettingsService } from './system-settings.service';
 
 import { SettingDataType, SettingKey } from './enums/setting.enum';
-import { UpdateCorrectionSettingsDto } from './dto/settings.dto';
+import {
+  UpdateCorrectionSettingsDto,
+  UpdateSettingDto,
+} from './dto/settings.dto';
+import { CurrentUser } from '../auth/decorator/current-user.decorator';
 
-export class UpdateSettingDto {
-  key!: string;
-  value!: string;
-  dataType!: SettingDataType;
-  description?: string;
-}
-
-@Controller('admin/settings')
+@Controller('system/admin/settings')
 // Add your AdminAuthGuard / RolesGuard here
 export class SystemSettingsController {
   constructor(private readonly settingsService: SystemSettingsService) {}
@@ -24,8 +21,11 @@ export class SystemSettingsController {
   }
 
   @Put()
-  async updateSetting(@Body() dto: UpdateSettingDto) {
-    const adminId = 'admin-uuid-here'; // Get from @CurrentUser()
+  async updateSetting(
+    @Body() dto: UpdateSettingDto,
+    @CurrentUser('id') adminId: string,
+  ) {
+    
     await this.settingsService.setSetting(
       dto.key,
       dto.value,
@@ -42,9 +42,15 @@ export class SystemSettingsController {
   @Get('correction')
   async getCorrectionSettings() {
     return {
-      isActive: this.settingsService.getBoolean(SettingKey.OPTION_CORRECTION_WINDOW_ACTIVE),
-      startDate: this.settingsService.getDate(SettingKey.OPTION_CORRECTION_START_DATE),
-      endDate: this.settingsService.getDate(SettingKey.OPTION_CORRECTION_END_DATE),
+      isActive: this.settingsService.getBoolean(
+        SettingKey.OPTION_CORRECTION_WINDOW_ACTIVE,
+      ),
+      startDate: this.settingsService.getDate(
+        SettingKey.OPTION_CORRECTION_START_DATE,
+      ),
+      endDate: this.settingsService.getDate(
+        SettingKey.OPTION_CORRECTION_END_DATE,
+      ),
       feeAmount: this.settingsService.getCorrectionFeeAmount(),
     };
   }
@@ -102,8 +108,8 @@ export class SystemSettingsController {
   }
 }
 
-// INSERT INTO `system_settings` (`key`, `value`, `dataType`, `description`) 
-// VALUES 
+// INSERT INTO `system_settings` (`key`, `value`, `dataType`, `description`)
+// VALUES
 // ('OPTION_CORRECTION_WINDOW_ACTIVE', 'true', 'BOOLEAN', 'Master toggle for student option edits'),
 // ('OPTION_CORRECTION_START_DATE', '2026-09-20T00:00:00.000Z', 'DATE', 'Correction window start time'),
 // ('OPTION_CORRECTION_END_DATE', '2026-09-25T23:59:59.000Z', 'DATE', 'Correction window end time')

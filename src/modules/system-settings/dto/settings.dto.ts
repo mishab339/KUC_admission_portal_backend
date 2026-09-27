@@ -1,7 +1,17 @@
 // src/modules/system-settings/dto/update-correction-settings.dto.ts
 
-import { IsBoolean, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 import { SettingDataType } from '../enums/setting.enum';
+import { IsValidSettingsValue } from '../../../common/validators/is-settings-value-valid.decorator';
 
 export class UpdateCorrectionSettingsDto {
   @IsBoolean()
@@ -30,6 +40,7 @@ export class UpdateSettingDto {
 
   @IsString()
   @IsNotEmpty()
+  @IsValidSettingsValue()
   value!: string;
 
   @IsEnum(SettingDataType)
