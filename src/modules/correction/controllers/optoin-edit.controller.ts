@@ -19,12 +19,9 @@ import {
   RequestOptionEditDto,
 } from '../dto/request-option-edit.dto';
 import { UploadApplicantOptionsDto } from '../../applicant-option/dto/save-opton.dto';
-// import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-// import { OptionCorrectionWindowGuard } from './guards/option-correction-window.guard';
-// import { OptionChangesService } from './option-changes.service';
-// import { RequestOptionEditDto, UpdateLiveOptionsDto } from './dto/option-change.dto';
+import { SkipGuard } from '../../../common/decorators/skip-guard.decorator';  
 
-@Controller('application/options-correction')
+@Controller('correction/options-correction')
 @UseGuards(OptionCorrectionWindowGuard) // Both Auth & Window constraints
 export class OptionChangesController {
   constructor(private readonly optionChangesService: OptionChangesService) {}
@@ -81,6 +78,7 @@ export class OptionChangesController {
   /**
    * Admin approves or rejects a student's edit request ticket
    */
+  @SkipGuard()
   @Put('requests/:ticketId/review')
   async reviewOptionRequest(
     @Param('ticketId') ticketId: string,

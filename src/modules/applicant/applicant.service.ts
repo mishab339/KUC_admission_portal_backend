@@ -58,6 +58,7 @@ export class ApplicantService {
 
     const profile = entityManager.create({
       ...dto,
+      submissionStatus: SubmissionStatus.PENDING,
     });
 
     return entityManager.save(profile);

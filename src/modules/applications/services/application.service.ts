@@ -211,7 +211,7 @@ export class ApplicationService {
 
     await queryRunner.connect();
     await queryRunner.startTransaction();
-
+    
     try {
       const profile = await this.applicantService.submit(
         applicationId,

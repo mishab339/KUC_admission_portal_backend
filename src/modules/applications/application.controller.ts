@@ -51,7 +51,6 @@ export class ApplicationController {
   })
   @ApiBody({ type: RegisterApplicantDto })
   async registerApplicant(@Body() registerDto: RegisterApplicantDto) {
-    console.log(registerDto);
     const result = await this.applicationService.register(registerDto);
     return { success: true, ...result };
   }

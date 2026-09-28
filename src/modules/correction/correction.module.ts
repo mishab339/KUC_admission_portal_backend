@@ -13,6 +13,9 @@ import { FilesModule } from '../files/file.module';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { ApplicantOption } from '../applicant-option/entities/applicant-option.entity';
 import { OptionChangeRequest } from './entities/option-change-request.entity';
+import { OptionChangesController } from './controllers/optoin-edit.controller';
+import { OptionChangesService } from './services/option-change.service';
+import { ApplicantOptionModule } from '../applicant-option/applicant-option.module';
 
 // ADJUST: import your real Application entity + notification/mail modules
 // import { NotificationModule } from '../notifications/notification.module';
@@ -33,13 +36,15 @@ import { OptionChangeRequest } from './entities/option-change-request.entity';
     ApplicationModule,
     FilesModule,
     SystemSettingsModule,
+    ApplicantOptionModule
   ],
   controllers: [
     CorrectionRequestController,
     AdminCorrectionRequestController,
     CorrectionController,
+    OptionChangesController,
   ],
-  providers: [CorrectionRequestService],
+  providers: [CorrectionRequestService, OptionChangesService],
   exports: [CorrectionRequestService],
 })
 export class CorrectionModule {}
