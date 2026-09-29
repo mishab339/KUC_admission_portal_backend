@@ -75,6 +75,10 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
+    if (!application.isLocked) {
+      throw new ForbiddenException('Initial registration has not ended');
+    }
+      
     request.application = application;
     return true;
   }
