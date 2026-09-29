@@ -9,7 +9,7 @@ import {
   MaxLength,
   IsEnum,
 } from 'class-validator';
-import { NccCertificateType } from '../entities/applicant-reservation.entity';
+import { NccCertificateType } from '@/modules/reservation/entities/applicant-reservation.entity';
 
 export class CreateApplicantReservationDto {
   // Master References

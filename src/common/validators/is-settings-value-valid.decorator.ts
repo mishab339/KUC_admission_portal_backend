@@ -3,8 +3,8 @@ import {
   ValidationOptions,
   ValidationArguments,
 } from 'class-validator';
-import { SettingDataType } from '../../modules/system-settings/enums/setting.enum';
-import { validateSettingsValue } from '../../modules/system-settings/utils/settings-validator.util';
+import { SettingDataType } from '@/modules/system-settings/enums/setting.enum';
+import { validateSettingsValue } from '@/modules/system-settings/utils/settings-validator.util';
 
 export function IsValidSettingsValue(validationOptions?: ValidationOptions) {
   return function (object: Object, propertyName: string) {

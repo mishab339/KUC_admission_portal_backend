@@ -1,11 +1,11 @@
 import { DataSource, Repository } from 'typeorm';
-import { IndexRuleService } from '../rules/services/course-index.service';
-import { ApplicantIndex } from './entities/indexMark.entity';
+import { IndexRuleService } from '@/modules/rules/services/course-index.service';
+import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { StudentAcademicProfileDto } from '../applicant/dto/academic-upload.dto';
-import { EligibilityService } from '../applications/services/eligibility.service';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { EligibilityService } from '@/modules/applications/services/eligibility.service';
 import { NotFoundException } from '@nestjs/common';
-import { ApplicantOption } from '../applicant-option/entities/applicant-option.entity';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
 export class IndexMarkService {
   constructor(

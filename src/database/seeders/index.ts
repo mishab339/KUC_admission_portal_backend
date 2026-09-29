@@ -6,18 +6,18 @@ import {
   runSeeder,
   runSeeders,
 } from 'typeorm-extension';
-import AdminSeeder from './admin/admin.seeder';
-import StateAndDistrictSeeder from './stateAndDistrict/stateAndDistrict.seed';
-import ReligionCastSeeder from './religionCast/religionCast.seeder';
-import EducationBoardSeeder from './syllabus/plusTwo/boards/board.seeder';
-import StreamSeeder from './syllabus/plusTwo/streams/stream.seeder';
-import SectionSeeder from './syllabus/plusTwo/sections/section.seeder';
-import SubjectSeeder from './syllabus/plusTwo/subjects/subject.seeder';
-import CourseSeeder from './course/course.seeder';
-import GlobalRuleSeeder from './rule/global-rule.seeder';
-import GlobalRuleSetSeeder from './rule/global-rule-set.seeder';
-import CollegeSeeder from './college/college.seed';
-import UserSeeder from './users/user.seeder';
+import AdminSeeder from '@/database/seeders/admin/admin.seeder';
+import StateAndDistrictSeeder from '@/database/seeders/stateAndDistrict/stateAndDistrict.seed';
+import ReligionCastSeeder from '@/database/seeders/religionCast/religionCast.seeder';
+import EducationBoardSeeder from '@/database/seeders/syllabus/plusTwo/boards/board.seeder';
+import StreamSeeder from '@/database/seeders/syllabus/plusTwo/streams/stream.seeder';
+import SectionSeeder from '@/database/seeders/syllabus/plusTwo/sections/section.seeder';
+import SubjectSeeder from '@/database/seeders/syllabus/plusTwo/subjects/subject.seeder';
+import CourseSeeder from '@/database/seeders/course/course.seeder';
+import GlobalRuleSeeder from '@/database/seeders/rule/global-rule.seeder';
+import GlobalRuleSetSeeder from '@/database/seeders/rule/global-rule-set.seeder';
+import CollegeSeeder from '@/database/seeders/college/college.seed';
+import UserSeeder from '@/database/seeders/users/user.seeder';
 import { config } from 'dotenv';
 
 config({

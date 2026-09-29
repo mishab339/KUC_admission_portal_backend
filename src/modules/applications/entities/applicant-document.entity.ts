@@ -9,9 +9,9 @@ import {
   UpdateDateColumn,
   Unique,
 } from 'typeorm';
-import { Application } from './application.entity';
-import { MediaFile } from '../../files/entities/file.entity';
-import { DocumentType } from '../../files/enums/file-category.enum';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { MediaFile } from '@/modules/files/entities/file.entity';
+import { DocumentType } from '@/modules/files/enums/file-category.enum';
 
 export enum DocumentVerificationStatus {
   PENDING = 'PENDING',

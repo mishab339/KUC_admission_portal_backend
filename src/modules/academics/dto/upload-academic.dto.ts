@@ -12,7 +12,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ExamType, MarkGradeType } from '../entities/applicant-academic.entity';
+import { ExamType, MarkGradeType } from '@/modules/academics/entities/applicant-academic.entity';
 
 export class SubjectMarkInputDto {
   /**

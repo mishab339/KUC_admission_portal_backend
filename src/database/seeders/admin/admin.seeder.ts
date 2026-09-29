@@ -1,8 +1,8 @@
 import { DataSource } from 'typeorm';
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
-import { UserRole } from '../../../modules/users/enums/user-role.enum';
-import { UserStatus } from '../../../modules/users/enums/user-status.enum';
-import { User } from '../../../modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
+import { User } from '@/modules/users/entities/user.entity';
 
 export default class AdminSeeder implements Seeder {
   public async run(

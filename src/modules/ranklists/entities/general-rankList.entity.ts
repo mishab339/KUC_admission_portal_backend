@@ -9,7 +9,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { RankListRun } from './general-rank-list-run.entity';
+import { RankListRun } from '@/modules/ranklists/entities/general-rank-list-run.entity';
 
 /**
  * One row per (collegeCourseId, applicationId), generated once and then

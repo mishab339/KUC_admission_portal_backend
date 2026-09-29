@@ -5,20 +5,20 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { OptionChangeRequest } from '../entities/option-change-request.entity';
-import { OptionRequestStatus } from '../enums/option-change.enum';
-import { ApplicantOption } from '../../applicant-option/entities/applicant-option.entity';
+import { OptionChangeRequest } from '@/modules/correction/entities/option-change-request.entity';
+import { OptionRequestStatus } from '@/modules/correction/enums/option-change.enum';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 import { DataSource } from 'typeorm';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   AdminReviewDto,
   RequestOptionEditDto,
-} from '../dto/request-option-edit.dto';
-import { UploadApplicantOptionsDto } from '../../applicant-option/dto/save-opton.dto';
-import { generateOptionEditRequestTicketNumber } from '../../../utils/ticke-generator.util';
-import { ApplicantOptionService } from '../../applicant-option/services/applicant-option.service';
-import { Application } from '../../applications/entities/application.entity';
-import { SystemSettingsService } from '../../system-settings/system-settings.service';
+} from '@/modules/correction/dto/request-option-edit.dto';
+import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
+import { generateOptionEditRequestTicketNumber } from '@/utils/ticke-generator.util';
+import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { SystemSettingsService } from '@/modules/system-settings/system-settings.service';
 
 @Injectable()
 export class OptionChangesService {
@@ -29,16 +29,11 @@ export class OptionChangesService {
     private readonly settingsService: SystemSettingsService,
   ) {}
 
-  /**
-   * STEP 1: Student requests permission to edit options.
-   * Snapshots current options and creates a tracking request.
-   */
   async requestOptionEdit(
     applicationId: string,
     dto: RequestOptionEditDto,
   ): Promise<OptionChangeRequest> {
     return await this.dataSource.transaction(async (manager) => {
-      // Check for existing active edit requests
       const existingRequest = await manager.findOne(OptionChangeRequest, {
         where: [
           { applicationId, status: OptionRequestStatus.PENDING_ADMIN_APPROVAL },
@@ -51,7 +46,6 @@ export class OptionChangesService {
           `An active edit request already exists for this application (Ticket: ${existingRequest.ticketNumber}).`,
         );
       }
-      // Fetch current live options from your EXISTING table
       const currentOptions = await manager.find(ApplicantOption, {
         where: { applicationId },
         order: { priorityIfActive: 'ASC' },
@@ -62,8 +56,6 @@ export class OptionChangesService {
           'No submitted options found for this application.',
         );
       }
-
-      // Create snapshot & create request ticket
       const request = manager.create(OptionChangeRequest, {
         ticketNumber: generateOptionEditRequestTicketNumber('OPT'),
         applicationId,
@@ -110,16 +102,12 @@ export class OptionChangesService {
       return await manager.save(OptionChangeRequest, request);
     });
   }
-  /**
-   * STEP 2: Student updates their existing options table directly.
-   */
   async updateLiveOptions(
     application: Application,
     userId: string,
     dto: UploadApplicantOptionsDto,
   ): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
-      // Verify an active UNLOCKED request exists
       const activeRequest = await manager.findOne(OptionChangeRequest, {
         where: {
           applicationId: application.id,
@@ -132,23 +120,10 @@ export class OptionChangesService {
           'Option editing is locked. Your request must be approved by an administrator before editing.',
         );
       }
-      // Overwrite/re-populate your existing student_options table
-      // await manager.delete(ApplicantOption, { applicationId });
-
-      // const updatedOptions = dto.options.map((opt) =>
-      //   manager.create(ApplicantOption, {
-      //     applicationId,
-      //     collegeCourseId: opt.collegeCourseId,
-      //     preferenceOrder: opt.priorityNumber,
-      //   }),
-      // );
       await this.optionService.submitOptions(application, userId, dto);
     });
   }
 
-  /**
-   * STEP 3: Student finishes editing and locks their choices.
-   */
   async lockAndSubmitOptions(
     applicationId: string,
   ): Promise<OptionChangeRequest> {
@@ -174,9 +149,6 @@ export class OptionChangesService {
     });
   }
 
-  /**
-   * Fetch current edit ticket status for frontend UI state
-   */
   async getRequestStatus(
     applicationId: string,
   ): Promise<{ canEdit: boolean; ticket: OptionChangeRequest | null }> {
@@ -191,15 +163,11 @@ export class OptionChangesService {
 
     return { canEdit, ticket };
   }
-
-  /**
-   * Get dynamic status for Student UI Rendering
-   */
-
+  
   async getStudentDynamicStatus(applicationId: string): Promise<{
     isWindowOpen: boolean;
     isAdminApproved: boolean;
-    canEdit: boolean; // TRUE ONLY IF both window is open AND admin approved
+    canEdit: boolean; 
     ticket: OptionChangeRequest | null;
   }> {
     const now = new Date();
@@ -232,7 +200,7 @@ export class OptionChangesService {
       ticket,
     };
   }
-  // =========================PRIVATE FUNCTIONS==============
+
   private assertCorrectionWindowIsActive(): void {
     const isMasterToggleOn = this.settingsService.getBoolean(
       'OPTION_CORRECTION_WINDOW_ACTIVE',

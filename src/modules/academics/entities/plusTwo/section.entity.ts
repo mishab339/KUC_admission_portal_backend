@@ -4,7 +4,7 @@ import {
   Column,
   OneToMany,
 } from 'typeorm';
-import { BoardSection } from './board-section.entity';
+import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
 
 @Entity('section')
 export class Section {

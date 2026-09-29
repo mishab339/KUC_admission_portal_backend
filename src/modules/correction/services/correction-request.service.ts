@@ -6,28 +6,28 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { CorrectionRequest } from '../entities/correction-request.entity';
-import { CorrectionRequestMessage } from '../entities/correction-request-message.entity';
-import { Application } from '../../applications/entities/application.entity';
+import { CorrectionRequest } from '@/modules/correction/entities/correction-request.entity';
+import { CorrectionRequestMessage } from '@/modules/correction/entities/correction-request-message.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
 import {
   ALLOWED_STATUS_TRANSITIONS,
   CorrectionMessageSenderType,
   CorrectionRequestStatus,
-} from '../enums/correction-request.enum';
-import { CorrectionRequestAttachments } from '../entities/correction-request-file.entity';
+} from '@/modules/correction/enums/correction-request.enum';
+import { CorrectionRequestAttachments } from '@/modules/correction/entities/correction-request-file.entity';
 import {
   AddMessageDto,
   AdminChangeStatusDto,
   AdminReplyCorrectionRequestDto,
   CreateCorrectionRequestDto,
-} from '../dto/correction-request.dto';
-import { FilesService } from '../../files/services/files.service';
-import { FileCategory } from '../../files/enums/file-category.enum';
-import { generateCorrectionTicketNumber } from '../../../utils/ticke-generator.util';
+} from '@/modules/correction/dto/correction-request.dto';
+import { FilesService } from '@/modules/files/services/files.service';
+import { FileCategory } from '@/modules/files/enums/file-category.enum';
+import { generateCorrectionTicketNumber } from '@/utils/ticke-generator.util';
 
 // ADJUST: import your real Application entity + notification services
-// import { NotificationService } from '../../notifications/notification.service';
-// import { MailService } from '../../mail/mail.service';
+// import { NotificationService } from '@/modules/notifications/notification.service';
+// import { MailService } from '@/modules/mail/mail.service';
 
 interface UploadedFileInfo {
   originalFileName: string;
@@ -56,7 +56,6 @@ export class CorrectionRequestService {
     applicationId: string,
     studentUserId: string,
     dto: CreateCorrectionRequestDto,
-    // files: UploadedFileInfo[],
     files: Express.Multer.File[],
   ): Promise<CorrectionRequest> {
     const { subject, category, description } = dto;
@@ -82,7 +81,7 @@ export class CorrectionRequestService {
           senderId: studentUserId,
           body: description,
           previousStatus: null,
-          newStatus: null, // initial submission isn't itself a "transition" — status starts at SUBMITTED by default
+          newStatus: null,
         }),
       );
 
@@ -104,7 +103,6 @@ export class CorrectionRequestService {
             fileId: file.id,
           }),
         );
-        // 3. Persist mappings within transaction
         await manager.save(CorrectionRequestAttachments, attachmentEntities);
       }
       // ADJUST: notify admins a new correction request came in
@@ -131,9 +129,6 @@ export class CorrectionRequestService {
       );
     }
 
-    // Student posting a follow-up to a FIXED/REJECTED ticket implicitly
-    // disputes the outcome — reopen to UNDER_REVIEW automatically, logged
-    // on the message itself just like an explicit admin status change.
     const shouldReopen =
       request.status === CorrectionRequestStatus.FIXED ||
       CorrectionRequestStatus.REJECTED;
@@ -217,10 +212,6 @@ export class CorrectionRequestService {
     return request;
   }
 
-  // -----------------------------------------------------------------------
-  // Admin-facing
-  // -----------------------------------------------------------------------
-
   async listForAdmin(
     filters: { status?: CorrectionRequestStatus },
     page = 1,
@@ -230,11 +221,6 @@ export class CorrectionRequestService {
     if (filters.status)
       qb.andWhere('request.status = :status', { status: filters.status });
 
-    // if (filters.assignedAdminId) {
-    //   qb.andWhere('request.AssignedAdminId = :assignAdminId', {
-    //     assignedAdminId: filters.assignedAdminId,
-    //   });
-    // }
     qb.orderBy('request.last_activity_at', 'DESC')
       .skip((page - 1) * limit)
       .take(limit);
@@ -253,14 +239,6 @@ export class CorrectionRequestService {
       throw new NotFoundException(`Correction request ${requestId} not found`);
     return request;
   }
-
-  /**
-   * Admin replies, optionally changing status in the same atomic action
-   * (e.g. "Fixed — corrected DOB per Aadhaar" posts a message AND
-   * transitions to FIXED together). Passing no status just adds a message
-   * without a state transition — e.g. asking a clarifying question while
-   * leaving the ticket UNDER_REVIEW.
-   */
 
   async addAdminMessage(
     requestId: string,
@@ -298,15 +276,6 @@ export class CorrectionRequestService {
       );
 
       if (files.length > 0) {
-        // await manager.save(
-        //   files.map((file) =>
-        //     manager.create(CorrectionRequestAttachments, {
-        //       messageId: message.id,
-        //       ...file,
-        //     }),
-        //   ),
-        // );
-
         const uploadedFile = await Promise.all(
           files.map((file) =>
             this.fileService.uploadFile(
@@ -384,9 +353,6 @@ export class CorrectionRequestService {
       });
     });
   }
-  // -----------------------------------------------------------------------
-  // Internal
-  // -----------------------------------------------------------------------
 
   private assertValidTransition(
     from: CorrectionRequestStatus,

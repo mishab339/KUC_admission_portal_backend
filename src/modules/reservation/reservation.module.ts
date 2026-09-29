@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { ReservationController } from './reservation.controller';
-import { ReservationService } from './reservation.service';
+import { ReservationController } from '@/modules/reservation/reservation.controller';
+import { ReservationService } from '@/modules/reservation/reservation.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ApplicantReservation } from './entities/applicant-reservation.entity';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ApplicantReservation])],

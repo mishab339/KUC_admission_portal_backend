@@ -7,9 +7,9 @@ import {
   Param,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { StudentAcademicProfileDto } from './dto/academic-upload.dto';
-import { ApplicantService } from './applicant.service';
-import { StudentEvaluationContext } from './interfaces/student-evaluation.interface';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 
 @Controller('applicant')
 export class ApplicantController {

@@ -1,24 +1,24 @@
 import { Inject, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ApplicantOptionService } from './services/applicant-option.service';
-import { ApplicantOptionController } from './controllers/applicant-option.controller';
-import { Course } from '../courses/entities/course.entity';
-import { CollegeCourse } from '../colleges/entities/college-course.entity';
-import { ApplicationModule } from '../applications/application.module';
-import { ApplicantModule } from '../applicant/applicant.module';
-import RuleModule from '../rules/rule.module';
-import { ApplicantOption } from './entities/applicant-option.entity';
-import { Application } from '../applications/entities/application.entity';
-import { EvaluationService } from './services/evaluation.service';
+import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
+import { ApplicantOptionController } from '@/modules/applicant-option/controllers/applicant-option.controller';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { ApplicationModule } from '@/modules/applications/application.module';
+import { ApplicantModule } from '@/modules/applicant/applicant.module';
+import RuleModule from '@/modules/rules/rule.module';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { EvaluationService } from '@/modules/applicant-option/services/evaluation.service';
 import { BullModule } from '@nestjs/bullmq';
 import {
   INDEX_COMPUTATION_MODE,
   INDEX_COMPUTATION_QUEUE,
-} from '../indexMarks/constants/index-mark.constant';
+} from '@/modules/indexMarks/constants/index-mark.constant';
 import { ConfigService } from '@nestjs/config';
-import { ApplicantIndex } from '../indexMarks/entities/indexMark.entity';
-import { ApplicantIndexService } from './services/applicant-index.service';
-import { IndexComputationProcessor } from './processors/index-computation.processor';
+import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
+import { ApplicantIndexService } from '@/modules/applicant-option/services/applicant-index.service';
+import { IndexComputationProcessor } from '@/modules/applicant-option/processors/index-computation.processor';
 
 @Module({
   imports: [

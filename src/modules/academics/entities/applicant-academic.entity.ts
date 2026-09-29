@@ -8,10 +8,10 @@ import {
   OneToMany,
 } from 'typeorm';
 
-import { ApplicantSubjectMark } from './applicant-subject-mark.entity';
-import { Application } from '../../applications/entities/application.entity';
-import { EducationBoard } from './plusTwo/education-board.entity';
-import { AcademicStream } from './plusTwo/academic-stream.entity';
+import { ApplicantSubjectMark } from '@/modules/academics/entities/applicant-subject-mark.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
+import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
 
 export enum AcademicLevel {
   SECONDARY = '10TH',

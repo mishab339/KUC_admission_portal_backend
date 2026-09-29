@@ -8,16 +8,16 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { CorrectionRequestService } from '../services/correction-request.service';
+import { CorrectionRequestService } from '@/modules/correction/services/correction-request.service';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { multerOptions } from '../config/correction-attatchement-multer.config';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
+import { multerOptions } from '@/modules/correction/config/correction-attatchement-multer.config';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import {
   AddMessageDto,
   CreateCorrectionRequestDto,
-} from '../dto/correction-request.dto';
-import { ApplicationService } from '../../applications/services/application.service';
-import { FilesService } from '../../files/services/files.service';
+} from '@/modules/correction/dto/correction-request.dto';
+import { ApplicationService } from '@/modules/applications/services/application.service';
+import { FilesService } from '@/modules/files/services/files.service';
 
 function toFileInfo(files: Express.Multer.File[] = []) {
   return files.map((f) => ({

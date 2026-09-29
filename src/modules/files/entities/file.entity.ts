@@ -1,4 +1,4 @@
-import { DocumentType, FileCategory } from '../enums/file-category.enum';
+import { DocumentType, FileCategory } from '@/modules/files/enums/file-category.enum';
 import {
   Column,
   CreateDateColumn,

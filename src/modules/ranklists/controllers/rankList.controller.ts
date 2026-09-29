@@ -7,13 +7,13 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import { RankListService } from '../services/rankList.service';
-import { RankListBatchService } from '../services/rankList-batch.service';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
-import { Roles } from '../../auth/decorator/role.decorator';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { GenerateCategoryRankListDto } from './category-rank-list.controller';
-import { GenerateRankListDto } from '../dto/generat-category-rank-list.dto';
+import { RankListService } from '@/modules/ranklists/services/rankList.service';
+import { RankListBatchService } from '@/modules/ranklists/services/rankList-batch.service';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { GenerateCategoryRankListDto } from '@/modules/ranklists/controllers/category-rank-list.controller';
+import { GenerateRankListDto } from '@/modules/ranklists/dto/generat-category-rank-list.dto';
 
 @Roles(UserRole.ADMIN)
 @Controller('admin/rank-lists')
@@ -23,7 +23,6 @@ export class RanListController {
     private readonly rankListBatchService: RankListBatchService,
   ) { }
 
-  /** Generate (or regenerate) the ranklist for a single college_course synchronously */
   @Post('college-courses/:collegeCourseId/generate')
   generateOne(
     @Param('collegeCourseId', new ParseUUIDPipe()) collegeCourseId: string,
@@ -35,7 +34,6 @@ export class RanListController {
     );
   }
 
-  /** Queue rank list generation across every (or a specified subset of) college_courses*/
   @Post('/generate/general')
   generateRound(
     @CurrentUser('id') userId: string,

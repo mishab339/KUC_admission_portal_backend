@@ -6,8 +6,8 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { BoardSection } from './board-section.entity';
-import { Subject } from './academic-subject.entity';
+import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
+import { Subject } from '@/modules/academics/entities/plusTwo/academic-subject.entity';
 
 @Entity('section_subject')
 export class SectionSubject {

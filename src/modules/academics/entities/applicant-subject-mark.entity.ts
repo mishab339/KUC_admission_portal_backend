@@ -7,11 +7,11 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-import { ApplicantAcademic } from './applicant-academic.entity';
-import { SectionSubject } from './plusTwo/section-subject.entity';
-import { Subject } from './plusTwo/academic-subject.entity';
-// import { ApplicantAcademicSummary } from './applicant-academic-summary.entity';
-// import { BoardsStreamSubjectMapping } from './boards-stream-subject-mapping.entity';
+import { ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
+import { Subject } from '@/modules/academics/entities/plusTwo/academic-subject.entity';
+// import { ApplicantAcademicSummary } from '@/modules/academics/entities/applicant-academic-summary.entity';
+// import { BoardsStreamSubjectMapping } from '@/modules/academics/entities/boards-stream-subject-mapping.entity';
 
 @Entity('applicant_subject_marks')
 export class ApplicantSubjectMark {

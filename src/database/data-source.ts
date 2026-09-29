@@ -3,7 +3,7 @@ import { DataSource, DataSourceOptions } from 'typeorm';
 import { config } from 'dotenv';
 import { runSeeder, SeederOptions } from 'typeorm-extension';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
-import MainSeeder from './seeders';
+import MainSeeder from '@/database/seeders';
 import { join } from 'path';
 
 config({

@@ -8,12 +8,12 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import { ApplicantOptionService } from './../services/applicant-option.service';
-import { FlatEligibleOptionsResponse } from '../interfaces/eligible-option-response.interfaces';
-import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
-import { ApplicantService } from '../../applicant/applicant.service';
-import { ApplicationService } from '../../applications/services/application.service';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
+import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
+import { FlatEligibleOptionsResponse } from '@/modules/applicant-option/interfaces/eligible-option-response.interfaces';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
+import { ApplicationService } from '@/modules/applications/services/application.service';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -22,10 +22,10 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { OptionIndexMarkResult } from '../../rules/interfaces/option-index-mark.interface';
-import { IndexCalculationService } from '../../rules/services/index-calculation.service';
-import { ApplicantOption } from '../entities/applicant-option.entity';
-import { UploadApplicantOptionsDto } from '../dto/save-opton.dto';
+import { OptionIndexMarkResult } from '@/modules/rules/interfaces/option-index-mark.interface';
+import { IndexCalculationService } from '@/modules/rules/services/index-calculation.service';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 
 @ApiTags('Applicant Option')
 @Controller('applicant-option')

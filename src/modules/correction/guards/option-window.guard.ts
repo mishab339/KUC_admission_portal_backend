@@ -5,12 +5,11 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { Observable } from 'rxjs';
 
-import { SystemSettingsService } from '../../system-settings/system-settings.service';
-import { ApplicationService } from '../../applications/services/application.service';
+import { SystemSettingsService } from '@/modules/system-settings/system-settings.service';
+import { ApplicationService } from '@/modules/applications/services/application.service';
 import { Reflector } from '@nestjs/core';
-import { SKIP_GUARD } from '../../../common/decorators/skip-guard.decorator';
+import { SKIP_GUARD } from '@/common/decorators/skip-guard.decorator';
 
 @Injectable()
 export class OptionCorrectionWindowGuard implements CanActivate {
@@ -31,17 +30,6 @@ export class OptionCorrectionWindowGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-
-    console.log(user);
-    // // 1. Check if global/phase correction window is ACTIVE
-    // const isWindowActive = await this.checkActiveCorrectionWindow();
-    // if (!isWindowActive) {
-    //   throw new ForbiddenException(
-    //     'Option editing is currently closed. Correction window is not active.',
-    //   );
-    // }
-
-    // 1. Check master toggle switch (Read from RAM instantly)
     const isMasterToggleOn = this.settingsService.getBoolean(
       'OPTION_CORRECTION_WINDOW_ACTIVE',
       false,
@@ -55,7 +43,6 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
-    // 2. Check date boundaries
     const now = new Date();
     const startDate = this.settingsService.getDate(
       'OPTION_CORRECTION_START_DATE',
@@ -76,7 +63,6 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
-    // 2. Ensure application is submitted and fee is paid
     const application = await this.applicationService.getApplicationByUserId(
       user.id,
     );
@@ -89,29 +75,15 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
-    // if (!application.isApplicationFeePaid) {
-    //   throw new ForbiddenException(
-    //     'You can only request option changes after completing application fee payment.',
-    //   );
-    // }
-
-    // if (!application.isCorrectionFeePaid) {
-    //   throw new ForbiddenException(
-    //     'You can only request option changes after completing correction fee payment.',
-    //   );
-    // }
-
     request.application = application;
     return true;
   }
 
   private async checkActiveCorrectionWindow(): Promise<boolean> {
-    // Query your SystemSettings / AdmissionPhase table for active window dates
     return true;
   }
 
   private async fetchStudentApplication(appId: string): Promise<any> {
-    // Fetch application state
     return { isFeePaid: true };
   }
 }

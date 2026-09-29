@@ -6,26 +6,26 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { SectionStaff } from './entities/section-staff.entity';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
 import { DataSource, IsNull, QueryResult, Repository } from 'typeorm';
-import { SectionStaffPermission } from './entities/section-staff-permission.entity';
-import { LoginHistory } from './entities/login-history.entity';
-import { ActivityLog } from './entities/activity-log.entity';
-import { CreateSectionStaffDto } from './dto/create-section-staff.dto';
+import { SectionStaffPermission } from '@/modules/section-staffs/entities/section-staff-permission.entity';
+import { LoginHistory } from '@/modules/section-staffs/entities/login-history.entity';
+import { ActivityLog } from '@/modules/section-staffs/entities/activity-log.entity';
+import { CreateSectionStaffDto } from '@/modules/section-staffs/dto/create-section-staff.dto';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { SectionStaffStatus } from './enum/section-staff-status.enum';
-import { MailServices } from '../mail/mail.service';
-import { PermissionModule } from './enum/permission-module.enum';
-import { ActivityType } from './enum/activity-type.enum';
-import { ActivityStatus } from './enum/activity-status.enum';
-import { UpdateSectionStaffDto } from './dto/update-section-staff.dto';
-import { GrantPermissionsDto } from './dto/grand-permission.dto';
-import { PermissionAction } from './enum/permission-action.enum';
-import { LoginMethod } from './enum/login-method.enum';
-import { LoginStatus } from './enum/login-status.enum';
-import { User } from '../users/entities/user.entity';
-import { UserRole } from '../users/enums/user-role.enum';
+import { SectionStaffStatus } from '@/modules/section-staffs/enum/section-staff-status.enum';
+import { MailServices } from '@/modules/mail/mail.service';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { ActivityType } from '@/modules/section-staffs/enum/activity-type.enum';
+import { ActivityStatus } from '@/modules/section-staffs/enum/activity-status.enum';
+import { UpdateSectionStaffDto } from '@/modules/section-staffs/dto/update-section-staff.dto';
+import { GrantPermissionsDto } from '@/modules/section-staffs/dto/grand-permission.dto';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
+import { LoginMethod } from '@/modules/section-staffs/enum/login-method.enum';
+import { LoginStatus } from '@/modules/section-staffs/enum/login-status.enum';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 @Injectable()
 export class SectionStaffServices {

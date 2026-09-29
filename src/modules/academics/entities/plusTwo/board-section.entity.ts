@@ -7,10 +7,10 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-import { SectionSubject } from './section-subject.entity';
-import { BoardStream } from './board-stream.entity';
-import { EducationBoard } from './education-board.entity';
-import { Section } from './section.entity';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
+import { BoardStream } from '@/modules/academics/entities/plusTwo/board-stream.entity';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
+import { Section } from '@/modules/academics/entities/plusTwo/section.entity';
 
 @Entity('board_section')
 export class BoardSection {

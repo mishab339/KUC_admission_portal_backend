@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ApplicantAcademic } from '../../academics/entities/applicant-academic.entity';
-import { ApplicantReservation } from '../../reservation/entities/applicant-reservation.entity';
-import { ApplicantProfile } from '../../applicant/entities/applicant-profile.entity';
-import { StudentAcademicProfileDto } from '../../applicant/dto/academic-upload.dto';
+import { ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
+import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
 
 /**
  * Builds a StudentAcademicProfileDto from the three source-of-truth tables.

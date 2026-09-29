@@ -6,29 +6,29 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { College } from '../entities/college.entity';
+import { College } from '@/modules/colleges/entities/college.entity';
 import { DataSource, In, IsNull, Not, Repository, Unique } from 'typeorm';
-import { CreateCollegeDto } from '../dto/create-college.dto';
-import { FilterCollegeDto } from '../dto/filter-college.dto';
+import { CreateCollegeDto } from '@/modules/colleges/dto/create-college.dto';
+import { FilterCollegeDto } from '@/modules/colleges/dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
 import { UUID } from 'crypto';
 import { isNull } from 'util';
 import * as bcrypt from 'bcrypt';
-import { UpdateCollegeDto } from '../dto/update-college.dto';
-import { User } from '../../users/entities/user.entity';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { MailServices } from '../../mail/mail.service';
-import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
-import { CollegeCourse } from '../entities/college-course.entity';
-import { Course } from '../../courses/entities/course.entity';
-import { CollegeResponseDto } from '../dto/response/college-response.dto';
-import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
+import { UpdateCollegeDto } from '@/modules/colleges/dto/update-college.dto';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { MailServices } from '@/modules/mail/mail.service';
+import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { CollegeResponseDto } from '@/modules/colleges/dto/response/college-response.dto';
+import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 import { plainToInstance } from 'class-transformer';
-// import { CollegeType } from '../enums/college-type.enum';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CourseCategory } from '../enums/course-category.enum';
-import { CollegeType } from '../entities/college-type.entity';
-import { CollegeTypeMapping } from '../entities/college-type-mapping.entity';
+// import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
+import { CollegeType } from '@/modules/colleges/entities/college-type.entity';
+import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
 
 @Injectable()
 export class CollegeService {

@@ -10,9 +10,9 @@ import {
   Unique,
 } from 'typeorm';
 
-import { MediaFile } from '../../files/entities/file.entity';
-import { DocumentType } from '../../files/enums/file-category.enum';
-import { Application } from '../../applications/entities/application.entity';
+import { MediaFile } from '@/modules/files/entities/file.entity';
+import { DocumentType } from '@/modules/files/enums/file-category.enum';
+import { Application } from '@/modules/applications/entities/application.entity';
 
 export enum DocumentVerificationStatus {
   PENDING = 'PENDING',

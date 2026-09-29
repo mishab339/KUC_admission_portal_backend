@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { CourseType } from '../enum/course-type.enum';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
 import {
   IsBoolean,
   IsEnum,

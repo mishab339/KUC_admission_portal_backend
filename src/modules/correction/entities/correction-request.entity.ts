@@ -9,12 +9,12 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { CorrectionRequestMessage } from './correction-request-message.entity';
+import { CorrectionRequestMessage } from '@/modules/correction/entities/correction-request-message.entity';
 import {
   CorrectionRequestCategory,
   CorrectionRequestStatus,
-} from '../enums/correction-request.enum';
-import { Application } from '../../applications/entities/application.entity';
+} from '@/modules/correction/enums/correction-request.enum';
+import { Application } from '@/modules/applications/entities/application.entity';
 
 // export enum CorrectionRequestStatus {
 //   PENDING = 'PENDING',
@@ -45,12 +45,7 @@ export class CorrectionRequest {
   @Column({ name: 'application_id', type: 'uuid' })
   @Index()
   applicationId!: string;
-
-  // @Column({ name: 'applicant_id' })
-  // @Index()
-  // applicantId!: number;
-
-  // Optional: Categorize the type of correction requested
+  
   @Column({
     type: 'enum',
     enum: CorrectionRequestCategory,
@@ -61,10 +56,6 @@ export class CorrectionRequest {
   @Column({ type: 'varchar', length: 255 })
   subject!: string;
 
-  // @Column({ type: 'text' })
-  // message!: string;
-
-  // Lifecycle status
   @Column({
     type: 'enum',
     enum: CorrectionRequestStatus,
@@ -73,33 +64,17 @@ export class CorrectionRequest {
   @Index()
   status!: CorrectionRequestStatus;
 
-  /** Denormalized for cheap sorting ("recently active" inbox view) without a subquery over messages */
   @Column({ type: 'datetime' })
   lastActivityAt!: Date;
 
-  /** Optional — which admin is currently handling this ticket, for workload distribution/filtering */
   @Column({ type: 'uuid', nullable: true })
   assignedAdminId!: string | null;
 
-  // // Admin / Staff Response
-  // @Column({ type: 'varchar', nullable: true })
-  // adminRemark!: string | null;
 
   @Column({ type: 'timestamp', nullable: true })
   reviewedAt!: Date | null;
 
-  // Assigned Staff / Verifier details
-  // @Column({ type: 'int', name: 'reviewed_by_user_id', nullable: true })
-  // reviewedByUserId!: number | null;
 
-  // @Column({ type: 'varchar', length: 100, nullable: true })
-  // reviewedByRole!: string | null; // e.g., 'SECTION_OFFICER', 'SUPER_ADMIN'
-
-  // // Relationships
-  // @OneToMany(() => CorrectionRequestAttachments, (file) => file.correctionRequest, {
-  //   cascade: true,
-  // })
-  // proofFiles!: CorrectionRequestFile[];
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date;

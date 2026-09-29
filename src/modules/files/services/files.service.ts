@@ -1,10 +1,10 @@
 import { Injectable, Inject, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { MediaFile } from '../entities/file.entity';
+import { MediaFile } from '@/modules/files/entities/file.entity';
 import { EntityManager, In, Repository, Transaction } from 'typeorm';
-import { DocumentType, FileCategory } from '../enums/file-category.enum';
-import { StorageService } from '../../storage/interface/storage.interface';
-import { STORAGE_SERVICE } from '../../storage/constants/storage.constant';
+import { DocumentType, FileCategory } from '@/modules/files/enums/file-category.enum';
+import { StorageService } from '@/modules/storage/interface/storage.interface';
+import { STORAGE_SERVICE } from '@/modules/storage/constants/storage.constant';
 
 @Injectable()
 export class FilesService {
@@ -26,10 +26,7 @@ export class FilesService {
       ? manager.getRepository(MediaFile)
       : this.mediaFileRepo;
     try {
-      // Upload file to storage
       const fileName = await this.storageService.uploadFile(file, category);
-
-      // Save file metadata to database
       const mediaFile = await this.mediaFileRepo.create({
         fileName,
         originalFileName: file.originalname,

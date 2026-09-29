@@ -19,11 +19,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { CollegeType } from '../enums/college-type.enum';
-import { CourseCategory } from '../enums/course-category.enum';
-import { AssignCoursesToCollegeDto } from './assign-course.dto';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
+import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
+import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
 
 // ============================================================================
 // 1. NESTED COLLEGE COURSE DTO

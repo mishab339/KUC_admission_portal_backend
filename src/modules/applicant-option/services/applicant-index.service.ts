@@ -1,17 +1,17 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ApplicantIndex } from '../../indexMarks/entities/indexMark.entity';
+import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 import { Repository } from 'typeorm';
-import { Application } from '../../applications/entities/application.entity';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
-import { IndexComputationStatus } from '../../indexMarks/enums/index.enum';
-import { ApplicantService } from '../../applicant/applicant.service';
-import { CollegeCourseRuleContext } from '../interfaces/college-course-rule.interface';
-import { EvaluationService } from './evaluation.service';
-import { IndexCalculationService } from '../../rules/services/index-calculation.service';
-import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
-import { Course } from '../../courses/entities/course.entity';
-import { ApplicantOption } from '../entities/applicant-option.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { IndexComputationStatus } from '@/modules/indexMarks/enums/index.enum';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
+import { CollegeCourseRuleContext } from '@/modules/applicant-option/interfaces/college-course-rule.interface';
+import { EvaluationService } from '@/modules/applicant-option/services/evaluation.service';
+import { IndexCalculationService } from '@/modules/rules/services/index-calculation.service';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
 const MAX_ATTEMPTS = 5;
 

@@ -1,7 +1,7 @@
 // src/modules/courses/dto/create-course-ai.dto.ts
 import { IsString, IsNotEmpty, IsEnum, IsBoolean } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { CourseType } from '../enum/course-type.enum';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
 
 export class CreateCourseAIDto {
   @ApiProperty({ example: 'BSC001' })

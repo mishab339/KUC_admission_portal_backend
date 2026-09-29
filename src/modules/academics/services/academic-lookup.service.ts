@@ -4,17 +4,17 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
-import { EducationBoard } from '../entities/plusTwo/education-board.entity';
+import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
 import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { BoardStream } from '../entities/plusTwo/board-stream.entity';
-import { BoardSection } from '../entities/plusTwo/board-section.entity';
-import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
-import { Section } from '../entities/plusTwo/section.entity';
-import { AddBoardSectionsDto } from '../dto/add-board-section.dto';
-import { AddSectionSubjectsDto } from '../dto/add-section-subject.dto';
-import { Subject } from '../entities/plusTwo/academic-subject.entity';
+import { BoardStream } from '@/modules/academics/entities/plusTwo/board-stream.entity';
+import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
+import { Section } from '@/modules/academics/entities/plusTwo/section.entity';
+import { AddBoardSectionsDto } from '@/modules/academics/dto/add-board-section.dto';
+import { AddSectionSubjectsDto } from '@/modules/academics/dto/add-section-subject.dto';
+import { Subject } from '@/modules/academics/entities/plusTwo/academic-subject.entity';
 
 @Injectable()
 export class AcademicLookupService {

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
-import { ProcessAndSaveImageInterceptor } from '../../common/interceptors/image-upload.interceptor';
+import { ProcessAndSaveImageInterceptor } from '@/common/interceptors/image-upload.interceptor';
 
 @Controller('correction')
 export class CorrectionController {

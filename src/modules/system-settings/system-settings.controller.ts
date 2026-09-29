@@ -1,14 +1,14 @@
 // modules/system-settings/system-settings.controller.ts
 
 import { Controller, Get, Put, Body, UseGuards, Req } from '@nestjs/common';
-import { SystemSettingsService } from './system-settings.service';
+import { SystemSettingsService } from '@/modules/system-settings/system-settings.service';
 
-import { SettingDataType, SettingKey } from './enums/setting.enum';
+import { SettingDataType, SettingKey } from '@/modules/system-settings/enums/setting.enum';
 import {
   UpdateCorrectionSettingsDto,
   UpdateSettingDto,
-} from './dto/settings.dto';
-import { CurrentUser } from '../auth/decorator/current-user.decorator';
+} from '@/modules/system-settings/dto/settings.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 
 @Controller('system/admin/settings')
 // Add your AdminAuthGuard / RolesGuard here
@@ -108,9 +108,3 @@ export class SystemSettingsController {
   }
 }
 
-// INSERT INTO `system_settings` (`key`, `value`, `dataType`, `description`)
-// VALUES
-// ('OPTION_CORRECTION_WINDOW_ACTIVE', 'true', 'BOOLEAN', 'Master toggle for student option edits'),
-// ('OPTION_CORRECTION_START_DATE', '2026-09-20T00:00:00.000Z', 'DATE', 'Correction window start time'),
-// ('OPTION_CORRECTION_END_DATE', '2026-09-25T23:59:59.000Z', 'DATE', 'Correction window end time')
-// ON DUPLICATE KEY UPDATE `description` = VALUES(`description`);

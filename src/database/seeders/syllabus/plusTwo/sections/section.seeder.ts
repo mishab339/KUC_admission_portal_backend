@@ -1,7 +1,7 @@
 // src/database/seeds/section.seeder.ts
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import { Section } from '../../../../../modules/academics/entities/plusTwo/section.entity';
+import { Section } from '@/modules/academics/entities/plusTwo/section.entity';
 import * as path from 'path';
 import * as fs from 'fs/promises';
 

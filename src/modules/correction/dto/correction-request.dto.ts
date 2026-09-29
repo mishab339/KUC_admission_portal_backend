@@ -11,11 +11,8 @@ import { Transform } from 'class-transformer';
 import {
   CorrectionRequestCategory,
   CorrectionRequestStatus,
-} from '../enums/correction-request.enum';
+} from '@/modules/correction/enums/correction-request.enum';
 
-/**
- * DTO for creating a new correction request
- */
 export class CreateCorrectionRequestDto {
   @IsString()
   @IsNotEmpty()
@@ -37,9 +34,6 @@ export class CreateCorrectionRequestDto {
   description!: string;
 }
 
-/**
- * DTO for adding a message to an existing ticket thread
- */
 export class AddMessageDto {
   @IsString()
   @IsNotEmpty({ message: 'Message cannot be empty' })
@@ -48,9 +42,6 @@ export class AddMessageDto {
   body!: string;
 }
 
-/**
- * Admin-only DTO: change request status with optional remarks
- */
 export class AdminChangeStatusDto {
   @IsEnum(CorrectionRequestStatus)
   @IsNotEmpty()

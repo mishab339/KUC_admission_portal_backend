@@ -10,9 +10,9 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { SectionName } from '../enum/section-name.enum';
-import { PermissionModule } from '../enum/permission-module.enum';
-import { PermissionAction } from '../enum/permission-action.enum';
+import { SectionName } from '@/modules/section-staffs/enum/section-name.enum';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 
 
 // src/modules/section-staff/entities/permission-preset.entity.ts

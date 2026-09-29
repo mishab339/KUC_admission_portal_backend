@@ -4,10 +4,10 @@ import { Seeder } from 'typeorm-extension';
 import {
   GlobalRuleType,
   RelaxationType,
-} from '../../../modules/rules/enum/rule-type.enum';
-import { GlobalRuleSet } from '../../../modules/rules/entities/global-rule-set.entity';
-import { GlobalRule } from '../../../modules/rules/entities/global-rule.entity';
-import { CollegeCategory } from '../../../modules/colleges/enums/college-category.enum';
+} from '@/modules/rules/enum/rule-type.enum';
+import { GlobalRuleSet } from '@/modules/rules/entities/global-rule-set.entity';
+import { GlobalRule } from '@/modules/rules/entities/global-rule.entity';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 
 export const globalRulesDataset = [
   {

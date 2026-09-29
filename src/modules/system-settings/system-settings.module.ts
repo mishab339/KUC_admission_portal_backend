@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { SystemSettingsService } from './system-settings.service';
-import { SystemSettingsController } from './system-settings.controller';
+import { SystemSettingsService } from '@/modules/system-settings/system-settings.service';
+import { SystemSettingsController } from '@/modules/system-settings/system-settings.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { SystemSetting } from './entities/system-settings.entity';
+import { SystemSetting } from '@/modules/system-settings/entities/system-settings.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([SystemSetting])],

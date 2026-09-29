@@ -5,7 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { UserRole } from '../../users/enums/user-role.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 @Injectable()
 export class OwnerGuard implements CanActivate {

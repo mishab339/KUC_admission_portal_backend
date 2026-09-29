@@ -6,12 +6,6 @@ export enum CorrectionRequestStatus {
   CLOSED = 'closed',
 }
 
-/**
- * Small state machine — enforced in CorrectionRequestService, not left as
- * a free-form status field. CLOSED is terminal (no further transitions).
- * FIXED/REJECTED can bounce back to UNDER_REVIEW if either side posts a
- * new message disputing the outcome, before an explicit CLOSED.
- */
 export const ALLOWED_STATUS_TRANSITIONS: Record<
   CorrectionRequestStatus,
   CorrectionRequestStatus[]
@@ -20,8 +14,7 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<
   [CorrectionRequestStatus.UNDER_REVIEW]: [
     CorrectionRequestStatus.FIXED,
     CorrectionRequestStatus.REJECTED,
-    CorrectionRequestStatus.CLOSED, // admin can close directly without a fixed/rejected verdict (e.g. duplicate/spam request)
-  ],
+    CorrectionRequestStatus.CLOSED],
   [CorrectionRequestStatus.FIXED]: [
     CorrectionRequestStatus.UNDER_REVIEW,
     CorrectionRequestStatus.CLOSED,
@@ -30,13 +23,12 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<
     CorrectionRequestStatus.UNDER_REVIEW,
     CorrectionRequestStatus.CLOSED,
   ],
-  [CorrectionRequestStatus.CLOSED]: [], // terminal
+  [CorrectionRequestStatus.CLOSED]: [], 
 };
 
-/** ADJUST: extend/rename to match the actual correctable fields in your system */
 export enum CorrectionRequestCategory {
-  PERSONAL_DETAILS = 'personal_details', // name, DOB, gender, etc.
-  CATEGORY_CERTIFICATE = 'category_certificate', // SC/ST/SEBC/EWS certificate issues
+  PERSONAL_DETAILS = 'personal_details',
+  CATEGORY_CERTIFICATE = 'category_certificate',
   MARKS_CORRECTION = 'marks_correction',
   PHOTO_SIGNATURE = 'photo_signature',
   CONTACT_DETAILS = 'contact_details',

@@ -1,8 +1,8 @@
 import { ConflictException, Inject, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ApplicantReservation } from './entities/applicant-reservation.entity';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
 import { EntityManager, Repository } from 'typeorm';
-import { CreateApplicantReservationDto } from './dto/create-reservation.dto';
+import { CreateApplicantReservationDto } from '@/modules/reservation/dto/create-reservation.dto';
 
 export class ReservationService {
   constructor(

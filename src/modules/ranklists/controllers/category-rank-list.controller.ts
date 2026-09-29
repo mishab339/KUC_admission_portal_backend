@@ -8,11 +8,11 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import { CategoryRankListService } from '../services/category-rank-list.service';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
-import { RankListBatchService } from '../services/rankList-batch.service';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { Roles } from '../../auth/decorator/role.decorator';
+import { CategoryRankListService } from '@/modules/ranklists/services/category-rank-list.service';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { RankListBatchService } from '@/modules/ranklists/services/rankList-batch.service';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
 
 export class GenerateCategoryRankListDto {
   triggeredBy?: string;
@@ -65,9 +65,7 @@ export class CategoryRankListController {
     return this.categoryRankListService.getLatestCompletedRun(collegeCourseId);
   }
 
-  /**
-   * Fetches all entries for a given run ID, grouped by category ID.
-   */
+
   @Get('runs/:collegeCourseId/entries')
   async getEntriesByCategory(
     @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,

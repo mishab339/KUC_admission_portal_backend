@@ -4,7 +4,7 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
-import { CaptchaProvider } from '../enum/captcha-provider.enum';
+import { CaptchaProvider } from '@/modules/auth/enum/captcha-provider.enum';
 import { ConfigService } from '@nestjs/config';
 import * as svgCaptcha from 'svg-captcha';
 import { randomUUID } from 'crypto';

@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CollegeType } from '../entities/college-type.entity';
-import { CreateCollegeTypeDto, UpdateCollegeTypeDto } from '../dto/college-type.dto';
+import { CollegeType } from '@/modules/colleges/entities/college-type.entity';
+import { CreateCollegeTypeDto, UpdateCollegeTypeDto } from '@/modules/colleges/dto/college-type.dto';
 
-// import { CollegeType } from './entities/college-type.entity';
-// import { CreateCollegeTypeDto } from './dto/create-college-type.dto';
-// import { UpdateCollegeTypeDto } from './dto/update-college-type.dto';
+// import { CollegeType } from '@/modules/colleges/services/entities/college-type.entity';
+// import { CreateCollegeTypeDto } from '@/modules/colleges/services/dto/create-college-type.dto';
+// import { UpdateCollegeTypeDto } from '@/modules/colleges/services/dto/update-college-type.dto';
 
 @Injectable()
 export class CollegeTypeService {

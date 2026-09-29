@@ -11,9 +11,9 @@ import {
   Unique,
   OneToOne,
 } from 'typeorm';
-import { Application } from '../../applications/entities/application.entity';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
-import { ApplicantIndex } from '../../indexMarks/entities/indexMark.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 
 @Entity('applicant_options')
 // @Index(['applicationId', 'priorityNumber'], { unique: true }) // Ensures unique 1..20 priority rank per applicant

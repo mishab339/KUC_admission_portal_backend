@@ -1,27 +1,27 @@
 import { DataSource, EntityManager } from 'typeorm';
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
-import { User } from '../../../modules/users/entities/user.entity';
-import { Application } from '../../../modules/applications/entities/application.entity';
-import { ApplicationType } from '../../../modules/applications/enum/application-type.enum';
-import { ApplicationStatus } from '../../../modules/applications/enum/application-status.enum';
-import { ApplicationSteps } from '../../../modules/applications/enum/application-steps.enum';
-import { FeeCategory } from '../../../modules/applications/enum/fee-category.enum';
+import { User } from '@/modules/users/entities/user.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { ApplicationSteps } from '@/modules/applications/enum/application-steps.enum';
+import { FeeCategory } from '@/modules/applications/enum/fee-category.enum';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../../../app.module';
-import { ApplicationNumberService } from '../../../modules/applications/services/application-number.service';
-import { ApplicantProfile } from '../../../modules/applicant/entities/applicant-profile.entity';
+import { AppModule } from '@/app.module';
+import { ApplicationNumberService } from '@/modules/applications/services/application-number.service';
+import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
 import { faker } from '@faker-js/faker';
-import { ApplicantReservation } from '../../../modules/reservation/entities/applicant-reservation.entity';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
 import {
   AcademicLevel,
   ApplicantAcademic,
   ExamType,
   MarkGradeType,
-} from '../../../modules/academics/entities/applicant-academic.entity';
-import { CollegeCourse } from '../../../modules/colleges/entities/college-course.entity';
-import { ApplicantOption } from '../../../modules/applicant-option/entities/applicant-option.entity';
-import { ApplicantIndex } from '../../../modules/indexMarks/entities/indexMark.entity';
-import { IndexComputationStatus } from '../../../modules/indexMarks/enums/index.enum';
+} from '@/modules/academics/entities/applicant-academic.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
+import { IndexComputationStatus } from '@/modules/indexMarks/enums/index.enum';
 
 export default class UserSeeder implements Seeder {
   public async run(

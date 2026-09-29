@@ -7,8 +7,8 @@ import {
   OneToMany,
   JoinColumn,
 } from 'typeorm';
-import { Religion } from './religion.entity';
-import { Caste } from './caste.entity';
+import { Religion } from '@/modules/reservation/entities/religion.entity';
+import { Caste } from '@/modules/reservation/entities/caste.entity';
 
 @Entity('reservation_categories')
 export class ReservationCategory {

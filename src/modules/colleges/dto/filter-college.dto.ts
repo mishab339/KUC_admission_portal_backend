@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { CollegeType } from '../enums/college-type.enum';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
+import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
 import {
   IsBoolean,
   IsEnum,

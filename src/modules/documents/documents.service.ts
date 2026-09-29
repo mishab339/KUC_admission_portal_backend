@@ -4,18 +4,18 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { UploadPhotoSignatureResponseDto } from '../applications/dto/document.dto';
-import { Application } from '../applications/entities/application.entity';
-import { DocumentType, FileCategory } from '../files/enums/file-category.enum';
+import { UploadPhotoSignatureResponseDto } from '@/modules/applications/dto/document.dto';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { DocumentType, FileCategory } from '@/modules/files/enums/file-category.enum';
 import {
   ApplicantDocument,
   DocumentVerificationStatus,
-} from './entities/docuemts.entity';
-import { FilesService } from '../files/services/files.service';
+} from '@/modules/documents/entities/docuemts.entity';
+import { FilesService } from '@/modules/files/services/files.service';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DocumentDetailDto } from './dto/create-document.dto';
-import { MediaFile } from '../files/entities/file.entity';
+import { DocumentDetailDto } from '@/modules/documents/dto/create-document.dto';
+import { MediaFile } from '@/modules/files/entities/file.entity';
 
 @Injectable()
 export class DocumentService {
@@ -131,9 +131,6 @@ export class DocumentService {
     }
   }
 
-  //==============================================================
-  //                    PRIVATE METHODS
-  //==============================================================
   private mapToDetailDto(
     doc: ApplicantDocument,
     file: MediaFile,

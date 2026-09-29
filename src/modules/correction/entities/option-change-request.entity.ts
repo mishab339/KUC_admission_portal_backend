@@ -1,4 +1,3 @@
-// modules/option-changes/entities/option-change-request.entity.ts
 
 import {
   Entity,
@@ -12,11 +11,11 @@ import {
   Index,
 } from 'typeorm';
 
-import { Application } from '../../applications/entities/application.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
 import {
   OptionChangeStatus,
   OptionRequestStatus,
-} from '../enums/option-change.enum';
+} from '@/modules/correction/enums/option-change.enum';
 
 @Entity('option_change_requests')
 @Index('IDX_option_req_app_status', ['applicationId', 'status'])
@@ -25,7 +24,6 @@ export class OptionChangeRequest {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  // e.g., "OPT-202609-01HV8Z7K2M" (Generated via ULID)
   @Column({ name: 'ticket_number', type: 'varchar', length: 35, unique: true })
   ticketNumber!: string;
 
@@ -45,10 +43,6 @@ export class OptionChangeRequest {
   @Column({ name: 'correction_fee_payment_id', type: 'varchar', length: 100 })
   correctionFeePaymentId!: string;
 
-  /**
-   * JSON Snapshot of the student's options BEFORE editing.
-   * Preserved for compliance, rank list audit, and legal verification.
-   */
   @Column({ name: 'original_options_snapshot', type: 'json' })
   originalOptionsSnapshot!: Record<string, any>[];
 
@@ -72,11 +66,6 @@ export class OptionChangeRequest {
   @ManyToOne(() => Application, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'application_id' })
   application!: Application;
-
-  // @OneToMany(() => OptionChangeItem, (item) => item.optionChangeRequest, {
-  //   cascade: true,
-  // })
-  // items!: OptionChangeItem[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt!: Date;

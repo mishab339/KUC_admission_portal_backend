@@ -8,12 +8,12 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Gender } from '../enum/applicant.enum';
-import { Application } from '../../applications/entities/application.entity';
-import { District } from '../../location/entities/district.entity';
-import { State } from '../../location/entities/state.entity';
+import { Gender } from '@/modules/applicant/enum/applicant.enum';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { District } from '@/modules/location/entities/district.entity';
+import { State } from '@/modules/location/entities/state.entity';
 
-// import { VerificationStatus } from '../enum/verification-status.enum';
+// import { VerificationStatus } from '@/modules/applicant/enum/verification-status.enum';
 enum Nationality {
   INDIAN = 'indian',
   OTHERS = 'others',

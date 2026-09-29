@@ -13,16 +13,16 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CollegeType } from '../enums/college-type.enum';
-import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { Course } from '../../courses/entities/course.entity';
-import { Department } from './department.entity';
-import { User } from '../../users/entities/user.entity';
-import { CollegeCourse } from './college-course.entity';
-import { State } from '../../location/entities/state.entity';
-import { District } from '../../location/entities/district.entity';
-import { CollegeTypeMapping } from './college-type-mapping.entity';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { Department } from '@/modules/colleges/entities/department.entity';
+import { User } from '@/modules/users/entities/user.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
+import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
 
 @Entity('colleges')
 @Index(['districtId', 'taluk'])

@@ -1,11 +1,11 @@
 import { NestFactory, Reflector } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { AppModule } from '@/app.module';
 import { ConsoleLogger, Logger, ValidationPipe } from '@nestjs/common';
 import compression from 'compression';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
-import { setupSwagger } from './swagger/swagger.setup';
-import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+import { setupSwagger } from '@/swagger/swagger.setup';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 
 async function bootstrap() {
   

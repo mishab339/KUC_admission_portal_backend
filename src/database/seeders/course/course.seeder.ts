@@ -1,14 +1,14 @@
 // seeders/course.seeder.ts
 import { DataSource } from 'typeorm';
 import { Seeder } from 'typeorm-extension';
-import { CourseType } from '../../../modules/courses/enum/course-type.enum';
-import { Course } from '../../../modules/courses/entities/course.entity';
-import { CourseCategory } from '../../../modules/colleges/enums/course-category.enum';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
-// import { Course } from '../entities/course.entity';
-// import { CourseType } from '../enum/course-type.enum';
+// import { Course } from '@/database/seeders/entities/course.entity';
+// import { CourseType } from '@/database/seeders/enum/course-type.enum';
 
 export default class CourseSeeder implements Seeder {
   public async run(dataSource: DataSource): Promise<void> {

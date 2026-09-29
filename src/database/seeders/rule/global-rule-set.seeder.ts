@@ -1,7 +1,7 @@
 // seeders/1-global-rule-set.seeder.ts
 import { DataSource } from 'typeorm';
 import { Seeder } from 'typeorm-extension';
-import { GlobalRuleSet } from '../../../modules/rules/entities/global-rule-set.entity';
+import { GlobalRuleSet } from '@/modules/rules/entities/global-rule-set.entity';
 
 
 export const globalRuleSetData = {

@@ -8,15 +8,15 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../../users/entities/user.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
-import { ApplicationStatus } from '../enum/application-status.enum';
-import { ApplicationType } from '../enum/application-type.enum';
-import { ApplicationSteps } from '../enum/application-steps.enum';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
+import { ApplicationSteps } from '@/modules/applications/enum/application-steps.enum';
 import { UUID } from 'crypto';
-import { FeeCategory } from '../enum/fee-category.enum';
-import { ApplicantProfile } from '../../applicant/entities/applicant-profile.entity';
-import { ApplicantOption } from '../../applicant-option/entities/applicant-option.entity';
+import { FeeCategory } from '@/modules/applications/enum/fee-category.enum';
+import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
 @Entity('applications')
 @Index(['userId', 'applicationType'])

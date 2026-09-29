@@ -1,11 +1,10 @@
-// modules/option-changes/enums/option-change.enum.ts
 
 export enum OptionChangeStatus {
-  DRAFT = 'DRAFT',           // Student is actively editing
-  SUBMITTED = 'SUBMITTED',   // Submitted by student, locked for admin review/auto-approval
-  APPROVED = 'APPROVED',     // Approved; live preferences updated
-  REJECTED = 'REJECTED',     // Rejected by admin with reason
-  CANCELLED = 'CANCELLED',   // Cancelled by student before submission
+  DRAFT = 'DRAFT',           
+  SUBMITTED = 'SUBMITTED',  
+  APPROVED = 'APPROVED',     
+  REJECTED = 'REJECTED',     
+  CANCELLED = 'CANCELLED',
 }
 
 export enum OptionActionType {
@@ -13,12 +12,6 @@ export enum OptionActionType {
   REMOVE = 'REMOVE',
   REORDER = 'REORDER',
 }
-
-// export enum OptionRequestStatus {
-//   UNLOCKED = 'UNLOCKED', // Student is actively editing their live options table
-//   SUBMITTED = 'SUBMITTED', // Student completed edits and locked options
-//   APPROVED = 'APPROVED',   // Verified/Approved by admin (if approval needed)
-// }
 
 export enum OptionRequestStatus {
   PENDING_ADMIN_APPROVAL = 'PENDING_ADMIN_APPROVAL', // Waiting for admin to grant edit access

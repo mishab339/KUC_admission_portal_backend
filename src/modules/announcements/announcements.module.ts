@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AnnouncementsController } from './announcements.controller';
-import { AnnouncementsService } from './announcements.service';
+import { AnnouncementsController } from '@/modules/announcements/announcements.controller';
+import { AnnouncementsService } from '@/modules/announcements/announcements.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Announcements } from './entities/announcement.entity';
+import { Announcements } from '@/modules/announcements/entities/announcement.entity';
 import { MulterModule } from '@nestjs/platform-express';
 
 @Module({

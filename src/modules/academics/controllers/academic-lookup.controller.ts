@@ -11,20 +11,20 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { EducationBoard } from '../entities/plusTwo/education-board.entity';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AcademicStream } from '../entities/plusTwo/academic-stream.entity';
-import { AcademicLookupService } from '../services/academic-lookup.service';
-import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
-import { AddStreamsToBoardDto } from '../dto/add-stream-to-board.dto';
-import { Public } from '../../auth/decorator/public.decorator';
-import { AddBoardSectionsDto } from '../dto/add-board-section.dto';
-import { AddSectionSubjectsDto } from '../dto/add-section-subject.dto';
+import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
+import { AcademicLookupService } from '@/modules/academics/services/academic-lookup.service';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
+import { AddStreamsToBoardDto } from '@/modules/academics/dto/add-stream-to-board.dto';
+import { Public } from '@/modules/auth/decorator/public.decorator';
+import { AddBoardSectionsDto } from '@/modules/academics/dto/add-board-section.dto';
+import { AddSectionSubjectsDto } from '@/modules/academics/dto/add-section-subject.dto';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { GetBoardSectionsQueryDto } from '../dto/get-board-section-query.dto';
-import { Roles } from '../../auth/decorator/role.decorator';
-import { UserRole } from '../../users/enums/user-role.enum';
+import { GetBoardSectionsQueryDto } from '@/modules/academics/dto/get-board-section-query.dto';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 @Controller('/academic/application')
 @Roles(UserRole.APPLICANT)

@@ -65,7 +65,6 @@ export class RankListService {
         throw err;
       }
 
-      // 2. CHECK STATUS: Ensure no active run exists in status 'running'
       const [activeRun] = await manager.query(
         `SELECT id FROM rank_list_runs WHERE college_course_id = ? AND status = 'running'`,
         [collegeCourseId],
@@ -85,7 +84,6 @@ export class RankListService {
         [collegeCourseId],
       );
 
-      //   // 2. Generate UUID in Node.js to eliminate SELECT LIMIT 1 race conditions
       const rankListRunId = uuidv4();
       await manager.query(
         `INSERT INTO rank_list_runs (id, college_course_id, status, started_at, triggered_by) VALUES (?, ?, 'running', NOW(6), ?)`,
@@ -156,8 +154,7 @@ export class RankListService {
           return { rankListRunId, totalCandidate: 0 };
         }
 
-        // Bulk insert in chunks to stay well under MySQL's max_allowed_packet /
-        // placeholder-count limits on very large candidate pools.
+
         const CHUNK_SIZE = 500;
 
         for (let i = 0; i < rows.length; i += CHUNK_SIZE) {

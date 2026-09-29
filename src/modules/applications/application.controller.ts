@@ -15,25 +15,25 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
-import { RegisterApplicantDto } from './dto/register-applicant.dto';
-import { CurrentUser } from '../auth/decorator/current-user.decorator';
-import { getClientIp } from './utils/client-ip.util';
-import { ApplicationService } from './services/application.service';
+import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { getClientIp } from '@/modules/applications/utils/client-ip.util';
+import { ApplicationService } from '@/modules/applications/services/application.service';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
-import { UploadPhotoSignatureResponseDto } from './dto/document.dto';
-import { EligibilityService } from './services/eligibility.service';
-import { SubmitApplicantProfileDto } from '../applicant/dto/submit-profile.dto';
-import { InitializeAcademicDto } from '../academics/dto/initialize-academic.dto';
-import { CreateApplicantReservationDto } from '../reservation/dto/create-reservation.dto';
-import { UploadUgApplicantAcademicDto } from '../academics/dto/upload-academic.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Roles } from '../auth/decorator/role.decorator';
-import { UserRole } from '../users/enums/user-role.enum';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Public } from '../auth/decorator/public.decorator';
-import { UploadApplicantOptionsDto } from '../applicant-option/dto/save-opton.dto';
-import { multerOptions } from '../correction/config/correction-attatchement-multer.config';
-// import { Applicant } from './entities/applicant.entity';
+import { UploadPhotoSignatureResponseDto } from '@/modules/applications/dto/document.dto';
+import { EligibilityService } from '@/modules/applications/services/eligibility.service';
+import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
+import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academic.dto';
+import { CreateApplicantReservationDto } from '@/modules/reservation/dto/create-reservation.dto';
+import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { Public } from '@/modules/auth/decorator/public.decorator';
+import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
+import { multerOptions } from '@/modules/correction/config/correction-attatchement-multer.config';
+// import { Applicant } from '@/modules/applications/entities/applicant.entity';
 
 @ApiTags('Application')
 @Controller('application')

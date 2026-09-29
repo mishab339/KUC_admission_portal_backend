@@ -2,9 +2,9 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import {
   EligibilityCondition,
   EligibilityRule,
-} from '../interfaces/eligibility.interface';
+} from '@/modules/courses/interfaces/eligibility.interface';
 import { error } from 'console';
-import { IndexCalculationRule } from '../interfaces/index.interface';
+import { IndexCalculationRule } from '@/modules/courses/interfaces/index.interface';
 
 export interface ValidationResult {
   isValid: boolean;

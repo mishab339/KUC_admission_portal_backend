@@ -1,6 +1,6 @@
-import { Course } from '../../courses/entities/course.entity';
-import { StudentAcademicProfileDto } from '../../applicant/dto/academic-upload.dto';
-import { IndexCalculationResult } from '../interfaces/indexMark.interface';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { IndexCalculationResult } from '@/modules/rules/interfaces/indexMark.interface';
 
 // ============================================================================
 // 1. CALCULATION BREAKDOWN RESULT INTERFACE

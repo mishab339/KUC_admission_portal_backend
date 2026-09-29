@@ -11,17 +11,17 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { CorrectionRequestService } from '../services/correction-request.service';
-import { CorrectionRequestStatus } from '../enums/correction-request.enum';
+import { CorrectionRequestService } from '@/modules/correction/services/correction-request.service';
+import { CorrectionRequestStatus } from '@/modules/correction/enums/correction-request.enum';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
-import { multerOptions } from '../config/correction-attatchement-multer.config';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { multerOptions } from '@/modules/correction/config/correction-attatchement-multer.config';
 import {
   AdminChangeStatusDto,
   AdminReplyCorrectionRequestDto,
-} from '../dto/correction-request.dto';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { Roles } from '../../auth/decorator/role.decorator';
+} from '@/modules/correction/dto/correction-request.dto';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { Roles } from '@/common/decorators/roles.decorator';
 
 function toFileInfo(files: Express.Multer.File[] = []) {
   return files.map((f) => ({
@@ -59,13 +59,6 @@ export class AdminCorrectionRequestController {
     return this.correctionRequestService.getThreadForAdmin(requestId);
   }
 
-  /**
-   * multipart/form-data: body, files[], status (optional)
-   * Passing `status` resolves the ticket and posts the reply atomically —
-   * this is the common case ("Fixed — corrected DOB, see attached proof").
-   * Omit `status` to just reply without changing state (e.g. asking a
-   * clarifying question).
-   */
 
   @Post(':requestId/messages')
   @UseInterceptors(FilesInterceptor('files', 5))

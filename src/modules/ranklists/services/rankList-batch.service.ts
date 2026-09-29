@@ -1,12 +1,12 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { Repository } from 'typeorm';
 import { Job, Queue } from 'bullmq';
-import { RankListService } from './rankList.service';
-import { CategoryRankListService } from './category-rank-list.service';
-import { GenerateRankListDto } from '../dto/generat-category-rank-list.dto';
+import { RankListService } from '@/modules/ranklists/services/rankList.service';
+import { CategoryRankListService } from '@/modules/ranklists/services/category-rank-list.service';
+import { GenerateRankListDto } from '@/modules/ranklists/dto/generat-category-rank-list.dto';
 
 export const GENERAL_RANK_LIST_GENERATION_QUEUE = 'rank-list-generation';
 

@@ -15,9 +15,9 @@ import {
   IsUrl,
   MaxLength,
 } from 'class-validator';
-import { AnnouncementPriority } from '../enums/announcement-priority.enum';
-import { AnnouncementStatus } from '../enums/announcement-status.enum';
-import { AnnouncementAudience } from '../enums/announcement-audience.enum';
+import { AnnouncementPriority } from '@/modules/announcements/enums/announcement-priority.enum';
+import { AnnouncementStatus } from '@/modules/announcements/enums/announcement-status.enum';
+import { AnnouncementAudience } from '@/modules/announcements/enums/announcement-audience.enum';
 import { Transform } from 'class-transformer';
 
 export class CreateAnnouncementDto {

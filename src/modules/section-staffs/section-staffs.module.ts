@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { SectionStaffController } from './section-staffs.controller';
-import { SectionStaffServices } from './section-staffs.service';
+import { SectionStaffController } from '@/modules/section-staffs/section-staffs.controller';
+import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { SectionStaff } from './entities/section-staff.entity';
-import { ActivityLog } from './entities/activity-log.entity';
-import { LoginHistory } from './entities/login-history.entity';
-import { PermissionPreset } from './entities/permission-preset.entity';
-import { SectionStaffPermission } from './entities/section-staff-permission.entity';
-import { MailServices } from '../mail/mail.service';
-import { MailModule } from '../mail/mail.module';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { ActivityLog } from '@/modules/section-staffs/entities/activity-log.entity';
+import { LoginHistory } from '@/modules/section-staffs/entities/login-history.entity';
+import { PermissionPreset } from '@/modules/section-staffs/entities/permission-preset.entity';
+import { SectionStaffPermission } from '@/modules/section-staffs/entities/section-staff-permission.entity';
+import { MailServices } from '@/modules/mail/mail.service';
+import { MailModule } from '@/modules/mail/mail.module';
 
 @Module({
   imports: [

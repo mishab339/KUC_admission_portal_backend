@@ -10,8 +10,8 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { SettingDataType } from '../enums/setting.enum';
-import { IsValidSettingsValue } from '../../../common/validators/is-settings-value-valid.decorator';
+import { SettingDataType } from '@/modules/system-settings/enums/setting.enum';
+import { IsValidSettingsValue } from '@/common/validators/is-settings-value-valid.decorator';
 
 export class UpdateCorrectionSettingsDto {
   @IsBoolean()

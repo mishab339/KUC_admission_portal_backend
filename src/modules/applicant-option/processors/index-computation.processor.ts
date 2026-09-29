@@ -1,9 +1,9 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { INDEX_COMPUTATION_QUEUE } from '../../indexMarks/constants/index-mark.constant';
+import { INDEX_COMPUTATION_QUEUE } from '@/modules/indexMarks/constants/index-mark.constant';
 import { Logger } from '@nestjs/common';
-import { ApplicantIndexService } from '../services/applicant-index.service';
+import { ApplicantIndexService } from '@/modules/applicant-option/services/applicant-index.service';
 import { Job } from 'bullmq';
-import { IndexComputationJobData } from '../../indexMarks/interfaces/index-mark.interface';
+import { IndexComputationJobData } from '@/modules/indexMarks/interfaces/index-mark.interface';
 
 @Processor(INDEX_COMPUTATION_QUEUE, { concurrency: 10 })
 export class IndexComputationProcessor extends WorkerHost {

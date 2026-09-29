@@ -1,14 +1,14 @@
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { JwtPayload } from '../interface/jwt-payload.interface';
+import { JwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UserStatus } from '../../users/enums/user-status.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import { first } from 'rxjs';
-import { UsersService } from '../../users/users.service';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { CollegeService } from '../../colleges/services/colleges.service';
-import { SectionStaffServices } from '../../section-staffs/section-staffs.service';
+import { UsersService } from '@/modules/users/users.service';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { CollegeService } from '@/modules/colleges/services/colleges.service';
+import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {

@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ApplicantOptionService } from '../services/applicant-option.service';
-import { ApplicantOptionController } from './applicant-option.controller';
+import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
+import { ApplicantOptionController } from '@/modules/applicant-option/controllers/applicant-option.controller';
 
 describe('ApplicantOptionController', () => {
   let controller: ApplicantOptionController;

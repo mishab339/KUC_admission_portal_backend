@@ -1,21 +1,21 @@
 // import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 // import { InjectRepository } from '@nestjs/typeorm';
-// import { OtpLogs } from '../entities/otp_logs.entity';
+// import { OtpLogs } from '@/modules/applications/entities/otp_logs.entity';
 // import { Repository } from 'typeorm';
 // import { InjectRedis } from '@nestjs-modules/ioredis';
 // import Redis from 'ioredis';
 // import { ConfigService } from '@nestjs/config';
 // import * as crypto from 'crypto';
 // import * as bcrypt from 'bcrypt';
-// import { OtpType } from '../enum/otp-type.enum';
+// import { OtpType } from '@/modules/applications/enum/otp-type.enum';
 // import {
 //   OTP_BCRYPT_ROUNDS,
 //   OTP_MAX_SEND_PER_HOUR,
 //   OTP_RESEND_COOLDOWN_SEC,
 //   OTP_TTL_SECONDS,
-// } from '../constants/application.constants';
-// import { TooManyRequestsException } from '../../../common/exceptions/too-many-request.exception';
-// import { OtpStatus } from '../enum/otp-status.enum';
+// } from '@/modules/applications/constants/application.constants';
+// import { TooManyRequestsException } from '@/common/exceptions/too-many-request.exception';
+// import { OtpStatus } from '@/modules/applications/enum/otp-status.enum';
 
 // @Injectable()
 // export class OtpService {

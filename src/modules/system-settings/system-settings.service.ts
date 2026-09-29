@@ -1,9 +1,9 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { SystemSetting } from './entities/system-settings.entity';
+import { SystemSetting } from '@/modules/system-settings/entities/system-settings.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SettingDataType, SettingKey } from './enums/setting.enum';
-import { validateSettingsValue } from './utils/settings-validator.util';
+import { SettingDataType, SettingKey } from '@/modules/system-settings/enums/setting.enum';
+import { validateSettingsValue } from '@/modules/system-settings/utils/settings-validator.util';
 
 @Injectable()
 export class SystemSettingsService implements OnModuleInit {

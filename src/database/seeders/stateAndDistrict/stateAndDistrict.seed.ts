@@ -4,10 +4,10 @@ import * as fs from 'node:fs';
 import path from 'path';
 import { DataSource } from 'typeorm';
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
-import { State } from '../../../modules/location/entities/state.entity';
-import { District } from '../../../modules/location/entities/district.entity';
-// import { StateEntity } from '../../../modules/master/entities/states.entity';
-// import { DistrictEntity } from '../../../modules/master/entities/district.entity';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
+// import { StateEntity } from '@/modules/master/entities/states.entity';
+// import { DistrictEntity } from '@/modules/master/entities/district.entity';
 
 export default class StateAndDistrictSeeder implements Seeder {
   private readonly logger = new Logger(StateAndDistrictSeeder.name);

@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { SettingDataType } from '../enums/setting.enum';
+import { SettingDataType } from '@/modules/system-settings/enums/setting.enum';
 
 export function validateSettingsValue(
   value: string,

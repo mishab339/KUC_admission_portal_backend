@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-local';
-import { AuthService } from '../services/auth.service';
-import { UserRole } from '../../users/enums/user-role.enum';
+import { AuthService } from '@/modules/auth/services/auth.service';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {

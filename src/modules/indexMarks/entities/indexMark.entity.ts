@@ -10,12 +10,12 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { Application } from '../../applications/entities/application.entity'; // ADJUST PATH
-import { CollegeCourse } from '../../colleges/entities/college-course.entity'; // ADJUST PATH
-import { IndexComputationStatus } from '../enums/index.enum';
-import { IndexCalculationResult } from '../../rules/interfaces/indexMark.interface';
-import { IndexMarkBreakdown } from '../interfaces/index-mark.interface';
-import { ApplicantOption } from '../../applicant-option/entities/applicant-option.entity';
+import { Application } from '@/modules/applications/entities/application.entity'; // ADJUST PATH
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity'; // ADJUST PATH
+import { IndexComputationStatus } from '@/modules/indexMarks/enums/index.enum';
+import { IndexCalculationResult } from '@/modules/rules/interfaces/indexMark.interface';
+import { IndexMarkBreakdown } from '@/modules/indexMarks/interfaces/index-mark.interface';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
 /**
  * NOTE ON GRAIN: this is keyed by (applicationId, collegeCourseId), NOT

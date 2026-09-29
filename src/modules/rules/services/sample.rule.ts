@@ -1,10 +1,10 @@
 // import { Injectable, OnModuleInit } from '@nestjs/common';
 // import { InjectRepository } from '@nestjs/typeorm';
 // import { Repository } from 'typeorm';
-// import { CourseEntity } from './course.entity';
-// import { CollegeCourseEntity } from './college-course.entity';
-// import { ApplicantEligibilityCheckDto } from './applicant.dto';
-// import { CourseEligibilityService } from './course-eligibility.service';
+// import { CourseEntity } from '@/modules/rules/services/course.entity';
+// import { CollegeCourseEntity } from '@/modules/rules/services/college-course.entity';
+// import { ApplicantEligibilityCheckDto } from '@/modules/rules/services/applicant.dto';
+// import { CourseEligibilityService } from '@/modules/rules/services/course-eligibility.service';
 
 // export interface EligibleOption {
 //   college_course_id: number;
@@ -127,8 +127,8 @@
 
 
 // // import { Controller, Post, Body, Query } from '@nestjs/common';
-// // import { StudentPortalService } from './student-portal.service';
-// // import { ApplicantEligibilityCheckDto } from './applicant.dto';
+// // import { StudentPortalService } from '@/modules/rules/services/student-portal.service';
+// // import { ApplicantEligibilityCheckDto } from '@/modules/rules/services/applicant.dto';
 
 // // @Controller('portal')
 // // export class StudentPortalController {

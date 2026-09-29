@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { DocumentController } from './documents.controller';
-import { DocumentService } from './documents.service';
+import { DocumentController } from '@/modules/documents/documents.controller';
+import { DocumentService } from '@/modules/documents/documents.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ApplicantDocument } from './entities/docuemts.entity';
-import { FilesModule } from '../files/file.module';
+import { ApplicantDocument } from '@/modules/documents/entities/docuemts.entity';
+import { FilesModule } from '@/modules/files/file.module';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ApplicantDocument]),FilesModule],
