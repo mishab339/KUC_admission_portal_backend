@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { SectionSubject } from './section-subject.entity';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
 
 @Entity('subjects')
 export class Subject {

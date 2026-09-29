@@ -6,12 +6,12 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { AnnouncementPriority } from '../enums/announcement-priority.enum';
-import { AnnouncementStatus } from '../enums/announcement-status.enum';
-import { AnnouncementAudience } from '../enums/announcement-audience.enum';
+import { AnnouncementPriority } from '@/modules/announcements/enums/announcement-priority.enum';
+import { AnnouncementStatus } from '@/modules/announcements/enums/announcement-status.enum';
+import { AnnouncementAudience } from '@/modules/announcements/enums/announcement-audience.enum';
 import { UUID } from 'crypto';
-import { AnnouncementAttachment } from '../interfaces/attachment.interface';
-import { ViewerStats } from '../interfaces/viewer-status.interface';
+import { AnnouncementAttachment } from '@/modules/announcements/interfaces/attachment.interface';
+import { ViewerStats } from '@/modules/announcements/interfaces/viewer-status.interface';
 
 @Entity('announcements')
 @Index(['status', 'publishedAt'])

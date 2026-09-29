@@ -8,8 +8,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { GlobalRuleType, RelaxationType } from '../enum/rule-type.enum';
-import { GlobalRuleSet } from './global-rule-set.entity';
+import { GlobalRuleType, RelaxationType } from '@/modules/rules/enum/rule-type.enum';
+import { GlobalRuleSet } from '@/modules/rules/entities/global-rule-set.entity';
 
 @Entity('global_rules')
 @Index(['ruleSetId', 'ruleType'])

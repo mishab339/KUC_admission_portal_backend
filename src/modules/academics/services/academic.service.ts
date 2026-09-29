@@ -9,13 +9,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import {
   AcademicLevel,
   ApplicantAcademic,
-} from '../entities/applicant-academic.entity';
-import { CreateApplicantAcademicDto } from '../dto/create-academic.dto';
-import { InitializeAcademicDto } from '../dto/initialize-academic.dto';
-import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity';
-import { UploadUgApplicantAcademicDto } from '../dto/upload-academic.dto';
-import { AcademicLookupService } from './academic-lookup.service';
-import { SectionSubject } from '../entities/plusTwo/section-subject.entity';
+} from '@/modules/academics/entities/applicant-academic.entity';
+import { CreateApplicantAcademicDto } from '@/modules/academics/dto/create-academic.dto';
+import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academic.dto';
+import { ApplicantSubjectMark } from '@/modules/academics/entities/applicant-subject-mark.entity';
+import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
+import { AcademicLookupService } from '@/modules/academics/services/academic-lookup.service';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
 
 @Injectable()
 export class AcademicService {

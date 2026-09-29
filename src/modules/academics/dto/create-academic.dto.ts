@@ -17,8 +17,8 @@ import {
   AcademicLevel,
   ExamType,
   MarkGradeType,
-} from '../entities/applicant-academic.entity';
-import { CreateSubjectMarkDto } from './create-subject-mark.dto';
+} from '@/modules/academics/entities/applicant-academic.entity';
+import { CreateSubjectMarkDto } from '@/modules/academics/dto/create-subject-mark.dto';
 
 export class CreateApplicantAcademicDto {
   @IsEnum(AcademicLevel)

@@ -14,11 +14,11 @@ import {
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
-import { SectionStaffPermission } from './section-staff-permission.entity';
-import { LoginHistory } from './login-history.entity';
-import { SectionName } from '../enum/section-name.enum';
-import { SectionStaffStatus } from '../enum/section-staff-status.enum';
-import { User } from '../../users/entities/user.entity';
+import { SectionStaffPermission } from '@/modules/section-staffs/entities/section-staff-permission.entity';
+import { LoginHistory } from '@/modules/section-staffs/entities/login-history.entity';
+import { SectionName } from '@/modules/section-staffs/enum/section-name.enum';
+import { SectionStaffStatus } from '@/modules/section-staffs/enum/section-staff-status.enum';
+import { User } from '@/modules/users/entities/user.entity';
 
 
 @Entity('section_staff')

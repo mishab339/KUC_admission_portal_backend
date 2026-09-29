@@ -7,18 +7,22 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import { RankListService } from '../services/rankList.service';
-import { RankListBatchService } from '../services/rankList-batch.service';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
+import { RankListService } from '@/modules/ranklists/services/rankList.service';
+import { RankListBatchService } from '@/modules/ranklists/services/rankList-batch.service';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { GenerateCategoryRankListDto } from '@/modules/ranklists/controllers/category-rank-list.controller';
+import { GenerateRankListDto } from '@/modules/ranklists/dto/generat-category-rank-list.dto';
 
+@Roles(UserRole.ADMIN)
 @Controller('admin/rank-lists')
 export class RanListController {
   constructor(
     private readonly rankListService: RankListService,
     private readonly rankListBatchService: RankListBatchService,
-  ) {}
+  ) { }
 
-  /** Generate (or regenerate) the ranklist for a single college_course synchronously */
   @Post('college-courses/:collegeCourseId/generate')
   generateOne(
     @Param('collegeCourseId', new ParseUUIDPipe()) collegeCourseId: string,
@@ -30,13 +34,15 @@ export class RanListController {
     );
   }
 
-  /** Queue rank list generation across every (or a specified subset of) college_courses*/
-  @Post('rounds/generate')
+  @Post('/generate/general')
   generateRound(
     @CurrentUser('id') userId: string,
-    @Body('collegeCourseIds') collegeCourseIds: string[] | undefined,
+    @Body() dto: GenerateRankListDto,
   ) {
-    return this.rankListBatchService.generateGeneralRankList(userId, collegeCourseIds);
+    return this.rankListBatchService.generateGeneralRankList(
+      userId,
+      dto,
+    );
   }
 
   @Get('college-courses/:collegeCourseId/general')

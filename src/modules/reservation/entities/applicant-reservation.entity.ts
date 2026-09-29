@@ -10,10 +10,10 @@ import {
   UpdateDateColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Religion } from '../../reservation/entities/religion.entity';
-import { ReservationCategory } from '../../reservation/entities/reservation-category.entity';
-import { Caste } from '../../reservation/entities/caste.entity';
-import { Application } from '../../applications/entities/application.entity';
+import { Religion } from '@/modules/reservation/entities/religion.entity';
+import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
+import { Caste } from '@/modules/reservation/entities/caste.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
 
 export enum NccCertificateType {
   A = 'A',

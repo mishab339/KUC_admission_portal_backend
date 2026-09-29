@@ -2,8 +2,8 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import {
   ApplicantProfile,
   SubmissionStatus,
-} from './entities/applicant-profile.entity';
-import { RegisterApplicantDto } from '../applications/dto/register-applicant.dto';
+} from '@/modules/applicant/entities/applicant-profile.entity';
+import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
 import {
   BadRequestException,
   ConflictException,
@@ -12,17 +12,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CreateApplicantProfileDto } from './dto/create-applicant.dto';
-import { State } from '../location/entities/state.entity';
-import { District } from '../location/entities/district.entity';
-import { SubmitApplicantProfileDto } from './dto/submit-profile.dto';
-import { StudentAcademicProfileDto } from './dto/academic-upload.dto';
-import { AcademicService } from '../academics/services/academic.service';
-import { ReservationService } from '../reservation/reservation.service';
+import { CreateApplicantProfileDto } from '@/modules/applicant/dto/create-applicant.dto';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
+import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { AcademicService } from '@/modules/academics/services/academic.service';
+import { ReservationService } from '@/modules/reservation/reservation.service';
 import {
   CategoryType,
   StudentEvaluationContext,
-} from './interfaces/student-evaluation.interface';
+} from '@/modules/applicant/interfaces/student-evaluation.interface';
 
 export class ApplicantService {
   private readonly logger = new Logger(ApplicantService.name);
@@ -58,6 +58,7 @@ export class ApplicantService {
 
     const profile = entityManager.create({
       ...dto,
+      submissionStatus: SubmissionStatus.PENDING,
     });
 
     return entityManager.save(profile);

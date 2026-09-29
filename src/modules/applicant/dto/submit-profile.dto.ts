@@ -11,7 +11,7 @@ import {
   Min,
   MaxLength,
 } from 'class-validator';
-import { Gender } from '../enum/applicant.enum';
+import { Gender } from '@/modules/applicant/enum/applicant.enum';
 
 export enum Nationality {
   INDIAN = 'indian',

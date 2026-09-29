@@ -8,8 +8,8 @@ import {
   IsBoolean,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { SectionName } from '../enum/section-name.enum';
-import { SectionStaffStatus } from '../enum/section-staff-status.enum';
+import { SectionName } from '@/modules/section-staffs/enum/section-name.enum';
+import { SectionStaffStatus } from '@/modules/section-staffs/enum/section-staff-status.enum';
 
 export class SectionStaffFilterDto {
   @ApiPropertyOptional({

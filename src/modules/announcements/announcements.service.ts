@@ -5,13 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Announcements } from './entities/announcement.entity';
+import { Announcements } from '@/modules/announcements/entities/announcement.entity';
 import { IsNull, Repository } from 'typeorm';
-import { CreateAnnouncementDto } from './dto/create-announcement.dto';
+import { CreateAnnouncementDto } from '@/modules/announcements/dto/create-announcement.dto';
 import { maxLength } from 'class-validator';
-import { AnnouncementStatus } from './enums/announcement-status.enum';
-import { FilterAnnouncementDto } from './dto/filter-announcement.dto';
-import { UpdateAnnouncementsDto } from './dto/update-announcement.dto';
+import { AnnouncementStatus } from '@/modules/announcements/enums/announcement-status.enum';
+import { FilterAnnouncementDto } from '@/modules/announcements/dto/filter-announcement.dto';
+import { UpdateAnnouncementsDto } from '@/modules/announcements/dto/update-announcement.dto';
 import * as fs from 'fs';
 import * as path from 'path';
 

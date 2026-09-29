@@ -17,24 +17,24 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CollegeService } from '../services/colleges.service';
-import { CreateCollegeDto } from '../dto/create-college.dto';
-import { FilterCollegeDto } from '../dto/filter-college.dto';
+import { CollegeService } from '@/modules/colleges/services/colleges.service';
+import { CreateCollegeDto } from '@/modules/colleges/dto/create-college.dto';
+import { FilterCollegeDto } from '@/modules/colleges/dto/filter-college.dto';
 import { UUID } from 'crypto';
-import { UpdateCollegeDto } from '../dto/update-college.dto';
+import { UpdateCollegeDto } from '@/modules/colleges/dto/update-college.dto';
 import path from 'path';
-import { BulkUpdateCollegeDto } from '../dto/bulk-update-college.dto';
+import { BulkUpdateCollegeDto } from '@/modules/colleges/dto/bulk-update-college.dto';
 import { AuthGuard } from '@nestjs/passport';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/decorator/role.decorator';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { HttpExceptionFilter } from '../../../common/filters/http-exception.filter';
-import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
-import { CollegeResponseDto } from '../dto/response/college-response.dto';
-import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
-import { CollegeCourse } from '../entities/college-course.entity';
-import { Public } from '../../auth/decorator/public.decorator';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { HttpExceptionFilter } from '@/common/filters/http-exception.filter';
+import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
+import { CollegeResponseDto } from '@/modules/colleges/dto/response/college-response.dto';
+import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { Public } from '@/modules/auth/decorator/public.decorator';
 
 @ApiTags('Colleges')
 @Controller('colleges')

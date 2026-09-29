@@ -18,22 +18,22 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../auth/decorator/role.decorator';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { AcademicAdminService } from '../services/academic-admin.service';
-import { CreateBoardDto } from '../dto/create-board.dto';
-import { UpdateBoardDto } from '../dto/update-board.dto';
-import { CreateStreamDto } from '../dto/create-stream.dto';
-import { CreateStreamAndAssignDto } from '../dto/create-stream-and-assign.dto';
-import { UpdateStreamDto } from '../dto/update-stream.dto';
-import { CreateSectionDto } from '../dto/create-section.dto';
-import { UpdateSectionDto } from '../dto/update-section.dto';
-import { CreateSubjectDto } from '../dto/create-subject.dto';
-import { UpdateSubjectDto } from '../dto/update-subject.dto';
-import { AddStreamsToBoardDto } from '../dto/add-stream-to-board.dto';
-import { AddBoardSectionAdminDto } from '../dto/add-board-section-admin.dto';
-import { AddSectionSubjectAdminDto } from '../dto/add-section-subject-admin.dto';
-import { Public } from '../../auth/decorator/public.decorator';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { AcademicAdminService } from '@/modules/academics/services/academic-admin.service';
+import { CreateBoardDto } from '@/modules/academics/dto/create-board.dto';
+import { UpdateBoardDto } from '@/modules/academics/dto/update-board.dto';
+import { CreateStreamDto } from '@/modules/academics/dto/create-stream.dto';
+import { CreateStreamAndAssignDto } from '@/modules/academics/dto/create-stream-and-assign.dto';
+import { UpdateStreamDto } from '@/modules/academics/dto/update-stream.dto';
+import { CreateSectionDto } from '@/modules/academics/dto/create-section.dto';
+import { UpdateSectionDto } from '@/modules/academics/dto/update-section.dto';
+import { CreateSubjectDto } from '@/modules/academics/dto/create-subject.dto';
+import { UpdateSubjectDto } from '@/modules/academics/dto/update-subject.dto';
+import { AddStreamsToBoardDto } from '@/modules/academics/dto/add-stream-to-board.dto';
+import { AddBoardSectionAdminDto } from '@/modules/academics/dto/add-board-section-admin.dto';
+import { AddSectionSubjectAdminDto } from '@/modules/academics/dto/add-section-subject-admin.dto';
+import { Public } from '@/modules/auth/decorator/public.decorator';
 
 @ApiTags('Academic Admin')
 @ApiBearerAuth()

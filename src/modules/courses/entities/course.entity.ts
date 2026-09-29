@@ -9,9 +9,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { CourseType } from '../enum/course-type.enum';
-import { Department } from '../../colleges/entities/department.entity';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
+import { Department } from '@/modules/colleges/entities/department.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 
 @Entity('courses')
 @Index(['courseType'])

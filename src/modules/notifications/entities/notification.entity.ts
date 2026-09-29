@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { NotificationUserMap } from './notification-user-map.entity';
+import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
 
 export enum NotificationTargetType {
   ALL = 'all',

@@ -13,10 +13,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AcademicService } from '../services/academic.service';
-import { UploadUgApplicantAcademicDto } from '../dto/upload-academic.dto';
-import { CurrentUser } from '../../auth/decorator/current-user.decorator';
-import { ApplicationService } from '../../applications/services/application.service';
+import { AcademicService } from '@/modules/academics/services/academic.service';
+import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { ApplicationService } from '@/modules/applications/services/application.service';
 
 @ApiTags('Academics')
 @ApiBearerAuth()

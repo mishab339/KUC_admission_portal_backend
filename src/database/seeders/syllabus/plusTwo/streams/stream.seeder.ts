@@ -1,7 +1,7 @@
 // src/database/seeds/academic-stream.seeder.ts
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import { AcademicStream } from '../../../../../modules/academics/entities/plusTwo/academic-stream.entity';
+import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
 import * as path from 'path';
 import * as fs from 'fs/promises';
 

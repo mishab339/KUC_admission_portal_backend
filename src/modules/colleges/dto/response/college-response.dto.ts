@@ -1,10 +1,10 @@
 import { Expose, Type } from 'class-transformer';
-import { CollegeCategory } from '../../enums/college-category.enum';
-import { CollegeCommunityCategory } from '../../enums/college-community-category.enum';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
 import {
   DistrictResponseDto,
   StateResponseDto,
-} from '../../../location/dto/response/location-response.dto';
+} from '@/modules/location/dto/response/location-response.dto';
 
 export class CollegeResponseDto {
   @Expose()

@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { CollegeTypeMapping } from './college-type-mapping.entity';
+import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
 
 @Entity('college_types')
 export class CollegeType {

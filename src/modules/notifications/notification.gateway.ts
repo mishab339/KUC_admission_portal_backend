@@ -13,7 +13,7 @@ import { Server, Socket } from 'socket.io';
 import {
   Notification,
   NotificationTargetType,
-} from './entities/notification.entity';
+} from '@/modules/notifications/entities/notification.entity';
 
 @WebSocketGateway({
   namespace: '/notifications',

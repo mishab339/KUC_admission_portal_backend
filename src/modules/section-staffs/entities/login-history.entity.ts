@@ -11,9 +11,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { SectionStaff } from './section-staff.entity';
-import { LoginStatus } from '../enum/login-status.enum';
-import { LoginMethod } from '../enum/login-method.enum';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { LoginStatus } from '@/modules/section-staffs/enum/login-status.enum';
+import { LoginMethod } from '@/modules/section-staffs/enum/login-method.enum';
 
 // src/modules/section-staff/entities/login-history.entity.ts
 

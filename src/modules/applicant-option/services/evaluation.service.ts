@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Course } from '../../courses/entities/course.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
 import { Repository } from 'typeorm';
-import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 import * as jsonLogic from 'json-logic-js';
 
 export interface EligibilityResult {

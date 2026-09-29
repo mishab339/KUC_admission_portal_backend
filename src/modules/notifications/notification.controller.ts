@@ -13,13 +13,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { NotificationService } from './notification.service';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { CurrentUser } from '../auth/decorator/current-user.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Roles } from '../auth/decorator/role.decorator';
-import { UserRole } from '../users/enums/user-role.enum';
-import { RolesGuard } from '../auth/guards/roles.guard';
+import { NotificationService } from '@/modules/notifications/notification.service';
+import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
 
 @ApiTags('Notification')
 @Controller('notification')

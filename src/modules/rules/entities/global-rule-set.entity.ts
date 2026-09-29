@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { GlobalRule } from './global-rule.entity';
+import { GlobalRule } from '@/modules/rules/entities/global-rule.entity';
 
 // A GlobalRuleSet is the versioned "envelope" for one admission cycle's
 // candidate-level rules (bonus marks, weightage, deductions, relaxations).

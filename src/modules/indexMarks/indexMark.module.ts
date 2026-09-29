@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { IndexMarkController } from './indexMark.controller';
-import { IndexMarkService } from './indexMark.service';
+import { IndexMarkController } from '@/modules/indexMarks/indexMark.controller';
+import { IndexMarkService } from '@/modules/indexMarks/indexMark.service';
 
 @Module({
   controllers: [IndexMarkController],

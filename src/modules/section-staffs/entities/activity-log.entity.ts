@@ -10,9 +10,9 @@ import {
   Column,
   CreateDateColumn,
 } from 'typeorm';
-import { ActivityType } from '../enum/activity-type.enum';
-import { ActivityStatus } from '../enum/activity-status.enum';
-import { PermissionModule } from '../enum/permission-module.enum';
+import { ActivityType } from '@/modules/section-staffs/enum/activity-type.enum';
+import { ActivityStatus } from '@/modules/section-staffs/enum/activity-status.enum';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
 
 @Entity('activity_logs')
 @Index(['staffId', 'performedAt'])

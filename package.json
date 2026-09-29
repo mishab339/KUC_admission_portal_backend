@@ -80,6 +80,7 @@
     "swagger-ui-express": "^5.0.1",
     "typeorm": "^0.3.28",
     "typeorm-naming-strategies": "^4.1.0",
+    "ulid": "^3.0.2",
     "yargs": "^17.7.2",
     "zod": "^4.4.3"
   },

@@ -13,7 +13,7 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { CourseType } from '../enum/course-type.enum';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
 
 export class CreateCourseDto {
   @ApiProperty({ example: 'BSC001', description: 'Unique Course Code' })

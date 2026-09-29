@@ -4,11 +4,11 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { Permission } from '../../users/enums/permission.enum';
-import { UserRole } from '../../users/enums/user-role.enum';
+import { Permission } from '@/modules/users/enums/permission.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
-import { PERMISSION_KEY } from '../decorator/permissions.decorator';
+import { PERMISSION_KEY } from '@/modules/auth/decorator/permissions.decorator';
 
 const ROLE_PERMISSION: Record<UserRole, Permission[]> = {
   [UserRole.ADMIN]: [...Object.values(Permission)],

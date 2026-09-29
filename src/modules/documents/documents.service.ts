@@ -4,17 +4,18 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { UploadPhotoSignatureResponseDto } from '../applications/dto/document.dto';
-import { Application } from '../applications/entities/application.entity';
-import { DocumentType, FileCategory } from '../files/enums/file-category.enum';
+import { UploadPhotoSignatureResponseDto } from '@/modules/applications/dto/document.dto';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { DocumentType, FileCategory } from '@/modules/files/enums/file-category.enum';
 import {
   ApplicantDocument,
   DocumentVerificationStatus,
-} from './entities/docuemts.entity';
-import { FilesService } from '../files/services/files.service';
+} from '@/modules/documents/entities/docuemts.entity';
+import { FilesService } from '@/modules/files/services/files.service';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DocumentDetailDto } from './dto/create-document.dto';
+import { DocumentDetailDto } from '@/modules/documents/dto/create-document.dto';
+import { MediaFile } from '@/modules/files/entities/file.entity';
 
 @Injectable()
 export class DocumentService {
@@ -31,7 +32,7 @@ export class DocumentService {
     fileCategory: FileCategory,
     docType: DocumentType,
     manager?: EntityManager,
-  ): Promise<ApplicantDocument> {
+  ): Promise<{ document: ApplicantDocument; file: MediaFile }> {
     const entityManager =
       manager?.getRepository(ApplicantDocument) ?? this.documentRepo;
 
@@ -50,15 +51,17 @@ export class DocumentService {
     if (existingDoc) {
       throw new ConflictException('Already submitted');
     }
+
     const document = entityManager.create({
       applicationId,
       documentType: docType,
       mediaFileId: mediaFile.id,
-      mediaFile: mediaFile,
       status: DocumentVerificationStatus.PENDING,
     });
 
-    return await entityManager.save(document);
+    const savedDocument = await entityManager.save(document);
+
+    return { document: savedDocument, file: mediaFile };
   }
 
   async findDocumentByAppId(
@@ -84,7 +87,6 @@ export class DocumentService {
     },
     manager?: EntityManager,
   ): Promise<UploadPhotoSignatureResponseDto> {
-    
     const photoFile = files?.photo?.[0];
     const signatureFile = files?.signature?.[0];
 
@@ -94,12 +96,10 @@ export class DocumentService {
       );
     }
 
-    console.log(photoFile)
     this.validateImageFile(photoFile, 'Photo');
     this.validateImageFile(signatureFile, 'Signature');
 
     try {
-
       const photoDoc = await this.createDocument(
         applicationId,
         photoFile,
@@ -116,29 +116,32 @@ export class DocumentService {
         DocumentType.SIGNATURE, // Make sure SIGNATURE exists in your DocumentType enum
         manager,
       );
-
+      
       return {
         applicationId,
         message: 'Photo and signature uploaded successfully',
-        photo: this.mapToDetailDto(photoDoc),
-        signature: this.mapToDetailDto(signatureDoc),
+        photo: this.mapToDetailDto(photoDoc.document, photoDoc.file),
+        signature: this.mapToDetailDto(
+          signatureDoc.document,
+          signatureDoc.file,
+        ),
       };
     } catch (error) {
       throw error;
     }
   }
 
-  //==============================================================
-  //                    PRIVATE METHODS
-  //==============================================================
-  private mapToDetailDto(doc: ApplicantDocument): DocumentDetailDto {
+  private mapToDetailDto(
+    doc: ApplicantDocument,
+    file: MediaFile,
+  ): DocumentDetailDto {
     return {
       documentId: doc.id,
-      mediaFileId: doc.mediaFile.id,
+      mediaFileId: doc.mediaFileId,
       documentType: doc.documentType,
-      fileName: doc.mediaFile.fileName,
-      originalFileName: doc.mediaFile.originalFileName,
-      fileType: doc.mediaFile.fileType,
+      fileName: file.fileName,
+      originalFileName: file.originalFileName,
+      fileType: file.fileType,
       status: doc.status,
     };
   }

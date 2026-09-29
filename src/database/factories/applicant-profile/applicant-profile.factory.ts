@@ -2,10 +2,10 @@ import { setSeederFactory } from 'typeorm-extension';
 import {
   ApplicantProfile,
   SubmissionStatus,
-} from '../../../modules/applicant/entities/applicant-profile.entity';
-import { Gender } from '../../../modules/applicant/enum/applicant.enum';
-// import { ApplicantProfile, SubmissionStatus } from '../../modules/applicant/entities/applicant-profile.entity';
-// import { Gender } from '../../modules/applicant/enum/applicant.enum';
+} from '@/modules/applicant/entities/applicant-profile.entity';
+import { Gender } from '@/modules/applicant/enum/applicant.enum';
+// import { ApplicantProfile, SubmissionStatus } from '@/database/modules/applicant/entities/applicant-profile.entity';
+// import { Gender } from '@/database/modules/applicant/enum/applicant.enum';
 
 export const ApplicantProfileFactory = setSeederFactory(
   ApplicantProfile,

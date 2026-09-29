@@ -9,11 +9,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import {
   Notification,
   NotificationTargetType,
-} from './entities/notification.entity';
+} from '@/modules/notifications/entities/notification.entity';
 import { DataSource, Repository } from 'typeorm';
-import { NotificationUserMap } from './entities/notification-user-map.entity';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { NotificationGateway } from './notification.gateway';
+import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
+import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
+import { NotificationGateway } from '@/modules/notifications/notification.gateway';
 
 /**
  * Minimal shape expected from your User entity / auth layer.

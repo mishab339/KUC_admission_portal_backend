@@ -11,16 +11,16 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { SectionStaffServices } from './section-staffs.service';
-import { CreateSectionStaffDto } from './dto/create-section-staff.dto';
-import { SectionStaff } from './entities/section-staff.entity';
-import { SectionStaffFilterDto } from './dto/section-staff-filter.dto';
-import { UpdateSectionStaffDto } from './dto/update-section-staff.dto';
-import { SectionStaffStatus } from './enum/section-staff-status.enum';
-import { GrantPermissionsDto } from './dto/grand-permission.dto';
-import { PermissionModule } from './enum/permission-module.enum';
-import { PermissionAction } from './enum/permission-action.enum';
-import { ChangePasswordDto } from './dto/change-password.dto';
+import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
+import { CreateSectionStaffDto } from '@/modules/section-staffs/dto/create-section-staff.dto';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { SectionStaffFilterDto } from '@/modules/section-staffs/dto/section-staff-filter.dto';
+import { UpdateSectionStaffDto } from '@/modules/section-staffs/dto/update-section-staff.dto';
+import { SectionStaffStatus } from '@/modules/section-staffs/enum/section-staff-status.enum';
+import { GrantPermissionsDto } from '@/modules/section-staffs/dto/grand-permission.dto';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
+import { ChangePasswordDto } from '@/modules/section-staffs/dto/change-password.dto';
 
 @ApiTags('Section Staff Managements')
 @Controller('section-staff')

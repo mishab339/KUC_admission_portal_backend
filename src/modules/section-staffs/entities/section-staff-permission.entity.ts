@@ -10,9 +10,9 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { SectionStaff } from './section-staff.entity';
-import { PermissionModule } from '../enum/permission-module.enum';
-import { PermissionAction } from '../enum/permission-action.enum';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 
 @Entity('section_staff_permissions')
 @Index(['staffId', 'module'])

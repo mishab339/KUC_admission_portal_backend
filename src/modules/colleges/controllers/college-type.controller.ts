@@ -7,8 +7,8 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { CollegeTypeService } from '../services/college-type.service';
-import { CreateCollegeTypeDto, UpdateCollegeTypeDto } from '../dto/college-type.dto';
+import { CollegeTypeService } from '@/modules/colleges/services/college-type.service';
+import { CreateCollegeTypeDto, UpdateCollegeTypeDto } from '@/modules/colleges/dto/college-type.dto';
 
 
 

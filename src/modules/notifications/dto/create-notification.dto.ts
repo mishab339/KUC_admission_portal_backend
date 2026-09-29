@@ -6,7 +6,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { NotificationTargetType } from '../entities/notification.entity';
+import { NotificationTargetType } from '@/modules/notifications/entities/notification.entity';
 
 export class CreateNotificationDto {
   @ApiProperty({

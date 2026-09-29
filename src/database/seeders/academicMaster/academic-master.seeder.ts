@@ -2,19 +2,19 @@
 // import { Logger } from '@nestjs/common';
 // import { DataSource, QueryRunner } from 'typeorm';
 
-// import seedConfigs from './academic-config.data.json';
-// import { AcademicStream } from '../../../modules/academics/entities/plusTwo/academic-stream.entity';
-// import { EducationBoard } from '../../../modules/academics/entities/plusTwo/education-board.entity';
-// import { BoardStream } from '../../../modules/academics/entities/plusTwo/board-stream.entity';
-// import { BoardSection } from '../../../modules/academics/entities/plusTwo/board-section.entity';
-// import { Subject } from '../../../modules/academics/entities/plusTwo/academic-subject.entity';
-// import { SectionSubject } from '../../../modules/academics/entities/plusTwo/section-subject.entity';
-// // import { EducationalBoard } from '../../../modules/master/entities/educational-board.entity';
-// // import { StreamMaster } from '../../../modules/master/entities/stream.entity';
-// // import { BoardStreamMapping } from '../../../modules/master/entities/board-stream-mapping.entity';
-// // import { BoardStreamSectionConfig } from '../../../modules/master/entities/board-stream-section-config.entity';
-// // import { SubjectMaster } from '../../../modules/master/entities/subject.entity';
-// // import { BoardsStreamSubjectMapping } from '../../../modules/master/entities/board-stream-subject-mapping.entity';
+// import seedConfigs from '@/database/seeders/academicMaster/academic-config.data.json';
+// import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
+// import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
+// import { BoardStream } from '@/modules/academics/entities/plusTwo/board-stream.entity';
+// import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
+// import { Subject } from '@/modules/academics/entities/plusTwo/academic-subject.entity';
+// import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
+// // import { EducationalBoard } from '@/modules/master/entities/educational-board.entity';
+// // import { StreamMaster } from '@/modules/master/entities/stream.entity';
+// // import { BoardStreamMapping } from '@/modules/master/entities/board-stream-mapping.entity';
+// // import { BoardStreamSectionConfig } from '@/modules/master/entities/board-stream-section-config.entity';
+// // import { SubjectMaster } from '@/modules/master/entities/subject.entity';
+// // import { BoardsStreamSubjectMapping } from '@/modules/master/entities/board-stream-subject-mapping.entity';
 
 // interface SubjectConfig {
 //   name: string;

@@ -7,15 +7,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Course } from './entities/course.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
 import { IsNull, Not, Repository } from 'typeorm';
-import { CreateCourseDto } from './dto/create-course.dto';
-import { FilterCourseDto } from './dto/filter-course.dto';
-import { CourseType } from './enum/course-type.enum';
-import { UpdateCourseDto } from './dto/update-course.dto';
-import { AIService } from '../../common/ai/ai.service';
-import { createEligibilityPrompt } from '../../common/ai/prompts/eligibility-rule.prompt';
-import { createIndexPrompt } from '../../common/ai/prompts/index-rule.prompt';
+import { CreateCourseDto } from '@/modules/courses/dto/create-course.dto';
+import { FilterCourseDto } from '@/modules/courses/dto/filter-course.dto';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
+import { UpdateCourseDto } from '@/modules/courses/dto/update-course.dto';
+import { AIService } from '@/common/ai/ai.service';
+import { createEligibilityPrompt } from '@/common/ai/prompts/eligibility-rule.prompt';
+import { createIndexPrompt } from '@/common/ai/prompts/index-rule.prompt';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 

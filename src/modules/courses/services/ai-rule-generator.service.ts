@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EligibilityRule } from '../interfaces/eligibility.interface';
+import { EligibilityRule } from '@/modules/courses/interfaces/eligibility.interface';
 import { string } from 'joi';
-import { IndexCalculationRule } from '../interfaces/index.interface';
+import { IndexCalculationRule } from '@/modules/courses/interfaces/index.interface';
 
 @Injectable()
 export class AIRuleGeneratorService {

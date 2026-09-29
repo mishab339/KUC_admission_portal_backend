@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { GlobalRuleSet } from '../entities/global-rule-set.entity';
+import { GlobalRuleSet } from '@/modules/rules/entities/global-rule-set.entity';
 import { Repository } from 'typeorm';
-import { Course } from '../../courses/entities/course.entity';
-import { College } from '../../colleges/entities/college.entity';
-import { OptionIndexMarkResult } from '../interfaces/option-index-mark.interface';
-import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { College } from '@/modules/colleges/entities/college.entity';
+import { OptionIndexMarkResult } from '@/modules/rules/interfaces/option-index-mark.interface';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 import * as jsonLogic from 'json-logic-js';
-import { GlobalRule } from '../entities/global-rule.entity';
-import { GlobalRuleType } from '../enum/rule-type.enum';
+import { GlobalRule } from '@/modules/rules/entities/global-rule.entity';
+import { GlobalRuleType } from '@/modules/rules/enum/rule-type.enum';
 
 @Injectable()
 export class IndexCalculationService {

@@ -8,7 +8,7 @@ import {
   OneToOne,
   JoinColumn,
 } from 'typeorm';
-import { RankListEntry } from './general-rankList.entity';
+import { RankListEntry } from '@/modules/ranklists/entities/general-rankList.entity';
 
 
 @Entity('community_rank_list')

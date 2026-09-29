@@ -10,14 +10,14 @@ import {
   BeforeInsert,
   BeforeUpdate,
 } from 'typeorm';
-import { UserRole } from '../enums/user-role.enum';
-import { UserStatus } from '../enums/user-status.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
-import { College } from '../../colleges/entities/college.entity';
-import { SectionStaff } from '../../section-staffs/entities/section-staff.entity';
-import { Application } from '../../applications/entities/application.entity';
-// import { Application } from '../../modules/applications/entities/application.entity';
+import { College } from '@/modules/colleges/entities/college.entity';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+// import { Application } from '@/modules/modules/applications/entities/application.entity';
 
 @Entity('users')
 export class User {

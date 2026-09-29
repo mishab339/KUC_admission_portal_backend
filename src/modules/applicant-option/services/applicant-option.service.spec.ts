@@ -3,9 +3,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-// import { EligibleOptionsService } from './eligible-options.service';
-// import { Course } from '../../course/entities/course.entity';
-// import { CollegeCourse } from '../../college/entities/college-course.entity';
+// import { EligibleOptionsService } from '@/modules/applicant-option/services/eligible-options.service';
+// import { Course } from '@/modules/course/entities/course.entity';
+// import { CollegeCourse } from '@/modules/college/entities/college-course.entity';
 import {
   mockStudentContext,
   mockCourses,
@@ -17,10 +17,10 @@ import {
   COLLEGE_COURSE_UUID_1,
   COLLEGE_COURSE_UUID_2,
   COLLEGE_COURSE_UUID_3,
-} from '../__mocks__/eligible-option.fixtures';
-import { ApplicantOptionService } from './applicant-option.service';
-import { Course } from '../../courses/entities/course.entity';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
+} from '@/modules/applicant-option/__mocks__/eligible-option.fixtures';
+import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 
 describe('EligibleOptionsService', () => {
   let service: ApplicantOptionService;

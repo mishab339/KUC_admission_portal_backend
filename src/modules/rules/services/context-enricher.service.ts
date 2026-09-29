@@ -4,12 +4,12 @@ import { Repository } from 'typeorm';
 import * as jsonLogic from 'json-logic-js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
-import { GlobalRuleSet } from '../entities/global-rule-set.entity';
-import { GlobalRule } from '../entities/global-rule.entity';
-import { GlobalRuleType, RelaxationType } from '../enum/rule-type.enum';
+import { GlobalRuleSet } from '@/modules/rules/entities/global-rule-set.entity';
+import { GlobalRule } from '@/modules/rules/entities/global-rule.entity';
+import { GlobalRuleType, RelaxationType } from '@/modules/rules/enum/rule-type.enum';
 import {
   StudentEvaluationContext,
-} from '../../applicant/interfaces/student-evaluation.interface';
+} from '@/modules/applicant/interfaces/student-evaluation.interface';
 
 const ACTIVE_RULES_CACHE_KEY = 'global:active_rules';
 const RULES_TTL_MS = 15 * 60 * 1000; // 15 minutes

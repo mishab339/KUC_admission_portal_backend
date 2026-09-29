@@ -6,8 +6,8 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { CollegeType } from './college-type.entity';
-import { College } from './college.entity';
+import { CollegeType } from '@/modules/colleges/entities/college-type.entity';
+import { College } from '@/modules/colleges/entities/college.entity';
 
 @Entity('college_type_mappings')
 @Unique(['collegeId', 'collegeTypeId'])

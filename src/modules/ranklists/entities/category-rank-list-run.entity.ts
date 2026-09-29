@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique } from 'typeorm';
-import { RankListRunStatus } from '../enums/rank-list-status.enum';
+import { RankListRunStatus } from '@/modules/ranklists/enums/rank-list-status.enum';
 
 @Entity('category_rank_list_runs')
 @Index('IDX_category_rank_list_run_college_course', ['collegeCourseId'])

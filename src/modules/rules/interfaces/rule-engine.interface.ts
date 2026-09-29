@@ -1,5 +1,5 @@
-import { StudentEvaluationContext } from '../../applicant/interfaces/student-evaluation.interface';
-import { IndexMarkBreakdown } from '../../indexMarks/interfaces/index-mark.interface';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
+import { IndexMarkBreakdown } from '@/modules/indexMarks/interfaces/index-mark.interface';
 
 /**
  * ADAPT THIS to whatever your existing json-logic-engine wrapper looks like.

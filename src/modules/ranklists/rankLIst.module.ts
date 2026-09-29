@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
-import { RanListController } from './controllers/rankList.controller';
+import { RanListController } from '@/modules/ranklists/controllers/rankList.controller';
 import {
   CATEGORY_RANK_LIST_GENERATION_QUEUE,
   CategoryRankListGenerationProcessor,
   GENERAL_RANK_LIST_GENERATION_QUEUE,
   RankListBatchService,
   RankListGenerationProcessor,
-} from './services/rankList-batch.service';
-import { RankListService } from './services/rankList.service';
+} from '@/modules/ranklists/services/rankList-batch.service';
+import { RankListService } from '@/modules/ranklists/services/rankList.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RankListRun } from './entities/general-rank-list-run.entity';
-import { RankListEntry } from './entities/general-rankList.entity';
-import { CommunityRankListEntry } from './entities/community-rankList.entity';
+import { RankListRun } from '@/modules/ranklists/entities/general-rank-list-run.entity';
+import { RankListEntry } from '@/modules/ranklists/entities/general-rankList.entity';
+import { CommunityRankListEntry } from '@/modules/ranklists/entities/community-rankList.entity';
 import { BullModule } from '@nestjs/bullmq';
-import { CollegeCourse } from '../colleges/entities/college-course.entity';
-import { CategoryRankListController } from './controllers/category-rank-list.controller';
-import { CategoryRankListService } from './services/category-rank-list.service';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { CategoryRankListController } from '@/modules/ranklists/controllers/category-rank-list.controller';
+import { CategoryRankListService } from '@/modules/ranklists/services/category-rank-list.service';
 
 @Module({
   imports: [

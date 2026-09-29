@@ -1,39 +1,41 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  CreateDateColumn,
-} from 'typeorm';
-import { CorrectionRequest } from './correction-request.entity';
 
-@Entity('correction_request_files')
-export class CorrectionRequestFile {
+
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Index,
+  OneToOne,
+} from 'typeorm';
+import { CorrectionRequestMessage } from '@/modules/correction/entities/correction-request-message.entity';
+// Import your File/Upload entity here (adjust import path accordingly)
+import { MediaFile } from '@/modules/files/entities/file.entity';
+
+@Entity('correction_request_attachments')
+@Index('IDX_correction_attachment_message', ['messageId'])
+@Index('IDX_correction_attachment_file', ['fileId'])
+export class CorrectionRequestAttachments {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'correction_request_id' })
-  correctionRequestId!: string;
+  @Column({ name: 'message_id', type: 'uuid' })
+  messageId!: string;
 
-  @ManyToOne(() => CorrectionRequest, (req) => req.proofFiles, {
+  @Column({ name: 'file_id', type: 'uuid' })
+  fileId!: string;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+  @ManyToOne(() => CorrectionRequestMessage, (msg) => msg.attachments, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'correction_request_id' })
-  correctionRequest!: CorrectionRequest;
+  @JoinColumn({ name: 'message_id' })
+  message!: CorrectionRequestMessage;
 
-  @Column({ type: 'varchar', length: 255 })
-  originalName!: string; // e.g., "10th_marksheet_corrected.pdf"
-
-  @Column({ type: 'varchar', length: 500 })
-  fileUrl!: string; // S3 URL / File storage key
-
-  @Column({ type: 'varchar', length: 100 })
-  mimeType!: string; // e.g., "application/pdf"
-
-  @Column({ type: 'integer' })
-  fileSizeInBytes!: number;
-
-  @CreateDateColumn({ type: 'timestamp' })
-  createdAt!: Date;
+  @OneToOne(() => MediaFile, { cascade: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'file_id' })
+  file!: MediaFile;
 }

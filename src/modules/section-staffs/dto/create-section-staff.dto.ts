@@ -10,7 +10,7 @@ import {
   IsNotEmpty,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SectionName } from '../enum/section-name.enum';
+import { SectionName } from '@/modules/section-staffs/enum/section-name.enum';
 
 
 export class CreateSectionStaffDto {

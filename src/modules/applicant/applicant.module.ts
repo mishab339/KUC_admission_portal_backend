@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ApplicantService } from './applicant.service';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ApplicantController } from './applicant.controller';
-import { ApplicantProfile } from './entities/applicant-profile.entity';
-import { State } from '../location/entities/state.entity';
-import { District } from '../location/entities/district.entity';
-import { AcademicModule } from '../academics/academics.module';
-import { ReservationModule } from '../reservation/reservation.module';
+import { ApplicantController } from '@/modules/applicant/applicant.controller';
+import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
+import { AcademicModule } from '@/modules/academics/academics.module';
+import { ReservationModule } from '@/modules/reservation/reservation.module';
 
 @Module({
   imports: [

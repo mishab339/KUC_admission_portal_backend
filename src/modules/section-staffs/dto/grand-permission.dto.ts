@@ -11,8 +11,8 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { PermissionModule } from '../enum/permission-module.enum';
-import { PermissionAction } from '../enum/permission-action.enum';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 
 class PermissionDto {
   @ApiProperty({ enum: PermissionModule, example: PermissionModule.COLLEGES })
