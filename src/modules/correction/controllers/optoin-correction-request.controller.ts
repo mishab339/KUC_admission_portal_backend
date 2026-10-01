@@ -10,34 +10,34 @@ import {
   HttpStatus,
   Param,
 } from '@nestjs/common';
-import { OptionCorrectionWindowGuard } from '@/modules/correction/guards/option-window.guard';
-import { OptionChangesService } from '@/modules/correction/services/option-change.service';
+import { OptionCorrectionWindowGuard } from '@/modules/correction/guards/option-correction-window.guard';
+import { OptionChangesService } from '@/modules/correction/services/option-correction-request.service';
 import {
   AdminReviewDto,
-  RequestOptionEditDto,
+  CreateOptionEditRequestDto,
 } from '@/modules/correction/dto/request-option-edit.dto';
 import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
-import { SkipGuard } from '@/common/decorators/skip-guard.decorator';  
+import { SkipGuard } from '@/common/decorators/skip-guard.decorator';
 
-@Controller('correction/options-correction')
+@Controller('correction/option-edit-requests')
 @UseGuards(OptionCorrectionWindowGuard) // Both Auth & Window constraints
-export class OptionChangesController {
+export class OptionEditRequestController {
   constructor(private readonly optionChangesService: OptionChangesService) {}
 
-  @Get('status')
-  async getStatus(@Req() req: any) {
-    const applicationId = req.application.id;
-    return await this.optionChangesService.getRequestStatus(applicationId);
-  }
-
-  @Post('request-edit')
+  @Post()
   @HttpCode(HttpStatus.OK)
-  async requestEdit(@Req() req: any, @Body() dto: RequestOptionEditDto) {
+  async create(@Req() req: any, @Body() dto: CreateOptionEditRequestDto) {
     const applicationId = req.application.id;
     return await this.optionChangesService.requestOptionEdit(
       applicationId,
       dto,
     );
+  }
+
+  @Get()
+  async findByApplication(@Req() req: any) {
+    const applicationId = req.application.id;
+    return await this.optionChangesService.getRequestStatus(applicationId);
   }
 
   @Put('update-options')

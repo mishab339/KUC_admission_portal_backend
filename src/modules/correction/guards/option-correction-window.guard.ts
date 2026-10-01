@@ -6,10 +6,12 @@ import {
   Injectable,
 } from '@nestjs/common';
 
-import { SystemSettingsService } from '@/modules/system-settings/system-settings.service';
+import { SystemSettingsService } from '@/modules/system-settings/services/system-settings.service';
 import { ApplicationService } from '@/modules/applications/services/application.service';
 import { Reflector } from '@nestjs/core';
 import { SKIP_GUARD } from '@/common/decorators/skip-guard.decorator';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { SettingKey } from '@/modules/system-settings/enums/system-settings.enum';
 
 @Injectable()
 export class OptionCorrectionWindowGuard implements CanActivate {
@@ -45,9 +47,11 @@ export class OptionCorrectionWindowGuard implements CanActivate {
 
     const now = new Date();
     const startDate = this.settingsService.getDate(
-      'OPTION_CORRECTION_START_DATE',
+      SettingKey.OPTION_CORRECTION_START_DATE,
     );
-    const endDate = this.settingsService.getDate('OPTION_CORRECTION_END_DATE');
+    const endDate = this.settingsService.getDate(
+      SettingKey.OPTION_CORRECTION_END_DATE,
+    );
 
     console.log(startDate, endDate);
 
@@ -78,7 +82,23 @@ export class OptionCorrectionWindowGuard implements CanActivate {
     if (!application.isLocked) {
       throw new ForbiddenException('Initial registration has not ended');
     }
-      
+
+    if (application.status !== ApplicationStatus.SUBMITTED) {
+      throw new ForbiddenException(
+        'Application must be submitted before requesting option editing.',
+      );
+    }
+
+    // const hasApproval = await this.optionEditRequestService.hasApprovedAccess(
+    //   applicationId,
+    //   activeWindow.id,
+    // );
+    // if (!hasApproval) {
+    //   throw new ForbiddenException(
+    //     'An edit window is open, but you do not have an approved option-edit request for it. Submit a request and wait for admin approval.',
+    //   );
+    // }
+
     request.application = application;
     return true;
   }

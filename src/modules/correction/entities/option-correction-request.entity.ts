@@ -15,7 +15,7 @@ import { Application } from '@/modules/applications/entities/application.entity'
 import {
   OptionChangeStatus,
   OptionRequestStatus,
-} from '@/modules/correction/enums/option-change.enum';
+} from '@/modules/correction/enums/option-correction-request.enum';
 
 @Entity('option_change_requests')
 @Index('IDX_option_req_app_status', ['applicationId', 'status'])
@@ -58,7 +58,7 @@ export class OptionChangeRequest {
   adminRejectionReason!: string | null;
 
   @Column({ name: 'approved_by_admin_id', type: 'uuid', nullable: true })
-  approvedByAdminId!: string | null;
+  approvedBy!: string | null;
 
   @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
   approvedAt!: Date | null;

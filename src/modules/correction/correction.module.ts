@@ -12,9 +12,9 @@ import { ApplicationModule } from '@/modules/applications/application.module';
 import { FilesModule } from '@/modules/files/file.module';
 import { SystemSettingsModule } from '@/modules/system-settings/system-settings.module';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
-import { OptionChangeRequest } from '@/modules/correction/entities/option-change-request.entity';
-import { OptionChangesController } from '@/modules/correction/controllers/optoin-edit.controller';
-import { OptionChangesService } from '@/modules/correction/services/option-change.service';
+import { OptionChangeRequest } from '@/modules/correction/entities/option-correction-request.entity';
+import { OptionChangesController } from '@/modules/correction/controllers/optoin-correction-request.controller';
+import { OptionChangesService } from '@/modules/correction/services/option-correction-request.service';
 import { ApplicantOptionModule } from '@/modules/applicant-option/applicant-option.module';
 
 // ADJUST: import your real Application entity + notification/mail modules

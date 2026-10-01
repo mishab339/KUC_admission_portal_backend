@@ -5,20 +5,24 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { OptionChangeRequest } from '@/modules/correction/entities/option-change-request.entity';
-import { OptionRequestStatus } from '@/modules/correction/enums/option-change.enum';
+import { OptionChangeRequest } from '@/modules/correction/entities/option-correction-request.entity';
+import {
+  OptionChangeStatus,
+  OptionRequestStatus,
+} from '@/modules/correction/enums/option-correction-request.enum';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
-import { DataSource } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   AdminReviewDto,
-  RequestOptionEditDto,
+  CreateOptionEditRequestDto,
 } from '@/modules/correction/dto/request-option-edit.dto';
 import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 import { generateOptionEditRequestTicketNumber } from '@/utils/ticke-generator.util';
 import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
 import { Application } from '@/modules/applications/entities/application.entity';
-import { SystemSettingsService } from '@/modules/system-settings/system-settings.service';
+import { SystemSettingsService } from '@/modules/system-settings/services/system-settings.service';
+import { SettingKey } from '@/modules/system-settings/enums/system-settings.enum';
 
 @Injectable()
 export class OptionChangesService {
@@ -27,12 +31,15 @@ export class OptionChangesService {
     private readonly dataSource: DataSource,
     private readonly optionService: ApplicantOptionService,
     private readonly settingsService: SystemSettingsService,
+    private readonly optionChangeRepo: Repository<OptionChangeRequest>,
+    private readonly applicationRepo: Repository<Application>,
   ) {}
 
   async requestOptionEdit(
     applicationId: string,
-    dto: RequestOptionEditDto,
+    dto: CreateOptionEditRequestDto,
   ): Promise<OptionChangeRequest> {
+
     return await this.dataSource.transaction(async (manager) => {
       const existingRequest = await manager.findOne(OptionChangeRequest, {
         where: [
@@ -46,6 +53,7 @@ export class OptionChangesService {
           `An active edit request already exists for this application (Ticket: ${existingRequest.ticketNumber}).`,
         );
       }
+
       const currentOptions = await manager.find(ApplicantOption, {
         where: { applicationId },
         order: { priorityIfActive: 'ASC' },
@@ -56,6 +64,7 @@ export class OptionChangesService {
           'No submitted options found for this application.',
         );
       }
+      
       const request = manager.create(OptionChangeRequest, {
         ticketNumber: generateOptionEditRequestTicketNumber('OPT'),
         applicationId,
@@ -69,6 +78,60 @@ export class OptionChangesService {
       return await manager.save(OptionChangeRequest, request);
     });
   }
+
+  async listForStudent(
+    applicationId: string,
+    studentUserId: string,
+  ): Promise<OptionChangeRequest[]> {
+    await this.assertOwnsApplication(applicationId, studentUserId);
+    return this.optionChangeRepo.find({
+      where: { applicationId },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async listForAdmin(status?: OptionChangeStatus, page = 1, pageSize = 25) {
+    const qb = this.optionChangeRepo.createQueryBuilder('r');
+    if (status) qb.andWhere('r.status = :status', { status });
+    qb.orderBy('r.createdAt', 'DESC')
+      .skip((page - 1) * pageSize)
+      .take(pageSize);
+    const [items, total] = await qb.getManyAndCount();
+    return { items, total, page, pageSize };
+  }
+
+  //   async approve(requestId: string, adminUserId: string, dto: ReviewOptionEditRequestDto): Promise<OptionEditRequest> {
+  //   await this.getPendingOrThrow(requestId);
+  //   await this.requestRepo.update(
+  //     { id: requestId },
+  //     {
+  //       status: OptionEditRequestStatus.APPROVED,
+  //       reviewedBy: adminUserId,
+  //       reviewedAt: new Date(),
+  //       reviewRemarks: dto.remarks ?? null,
+  //       windowId: dto.windowId ?? null,
+  //     },
+  //   );
+  //   return this.requestRepo.findOneByOrFail({ id: requestId });
+  // }
+
+  // async reject(
+  //   requestId: string,
+  //   adminUserId: string,
+  //   dto: ReviewOptionEditRequestDto,
+  // ): Promise<OptionEditRequest> {
+  //   await this.getPendingOrThrow(requestId);
+  //   await this.requestRepo.update(
+  //     { id: requestId },
+  //     {
+  //       status: OptionEditRequestStatus.REJECTED,
+  //       reviewedBy: adminUserId,
+  //       reviewedAt: new Date(),
+  //       reviewRemarks: dto.remarks ?? null,
+  //     },
+  //   );
+  //   return this.requestRepo.findOneByOrFail({ id: requestId });
+  // }
 
   async reviewOptionRequest(
     ticketId: string,
@@ -91,7 +154,7 @@ export class OptionChangesService {
 
       if (dto.approve) {
         request.status = OptionRequestStatus.UNLOCKED_FOR_EDIT; // Unlocks edit form for student
-        request.approvedByAdminId = adminId;
+        request.approvedBy = adminId;
         request.approvedAt = new Date();
       } else {
         request.status = OptionRequestStatus.REJECTED;
@@ -102,6 +165,7 @@ export class OptionChangesService {
       return await manager.save(OptionChangeRequest, request);
     });
   }
+
   async updateLiveOptions(
     application: Application,
     userId: string,
@@ -127,6 +191,8 @@ export class OptionChangesService {
   async lockAndSubmitOptions(
     applicationId: string,
   ): Promise<OptionChangeRequest> {
+    await this.assertCorrectionWindowIsActive();
+
     return await this.dataSource.transaction(async (manager) => {
       const activeRequest = await manager.findOne(OptionChangeRequest, {
         where: { applicationId, status: OptionRequestStatus.UNLOCKED_FOR_EDIT },
@@ -163,11 +229,11 @@ export class OptionChangesService {
 
     return { canEdit, ticket };
   }
-  
+
   async getStudentDynamicStatus(applicationId: string): Promise<{
     isWindowOpen: boolean;
     isAdminApproved: boolean;
-    canEdit: boolean; 
+    canEdit: boolean;
     ticket: OptionChangeRequest | null;
   }> {
     const now = new Date();
@@ -176,9 +242,11 @@ export class OptionChangesService {
       false,
     );
     const startDate = this.settingsService.getDate(
-      'OPTION_CORRECTION_START_DATE',
+      SettingKey.OPTION_CORRECTION_START_DATE,
     );
-    const endDate = this.settingsService.getDate('OPTION_CORRECTION_END_DATE');
+    const endDate = this.settingsService.getDate(
+      SettingKey.OPTION_CORRECTION_END_DATE,
+    );
 
     const isWindowOpen =
       isMasterToggleOn &&
@@ -193,6 +261,7 @@ export class OptionChangesService {
       ticket?.status === OptionRequestStatus.UNLOCKED_FOR_EDIT;
 
     const canEdit = isAdminApproved && isWindowOpen;
+
     return {
       isWindowOpen,
       isAdminApproved,
@@ -201,16 +270,18 @@ export class OptionChangesService {
     };
   }
 
-  private assertCorrectionWindowIsActive(): void {
+  private async assertCorrectionWindowIsActive(): Promise<void> {
     const isMasterToggleOn = this.settingsService.getBoolean(
       'OPTION_CORRECTION_WINDOW_ACTIVE',
       false,
     );
     const now = new Date();
     const startDate = this.settingsService.getDate(
-      'OPTION_CORRECTION_START_DATE',
+      SettingKey.OPTION_CORRECTION_START_DATE,
     );
-    const endDate = this.settingsService.getDate('OPTION_CORRECTION_END_DATE');
+    const endDate = this.settingsService.getDate(
+      SettingKey.OPTION_CORRECTION_END_DATE,
+    );
 
     if (
       !isMasterToggleOn ||
@@ -221,5 +292,38 @@ export class OptionChangesService {
         'Option correction window is closed. Edits cannot be saved.',
       );
     }
+  }
+
+  private async assertOwnsApplication(
+    applicationId: string,
+    studentUserId: string,
+  ): Promise<Application> {
+    const application = await this.applicationRepo.findOne({
+      where: { id: applicationId },
+    });
+    if (!application)
+      throw new NotFoundException(`Application ${applicationId} not found`);
+    if ((application as any).userId !== studentUserId) {
+      throw new ForbiddenException(
+        'You do not have access to this application',
+      );
+    }
+    return application;
+  }
+
+  private async getPendingOrThrow(
+    requestId: string,
+  ): Promise<OptionChangeRequest> {
+    const request = await this.optionChangeRepo.findOne({
+      where: { id: requestId },
+    });
+    if (!request)
+      throw new NotFoundException(`Option edit request ${requestId} not found`);
+    if (request.status !== OptionRequestStatus.PENDING_ADMIN_APPROVAL) {
+      throw new BadRequestException(
+        `Request is already ${request.status} — cannot review it again`,
+      );
+    }
+    return request;
   }
 }

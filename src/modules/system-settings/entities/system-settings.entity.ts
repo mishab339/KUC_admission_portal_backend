@@ -7,7 +7,7 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { SettingDataType } from '@/modules/system-settings/enums/setting.enum';
+import { SettingDataType } from '@/modules/system-settings/enums/system-settings.enum';
 
 @Entity('system_settings')
 export class SystemSetting {

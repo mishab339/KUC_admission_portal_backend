@@ -2,8 +2,12 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { SystemSetting } from '@/modules/system-settings/entities/system-settings.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SettingDataType, SettingKey } from '@/modules/system-settings/enums/setting.enum';
+import {
+  SettingDataType,
+  SettingKey,
+} from '@/modules/system-settings/enums/system-settings.enum';
 import { validateSettingsValue } from '@/modules/system-settings/utils/settings-validator.util';
+import { UpdateSettingDto } from '@/modules/system-settings/dto/system-settings.dto';
 
 @Injectable()
 export class SystemSettingsService implements OnModuleInit {
@@ -30,19 +34,13 @@ export class SystemSettingsService implements OnModuleInit {
     }
   }
 
-  /**
-   * Get a boolean setting instantly from memory (e.g., IS_CORRECTION_WINDOW_ACTIVE)
-   */
   getBoolean(key: string, defaultValue = false): boolean {
     const item = this.cache.get(key);
     if (!item) return defaultValue;
     return item.value === 'true' || item.value === '1';
   }
 
-  /**
-   * Get a date setting (e.g., CORRECTION_WINDOW_END_DATE)
-   */
-  getDate(key: string): Date | null {
+  getDate(key: SettingKey): Date | null {
     const item = this.cache.get(key);
     if (!item || !item.value) return null;
     const date = new Date(item.value);
@@ -59,69 +57,68 @@ export class SystemSettingsService implements OnModuleInit {
     )
       return defaultValue;
 
-    // 2. Parse string to number
     const parsedNumber = Number(item.value);
 
-    // 3. Return fallback if result is NaN (Not a Number), otherwise return parsed value
     return Number.isNaN(parsedNumber) ? defaultValue : parsedNumber;
   }
 
-  /** Read String Setting */
   getString(key: SettingKey | string, defaultValue = ''): string {
     const item = this.cache.get(key);
     return item ? item.value : defaultValue;
   }
 
-  isOptionCorrectionWindowActive(): boolean {
-    const isMasterToggleOn = this.getBoolean(
-      SettingKey.OPTION_CORRECTION_WINDOW_ACTIVE,
-      false,
-    );
-    if (!isMasterToggleOn) return false;
-    const now = new Date();
-    const startDate = this.getDate(SettingKey.OPTION_CORRECTION_START_DATE);
-    const endDate = this.getDate(SettingKey.OPTION_CORRECTION_END_DATE);
+  // isOptionCorrectionWindowActive(): boolean {
+  //   const isMasterToggleOn = this.getBoolean(
+  //     SettingKey.OPTION_CORRECTION_WINDOW_ACTIVE,
+  //     false,
+  //   );
 
-    if (startDate && now < startDate) return false;
-    if (endDate && now > endDate) return false;
+  //   if (!isMasterToggleOn) return false;
 
-    return true;
-  }
+  //   const now = new Date();
+  //   const startDate = this.getDate(SettingKey.OPTION_CORRECTION_START_DATE);
+  //   const endDate = this.getDate(SettingKey.OPTION_CORRECTION_END_DATE);
+
+  //   if (startDate && now < startDate) return false;
+
+  //   if (endDate && now > endDate) return false;
+
+  //   return true;
+  // }
 
   /** Get Correction Fee Amount */
-  getCorrectionFeeAmount(): number | null {
-    return this.getNumber(SettingKey.OPTION_CORRECTION_FEE_AMOUNT, 500); // Default 500
-  }
+  // getCorrectionFeeAmount(): number | null {
+  //   return this.getNumber(SettingKey.OPTION_CORRECTION_FEE_AMOUNT, 500); // Default 500
+  // }
 
-  /**
-   * Update or create a system setting (Admin operation)
-   */
   async setSetting(
-    key: string,
-    value: string,
-    dataType: SettingDataType,
+    dto: UpdateSettingDto,
     adminId: string,
-    description?: string,
   ): Promise<void> {
-    // validateSettingsValue(value, dataType);
-    
-    let setting = await this.settingRepo.findOneBy({ key });
+
+    let setting = await this.settingRepo.findOneBy({ key: dto.key });
 
     if (!setting) {
-      setting = this.settingRepo.create({ key, value, dataType, description });
+      setting = this.settingRepo.create({
+        key: dto.key,
+        value: dto.value,
+        dataType: dto.dataType,
+        description: dto.description,
+      });
     } else {
-      setting.value = value;
-      setting.dataType = dataType;
+      setting.value = dto.value;
+      setting.dataType = dto.dataType;
     }
 
     setting.updatedByAdminId = adminId;
-    await this.settingRepo.save(setting);
+    const savedSetting = await this.settingRepo.save(setting);
 
-    // Update in-memory cache immediately
-    this.cache.set(key, { value, dataType });
+    this.cache.set(savedSetting.key, {
+      value: savedSetting.value,
+      dataType: savedSetting.dataType,
+    });
   }
 
-  /** Get all raw settings for the Admin UI */
   async getAllSettings(): Promise<SystemSetting[]> {
     return await this.settingRepo.find();
   }
