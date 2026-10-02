@@ -5,6 +5,7 @@ import {
   Index,
   PrimaryColumn,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 
@@ -50,20 +51,20 @@ export class SystemWindow {
   endsAt!: Date;
 
   @Column({ default: false })
-  isCancelled!: boolean;
-
-  @Column({ type: 'uuid', nullable: true })
-  cancelledBy!: string | null;
-
-  @Column({ type: 'datetime', nullable: true })
-  cancelledAt!: Date | null;
+  isActive!: boolean;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
-  cancellationReason!: string | null;
+  statusReason!: string | null; // e.g., "Disabled due to server maintenance"
+
+  @Column({ name: 'updated_by_admin_id', type: 'uuid', nullable: true })
+  updatedBy!: string | null;
 
   @Column({ type: 'uuid' })
   createdBy!: string;
 
   @CreateDateColumn()
   createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
 }

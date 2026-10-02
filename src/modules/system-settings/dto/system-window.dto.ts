@@ -2,6 +2,7 @@ import { IsAfterStartsAtConstraint } from '@/common/validators/is-after-starts-a
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsOptional,
@@ -43,12 +44,24 @@ export class CreateSystemWindowDto {
   endsAt!: string;
 }
 
-export class CancelSystemWindowDto {
-  @ApiPropertyOptional({
-    example: 'Wrong end time — replaced by a corrected window',
-  })
+// export class CancelSystemWindowDto {
+//   @ApiPropertyOptional({
+//     example: 'Wrong end time — replaced by a corrected window',
+//   })
+//   @IsOptional()
+//   @IsString()
+//   @MaxLength(500)
+//   reason?: string;
+// }
+
+// src/modules/system-windows/dto/toggle-window-status.dto.ts
+
+export class ToggleWindowDto {
+  @IsBoolean()
   @IsOptional()
+  isActive?: boolean; // Optional: Explicit true/false, or omit to auto-flip
+
   @IsString()
-  @MaxLength(500)
+  @IsOptional()
   reason?: string;
 }
