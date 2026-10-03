@@ -32,6 +32,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { RankListModule } from '@/modules/ranklists/rankLIst.module';
 import { SystemSettingsModule } from '@/modules/system-settings/system-settings.module';
 import { SeatMatrixModule } from './modules/seat-matrix/seat-matrix.module';
+import { RedisModule } from '@nestjs-modules/ioredis';
 
 const ENV = process.env.NODE_ENV;
 console.log(ENV);
@@ -81,6 +82,7 @@ console.log(ENV);
         },
       }),
     }),
+    RedisModule,
     AIModule,
     NotificationModule,
     UserModule,

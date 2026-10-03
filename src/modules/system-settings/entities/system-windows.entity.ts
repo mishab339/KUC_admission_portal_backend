@@ -27,7 +27,7 @@ import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
  * expected and fine; two OPTION_EDIT windows overlapping each other is not.
  */
 @Entity('system_windows')
-@Index('IDX_system_window_type_range', ['type', 'startsAt', 'endsAt'])
+@Index('IDX_system_window_type_range', ['key', 'startsAt', 'endsAt'])
 export class SystemWindow {
   @PrimaryGeneratedColumn('uuid')
   // id!: string;

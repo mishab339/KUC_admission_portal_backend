@@ -12,7 +12,7 @@ import {
 } from '@/modules/correction/enums/option-correction-request.enum';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 import { DataSource, Repository } from 'typeorm';
-import { InjectDataSource } from '@nestjs/typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import {
   AdminReviewDto,
   CreateOptionEditRequestDto,
@@ -25,13 +25,16 @@ import { SystemSettingsService } from '@/modules/system-settings/services/system
 import { SettingKey } from '@/modules/system-settings/enums/system-settings.enum';
 
 @Injectable()
-export class OptionChangesService {
+export class OptionCorrectionRequestService {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly optionService: ApplicantOptionService,
     private readonly settingsService: SystemSettingsService,
+
+    @InjectRepository(OptionChangeRequest)
     private readonly optionChangeRepo: Repository<OptionChangeRequest>,
+    @InjectRepository(Application)
     private readonly applicationRepo: Repository<Application>,
   ) {}
 

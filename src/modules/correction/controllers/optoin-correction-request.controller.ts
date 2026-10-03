@@ -11,7 +11,7 @@ import {
   Param,
 } from '@nestjs/common';
 import { OptionCorrectionWindowGuard } from '@/modules/correction/guards/option-correction-window.guard';
-import { OptionChangesService } from '@/modules/correction/services/option-correction-request.service';
+import { OptionCorrectionRequestService } from '@/modules/correction/services/option-correction-request.service';
 import {
   AdminReviewDto,
   CreateOptionEditRequestDto,
@@ -21,14 +21,14 @@ import { SkipGuard } from '@/common/decorators/skip-guard.decorator';
 
 @Controller('correction/option-edit-requests')
 @UseGuards(OptionCorrectionWindowGuard) // Both Auth & Window constraints
-export class OptionEditRequestController {
-  constructor(private readonly optionChangesService: OptionChangesService) {}
+export class OptionCorrectionRequestController {
+  constructor(private readonly optionCorrectionService: OptionCorrectionRequestService) {}
 
   @Post()
   @HttpCode(HttpStatus.OK)
   async create(@Req() req: any, @Body() dto: CreateOptionEditRequestDto) {
     const applicationId = req.application.id;
-    return await this.optionChangesService.requestOptionEdit(
+    return await this.optionCorrectionService.requestOptionEdit(
       applicationId,
       dto,
     );
@@ -37,7 +37,7 @@ export class OptionEditRequestController {
   @Get()
   async findByApplication(@Req() req: any) {
     const applicationId = req.application.id;
-    return await this.optionChangesService.getRequestStatus(applicationId);
+    return await this.optionCorrectionService.getRequestStatus(applicationId);
   }
 
   @Put('update-options')
@@ -45,7 +45,7 @@ export class OptionEditRequestController {
   async updateOptions(@Req() req: any, @Body() dto: UploadApplicantOptionsDto) {
     const application = req.application;
     const userId = req.user.id;
-    await this.optionChangesService.updateLiveOptions(application, userId, dto);
+    await this.optionCorrectionService.updateLiveOptions(application, userId, dto);
     return { message: 'Options updated successfully.' };
   }
 
@@ -54,7 +54,7 @@ export class OptionEditRequestController {
   async submitAndLock(@Req() req: any) {
     const applicationId = req.application.id;
     const result =
-      await this.optionChangesService.lockAndSubmitOptions(applicationId);
+      await this.optionCorrectionService.lockAndSubmitOptions(applicationId);
     return {
       message: 'Your option changes have been successfully saved and locked.',
       ticketNumber: result.ticketNumber,
@@ -69,7 +69,7 @@ export class OptionEditRequestController {
     @Req() req: any,
   ) {
     const adminId = req.user.id;
-    const updatedTicket = await this.optionChangesService.reviewOptionRequest(
+    const updatedTicket = await this.optionCorrectionService.reviewOptionRequest(
       ticketId,
       adminId,
       dto,

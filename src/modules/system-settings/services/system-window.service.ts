@@ -1,3 +1,4 @@
+import { REDIS_CLIENT } from '@/common/redis/constants/redis.contants';
 import { CreateSystemWindowDto } from '@/modules/system-settings/dto/system-window.dto';
 import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
@@ -10,23 +11,13 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import Redis from 'ioredis';
 import { LessThanOrEqual, MinKey, MoreThanOrEqual, Repository } from 'typeorm';
-
-export interface RedisLike {
-  get(key: string): Promise<string | null>;
-  set(
-    key: string,
-    value: string,
-    mode: 'EX',
-    ttlSeconds: number,
-  ): Promise<unknown>;
-  del(key: string): Promise<unknown>;
-}
 
 export interface CachedWindow {
   key: string;
-  startsAt: Date;
-  endsAt: Date;
+  startsAt: number;
+  endsAt: number;
   isActive: boolean;
 }
 
@@ -42,7 +33,7 @@ export class SystemWindowService implements OnModuleInit {
   constructor(
     @InjectRepository(SystemWindow)
     private readonly windowRepo: Repository<SystemWindow>,
-    // @Inject(REDIS_CLIENT) private readonly redis: RedisLike,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -56,17 +47,13 @@ export class SystemWindowService implements OnModuleInit {
       const key = cacheKey(window.key);
       const payload: CachedWindow = {
         key: key,
-        startsAt: window.startsAt,
-        endsAt: window.endsAt,
+        startsAt: window.startsAt.getTime(),
+        endsAt: window.endsAt.getTime(),
         isActive: window.isActive,
       };
-      this.windowCache.set(key, payload);
+      this.redis.hset(key, payload);
     }
   }
-
-  /**
-   * Upsert (Create or Update) Window Configuration
-   */
 
   async setWindow(
     dto: CreateSystemWindowDto,
@@ -100,47 +87,20 @@ export class SystemWindowService implements OnModuleInit {
 
     const payload: CachedWindow = {
       key: saved.key,
-      startsAt: saved.startsAt,
-      endsAt: saved.endsAt,
+      startsAt: saved.startsAt.getTime(),
+      endsAt: saved.endsAt.getTime(),
       isActive: saved.isActive,
     };
 
-    const key = cacheKey(saved.key);
-    this.windowCache.set(key, payload);
-    // Update RAM Cache immediately for zero-downtime application
-    // this.redis.set(key, JSON.stringify(payload), 'EX', 200);
+    this.redis.hset(cacheKey(saved.key), payload);
     return saved;
   }
 
   async isWindowActive(key: WindowType): Promise<boolean> {
-    const generatedKey = cacheKey(key);
-    let window = this.windowCache.get(generatedKey);
-
-    if (!window) {
-      const dbWindow = await this.windowRepo.findOne({ where: { key } });
-
-      if (!dbWindow) {
-        return false;
-      }
-
-      window = {
-        key: dbWindow.key,
-        startsAt: new Date(dbWindow.startsAt),
-        endsAt: new Date(dbWindow.endsAt),
-        isActive: dbWindow.isActive,
-      };
-
-      this.windowCache.set(generatedKey, window);
-    }
-
-    // 1. Must exist and have master toggle set to true
-    if (!window.isActive) {
-      return false;
-    }
-
-    // 2. Current time must be within boundaries
+    const window = await this.getWindow(key);
+    if (!window || !window.isActive) return false;
     const now = Date.now();
-    return window.startsAt.getTime() <= now && now <= window.endsAt.getTime();
+    return window.startsAt <= now && now <= window.endsAt;
   }
 
   async toggleWindowStatus(
@@ -167,13 +127,12 @@ export class SystemWindowService implements OnModuleInit {
 
     const payload: CachedWindow = {
       key: key,
-      startsAt: window.startsAt,
-      endsAt: window.endsAt,
+      startsAt: window.startsAt.getTime(),
+      endsAt: window.endsAt.getTime(),
       isActive: window.isActive,
     };
 
-    // Sync RAM cache immediately
-    this.windowCache.set(generatedKey, payload);
+    this.redis.hset(generatedKey, payload);
     this.logger.log(
       `Window '${key}' status toggled to ${newState} by admin '${adminId}'.`,
     );
@@ -186,44 +145,19 @@ export class SystemWindowService implements OnModuleInit {
    */
   async getWindow(key: string): Promise<CachedWindow | null> {
     const redisKey = cacheKey(key);
-    // const cached = await this.redis.get(redisKey);
-
-    // const cached = await this.redis.get(key).catch((err) => {
-    //   this.logger.warn(
-    //     `Redis read failed for ${key}, falling back to DB: ${err?.message}`,
-    //   );
-    //   return null;
-    // });
-
-    // if (cached !== null) {
-    //   try {
-    //     return JSON.parse(cached) as CachedWindow[];
-    //   } catch {
-    //     this.logger.warn(
-    //       `Failed to parse cached payload for ${key}, refreshing from DB`,
-    //     );
-    //   }
-    // }
     try {
-      const cached = this.windowCache.get(redisKey);
-
-      if (cached) {
-        return JSON.parse(cached) as CachedWindow;
+      const hash = await this.redis.hgetall(redisKey);
+      if (hash && hash.startsAtMs) {
+        return {
+          key,
+          startsAt: Number(hash.startsAt),
+          endsAt: Number(hash.endsAt),
+          isActive: hash.isActive === '1' || hash.isActive === 'true',
+        };
       }
     } catch (error: any) {
-      this.logger.warn(
-        `Redis read/parse failed for key '${redisKey}', falling back to DB: ${error?.message}`,
-      );
+      this.logger.warn(`Redis fetch failed for ${redisKey}: ${error.message}`);
     }
-    // if (cached !== null) {
-    //   try {
-    //     return cached;
-    //   } catch (error) {
-    //     this.logger.warn(
-    //       `Failed to parse cached payload for ${key}, refreshing from DB`,
-    //     );
-    //   }
-    // }
 
     return this.refreshCacheFromDb(key);
   }
@@ -236,118 +170,43 @@ export class SystemWindowService implements OnModuleInit {
     });
   }
 
-  /**
-   * Returns the currently-open window (id + range) from the same cached
-   * list as isOpen() — the guard only needs the id to check request
-   * scoping, so there's no reason to hit MySQL for this on every request.
-   */
-  async getActiveWindow(type: WindowType): Promise<CachedWindow | null> {
-    const windows = await this.getCachedWindows(type);
-    const now = Date.now();
-    return (
-      windows.find(
-        (w) =>
-          new Date(w.startsAt).getTime() <= now &&
-          new Date(w.endsAt).getTime() >= now,
-      ) ?? null
-    );
-  }
-
-  private async getCachedWindows(key: WindowType): Promise<CachedWindow[]> {
-    const generatedKey = cacheKey(key);
-    const cached = await this.redis.get(key).catch((err) => {
-      this.logger.warn(
-        `Redis read failed for ${key}, falling back to DB: ${err?.message}`,
-      );
-      return null;
-    });
-
-    if (cached !== null) {
-      try {
-        return JSON.parse(cached) as CachedWindow[];
-      } catch {
-        this.logger.warn(
-          `Failed to parse cached payload for ${key}, refreshing from DB`,
-        );
-      }
-    }
-
-    return this.refreshCacheFromDb(key);
-  }
-
   private async refreshCacheFromDb(key: string): Promise<CachedWindow | null> {
-    const window = await this.windowRepo.findOne({
+    const dbWindow = await this.windowRepo.findOne({
       where: { key, isActive: true },
     });
 
-    if (!window) {
+    if (!dbWindow) {
       return null;
     }
 
-    const payload: CachedWindow = {
+    const window = {
       key,
-      startsAt: window.startsAt,
-      endsAt: window.endsAt,
-      isActive: window.isActive,
+      startsAt: dbWindow.startsAt.getTime(),
+      endsAt: dbWindow.endsAt.getTime(),
+      isActive: dbWindow.isActive,
     };
 
-    await this.redis
-      .set(cacheKey(key), JSON.stringify(payload), 'EX', CACHE_TTL_SECONDS)
-      .catch((err) => {
-        this.logger.warn(
-          `Redis write failed for ${cacheKey(key)} (non-fatal): ${err?.message}`,
-        );
-      });
+    try {
+      await this.redis.hset(cacheKey(key), window);
+    } catch (err: any) {
+      this.logger.error(
+        `Failed to update Redis cache for ${key}: ${err.message}`,
+      );
+    }
 
-    return payload;
+    return {
+      key: window.key,
+      startsAt: window.startsAt,
+      endsAt: window.endsAt,
+      isActive: dbWindow.isActive,
+    };
   }
 
-  private async invalidateCache(key: string): Promise<void> {
+  async invalidateCache(key: string): Promise<void> {
     await this.redis.del(cacheKey(key)).catch((err) => {
       this.logger.warn(
-        `Redis cache invalidation failed for ${cacheKey(key)} (will self-heal within ${CACHE_TTL_SECONDS}s): ${err?.message}`,
+        `Redis cache invalidation failed for ${cacheKey(key)} ${err?.message}`,
       );
     });
   }
-
-  //   private async assertNoOverlap(
-  //     key: string,
-  //     startsAt: Date,
-  //     endsAt: Date,
-  //   ): Promise<void> {
-  //     const overlapping = await this.windowRepo.findOne({
-  //       where: {
-  //         key,
-  //         isCancelled: false,
-  //         startsAt: LessThanOrEqual(endsAt),
-  //         endsAt: MoreThanOrEqual(startsAt),
-  //       },
-  //     });
-  //     if (overlapping) {
-  //       throw new BadRequestException(
-  //         `This ${key} window overlaps an existing one ("${overlapping.label}", ${overlapping.startsAt.toISOString()} – ${overlapping.endsAt.toISOString()}). Cancel it first or choose a non-overlapping range.`,
-  //       );
-  //     }
-  //   }
-
-  /**
-   * For singleton types (OPTION_EDIT): reject creation if ANY non-cancelled
-   * window of that type hasn't ended yet — not just one that overlaps the
-   * new range. Blocks scheduling a second future window while one is
-   * already active or pending, even if the two ranges don't literally
-   * intersect (e.g. one in June, one in August).
-   */
-
-  //   private async assertSingletonIfApplicable(key: string): Promise<void> {
-  //     if (!SINGLETON_WINDOW_TYPES.has(key)) return;
-  //     const stillLive = await this.windowRepo.findOne({
-  //       where: { key, isCancelled: false, endsAt: MoreThanOrEqual(new Date()) },
-  //     });
-
-  //     if (stillLive) {
-  //       throw new BadRequestException(
-  //         `A ${key} window already exists ("${stillLive.label}", ends ${stillLive.endsAt.toISOString()}) and only one is allowed at a time for this type. Cancel it first if you need to schedule a different one.`,
-  //       );
-  //     }
-  //   }
 }

@@ -12,6 +12,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -34,49 +35,10 @@ import {
 export class AdminSystemWindowController {
   constructor(private readonly systemWindowService: SystemWindowService) {}
 
-  @Post()
-  @ApiOperation({
-    summary:
-      'Schedule a window of any type (application registration, admission, option edit, ...)',
-    description:
-      'Rejected if it overlaps an existing non-cancelled window of the SAME type. Different-typed windows may overlap freely.',
-  })
-  @ApiResponse({ status: 201, type: SystemWindow })
-  create(
-    @Body() dto: CreateSystemWindowDto,
-    @CurrentUser('id') adminUserId: string,
-  ) {
-    return this.systemWindowService.create(dto, adminUserId);
-  }
-
-  @Get()
-  @ApiOperation({ summary: 'List windows, optionally filtered by type' })
-  @ApiQuery({ name: 'type', enum: WindowType, required: false })
-  @ApiResponse({ status: 200, type: [SystemWindow] })
-  list(@Query('type') type?: WindowType) {
-    return this.systemWindowService.list(type);
-  }
-
-  // @Patch(':windowId/cancel')
-  // @ApiOperation({
-  //   summary:
-  //     'Force-close a window early (soft — preserved for audit, not deleted)',
-  // })
-  // @ApiResponse({ status: 200, type: SystemWindow })
-  // cancel(
-  //   @Param('windowId', new ParseUUIDPipe()) windowId: string,
-  //   @CurrentUser('id') adminUserId: string,
-  //   @Body() dto: CancelSystemWindowDto,
-  // ) {
-  //   return this.systemWindowService.cancel(windowId, adminUserId, dto.reason);
-  // }
-
-  // Endpoint: PATCH /admin/windows/OPTION_EDIT/toggle
-
   @Patch(':key/toggle')
   @HttpCode(HttpStatus.OK)
   async toggleWindow(
-    @Param('key') key: string,
+    @Param('key') key: WindowType,
     @Body() dto: ToggleWindowDto,
     @Req() req: any,
   ) {
@@ -93,4 +55,21 @@ export class AdminSystemWindowController {
       window,
     };
   }
+
+  @Get(':key')
+async getWindowInfo(@Param('key') key: string) {
+  const window = await this.systemWindowService.getWindow(key);
+
+  if (!window) {
+    throw new NotFoundException(`No window configured for key '${key}'.`);
+  }
+
+  // Format response for frontend right at the HTTP boundary
+  return {
+    key: window.key,
+    startsAt: new Date(window.startsAt).toISOString(),
+    endsAt: new Date(window.endsAt).toISOString(),
+    isActive: window.isActive,
+  };
+}
 }
