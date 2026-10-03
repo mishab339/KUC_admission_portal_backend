@@ -1,4 +1,5 @@
-import { REDIS_CLIENT } from '@/common/redis/constants/redis.contants';
+
+import { REDIS_CLIENT } from '@/common/redis/constants/redis.constants';
 import { CreateSystemWindowDto } from '@/modules/system-settings/dto/system-window.dto';
 import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
@@ -96,6 +97,25 @@ export class SystemWindowService implements OnModuleInit {
     return saved;
   }
 
+  async getWindow(key: WindowType): Promise<CachedWindow | null> {
+    const redisKey = cacheKey(key);
+    try {
+      const hash = await this.redis.hgetall(redisKey);
+      if (hash && hash.startsAtMs) {
+        return {
+          key,
+          startsAt: Number(hash.startsAt),
+          endsAt: Number(hash.endsAt),
+          isActive: hash.isActive === '1' || hash.isActive === 'true',
+        };
+      }
+    } catch (error: any) {
+      this.logger.warn(`Redis fetch failed for ${redisKey}: ${error.message}`);
+    }
+
+    return this.refreshCacheFromDb(key);
+  }
+
   async isWindowActive(key: WindowType): Promise<boolean> {
     const window = await this.getWindow(key);
     if (!window || !window.isActive) return false;
@@ -140,33 +160,18 @@ export class SystemWindowService implements OnModuleInit {
     return saved;
   }
 
-  /**
-   * Fetch window state from RAM cache
-   */
-  async getWindow(key: string): Promise<CachedWindow | null> {
-    const redisKey = cacheKey(key);
-    try {
-      const hash = await this.redis.hgetall(redisKey);
-      if (hash && hash.startsAtMs) {
-        return {
-          key,
-          startsAt: Number(hash.startsAt),
-          endsAt: Number(hash.endsAt),
-          isActive: hash.isActive === '1' || hash.isActive === 'true',
-        };
-      }
-    } catch (error: any) {
-      this.logger.warn(`Redis fetch failed for ${redisKey}: ${error.message}`);
-    }
-
-    return this.refreshCacheFromDb(key);
-  }
-
-  /** Get all windows for Admin UI dashboard */
   async getAllWindows(key?: string): Promise<SystemWindow[]> {
     return await this.windowRepo.find({
       where: key ? { key } : {},
       order: { startsAt: 'DESC' },
+    });
+  }
+
+  async invalidateCache(key: WindowType): Promise<void> {
+    await this.redis.del(cacheKey(key)).catch((err) => {
+      this.logger.warn(
+        `Redis cache invalidation failed for ${cacheKey(key)} ${err?.message}`,
+      );
     });
   }
 
@@ -200,13 +205,5 @@ export class SystemWindowService implements OnModuleInit {
       endsAt: window.endsAt,
       isActive: dbWindow.isActive,
     };
-  }
-
-  async invalidateCache(key: string): Promise<void> {
-    await this.redis.del(cacheKey(key)).catch((err) => {
-      this.logger.warn(
-        `Redis cache invalidation failed for ${cacheKey(key)} ${err?.message}`,
-      );
-    });
   }
 }

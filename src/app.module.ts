@@ -32,7 +32,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { RankListModule } from '@/modules/ranklists/rankLIst.module';
 import { SystemSettingsModule } from '@/modules/system-settings/system-settings.module';
 import { SeatMatrixModule } from './modules/seat-matrix/seat-matrix.module';
-import { RedisModule } from '@nestjs-modules/ioredis';
+import { RedisModule } from '@/common/redis/redis.module';
 
 const ENV = process.env.NODE_ENV;
 console.log(ENV);
@@ -70,6 +70,7 @@ console.log(ENV);
     }),
 
     CacheModule.register({ ttl: 300000, isGlobal: true }),
+    RedisModule,
 
     BullModule.forRootAsync({
       imports: [ConfigModule],
@@ -82,7 +83,6 @@ console.log(ENV);
         },
       }),
     }),
-    RedisModule,
     AIModule,
     NotificationModule,
     UserModule,
@@ -100,7 +100,7 @@ console.log(ENV);
     RankListModule,
     CorrectionModule,
     SystemSettingsModule,
-    SeatMatrixModule
+    SeatMatrixModule,
   ],
   controllers: [AppController],
   providers: [

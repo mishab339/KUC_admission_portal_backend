@@ -1,4 +1,4 @@
-import { REDIS_CLIENT } from '@/common/redis/constants/redis.contants';
+import { REDIS_CLIENT } from '@/common/redis/constants/redis.constants';
 import { Global, Logger, Module, Provider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';

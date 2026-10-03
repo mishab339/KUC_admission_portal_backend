@@ -30,14 +30,8 @@ import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 @Index('IDX_system_window_type_range', ['key', 'startsAt', 'endsAt'])
 export class SystemWindow {
   @PrimaryGeneratedColumn('uuid')
-  // id!: string;
-
-  // @Column({ type: 'enum', enum: WindowType ,unique:true})
-  // type!: WindowType;
-  /**
-   * Primary Key matching your SystemWindowKeys constant string
-   * e.g., 'OPTION_EDIT', 'APPLICATION_REGISTRATION', 'ADMISSION_PAYMENT'
-   */
+  // Primary Key matching your SystemWindowKeys constant string
+  // e.g., 'OPTION_EDIT', 'APPLICATION_REGISTRATION', 'ADMISSION_PAYMENT'
   @PrimaryColumn({ type: 'varchar', length: 100 })
   key!: string;
 

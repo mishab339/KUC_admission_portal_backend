@@ -17,6 +17,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -31,9 +32,30 @@ import {
 
 @ApiTags('Admin — System Windows')
 @ApiBearerAuth()
-@Controller('admin/windows')
+@Controller('system/admin/windows')
 export class AdminSystemWindowController {
   constructor(private readonly systemWindowService: SystemWindowService) {}
+
+  @Put()
+  @HttpCode(HttpStatus.OK)
+  async setWindow(@Body() dto:CreateSystemWindowDto , @CurrentUser('id') userId:string) {
+    const adminId = userId
+    const window = await this.systemWindowService.setWindow(dto, adminId);
+
+    return {
+      message: `System window '${window.key}' configured successfully.`,
+      window: {
+        key: window.key,
+        label: window.label,
+        startsAt: window.startsAt.toISOString(),
+        endsAt: window.endsAt.toISOString(),
+        isActive: window.isActive,
+        statusReason: window.statusReason,
+        updatedByAdminId: window.updatedBy,
+        updatedAt: window.updatedAt,
+      },
+    };
+  }
 
   @Patch(':key/toggle')
   @HttpCode(HttpStatus.OK)
@@ -56,20 +78,27 @@ export class AdminSystemWindowController {
     };
   }
 
-  @Get(':key')
-async getWindowInfo(@Param('key') key: string) {
-  const window = await this.systemWindowService.getWindow(key);
+  @Get()
+  async findAllWindow(): Promise<SystemWindow[]> {
+    const result = await this.systemWindowService.getAllWindows();
 
-  if (!window) {
-    throw new NotFoundException(`No window configured for key '${key}'.`);
+    return result;
   }
 
-  // Format response for frontend right at the HTTP boundary
-  return {
-    key: window.key,
-    startsAt: new Date(window.startsAt).toISOString(),
-    endsAt: new Date(window.endsAt).toISOString(),
-    isActive: window.isActive,
-  };
-}
+  @Get(':key')
+  async getWindow(@Param('key') key: WindowType) {
+    const window = await this.systemWindowService.getWindow(key);
+
+    if (!window) {
+      throw new NotFoundException(`No window configured for key '${key}'.`);
+    }
+
+    // Format response for frontend right at the HTTP boundary
+    return {
+      key: window.key,
+      startsAt: new Date(window.startsAt).toISOString(),
+      endsAt: new Date(window.endsAt).toISOString(),
+      isActive: window.isActive,
+    };
+  }
 }
