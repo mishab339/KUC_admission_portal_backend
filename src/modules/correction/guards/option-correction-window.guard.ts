@@ -12,12 +12,15 @@ import { Reflector } from '@nestjs/core';
 import { SKIP_GUARD } from '@/common/decorators/skip-guard.decorator';
 import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
 import { SettingKey } from '@/modules/system-settings/enums/system-settings.enum';
+import { SystemWindowService } from '@/modules/system-settings/services/system-window.service';
+import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 
 @Injectable()
 export class OptionCorrectionWindowGuard implements CanActivate {
   constructor(
     private readonly settingsService: SystemSettingsService,
     private readonly applicationService: ApplicationService,
+    private readonly systemWindowService:SystemWindowService,
     private reflector: Reflector,
   ) {}
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -32,46 +35,44 @@ export class OptionCorrectionWindowGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    const isMasterToggleOn = this.settingsService.getBoolean(
-      'OPTION_CORRECTION_WINDOW_ACTIVE',
-      false,
-    );
 
-    console.log(isMasterToggleOn);
+   const isActive = this.systemWindowService.isWindowActive(WindowType.OPTION_EDIT)
 
-    if (!isMasterToggleOn) {
+    console.log(isActive);
+
+    if (!isActive) {
       throw new ForbiddenException(
         'Option editing is currently disabled by the administration.',
       );
     }
 
-    const now = new Date();
-    const startDate = this.settingsService.getDate(
-      SettingKey.OPTION_CORRECTION_START_DATE,
-    );
-    const endDate = this.settingsService.getDate(
-      SettingKey.OPTION_CORRECTION_END_DATE,
-    );
+    // const now = new Date();
+    // const startDate = this.settingsService.getDate(
+    //   SettingKey.OPTION_CORRECTION_START_DATE,
+    // );
+    // const endDate = this.settingsService.getDate(
+    //   SettingKey.OPTION_CORRECTION_END_DATE,
+    // );
 
-    console.log(startDate, endDate);
+    // console.log(startDate, endDate);
 
-    if (startDate && now < startDate) {
-      throw new ForbiddenException(
-        `Option editing window opens on ${startDate.toISOString()}`,
-      );
-    }
+    // if (startDate && now < startDate) {
+    //   throw new ForbiddenException(
+    //     `Option editing window opens on ${startDate.toISOString()}`,
+    //   );
+    // }
 
-    if (endDate && now > endDate) {
-      throw new ForbiddenException(
-        'Option editing window has officially closed.',
-      );
-    }
+    // if (endDate && now > endDate) {
+    //   throw new ForbiddenException(
+    //     'Option editing window has officially closed.',
+    //   );
+    // }
 
     const application = await this.applicationService.getApplicationByUserId(
       user.id,
     );
 
-    console.log(application);
+    // console.log(application);
 
     if (!application) {
       throw new BadRequestException(
