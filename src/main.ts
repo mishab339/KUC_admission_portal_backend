@@ -8,7 +8,6 @@ import { setupSwagger } from '@/swagger/swagger.setup';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 
 async function bootstrap() {
-  
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, {
     logger: new ConsoleLogger({
@@ -41,9 +40,9 @@ async function bootstrap() {
 
   app.use(compression());
 
-    // Global prefix
+  // Global prefix
   app.setGlobalPrefix(configService.get('APP-PREFIX') || 'api/v1');
-  
+
   // CORS
   app.enableCors({
     origin: configService.get('FRONTEND_URL'),
@@ -68,9 +67,10 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
+      // transformOptions: {
+      //   enableImplicitConversion: true,
+
+      // },
       disableErrorMessages: isProduction, // Hide validation details in production
     }),
   );
@@ -78,7 +78,7 @@ async function bootstrap() {
   setupSwagger(app, configService);
 
   const port = configService.get('PORT') ?? 3000;
-  console.log(port)
+  console.log(port);
   await app.listen(port);
 
   console.log(`🚀 Application is running on: http://localhost:${port}`);

@@ -1,4 +1,3 @@
-
 import { REDIS_CLIENT } from '@/common/redis/constants/redis.constants';
 import { CreateSystemWindowDto } from '@/modules/system-settings/dto/system-window.dto';
 import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
@@ -101,7 +100,7 @@ export class SystemWindowService implements OnModuleInit {
     const redisKey = cacheKey(key);
     try {
       const hash = await this.redis.hgetall(redisKey);
-      if (hash && hash.startsAtMs) {
+      if (hash && hash.startsAt) {
         return {
           key,
           startsAt: Number(hash.startsAt),

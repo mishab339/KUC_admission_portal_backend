@@ -38,8 +38,11 @@ export class AdminSystemWindowController {
 
   @Put()
   @HttpCode(HttpStatus.OK)
-  async setWindow(@Body() dto:CreateSystemWindowDto , @CurrentUser('id') userId:string) {
-    const adminId = userId
+  async setWindow(
+    @Body() dto: CreateSystemWindowDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    const adminId = userId;
     const window = await this.systemWindowService.setWindow(dto, adminId);
 
     return {
@@ -62,9 +65,11 @@ export class AdminSystemWindowController {
   async toggleWindow(
     @Param('key') key: WindowType,
     @Body() dto: ToggleWindowDto,
-    @Req() req: any,
+    @CurrentUser('id') userId: string,
   ) {
-    const adminId = req.user.id;
+    console.log(typeof dto.isActive);
+    console.log(dto);
+    const adminId = userId;
     const window = await this.systemWindowService.toggleWindowStatus(
       key,
       adminId,
@@ -79,8 +84,8 @@ export class AdminSystemWindowController {
   }
 
   @Get()
-  async findAllWindow(): Promise<SystemWindow[]> {
-    const result = await this.systemWindowService.getAllWindows();
+  async findAllWindow(@Query('key') key?: WindowType): Promise<SystemWindow[]> {
+    const result = await this.systemWindowService.getAllWindows(key);
 
     return result;
   }
