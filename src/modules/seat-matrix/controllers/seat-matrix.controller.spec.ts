@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SeatMatrixController } from './seat-matrix.controller';
-import { SeatMatrixService } from './seat-matrix.service';
+import { SeatMatrixService } from '@/modules/seat-matrix/services/seat-matrix.service';
 
 describe('SeatMatrixController', () => {
   let controller: SeatMatrixController;

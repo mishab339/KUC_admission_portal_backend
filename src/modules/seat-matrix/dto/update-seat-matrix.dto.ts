@@ -1,4 +1,2 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateSeatMatrixDto } from './create-seat-matrix.dto';
-
-export class UpdateSeatMatrixDto extends PartialType(CreateSeatMatrixDto) {}
+// Placeholder — will be expanded when SeatMatrixService generation logic is implemented.
+export class UpdateSeatMatrixDto {}
