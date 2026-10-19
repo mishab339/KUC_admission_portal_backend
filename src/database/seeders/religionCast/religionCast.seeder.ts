@@ -45,8 +45,26 @@ export default class ReligionCastSeeder implements Seeder {
         isLayerIndependent: true,
       },
       {
-        name: 'Other Backward Classes',
-        code: 'OBC',
+        name: 'Muslim',
+        code: 'SEBC_MU',
+        religionId: null,
+        isLayerIndependent: false,
+      },
+      {
+        name: 'Latin Catholic',
+        code: 'SEBC_LC',
+        religionId: null,
+        isLayerIndependent: false,
+      },
+      {
+        name: 'Other Backward Christian',
+        code: 'SEBC_OBX',
+        religionId: null,
+        isLayerIndependent: false,
+      },
+      {
+        name: 'Other Backward Hindu',
+        code: 'SEBC_OBH',
         religionId: null,
         isLayerIndependent: false,
       },
