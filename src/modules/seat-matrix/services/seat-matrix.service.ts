@@ -20,6 +20,10 @@ import { SeatMatrixEngine } from '@/modules/seat-matrix/jobs/seat-matrix-generat
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import { SeatMatrixItem } from '@/modules/seat-matrix/entities/seat-matrix-item.entity';
+import { SeatRuleService } from '@/modules/seat-matrix/services/seat-rule.service';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
+import { QuotaAllocationType } from '@/modules/seat-matrix/entities/seat-rule-template.entity.ts/seat-rule-quota.entity';
 
 /**
  * SeatMatrixService — stub.
@@ -56,6 +60,8 @@ export class SeatMatrixService {
 
     @InjectRepository(District)
     private readonly districtRepo: Repository<District>,
+
+    private readonly seatRuleService: SeatRuleService,
   ) {}
 
   // ── Placeholder methods — to be implemented ────────────────────────────────
@@ -70,17 +76,45 @@ export class SeatMatrixService {
       throw new NotFoundException(`CollegeCourse ${collegeCourseId} not found`);
     }
     const { college, seatsCount, category } = collegeCourse;
-
+    let collegeCategory = college.collegeCategory;
+    let communityCategory = college.communityCategory;
     const isUnaided = category === CourseCategory.UNAIDED;
 
-    const rule = resolveSeatRule(
-      college.collegeCategory,
+    if (isUnaided) {
+      collegeCategory = CollegeCategory.SELF_FINANCE;
+      communityCategory = CollegeCommunityCategory.NOT_APPLICABLE;
+    }
+
+    const ruleTemplate = await this.seatRuleService.resolveMatchingRule(
+      collegeCategory,
       college.communityCategory,
       college.districtId,
-      isUnaided,
+      academicYear,
     );
 
-    return SeatMatrixEngine.generateMatrix(seatsCount, rule);
+    const regularQuotas = ruleTemplate.quotas
+      .filter((q) => !q.isSupernumerary)
+      .map((q) => ({
+        quota: q.quotaCategory,
+        percentage: Number(q.percentage),
+        isCapSeat: q.isCapSeat,
+      }));
+
+    const supernumeraryQuotas = ruleTemplate.quotas
+      .filter((q) => q.isSupernumerary)
+      .map((q) => ({
+        quota: q.quotaCategory,
+        type: q.allocationType,
+        value:
+          q.allocationType === QuotaAllocationType.FIXED
+            ? q.fixedCount
+            : Number(q.percentage),
+      }));
+      
+    return SeatMatrixEngine.generateMatrix(seatsCount, {
+      regularQuotas,
+      supernumeraryQuotas,
+    });
   }
 
   async generateAndSave(
@@ -188,7 +222,7 @@ export class SeatMatrixService {
     matrix.publishedAt = new Date();
     return this.seatMatrixTwoRepo.save(matrix);
   }
-  
+
   create(_dto: CreateSeatMatrixDto) {
     return 'SeatMatrixService.create — not yet implemented';
   }
