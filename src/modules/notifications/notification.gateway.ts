@@ -12,8 +12,9 @@ import {
 import { Server, Socket } from 'socket.io';
 import {
   Notification,
-  NotificationTargetType,
+
 } from '@/modules/notifications/entities/notification.entity';
+import { NotificationTargetType } from '@/modules/notifications/enums/target-type.enum';
 
 @WebSocketGateway({
   namespace: '/notifications',
@@ -120,19 +121,19 @@ export class NotificationGateway
       case NotificationTargetType.ROLE:
         this.server.to(`role:${targetValue}`).emit('notification:new', payload);
         break;
-      case NotificationTargetType.COLLEGES:
-        this.server.to(`role:${targetValue}`).emit('notification:new', payload);
-        break;
+      // case NotificationTargetType.COLLEGES:
+      //   this.server.to(`role:${targetValue}`).emit('notification:new', payload);
+      //   break;
       case NotificationTargetType.INDIVIDUAL:
         this.server
           .to(`college:${targetValue}`)
           .emit('notification:new', payload);
         break;
-      case NotificationTargetType.SECTION:
-        this.server
-          .to(`section:${targetValue}`)
-          .emit('notification:new', payload);
-        break;
+      // case NotificationTargetType.SECTION:
+      //   this.server
+      //     .to(`section:${targetValue}`)
+      //     .emit('notification:new', payload);
+      //   break;
     }
 
     this.logger.log(

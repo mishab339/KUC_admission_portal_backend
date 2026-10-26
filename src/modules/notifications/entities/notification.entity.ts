@@ -7,14 +7,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
-
-export enum NotificationTargetType {
-  ALL = 'all',
-  ROLE = 'role',
-  COLLEGES = 'college',
-  SECTION = 'section',
-  INDIVIDUAL = 'individual',
-}
+import { NotificationTargetType } from '@/modules/notifications/enums/target-type.enum';
 
 @Entity('notifications')
 export class Notification {

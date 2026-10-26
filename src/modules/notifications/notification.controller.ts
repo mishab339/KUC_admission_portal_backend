@@ -61,7 +61,8 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
 
   @Get()
-  async findMyNotifications(@CurrentUser('id') userId: string) {
+  async findMyNotifications(@CurrentUser('id') userId:string) {
+    
     const notifications = await this.notificationService.findForUser(userId);
 
     return {
