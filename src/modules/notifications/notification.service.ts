@@ -50,6 +50,7 @@ export class NotificationService {
    * over WebSocket.
    */
   async create(dto: CreateNotificationDto, createdBy: string) {
+    
     this.validateTargetValue(dto.targetType, dto.targetValue);
 
     const queryRunner = this.dataSource.createQueryRunner();
