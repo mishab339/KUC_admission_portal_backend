@@ -102,6 +102,7 @@ export class NotificationGateway
     targetType: NotificationTargetType,
     targetValue?: string,
   ): void {
+
     const payload = {
       id: notification.id,
       title: notification.title,
@@ -120,19 +121,19 @@ export class NotificationGateway
       case NotificationTargetType.ROLE:
         this.server.to(`role:${targetValue}`).emit('notification:new', payload);
         break;
-      case NotificationTargetType.COLLEGES:
-        this.server.to(`role:${targetValue}`).emit('notification:new', payload);
-        break;
+      // case NotificationTargetType.COLLEGES:
+      //   this.server.to(`role:${targetValue}`).emit('notification:new', payload);
+      //   break;
       case NotificationTargetType.INDIVIDUAL:
         this.server
           .to(`college:${targetValue}`)
           .emit('notification:new', payload);
         break;
-      case NotificationTargetType.SECTION:
-        this.server
-          .to(`section:${targetValue}`)
-          .emit('notification:new', payload);
-        break;
+      // case NotificationTargetType.SECTION:
+      //   this.server
+      //     .to(`section:${targetValue}`)
+      //     .emit('notification:new', payload);
+      //   break;
     }
 
     this.logger.log(

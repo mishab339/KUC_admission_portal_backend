@@ -51,6 +51,8 @@ export class RoundVacancyService {
         },
         relations: ['items'],
       });
+      
+      
       if (baseMatrices.length === 0) {
         throw new BadRequestException(
           'No PUBLISHED Seat Matrices found to initialize round.',

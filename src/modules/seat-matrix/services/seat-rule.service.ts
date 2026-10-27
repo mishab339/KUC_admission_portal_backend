@@ -7,8 +7,8 @@ import {
 import {
   QuotaAllocationType,
   SeatRuleQuota,
-} from '@/modules/seat-matrix/entities/seat-rule-template.entity.ts/seat-rule-quota.entity';
-import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template.entity.ts/seat-rule-template.entity.ts';
+} from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-quota.entity';
+import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-template.entity.ts';
 import {
   BadRequestException,
   Injectable,

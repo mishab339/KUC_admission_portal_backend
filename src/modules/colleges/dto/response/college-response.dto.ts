@@ -5,6 +5,36 @@ import {
   DistrictResponseDto,
   StateResponseDto,
 } from '@/modules/location/dto/response/location-response.dto';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
+
+export class CourseResponseDto {
+  @Expose()
+  id!: string;
+
+  @Expose()
+  courseCode!: string;
+
+  @Expose()
+  courseName!: string;
+}
+
+export class CollegeCourseResponseDto {
+  @Expose()
+  id!: string;
+
+  @Expose()
+  category!: CourseCategory;
+
+  @Expose()
+  seatCount!: number;
+
+  @Expose()
+  collegeSpecificFee!: number;
+
+  @Expose()
+  @Type(() => CourseResponseDto)
+  course!: CourseResponseDto;
+}
 
 export class CollegeResponseDto {
   @Expose()
@@ -46,6 +76,7 @@ export class CollegeResponseDto {
   @Type(() => DistrictResponseDto)
   district!: DistrictResponseDto;
 
-  // Internal audit fields (createdBy, updatedBy, deletedAt, userId, etc.)
-  // are omitted by default!
+  @Expose()
+  @Type(() => CollegeCourseResponseDto)
+  collegeCourses!: CollegeCourseResponseDto;
 }

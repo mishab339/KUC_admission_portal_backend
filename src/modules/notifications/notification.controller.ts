@@ -9,12 +9,16 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Request,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { NotificationService } from '@/modules/notifications/notification.service';
-import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
+import {
+  CreateNotificationDto,
+  UpdateNotificationDto,
+} from '@/modules/notifications/dto/create-notification.dto';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
@@ -56,11 +60,24 @@ export class NotificationController {
     };
   }
 
+  @Put(':id')
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiOperation({ summary: 'Update notification' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'notification updated successfully',
+  })
+  @ApiBody({ type: UpdateNotificationDto })
+  async update(
+    @Param('id') notificationId: string,
+    @Body() dto: UpdateNotificationDto,
+  ) {
+    const notification = await this.notificationService.updateNotification(notificationId,dto)
+  }
   // ─────────────────────────────────────────────────────────────
   // GET /notifications
   // Returns the authenticated user's notifications with read state.
   // ─────────────────────────────────────────────────────────────
-
   @Get()
   async findMyNotifications(@Request() req: any) {
     const userId = req.user?.id ?? 'DEMO_USER'; // remove fallback in production

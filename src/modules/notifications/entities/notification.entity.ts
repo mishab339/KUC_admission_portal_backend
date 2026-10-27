@@ -11,8 +11,8 @@ import { NotificationUserMap } from '@/modules/notifications/entities/notificati
 export enum NotificationTargetType {
   ALL = 'all',
   ROLE = 'role',
-  COLLEGES = 'college',
-  SECTION = 'section',
+  // COLLEGES = 'college',
+  // SECTION = 'section',
   INDIVIDUAL = 'individual',
 }
 
@@ -30,6 +30,10 @@ export class Notification {
   /** Who created this notification (admin/staff user id) */
   @Column({ name: 'created_by', nullable: true })
   createdBy!: string;
+
+  /** Who created this notification (admin/staff user id) */
+  @Column({ name: 'updated_by', nullable: true })
+  updatedBy!: string;
 
   @Column({
     type: 'enum',

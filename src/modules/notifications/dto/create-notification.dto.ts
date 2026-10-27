@@ -5,7 +5,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { NotificationTargetType } from '@/modules/notifications/entities/notification.entity';
 
 export class CreateNotificationDto {
@@ -45,3 +45,5 @@ export class CreateNotificationDto {
   @IsString()
   targetValue?: string;
 }
+
+export class UpdateNotificationDto extends PartialType(CreateNotificationDto) {}

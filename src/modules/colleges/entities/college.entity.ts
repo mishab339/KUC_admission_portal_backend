@@ -95,13 +95,13 @@ export class College {
   @OneToMany(() => CollegeCourse, (collegeCourses) => collegeCourses.college)
   collegeCourses!: CollegeCourse[];
 
-  @ManyToMany(() => Course)
-  @JoinTable({
-    name: 'college_courses_map',
-    joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
-  })
-  courses?: Course[];
+  // @ManyToMany(() => Course)
+  // @JoinTable({
+  //   name: 'college_courses_map',
+  //   joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
+  //   inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
+  // })
+  // courses?: Course[];
 
   // @Column({ type: 'json', nullable: true })
   // courseCategories?: Record<string, string>;

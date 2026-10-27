@@ -35,6 +35,7 @@ import { CollegeResponseDto } from '@/modules/colleges/dto/response/college-resp
 import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { Public } from '@/modules/auth/decorator/public.decorator';
+import { College } from '@/modules/colleges/entities/college.entity';
 
 @ApiTags('Colleges')
 @Controller('colleges')
@@ -81,6 +82,7 @@ export class CollegeController {
   async findAll(
     @Query() filterCollegeDto: FilterCollegeDto,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
+    console.log("helloo")
     return this.collegeService.findAll(filterCollegeDto);
   }
 
@@ -123,6 +125,7 @@ export class CollegeController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCollegeDto: UpdateCollegeDto,
   ) {
+    console.log(updateCollegeDto)
     return this.collegeService.update(id, updateCollegeDto);
   }
 
@@ -182,6 +185,20 @@ export class CollegeController {
     @Body() dto: AssignCoursesToCollegeDto,
   ): Promise<CollegeCourse[]> {
     return this.collegeService.addCoursesToCollege(collegeId, dto);
+  }
+
+  @Get(':collegeId/courses')
+  @HttpCode(HttpStatus.OK) // Returns 200 OK because it creates OR updates existing entries
+  async GetCollegeWithCourses(
+    @Param('collegeId', ParseUUIDPipe) collegeId: string,
+  ): Promise<College[]> {
+    return this.collegeService.getCollegeWithCourses(collegeId);
+  }
+
+  @Get('college/courses')
+  @HttpCode(HttpStatus.OK)
+  async getAllCollegeCourses():Promise<CollegeCourse[]>{
+    return this.collegeService.getAllCollegeCourses()
   }
 
   @Patch('bulk/update')

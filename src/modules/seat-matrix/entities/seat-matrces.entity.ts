@@ -14,7 +14,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('seat_matrices')
+@Entity('seat_matrices_two')
 @Unique(['collegeCourseId', 'academicYear'])
 export class SeatMatrixTwo {
   @PrimaryGeneratedColumn('uuid')
@@ -28,7 +28,7 @@ export class SeatMatrixTwo {
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
 
-  @Column({ name: 'academic_year', length:10,default:'2025 - 2026' })
+  @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
   academicYear!: string;
 
   /** Total sanctioned intake as per University affiliation order */

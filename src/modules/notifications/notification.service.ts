@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -12,7 +13,10 @@ import {
 } from '@/modules/notifications/entities/notification.entity';
 import { DataSource, Repository } from 'typeorm';
 import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
-import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
+import {
+  CreateNotificationDto,
+  UpdateNotificationDto,
+} from '@/modules/notifications/dto/create-notification.dto';
 import { NotificationGateway } from '@/modules/notifications/notification.gateway';
 
 /**
@@ -74,40 +78,110 @@ export class NotificationService {
 
       //3. Bulk-insert notification_user_map rows
       if (recipientIds.length > 0) {
-        const maps = recipientIds.map((userId) =>
-          queryRunner.manager.create(NotificationUserMap, {
+        const CHUNK_SIZE = 1000;
+        for (let i = 0; i < recipientIds.length; i += CHUNK_SIZE) {
+          const chunk = recipientIds.slice(i, i + CHUNK_SIZE);
+          const mapEntities = chunk.map((userId) => ({
             notificationId: notification.id,
             userId,
             isRead: false,
-          }),
-        );
-        await queryRunner.manager.save(maps);
+          }));
+
+          await queryRunner.manager
+            .createQueryBuilder()
+            .insert()
+            .into(NotificationUserMap)
+            .values(mapEntities)
+            .execute();
+
+          // const maps = chunk.map((userId) =>
+          //   queryRunner.manager.create(NotificationUserMap, {
+          //     notificationId: notification.id,
+          //     userId,
+          //     isRead: false,
+          //   }),
+          // );
+          // await queryRunner.manager.save(maps);
+        }
       }
 
       await queryRunner.commitTransaction();
 
       // 4. Push over WebSocket (outside transaction – fire and forget)
-      this.gateway.broadcastNotification(
-        notification,
-        recipientIds,
-        dto.targetType,
-        dto.targetValue,
-      );
+      this.sendSocketNotification(notification, recipientIds, dto);
+
       this.logger.log(
         `Notification "${notification.id}" created -> ${recipientIds.length} recipients (${dto.targetType})`,
       );
       return notification;
-    } catch (error) {
+    } catch (error: any) {
       await queryRunner.rollbackTransaction();
-      if (error instanceof Error) {
-        this.logger.error(`Failed to create notification: ${error.message}`);
+      this.logger.error(
+        `Failed to create notification: ${error.message}`,
+        error.stack,
+      );
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
+      throw new InternalServerErrorException(
+        'Failed to process and broadcast notification',
+      );
     } finally {
       await queryRunner.release();
     }
   }
 
+  async updateNotification(
+    id: string,
+    dto: UpdateNotificationDto,
+    updatedBy?: string,
+  ): Promise<Notification> {
+    try {
+      const notification = await this.notificationRepo.findOne({
+        where: { id },
+      });
+
+      if (!notification) {
+        throw new NotFoundException(`Notification is not found`);
+      }
+
+      const isTargetingChanged =
+        (dto.targetType && dto.targetType !== notification.targetType) ||
+        (dto.targetValue !== undefined &&
+          dto.targetValue !== notification.targetValue);
+
+      Object.assign(notification, {
+        ...dto,
+        updatedBy: updatedBy,
+      });
+
+      const updatedNotification =
+        await this.notificationRepo.save(notification);
+
+        if(isTargetingChanged){
+          const newTargetType = dto.targetType ?? notification.targetType;
+          const newTargetValue = dto.targetValue ?? notification.targetValue;
+          
+          this.validateTargetValue(newTargetType,newTargetValue)
+        }
+
+      return updatedNotification;
+    } catch (error: any) {
+      this.logger.error(
+        `Failed to update notification "${id}": ${error.message}`,
+        error.stack,
+      );
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `Failed to update notification with ID "${id}"`,
+      );
+    }
+  }
   // ─────────────────────────────────────────────────────────────
   // READ – per user
   // ─────────────────────────────────────────────────────────────
@@ -172,7 +246,7 @@ export class NotificationService {
     const notification = await this.notificationRepo.findOne({
       where: { id: notificationId },
     });
-    console.log(notification)
+    console.log(notification);
     if (!notification) throw new NotFoundException('Notification not found');
     if (requesterRole !== 'admin' && notification.createdBy !== requesterId) {
       throw new ForbiddenException(
@@ -192,13 +266,11 @@ export class NotificationService {
 
   private validateTargetValue(
     targetType: NotificationTargetType,
-    targetValue?: string,
+    targetValue?: string | null,
   ): void {
     const requiresValue = [
-      NotificationTargetType.COLLEGES,
       NotificationTargetType.INDIVIDUAL,
       NotificationTargetType.ROLE,
-      NotificationTargetType.SECTION,
     ];
 
     if (requiresValue.includes(targetType) && !targetValue) {
@@ -239,20 +311,20 @@ export class NotificationService {
         );
         return rows.map((r: any) => r.id);
       }
-      case NotificationTargetType.COLLEGES: {
-        const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND status = active`,
-          [targetValue],
-        );
-        return rows.map((r: any) => r.id);
-      }
-      case NotificationTargetType.SECTION: {
-        const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND status = "active"`,
-          [targetValue],
-        );
-        return rows.map((r: any) => r.id);
-      }
+      // case NotificationTargetType.COLLEGES: {
+      //   const rows = await this.dataSource.query(
+      //     `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND status = active`,
+      //     [targetValue],
+      //   );
+      //   return rows.map((r: any) => r.id);
+      // }
+      // case NotificationTargetType.SECTION: {
+      //   const rows = await this.dataSource.query(
+      //     `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND status = "active"`,
+      //     [targetValue],
+      //   );
+      //   return rows.map((r: any) => r.id);
+      // }
       case NotificationTargetType.INDIVIDUAL: {
         return targetValue ? [targetValue] : [];
       }
@@ -260,5 +332,27 @@ export class NotificationService {
       default:
         return [];
     }
+  }
+
+  private sendSocketNotification(
+    notification: Notification,
+    recipientIds: string[],
+    dto: CreateNotificationDto,
+  ): void {
+    setImmediate(async () => {
+      try {
+        await this.gateway.broadcastNotification(
+          notification,
+          recipientIds,
+          dto.targetType,
+          dto.targetValue,
+        );
+      } catch (wsError: any) {
+        this.logger.error(
+          `WebSocket broadcast failed for notification "${notification.id}": ${wsError.message}`,
+          wsError.stack,
+        );
+      }
+    });
   }
 }

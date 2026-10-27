@@ -9,6 +9,13 @@ import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity'
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { District } from '@/modules/location/entities/district.entity';
+import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrces.entity';
+import { SeatRuleService } from '@/modules/seat-matrix/services/seat-rule.service';
+import { RoundVacancyService } from '@/modules/seat-matrix/services/round-vaccancy.service';
+import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-template.entity.ts';
+import { AllotmentRound } from '@/modules/seat-matrix/entities/allotment/allotment-round.entity';
+import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-seat-vaccuncies.entity';
+import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/rounde-seat-vacancy-item.entity';
 
 @Module({
   imports: [
@@ -21,10 +28,15 @@ import { District } from '@/modules/location/entities/district.entity';
       CollegeCourse,
       College,
       District,
+      SeatMatrixTwo,
+      SeatRuleTemplateEntity,
+      AllotmentRound,
+      RoundSeatVacancy,
+      RoundSeatVacancyItem
     ]),
   ],
   controllers: [SeatMatrixController],
-  providers: [SeatMatrixService],
+  providers: [SeatMatrixService,SeatRuleService,RoundVacancyService],
   exports: [
     SeatMatrixService,
     // Export repositories so allotment module can use SeatVacancy directly

@@ -205,7 +205,6 @@ export class CollegeService {
 
       console.log(isInCap);
       const queryBuilder = this.collegeRepository.createQueryBuilder('college');
-      queryBuilder.leftJoinAndSelect('college.courses', 'courses');
 
       queryBuilder
         .select([
@@ -291,10 +290,16 @@ export class CollegeService {
       );
 
       const skip = (page - 1) * limit;
-      queryBuilder.leftJoinAndSelect('college.courses', 'courses');
+
+      queryBuilder
+        .leftJoinAndSelect('college.collegeCourses', 'collegeCourses')
+        .leftJoinAndSelect('collegeCourses.course', 'courses');
+
       queryBuilder.skip(skip).take(limit);
 
       const [data, total] = await queryBuilder.getManyAndCount();
+
+      console.log(data);
 
       // Transform raw entities to DTO instances (retains safety & field filtering)
       const dtoData = plainToInstance(CollegeResponseDto, data, {
@@ -325,7 +330,6 @@ export class CollegeService {
     try {
       const college = await this.collegeRepository.findOne({
         where: { id, deletedAt: IsNull() },
-        relations: ['courses'],
       });
       if (!college) {
         throw new NotFoundException(`College with ID ${id} is Not Found`);
@@ -386,7 +390,9 @@ export class CollegeService {
     userId?: string,
   ): Promise<College> {
     try {
+      console.log(id)
       const college = await this.findOne(id);
+      console.log(college)
       if (
         updateCollegeDto.collegeCode &&
         updateCollegeDto.collegeCode !== college.collegeCode
@@ -576,6 +582,34 @@ export class CollegeService {
   /**
    * Get college statistics
    */
+
+  async getCollegeWithCourses(collegeId: string): Promise<College[]> {
+    const courses = await this.collegeRepository.find({
+      where: { id: collegeId },
+      relations: { collegeCourses: { course: true } },
+    });
+
+    if (courses.length === 0) {
+      throw new NotFoundException(
+        `No courses found for college ID: ${collegeId}`,
+      );
+    }
+
+    return courses;
+  }
+
+  async getAllCollegeCourses(): Promise<CollegeCourse[]> {
+    const collegeCourses = await this.collegeCourseRepository.find({
+      relations: { college: true, course: true },
+    });
+
+    if (collegeCourses.length === 0) {
+      throw new NotFoundException('College - Courses is empty');
+    }
+
+    return collegeCourses;
+  }
+
   async getStatistics(): Promise<any> {
     try {
       const total = await this.collegeRepository.count({

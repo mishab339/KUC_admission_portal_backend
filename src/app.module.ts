@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
 import { AppController } from '@/app.controller';
+import { Module } from '@nestjs/common';
 import { AppService } from '@/app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import envValidation from '@/config/env.validation';
@@ -57,12 +57,12 @@ console.log(ENV);
       useFactory: (configService: ConfigService) => ({
         type: 'mysql',
         host: configService.get('database.host'),
-        port: configService.get('database.port'),
+        port: configService.get<number>('database.port'),
         username: configService.get('database.username'),
         password: configService.get('database.password'),
         database: configService.get('database.name'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        autoLoadEntities: configService.get('database.autoLoadEntities'),
+        autoLoadEntities: configService.get<boolean>('database.autoLoadEntities') ?? true,
         namingStrategy: configService.get('database.namingStrategy'),
         synchronize: process.env.NODE_ENV !== 'production',
         logging: false,

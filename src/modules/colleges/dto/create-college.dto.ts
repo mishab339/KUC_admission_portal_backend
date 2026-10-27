@@ -134,11 +134,11 @@ export class CreateCollegeDto {
   // @IsArray()
   // courses?: AssignCoursesToCollegeDto;
 
-  @ApiPropertyOptional({
-    description: 'Mapping of course ID to category (Aided/Non-Aided)',
-  })
-  @IsOptional()
-  courseCategories?: Record<string, string>;
+  // @ApiPropertyOptional({
+  //   description: 'Mapping of course ID to category (Aided/Non-Aided)',
+  // })
+  // @IsOptional()
+  // courseCategories?: Record<string, string>;
 
   @ApiPropertyOptional({
     example: 1,

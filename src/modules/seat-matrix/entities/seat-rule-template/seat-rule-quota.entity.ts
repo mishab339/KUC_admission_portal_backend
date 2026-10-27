@@ -1,4 +1,4 @@
-import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template.entity.ts/seat-rule-template.entity.ts';
+import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-template.entity.ts';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   Column,
