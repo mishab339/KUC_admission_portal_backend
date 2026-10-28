@@ -14,13 +14,16 @@ export enum SeatQuotaCategory  {
   COMMUNITY_QUOTA = 'COMMUNITY_QUOTA',
   MANAGEMENT_QUOTA = 'MANAGEMENT_QUOTA',
 
-    // Supernumerary / Over-and-above Seats
+  // Supernumerary / Over-and-above Seats
   PWBD = 'PWBD',                   // Persons with Benchmark Disability (5%)
   SPORTS = 'SPORTS',               // Sports Quota (2 seats)
   TRANSGENDER = 'TRANSGENDER',     // Transgender (2 seats)
   CHILDRENS_HOME = 'CHILDRENS_HOME', // Govt. Children's Home (1 seat)
   LAKSHADWEEP = 'LAKSHADWEEP',     // Union Territory (1 seat)
   JAMMU_KASHMIR = 'JAMMU_KASHMIR', // J&K Nominees (2 seats)
+
+  KLM = 'KANNADA_LINGUISTIC_MINORITY',
+  UML = 'URDU_LINGUISTIC_MINORITY'
 }
 
 export enum SeatMatrixStatus {

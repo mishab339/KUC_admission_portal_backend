@@ -19,7 +19,7 @@ import {
 export class SeatMatrixController {
   constructor(private readonly seatMatrixService: SeatMatrixService) {}
 
-  @Get('preview/:CollegeCourseId')
+  @Get('preview/:collegeCourseId')
   preview(@Param('collegeCourseId') collegeCourseId: string) {
     console.log(collegeCourseId)
     return this.seatMatrixService.previewSeatMatrix(collegeCourseId);
@@ -30,7 +30,7 @@ export class SeatMatrixController {
     return this.seatMatrixService.generateAndSave(
       dto.collegeCourseId,
       dto.academicYear,
-      dto.overrideIntake,
+      // dto.overrideIntake,
     );
   }
 

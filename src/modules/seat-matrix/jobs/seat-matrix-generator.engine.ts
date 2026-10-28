@@ -60,7 +60,10 @@ export class SeatMatrixEngine {
       });
     }
 
-    const allItems = [...regularItems, ...supernumeraryItems];
+    const allItems: CalculatedSeatItem[] = [
+      ...regularItems,
+      ...supernumeraryItems,
+    ];
 
     const totalCapSeats = allItems
       .filter((i) => i.isCapSeat && !i.isSupernumerary)
@@ -103,12 +106,14 @@ export class SeatMatrixEngine {
     });
 
     const allocatedSum = buckets.reduce((acc, b) => acc + b.integerSeats, 0);
+
     let remainingSeatsToDistribute = totalSeats - allocatedSum;
+
     buckets.sort((a, b) => b.remainder - a.remainder);
 
     let idx = 0;
 
-    while (remainingSeatsToDistribute > 0 && idx > buckets.length) {
+    while (remainingSeatsToDistribute > 0 && idx < buckets.length) {
       buckets[idx].integerSeats += 1;
       remainingSeatsToDistribute--;
       idx++;

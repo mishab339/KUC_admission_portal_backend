@@ -30,12 +30,10 @@ const BASE_SUPERNUMERARY_RULES = [
 export function resolveSeatRule(
   collegeCategory: CollegeCategory,
   communityCategory: CollegeCommunityCategory,
-  districtNameOrId: string | number,
+  districtName: string | number,
   isUnaidedCourse: boolean = false,
 ): CollegeSeatRuleConfig {
-  const isWayanad =
-    String(districtNameOrId).toLowerCase().includes('wayanad') ||
-    districtNameOrId === 14; // adjust id if mapped
+  const isWayanad = String(districtName).toLowerCase().includes('wayanad');
 
   if (
     isUnaidedCourse ||
@@ -44,12 +42,6 @@ export function resolveSeatRule(
   ) {
     return {
       regularQuotas: [
-        // 50% Management Quota
-        {
-          quota: SeatQuotaCategory.MANAGEMENT_QUOTA,
-          percentage: 50.0,
-          isCapSeat: false,
-        },
         // 50% Merit Quota broken down as per page 7
         {
           quota: SeatQuotaCategory.OPEN_MERIT,
@@ -71,6 +63,12 @@ export function resolveSeatRule(
         { quota: SeatQuotaCategory.SEBC_LC, percentage: 1.0, isCapSeat: true }, // 2% of 50%
         { quota: SeatQuotaCategory.SEBC_OBX, percentage: 0.5, isCapSeat: true }, // 1% of 50%
         { quota: SeatQuotaCategory.SEBC_OBH, percentage: 2.5, isCapSeat: true }, // 5% of 50%
+        // 50% Management Quota
+        {
+          quota: SeatQuotaCategory.MANAGEMENT_QUOTA,
+          percentage: 50.0,
+          isCapSeat: false,
+        },
       ],
       supernumeraryQuotas: [
         ...BASE_SUPERNUMERARY_RULES,

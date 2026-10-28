@@ -67,12 +67,9 @@ export class SeatMatrixService {
   // ── Placeholder methods — to be implemented ────────────────────────────────
 
   async previewSeatMatrix(collegeCourseId: string, academicYear = '2025-2026') {
-
-    console.log(collegeCourseId)
-    
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
-      relations: ['college'],
+      relations: ['college','college.district'],
     });
 
     console.log(collegeCourse)
@@ -96,11 +93,11 @@ export class SeatMatrixService {
     const ruleTemplate = resolveSeatRule(
       collegeCategory,
       communityCategory,
-      college.districtId,
+      college.district.districtName,
       isUnaided,
     );
 
-    console.log(ruleTemplate)
+    console.log(ruleTemplate);
     // const ruleTemplate = await this.seatRuleService.resolveMatchingRule(
     //   collegeCategory,
     //   communityCategory,
@@ -133,8 +130,8 @@ export class SeatMatrixService {
   async generateAndSave(
     collegeCourseId: string,
     academicYear = '2025-2026',
-    overrideIntake?: number,
-  ): Promise<SeatMatrixTwo> {
+    // overrideIntake?: number,
+  ): Promise<void> {
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
       relations: ['college'],
@@ -143,7 +140,9 @@ export class SeatMatrixService {
       throw new NotFoundException(`CollegeCourse ${collegeCourseId} not found`);
     }
 
-    const intake = overrideIntake ?? collegeCourse.seatsCount;
+    // const intake = overrideIntake ?? collegeCourse.seatsCount;
+    const intake = collegeCourse.seatsCount
+
     if (!intake || intake <= 0) {
       throw new BadRequestException(
         'Sanctioned seat intake must be greater than 0',
@@ -160,53 +159,55 @@ export class SeatMatrixService {
       isUnaided,
     );
 
+    console.log(rule)
+    
     const generated = SeatMatrixEngine.generateMatrix(intake, rule);
 
-    return this.dataSource.transaction(async (manager) => {
-      // Check existing
-      let seatMatrix = await manager.findOne(SeatMatrixTwo, {
-        where: { collegeCourseId, academicYear },
-      });
+    // return this.dataSource.transaction(async (manager) => {
+    //   // Check existing
+    //   let seatMatrix = await manager.findOne(SeatMatrixTwo, {
+    //     where: { collegeCourseId, academicYear },
+    //   });
 
-      if (seatMatrix && seatMatrix.status === SeatMatrixStatus.LOCKED) {
-        throw new BadRequestException(
-          'Seat matrix is LOCKED and cannot be regenerated.',
-        );
-      }
+    //   if (seatMatrix && seatMatrix.status === SeatMatrixStatus.LOCKED) {
+    //     throw new BadRequestException(
+    //       'Seat matrix is LOCKED and cannot be regenerated.',
+    //     );
+    //   }
 
-      if (!seatMatrix) {
-        seatMatrix = manager.create(SeatMatrixTwo, {
-          collegeCourseId,
-          academicYear,
-        });
-      }
+    //   if (!seatMatrix) {
+    //     seatMatrix = manager.create(SeatMatrixTwo, {
+    //       collegeCourseId,
+    //       academicYear,
+    //     });
+    //   }
 
-      seatMatrix.sanctionedIntake = generated.sanctionedIntake;
-      seatMatrix.totalCapSeats = generated.totalCapSeats;
-      seatMatrix.totalNonCapSeats = generated.totalNonCapSeats;
-      seatMatrix.totalSupernumerarySeats = generated.totalSupernumerarySeats;
-      seatMatrix.status = SeatMatrixStatus.DRAFT;
+    //   seatMatrix.sanctionedIntake = generated.sanctionedIntake;
+    //   seatMatrix.totalCapSeats = generated.totalCapSeats;
+    //   seatMatrix.totalNonCapSeats = generated.totalNonCapSeats;
+    //   seatMatrix.totalSupernumerarySeats = generated.totalSupernumerarySeats;
+    //   seatMatrix.status = SeatMatrixStatus.DRAFT;
 
-      const savedMatrix = await manager.save(SeatMatrixTwo, seatMatrix);
+    //   const savedMatrix = await manager.save(SeatMatrixTwo, seatMatrix);
 
-      const items = generated.items.map((item) =>
-        manager.create(SeatMatrixItem, {
-          seatMatrixId: savedMatrix.id,
-          quotaCategory: item.quotaCategory,
-          percentage: item.percentage,
-          allocatedSeats: item.allocatedSeats,
-          isSupernumerary: item.isSupernumerary,
-          isCapSeat: item.isCapSeat,
-        }),
-      );
+    //   const items = generated.items.map((item) =>
+    //     manager.create(SeatMatrixItem, {
+    //       seatMatrixId: savedMatrix.id,
+    //       quotaCategory: item.quotaCategory,
+    //       percentage: item.percentage,
+    //       allocatedSeats: item.allocatedSeats,
+    //       isSupernumerary: item.isSupernumerary,
+    //       isCapSeat: item.isCapSeat,
+    //     }),
+    //   );
 
-      await manager.save(SeatMatrixItem, items);
+    //   await manager.save(SeatMatrixItem, items);
 
-      return manager.findOneOrFail(SeatMatrixTwo, {
-        where: { id: savedMatrix.id },
-        relations: ['items'],
-      });
-    });
+    //   return manager.findOneOrFail(SeatMatrixTwo, {
+    //     where: { id: savedMatrix.id },
+    //     relations: ['items'],
+    //   });
+    // });
   }
 
   async generateForCollege(collegeId: string, academicYear = '2025-2026') {
@@ -215,11 +216,11 @@ export class SeatMatrixService {
     });
 
     const results: SeatMatrixTwo[] = [];
-    for (const cc of courses) {
-      if (cc.seatsCount > 0) {
-        results.push(await this.generateAndSave(cc.id, academicYear));
-      }
-    }
+    // for (const cc of courses) {
+    //   if (cc.seatsCount > 0) {
+    //     results.push(await this.generateAndSave(cc.id, academicYear));
+    //   }
+    // }
     return results;
   }
 
