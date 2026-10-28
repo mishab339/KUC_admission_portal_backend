@@ -37,7 +37,6 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   @Post()
   @Roles(UserRole.ADMIN, UserRole.SECTION)
-  @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'Create notification' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -79,8 +78,8 @@ export class NotificationController {
   // Returns the authenticated user's notifications with read state.
   // ─────────────────────────────────────────────────────────────
   @Get()
-  async findMyNotifications(@Request() req: any) {
-    const userId = req.user?.id ?? 'DEMO_USER'; // remove fallback in production
+  async findMyNotifications(@CurrentUser('id') userId:string) {
+    
     const notifications = await this.notificationService.findForUser(userId);
 
     return {

@@ -12,8 +12,9 @@ import {
 import { Server, Socket } from 'socket.io';
 import {
   Notification,
-  NotificationTargetType,
+
 } from '@/modules/notifications/entities/notification.entity';
+import { NotificationTargetType } from '@/modules/notifications/enums/target-type.enum';
 
 @WebSocketGateway({
   namespace: '/notifications',
@@ -100,7 +101,7 @@ export class NotificationGateway
     notification: Notification,
     recipients: string[],
     targetType: NotificationTargetType,
-    targetValue?: string,
+    targetValue?: string | null,
   ): void {
 
     const payload = {
