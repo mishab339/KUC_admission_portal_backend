@@ -48,12 +48,12 @@ export class CreateSeatRuleTemplateDto {
   @IsOptional()
   communityCategory?: CollegeCommunityCategory;
 
-  @IsEnum(CourseCategory)
-  courseCategory!: CourseCategory;
+  // @IsEnum(CourseCategory)
+  // courseCategory!: CourseCategory;
 
-  @IsNumber()
-  @IsOptional()
-  districtId?: number | null;
+  // @IsNumber()
+  // @IsOptional()
+  // districtId?: number | null;
 
   @IsString()
   academicYear!: string;

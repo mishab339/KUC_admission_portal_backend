@@ -3,7 +3,7 @@ export interface PaginatedResult<T> {
   meta: {
     totalItems: number;
     itemCount: number;
-    // itemsPerPage: number;
+    itemsPerPage: number;
     totalPages: number;
     currentPage: number;
   };

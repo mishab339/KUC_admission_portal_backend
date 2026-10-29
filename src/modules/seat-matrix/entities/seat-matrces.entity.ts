@@ -24,10 +24,6 @@ export class SeatMatrixTwo {
   @Index()
   collegeCourseId!: string;
 
-  @ManyToOne(() => CollegeCourse, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'college_course_id' })
-  collegeCourse!: CollegeCourse;
-
   @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
   academicYear!: string;
 
@@ -60,15 +56,19 @@ export class SeatMatrixTwo {
   @Column({ type: 'timestamp', nullable: true })
   publishedAt!: Date | null;
 
-  @OneToMany(() => SeatMatrixItem, (item) => item.seatMatrix, {
-    cascade: true,
-    eager: true,
-  })
-  items!: SeatMatrixItem[];
-
   @CreateDateColumn()
   createdAt!: Date;
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @ManyToOne(() => CollegeCourse, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'college_course_id' })
+  collegeCourse!: CollegeCourse;
+
+  @OneToMany(() => SeatMatrixItem, (item) => item.seatMatrix, {
+    cascade: true,
+    eager: true,
+  })
+  items!: SeatMatrixItem[];
 }

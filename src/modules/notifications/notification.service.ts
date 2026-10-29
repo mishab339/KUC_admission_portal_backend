@@ -7,9 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  Notification,
-} from '@/modules/notifications/entities/notification.entity';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
 import { DataSource, Repository } from 'typeorm';
 import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
 import {
@@ -42,7 +40,6 @@ export class NotificationService {
   ) {}
 
   async create(dto: CreateNotificationDto, createdBy: string) {
-    
     this.validateTargetValue(dto.targetType, dto.targetValue);
 
     const queryRunner = this.dataSource.createQueryRunner();
@@ -50,7 +47,6 @@ export class NotificationService {
     await queryRunner.startTransaction();
 
     try {
-
       const notification = queryRunner.manager.create(Notification, {
         title: dto.title,
         description: dto.description,
@@ -67,6 +63,7 @@ export class NotificationService {
         dto.targetValue,
       );
 
+      console.log(recipientIds);
       //3. Bulk-insert notification_user_map rows
       if (recipientIds.length > 0) {
         const CHUNK_SIZE = 1000;
@@ -78,21 +75,12 @@ export class NotificationService {
             isRead: false,
           }));
 
-          await queryRunner.manager
+          const data = await queryRunner.manager
             .createQueryBuilder()
             .insert()
             .into(NotificationUserMap)
             .values(mapEntities)
             .execute();
-
-          // const maps = chunk.map((userId) =>
-          //   queryRunner.manager.create(NotificationUserMap, {
-          //     notificationId: notification.id,
-          //     userId,
-          //     isRead: false,
-          //   }),
-          // );
-          // await queryRunner.manager.save(maps);
         }
       }
 
@@ -155,16 +143,26 @@ export class NotificationService {
           dto.targetValue !== notification.targetValue);
       const newTargetType = dto.targetType ?? notification.targetType;
       const newTargetValue = dto.targetValue ?? notification.targetValue;
-
+      
       Object.assign(notification, {
         ...dto,
+        targetType: newTargetType,
+        targetValue: newTargetValue,
         updatedBy: updatedBy,
       });
 
       const updatedNotification = await queryRunner.manager.save(notification);
 
       let activeRecipientIds: string[] = [];
-      let existingRecipientIds: string[] = [];
+
+      const existingMap = await queryRunner.manager.find(NotificationUserMap, {
+        where: { notificationId: notification.id },
+        select: ['userId', 'id'],
+      });
+
+      const existingRecipientIds: string[] = existingMap.map(
+        (map) => map.userId,
+      );
 
       if (isTargetingChanged) {
         this.validateTargetValue(newTargetType, newTargetValue);
@@ -177,24 +175,14 @@ export class NotificationService {
         activeRecipientIds = newRecipientIds;
 
         const newRecipientSet = new Set(newRecipientIds);
-
-        const existingMap = await queryRunner.manager.find(
-          NotificationUserMap,
-          {
-            where: { notificationId: notification.id },
-            select: ['userId', 'id'],
-          },
-        );
-
-        const existingUserIds = new Set(existingMap.map((map) => map.userId));
-
-        existingRecipientIds = existingMap.map((map) => map.userId);
+        const existingRecipientSet = new Set(existingRecipientIds);
 
         const mapsToDelete = existingMap.filter(
           (map) => !newRecipientSet.has(map.userId),
         );
-        const userIdsToInsert = newRecipientIds.filter((userId) =>
-          existingUserIds.has(userId),
+
+        const userIdsToInsert = newRecipientIds.filter(
+          (userId) => !existingRecipientSet.has(userId),
         );
 
         if (mapsToDelete.length > 0) {
@@ -254,7 +242,6 @@ export class NotificationService {
   async findForUser(
     userId: string,
   ): Promise<Array<Notification & { isRead: boolean }>> {
-
     const maps = await this.userMapRepo.find({
       where: { userId },
       relations: ['notification'],
@@ -343,7 +330,6 @@ export class NotificationService {
     const userTable = 'users';
 
     switch (targetType) {
-
       case NotificationTargetType.ALL: {
         const rows = await this.dataSource.query(
           `SELECT id FROM \`${userTable}\` WHERE status = "active"`,

@@ -311,7 +311,7 @@ export class CollegeService {
         meta: {
           totalItems: total,
           itemCount: dtoData.length,
-          // itemsPerPage: limit,
+          itemsPerPage: limit,
           totalPages: Math.ceil(total / limit),
           currentPage: page,
         },
@@ -390,9 +390,9 @@ export class CollegeService {
     userId?: string,
   ): Promise<College> {
     try {
-      console.log(id)
+      console.log(id);
       const college = await this.findOne(id);
-      console.log(college)
+      console.log(college);
       if (
         updateCollegeDto.collegeCode &&
         updateCollegeDto.collegeCode !== college.collegeCode

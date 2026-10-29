@@ -16,6 +16,7 @@ import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule
 import { AllotmentRound } from '@/modules/seat-matrix/entities/allotment/allotment-round.entity';
 import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-seat-vaccuncies.entity';
 import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/rounde-seat-vacancy-item.entity';
+import { SeatRuleController } from '@/modules/seat-matrix/controllers/seat-rule.controller';
 
 @Module({
   imports: [
@@ -35,8 +36,8 @@ import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/r
       RoundSeatVacancyItem
     ]),
   ],
-  controllers: [SeatMatrixController],
-  providers: [SeatMatrixService,SeatRuleService,RoundVacancyService],
+  controllers: [SeatMatrixController,SeatRuleController],
+  providers: [SeatMatrixService,SeatRuleService,RoundVacancyService,SeatRuleService],
   exports: [
     SeatMatrixService,
     // Export repositories so allotment module can use SeatVacancy directly

@@ -70,16 +70,26 @@ export class NotificationController {
   async update(
     @Param('id') notificationId: string,
     @Body() dto: UpdateNotificationDto,
+    @CurrentUser('id') userId: string,
   ) {
-    const notification = await this.notificationService.updateNotification(notificationId,dto)
+    const notification = await this.notificationService.updateNotification(
+      notificationId,
+      dto,
+      userId,
+    );
+
+    return {
+      status: HttpStatus.OK,
+      message: 'Notification updated successfully',
+      data: notification,
+    };
   }
   // ─────────────────────────────────────────────────────────────
   // GET /notifications
   // Returns the authenticated user's notifications with read state.
   // ─────────────────────────────────────────────────────────────
   @Get()
-  async findMyNotifications(@CurrentUser('id') userId:string) {
-    
+  async findMyNotifications(@CurrentUser('id') userId: string) {
     const notifications = await this.notificationService.findForUser(userId);
 
     return {

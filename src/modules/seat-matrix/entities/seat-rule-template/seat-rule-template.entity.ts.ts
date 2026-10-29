@@ -12,9 +12,8 @@ import {
   Index,
 } from 'typeorm';
 
-
 @Entity('seat_rule_templates')
-@Index(['collegeCategory', 'communityCategory', 'courseCategory', 'academicYear'])
+@Index(['collegeCategory', 'communityCategory', 'academicYear'])
 export class SeatRuleTemplateEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -25,26 +24,13 @@ export class SeatRuleTemplateEntity {
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
-  @Column({ type: 'enum', enum: CollegeCategory })
+  @Column({ type: 'varchar' })
   collegeCategory!: CollegeCategory;
 
   @Column({
-    type: 'enum',
-    enum: CollegeCommunityCategory,
-    default: CollegeCommunityCategory.NOT_APPLICABLE,
+    type: 'varchar',
   })
   communityCategory!: CollegeCommunityCategory;
-
-  @Column({
-    type: 'enum',
-    enum: CourseCategory,
-    default: CourseCategory.AIDED,
-  })
-  courseCategory!: CourseCategory;
-
-  /** Nullable: If set, applies only to that specific district (e.g., Wayanad district special SC/ST split) */
-  @Column({ name: 'district_id', type: 'int', nullable: true })
-  districtId!: number | null;
 
   @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
   academicYear!: string;
