@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-quota-template.entity';
+import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-rule-template-k/seat-quota-template.entity';
 import { CollegeNomineeConfig } from '@/modules/seat-matrix/entities/college-nominee-config.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
@@ -25,7 +25,7 @@ import { SeatMatrixItem } from '@/modules/seat-matrix/entities/seat-matrix-item.
 import { SeatRuleService } from '@/modules/seat-matrix/services/seat-rule.service';
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
-import { QuotaAllocationType } from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-quota.entity';
+import { QuotaAllocationType } from '@/modules/seat-matrix/entities/seat-rule-template-a/seat-rule-quota.entity';
 import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 

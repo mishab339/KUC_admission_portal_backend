@@ -1,6 +1,6 @@
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
-import { AllotmentRound } from '@/modules/seat-matrix/entities/allotment/allotment-round.entity';
-import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/rounde-seat-vacancy-item.entity';
+import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.entity';
+import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix-item.entity';
 import {
   Column,
   CreateDateColumn,

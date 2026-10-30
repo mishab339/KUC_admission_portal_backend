@@ -1,6 +1,7 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   PrimaryGeneratedColumn,
@@ -27,6 +28,7 @@ export enum RoundStatus {
 }
 
 @Entity('allotment_rounds')
+@Index('UQ_ROUND_PER_YEAR', ['roundNumber', 'academicYear'], { unique: true })
 export class AllotmentRound {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -34,14 +36,13 @@ export class AllotmentRound {
   @Column({ type: 'int' })
   roundNumber!: number; // 1, 2, 3, etc.
 
-  @Column({ type: 'enum', enum: RoundType })
+  @Column({ type: 'varchar' })
   roundType!: RoundType;
 
   @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
-  @Index()
   academicYear!: string;
 
-  @Column({ type: 'enum', enum: RoundStatus, default: RoundStatus.UPCOMING })
+  @Column({ type: 'varchar' })
   status!: RoundStatus;
 
   @Column({ type: 'timestamp', nullable: true })
@@ -52,7 +53,11 @@ export class AllotmentRound {
 
   @CreateDateColumn()
   createdAt!: Date;
-  
+
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  // TypeORM automatically population/filters this column for soft removal
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamp', nullable: true })
+  deletedAt!: Date | null;
 }

@@ -10,7 +10,7 @@ import {
   Index,
 } from 'typeorm';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
-import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-quota-template.entity';
+import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-rule-template-k/seat-quota-template.entity';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 
 /**

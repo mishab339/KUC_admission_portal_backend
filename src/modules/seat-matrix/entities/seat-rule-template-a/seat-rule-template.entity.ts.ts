@@ -1,7 +1,7 @@
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
-import { SeatRuleQuota } from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-quota.entity';
+import { SeatRuleQuota } from '@/modules/seat-matrix/entities/seat-rule-template-a/seat-rule-quota.entity';
 import {
   PrimaryGeneratedColumn,
   Column,

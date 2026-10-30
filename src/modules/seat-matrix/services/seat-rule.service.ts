@@ -9,8 +9,8 @@ import {
 import {
   QuotaAllocationType,
   SeatRuleQuota,
-} from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-quota.entity';
-import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template/seat-rule-template.entity.ts';
+} from '@/modules/seat-matrix/entities/seat-rule-template-a/seat-rule-quota.entity';
+import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template-a/seat-rule-template.entity.ts';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   BadRequestException,
@@ -119,6 +119,10 @@ export class SeatRuleService {
           ...(dto.districtId !== undefined && { districtId: dto.districtId }),
           ...(dto.academicYear && { academicYear: dto.academicYear }),
         });
+        
+        Object.assign(template, {
+          ...dto,
+        });
 
         await manager.save(SeatRuleTemplateEntity, template);
 
@@ -187,7 +191,7 @@ export class SeatRuleService {
     const isWayanad =
       String(districtName).trim().toLocaleLowerCase().includes('wayanad') ??
       false;
-      
+
     if (collegeCategory == CollegeCategory.GOVERNMENT && isWayanad) {
       this.applyWayanadQuotaOverrides(rule.quotas);
     }

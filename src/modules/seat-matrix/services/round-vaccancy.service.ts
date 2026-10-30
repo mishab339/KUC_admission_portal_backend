@@ -1,9 +1,9 @@
 import {
   AllotmentRound,
   RoundStatus,
-} from '@/modules/seat-matrix/entities/allotment/allotment-round.entity';
-import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-seat-vaccuncies.entity';
-import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/rounde-seat-vacancy-item.entity';
+} from '@/modules/allotment/entities/allotment-round.entity';
+import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix.entity';
+import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix-item.entity';
 import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrces.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';

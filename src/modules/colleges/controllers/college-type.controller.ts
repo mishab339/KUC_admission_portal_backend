@@ -10,8 +10,6 @@ import {
 import { CollegeTypeService } from '@/modules/colleges/services/college-type.service';
 import { CreateCollegeTypeDto, UpdateCollegeTypeDto } from '@/modules/colleges/dto/college-type.dto';
 
-
-
 @Controller('college-types')
 export class CollegeTypeController {
   constructor(

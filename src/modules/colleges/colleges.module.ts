@@ -9,6 +9,8 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
 import { Course } from '@/modules/courses/entities/course.entity';
 import { CollegeType } from '@/modules/colleges/entities/college-type.entity';
 import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
+import { CollegeTypeController } from '@/modules/colleges/controllers/college-type.controller';
+import { CollegeTypeService } from '@/modules/colleges/services/college-type.service';
 
 @Module({
   imports: [
@@ -21,8 +23,8 @@ import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-map
     ]),
     UserModule,
   ],
-  controllers: [CollegeController],
-  providers: [CollegeService, MailServices],
+  controllers: [CollegeController, CollegeTypeController],
+  providers: [CollegeService, MailServices, CollegeTypeService],
   exports: [CollegeService],
 })
 export class CollegesModule {}

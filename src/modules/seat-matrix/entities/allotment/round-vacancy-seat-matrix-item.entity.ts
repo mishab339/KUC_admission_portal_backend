@@ -1,4 +1,4 @@
-import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-seat-vaccuncies.entity';
+import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix.entity';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   Entity,
