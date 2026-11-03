@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { setupSwagger } from '@/swagger/swagger.setup';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { useContainer } from 'class-validator';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -17,6 +18,9 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const isProduction = process.env.NODE_ENV === 'production';
+
+  // Bind class-validator to the NestJS container
+  useContainer(app.select(AppModule), { fallbackOnErrors: true });
 
   // // Global JWT Authentication Guard
   // const reflector = app.get(Reflector);

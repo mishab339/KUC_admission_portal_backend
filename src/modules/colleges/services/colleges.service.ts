@@ -299,8 +299,6 @@ export class CollegeService {
 
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      console.log(data);
-
       // Transform raw entities to DTO instances (retains safety & field filtering)
       const dtoData = plainToInstance(CollegeResponseDto, data, {
         excludeExtraneousValues: true,

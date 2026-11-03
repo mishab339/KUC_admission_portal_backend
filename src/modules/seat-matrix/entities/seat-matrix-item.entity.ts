@@ -1,4 +1,4 @@
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrces.entity';
+import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   Column,

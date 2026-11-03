@@ -1,4 +1,4 @@
-import { RoundVacancyService } from '@/modules/seat-matrix/services/round-vaccancy.service';
+import { RoundVacancyService } from '@/modules/allotment/services/round-vacancy.service';
 import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 
 @Controller('allotment-rounds')

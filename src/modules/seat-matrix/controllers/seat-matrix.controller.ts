@@ -7,7 +7,7 @@ import {
   GenerateSeatMatrixDto,
 } from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
 import { UpdateSeatMatrixDto } from '@/modules/seat-matrix/dto/update-seat-matrix.dto';
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrces.entity';
+import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
 import { SeatMatrixService } from '@/modules/seat-matrix/services/seat-matrix.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
@@ -28,12 +28,12 @@ export class SeatMatrixController {
   @Get('preview/:collegeCourseId')
   preview(@Param('collegeCourseId') collegeCourseId: string) {
     console.log(collegeCourseId);
-    return this.seatMatrixService.previewSeatMatrix(collegeCourseId);
+    return this.seatMatrixService.preview(collegeCourseId);
   }
 
   @Post('generate')
-  generate(@Body() dto: GenerateSeatMatrixDto) {
-    return this.seatMatrixService.generateAndSave(
+  create(@Body() dto: GenerateSeatMatrixDto) {
+    return this.seatMatrixService.create(
       dto.collegeCourseId,
       dto.academicYear,
       // dto.overrideIntake,
@@ -52,11 +52,6 @@ export class SeatMatrixController {
   @Roles(UserRole.ADMIN)
   publish(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.seatMatrixService.publishSeatMatrix(id, userId);
-  }
-
-  @Post()
-  create(@Body() createSeatMatrixDto: CreateSeatMatrixDto) {
-    return this.seatMatrixService.create(createSeatMatrixDto);
   }
 
   @Get()

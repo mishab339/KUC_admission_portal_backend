@@ -82,7 +82,6 @@ export class CollegeController {
   async findAll(
     @Query() filterCollegeDto: FilterCollegeDto,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
-    console.log("helloo")
     return this.collegeService.findAll(filterCollegeDto);
   }
 

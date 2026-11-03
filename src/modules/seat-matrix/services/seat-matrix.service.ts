@@ -16,7 +16,7 @@ import { College } from '@/modules/colleges/entities/college.entity';
 import { District } from '@/modules/location/entities/district.entity';
 import { CreateSeatMatrixDto } from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
 import { UpdateSeatMatrixDto } from '@/modules/seat-matrix/dto/update-seat-matrix.dto';
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrces.entity';
+import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
 import { resolveSeatRule } from '@/modules/seat-matrix/config/seat-allocation-rule.config';
 import { SeatMatrixEngine } from '@/modules/seat-matrix/jobs/seat-matrix-generator.engine';
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
@@ -72,7 +72,7 @@ export class SeatMatrixService {
 
   // ── Placeholder methods — to be implemented ────────────────────────────────
 
-  async previewSeatMatrix(collegeCourseId: string, academicYear = '2025-2026') {
+  async preview(collegeCourseId: string, academicYear = '2025-2026') {
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
       relations: ['college', 'college.district'],
@@ -139,11 +139,12 @@ export class SeatMatrixService {
     });
   }
 
-  async generateAndSave(
+  async create(
     collegeCourseId: string,
     academicYear = '2025-2026',
     // overrideIntake?: number,
   ): Promise<SeatMatrixTwo> {
+
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
       relations: ['college'],
@@ -171,11 +172,7 @@ export class SeatMatrixService {
       isUnaided,
     );
 
-    console.log(rule);
-
     const generated = SeatMatrixEngine.generateMatrix(intake, rule);
-
-    console.log(generated);
 
     return this.dataSource.transaction(async (manager) => {
       let seatMatrix = await manager.findOne(SeatMatrixTwo, {
@@ -231,7 +228,7 @@ export class SeatMatrixService {
 
     for (const cc of courses) {
       if (cc.seatsCount > 0) {
-        results.push(await this.generateAndSave(cc.id, academicYear));
+        results.push(await this.create(cc.id, academicYear));
       }
     }
 
@@ -250,10 +247,6 @@ export class SeatMatrixService {
     matrix.approvedBy = publishedBy;
     matrix.publishedAt = new Date();
     return this.seatMatrixTwoRepo.save(matrix);
-  }
-
-  create(_dto: CreateSeatMatrixDto) {
-    return 'SeatMatrixService.create — not yet implemented';
   }
 
   async findAll(

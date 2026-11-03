@@ -34,6 +34,7 @@ import { SystemSettingsModule } from '@/modules/system-settings/system-settings.
 import { SeatMatrixModule } from '@/modules/seat-matrix/seat-matrix.module';
 import { RedisModule } from '@/common/redis/redis.module';
 import { AllotmentModule } from './modules/allotment/allotment.module';
+import { NomineeModule } from './modules/nominee/nominee.module';
 
 const ENV = process.env.NODE_ENV;
 console.log(ENV);
@@ -103,6 +104,7 @@ console.log(ENV);
     SystemSettingsModule,
     SeatMatrixModule,
     AllotmentModule,
+    NomineeModule,
   ],
   controllers: [AppController],
   providers: [

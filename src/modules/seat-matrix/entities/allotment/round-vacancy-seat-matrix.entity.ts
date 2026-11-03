@@ -24,17 +24,9 @@ export class RoundSeatVacancy {
   @Index()
   roundId!: string;
 
-  @ManyToOne(() => AllotmentRound, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'round_id' })
-  round!: AllotmentRound;
-
   @Column({ name: 'college_course_id', type: 'uuid' })
   @Index()
   collegeCourseId!: string;
-
-  @ManyToOne(() => CollegeCourse, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'college_course_id' })
-  collegeCourse!: CollegeCourse;
 
   @Column({ name: 'base_seat_matrix_id', type: 'uuid' })
   baseSeatMatrixId!: string;
@@ -58,16 +50,23 @@ export class RoundSeatVacancy {
   @Column({ type: 'int', default: 0 })
   closingVacancies!: number;
 
-  @OneToMany(() => RoundSeatVacancyItem, (item) => item.roundSeatVacancy, {
-    cascade: true,
-    eager: true,
-  })
-  items!: RoundSeatVacancyItem[];
-
   @CreateDateColumn()
   createdAt!: Date;
 
   @UpdateDateColumn()
   updatedAt!: Date;
-}
+  
+  @ManyToOne(() => AllotmentRound, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'round_id' })
+  round!: AllotmentRound;
 
+  @ManyToOne(() => CollegeCourse, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'college_course_id' })
+  collegeCourse!: CollegeCourse;
+
+  @OneToMany(() => RoundSeatVacancyItem, (item) => item.roundSeatVacancy, {
+    cascade: true,
+    eager: true,
+  })
+  items!: RoundSeatVacancyItem[];
+}

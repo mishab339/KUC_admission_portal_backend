@@ -18,10 +18,6 @@ export class RoundSeatVacancyItem {
   @Index()
   roundSeatVacancyId!: string;
 
-  @ManyToOne(() => RoundSeatVacancy, (v) => v.items, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'round_seat_vacancy_id' })
-  roundSeatVacancy!: RoundSeatVacancy;
-
   @Column({ type: 'enum', enum: SeatQuotaCategory })
   quotaCategory!: SeatQuotaCategory;
 
@@ -63,4 +59,8 @@ export class RoundSeatVacancyItem {
 
   @Column({ type: 'boolean', default: false })
   isSupernumerary!: boolean;
+
+  @ManyToOne(() => RoundSeatVacancy, (v) => v.items, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'round_seat_vacancy_id' })
+  roundSeatVacancy!: RoundSeatVacancy;
 }

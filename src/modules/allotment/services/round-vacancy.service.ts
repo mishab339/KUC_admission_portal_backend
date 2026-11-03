@@ -4,7 +4,7 @@ import {
 } from '@/modules/allotment/entities/allotment-round.entity';
 import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix.entity';
 import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix-item.entity';
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrces.entity';
+import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
@@ -27,7 +27,7 @@ export class RoundVacancyService {
     private readonly roundRepo: Repository<AllotmentRound>,
     @InjectRepository(RoundSeatVacancy)
     private readonly vacancyRepo: Repository<RoundSeatVacancy>,
-    @InjectRepository(SeatMatrix)
+    @InjectRepository(SeatMatrixTwo)
     private readonly baseMatrixRepo: Repository<SeatMatrixTwo>,
   ) {}
 
@@ -37,6 +37,7 @@ export class RoundVacancyService {
 
   async initializeRoundOneVacancies(roundId: string) {
     const round = await this.roundRepo.findOne({ where: { id: roundId } });
+    console.log(round);
 
     if (!round) throw new NotFoundException('Round not found');
     if (round.roundNumber !== 1) {
@@ -51,8 +52,9 @@ export class RoundVacancyService {
         },
         relations: ['items'],
       });
-      
-      
+
+      console.log(baseMatrices);
+
       if (baseMatrices.length === 0) {
         throw new BadRequestException(
           'No PUBLISHED Seat Matrices found to initialize round.',
@@ -65,11 +67,13 @@ export class RoundVacancyService {
           collegeCourseId: base.collegeCourseId,
           baseSeatMatrixId: base.id,
           sanctionedSeats: base.sanctionedIntake,
-          openingVacancies: base.sanctionedIntake,
+          openingVacancies:
+            base.sanctionedIntake + base.totalSupernumerarySeats,
           allottedSeats: 0,
           confirmedAdmissions: 0,
           temporaryAdmissions: 0,
-          closingVacancies: base.sanctionedIntake,
+          closingVacancies:
+            base.sanctionedIntake + base.totalSupernumerarySeats,
         });
 
         const savedHeader = await manager.save(RoundSeatVacancy, roundVacancy);
@@ -122,6 +126,9 @@ export class RoundVacancyService {
       where: { id: nextRoundId },
     });
 
+    console.log(prevRound);
+    console.log(nextRound);
+
     if (!prevRound || !nextRound)
       throw new NotFoundException('Rounds not found');
 
@@ -130,6 +137,8 @@ export class RoundVacancyService {
         where: { roundId: previousRoundId },
         relations: ['items'],
       });
+
+      console.log(prevVacancies);
 
       for (const prev of prevVacancies) {
         // Calculate items for next round
@@ -141,12 +150,15 @@ export class RoundVacancyService {
           let openingForNext =
             prevItem.sanctionedSeats -
             prevItem.admittedSeats +
-            prevItem.vacatedByUpwardShift +
-            prevItem.forfeitedSeats;
+            prevItem.vacatedByUpwardShift;
+          // prevItem.forfeitedSeats;
 
+          console.log(openingForNext, prevItem.sanctionedSeats);
           // Clamp to ensure non-negative
           openingForNext = Math.max(0, openingForNext);
           nextRoundTotalOpening += openingForNext;
+
+          console.log(nextRoundTotalOpening);
 
           return {
             quotaCategory: prevItem.quotaCategory,
@@ -187,7 +199,10 @@ export class RoundVacancyService {
           }),
         );
 
-        await manager.save(RoundSeatVacancyItem, itemsToSave);
+        console.log(savedHeader);
+        console.log(itemsToSave);
+
+        const savedItem = await manager.save(RoundSeatVacancyItem, itemsToSave);
 
         if (applyDeReservation) {
         }
