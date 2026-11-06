@@ -5,9 +5,8 @@ import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
 import {
   CreateSeatMatrixDto,
   GenerateSeatMatrixDto,
+  UpdateSeatMatrixDto,
 } from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
-import { UpdateSeatMatrixDto } from '@/modules/seat-matrix/dto/update-seat-matrix.dto';
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
 import { SeatMatrixService } from '@/modules/seat-matrix/services/seat-matrix.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
@@ -31,40 +30,40 @@ export class SeatMatrixController {
     return this.seatMatrixService.preview(collegeCourseId);
   }
 
-  @Post('generate')
-  create(@Body() dto: GenerateSeatMatrixDto) {
-    return this.seatMatrixService.create(
-      dto.collegeCourseId,
-      dto.academicYear,
-      // dto.overrideIntake,
-    );
-  }
+  // @Post('generate')
+  // create(@Body() dto: GenerateSeatMatrixDto) {
+  //   return this.seatMatrixService.create(
+  //     dto.collegeCourseId,
+  //     dto.academicYear,
+  //     // dto.overrideIntake,
+  //   );
+  // }
 
-  @Post('college/:collegeId/bulk-generate')
-  bulkGenerate(
-    @Param('collegeId') collegeId: string,
-    @Query('academicYear') academicYear?: string,
-  ) {
-    return this.seatMatrixService.generateForCollege(collegeId, academicYear);
-  }
+  // @Post('college/:collegeId/bulk-generate')
+  // bulkGenerate(
+  //   @Param('collegeId') collegeId: string,
+  //   @Query('academicYear') academicYear?: string,
+  // ) {
+  //   return this.seatMatrixService.generateForCollege(collegeId, academicYear);
+  // }
 
-  @Patch(':id/publish')
-  @Roles(UserRole.ADMIN)
-  publish(@Param('id') id: string, @CurrentUser('id') userId: string) {
-    return this.seatMatrixService.publishSeatMatrix(id, userId);
-  }
+  // @Patch(':id/publish')
+  // @Roles(UserRole.ADMIN)
+  // publish(@Param('id') id: string, @CurrentUser('id') userId: string) {
+  //   return this.seatMatrixService.publishSeatMatrix(id, userId);
+  // }
 
-  @Get()
-  findAll(
-    @Query() queryDto: PaginationQueryDto,
-  ): Promise<PaginatedResult<SeatMatrixTwo>> {
-    return this.seatMatrixService.findAll(queryDto);
-  }
+  // @Get()
+  // findAll(
+  //   @Query() queryDto: PaginationQueryDto,
+  // ): Promise<PaginatedResult<SeatMatrixTwo>> {
+  //   return this.seatMatrixService.findAll(queryDto);
+  // }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.seatMatrixService.findOne(id);
-  }
+  // @Get(':id')
+  // findOne(@Param('id') id: string) {
+  //   return this.seatMatrixService.findOne(id);
+  // }
 
   @Patch(':id')
   update(

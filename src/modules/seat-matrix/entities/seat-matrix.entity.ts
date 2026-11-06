@@ -10,7 +10,6 @@ import {
   Index,
 } from 'typeorm';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
-import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-rule-template-k/seat-quota-template.entity';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 
 /**
@@ -38,7 +37,6 @@ import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status
 @Entity('seat_matrices')
 @Unique('UQ_seat_matrix_course_round_year', [
   'collegeCourseId',
-  'roundNumber',
   'admissionYear',
 ])
 @Index('IDX_seat_matrix_course_year', ['collegeCourseId', 'admissionYear'])
@@ -56,23 +54,8 @@ export class SeatMatrix {
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
 
-  /** Which formula template was used to generate this matrix. Full audit trail. */
-  @Column({ name: 'seat_quota_template_id', type: 'uuid' })
-  seatQuotaTemplateId!: string;
-
-  @ManyToOne(() => SeatQuotaTemplate, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'seat_quota_template_id' })
-  seatQuotaTemplate!: SeatQuotaTemplate;
-
   @Column({ name: 'admission_year', type: 'varchar', length: 10 })
-  admissionYear!: string; // e.g. '2025-26'
-
-  /**
-   * Allotment round number. Starts at 1.
-   * Round 1 = first allotment, Round 2 = supplementary allotment, etc.
-   */
-  @Column({ name: 'round_number', type: 'int', default: 1 })
-  roundNumber!: number;
+  admissionYear!: string; 
 
   // ── Snapshot of sanctioned seats at generation time ───────────────────────
 
@@ -108,6 +91,10 @@ export class SeatMatrix {
   @Column({ name: 'sebc_mu_seats', type: 'int', default: 0 })
   sebcMuSeats!: number;
 
+    /** Other Backward Hindu seats (3% of sanctioned). */
+  @Column({ name: 'sebc_obh_seats', type: 'int', default: 0 })
+  sebcObhSeats!: number;
+
   /** Latin Catholic seats (1% of sanctioned). */
   @Column({ name: 'sebc_lc_seats', type: 'int', default: 0 })
   sebcLcSeats!: number;
@@ -116,22 +103,9 @@ export class SeatMatrix {
   @Column({ name: 'sebc_obx_seats', type: 'int', default: 0 })
   sebcObxSeats!: number;
 
-  /** Other Backward Hindu seats (3% of sanctioned). */
-  @Column({ name: 'sebc_obh_seats', type: 'int', default: 0 })
-  sebcObhSeats!: number;
-
-  /**
-   * Community quota seats (0 for Govt; 10–20% for Aided colleges).
-   * Filled by the college from candidates belonging to the management's community.
-   * NOT allotted via CAP.
-   */
   @Column({ name: 'community_seats', type: 'int', default: 0 })
   communitySeats!: number;
 
-  /**
-   * Management quota seats (0 for Govt; 20% for Aided; 50% for Self-Finance).
-   * Filled directly by management. NOT allotted via CAP.
-   */
   @Column({ name: 'management_seats', type: 'int', default: 0 })
   managementSeats!: number;
 
@@ -146,17 +120,17 @@ export class SeatMatrix {
   @Column({ name: 'pwbd_seats', type: 'int', default: 0 })
   pwbdSeats!: number;
 
+    /** Sports quota seats — fixed count from nominee config. Default 2. */
+  @Column({ name: 'sports_seats', type: 'int', default: 0 })
+  sportsSeats!: number;
+
   /** Transgender seats — fixed count from nominee config. Default 2. */
   @Column({ name: 'transgender_seats', type: 'int', default: 0 })
   transgenderSeats!: number;
 
-  /** Sports quota seats — fixed count from nominee config. Default 2. */
-  @Column({ name: 'sports_seats', type: 'int', default: 0 })
-  sportsSeats!: number;
-
   /** Govt. Children's Home seats — fixed count. Default 1 (Govt + Aided only). */
   @Column({ name: 'govt_home_seats', type: 'int', default: 0 })
-  govtHomeSeats!: number;
+  childrensHomeSeats!: number;
 
   /** Lakshadweep nominee seats. Default 1 where applicable. */
   @Column({ name: 'lakshadweep_seats', type: 'int', default: 0 })
@@ -181,6 +155,10 @@ export class SeatMatrix {
   /** Strife-hit Manipur students — ceil(sanctioned * manipur_pct / 100). */
   @Column({ name: 'manipur_seats', type: 'int', default: 0 })
   manipurSeats!: number;
+
+  /** Kashmiri migrants — ceil(sanctioned * kashmiri_pct / 100). */
+  @Column({ name: 'kashmiri_migrant_seats', type: 'int', default: 0 })
+  kashmiriMigrantSeats!: number;
 
   /** Armed Forces (widow / ward) seats — set by college nominee config. */
   @Column({ name: 'armed_forces_seats', type: 'int', default: 0 })
@@ -218,19 +196,6 @@ export class SeatMatrix {
 
   @Column({ name: 'published_at', type: 'datetime', nullable: true })
   publishedAt!: Date | null;
-
-  @Column({ name: 'locked_by', type: 'uuid', nullable: true })
-  lockedBy!: string | null;
-
-  @Column({ name: 'locked_at', type: 'datetime', nullable: true })
-  lockedAt!: Date | null;
-
-  /**
-   * Free-text note explaining why this matrix was regenerated
-   * (e.g. 'Seats increased by University order dated 01-06-2025').
-   */
-  @Column({ name: 'regeneration_reason', type: 'varchar', length: 500, nullable: true })
-  regenerationReason!: string | null;
 
   // ── Audit ─────────────────────────────────────────────────────────────────
 

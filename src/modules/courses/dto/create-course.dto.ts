@@ -50,14 +50,10 @@ export class CreateCourseDto {
     additionalProperties: true,
     description: 'Eligibility rule in dynamic JSON format',
     example: {
-      type: 'combination',
-      operator: 'AND',
-      conditions: [
+      in: [
+        'Mathematics',
         {
-          field: '12_percentage',
-          operator: '>=',
-          value: 60,
-          message: 'minimum 60% is required',
+          var: 'subjectsStudied',
         },
       ],
     },
@@ -77,17 +73,14 @@ export class CreateCourseDto {
   @ApiPropertyOptional({
     type: 'object',
     additionalProperties: true,
-    description: 'Index calculation rule in dynamic JSON format',
+    description: 'Index calculation rule in JSON Logic format',
     example: {
-      type: 'weighted',
-      maxIndex: 100,
-      components: [
+      '+': [
         {
-          name: '12th Percentage',
-          field: '12th_percentage',
-          weight: 0.6,
-          maxValue: 100,
-          mandatory: true,
+          '*': [{ var: '12th_percentage' }, 0.6],
+        },
+        {
+          '*': [{ var: 'entrance_score' }, 0.4],
         },
       ],
     },

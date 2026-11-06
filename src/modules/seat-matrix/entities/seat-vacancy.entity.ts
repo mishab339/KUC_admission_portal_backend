@@ -41,16 +41,9 @@ export class SeatVacancy {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  // ── Identity ──────────────────────────────────────────────────────────────
-
   @Column({ name: 'seat_matrix_id', type: 'uuid', unique: true })
   seatMatrixId!: string;
 
-  @OneToOne(() => SeatMatrix, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'seat_matrix_id' })
-  seatMatrix!: SeatMatrix;
-
-  /** Denormalised for fast querying without joining SeatMatrix every time. */
   @Column({ name: 'college_course_id', type: 'uuid' })
   @Index('IDX_seat_vacancy_college_course')
   collegeCourseId!: string;
@@ -195,6 +188,12 @@ export class SeatVacancy {
   @Column({ name: 'manipur_allotted', type: 'int', default: 0 })
   manipurAllotted!: number;
 
+  @Column({ name: 'kashmiri_migrant_available', type: 'int', default: 0 })
+  kashmiriMigrantAvailable!: number;
+
+  @Column({ name: 'kashmiri_migrant_allotted', type: 'int', default: 0 })
+  kashmiriMigrantAllotted!: number;
+
   @Column({ name: 'armed_forces_available', type: 'int', default: 0 })
   armedForcesAvailable!: number;
 
@@ -245,6 +244,10 @@ export class SeatVacancy {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+    @OneToOne(() => SeatMatrix, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'seat_matrix_id' })
+  seatMatrix!: SeatMatrix;
 }
 
 // ── Supporting interfaces ──────────────────────────────────────────────────

@@ -1,5 +1,5 @@
+import { SeatMatrixService } from '@/modules/seat-matrix/services/seat-matrix.service';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SeatMatrixService } from '../seat-matrix.service';
 
 describe('SeatMatrixService', () => {
   let service: SeatMatrixService;

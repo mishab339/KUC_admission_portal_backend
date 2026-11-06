@@ -20,6 +20,7 @@ export class IndexMarkService {
   async calculateAndSaveIndexMark(
     applicationId: string,
   ): Promise<ApplicantIndex[]> {
+
     const savedOptions = await this.dataSource
       .getRepository(ApplicantOption)
       .find({
@@ -57,6 +58,7 @@ export class IndexMarkService {
       const isSameDistrictCollege =
         academicProfile.districtId ===
         college.district.id;
+
       const calculatedIndexMark = this.indexRuleService.calculateIndexMark(
         academicProfile,
         course,
@@ -91,6 +93,7 @@ export class IndexMarkService {
         ApplicantIndex,
         indexMarkEntities,
       );
+      
       return await entityManager.save(ApplicantIndex, entitiesToSave);
     });
   }

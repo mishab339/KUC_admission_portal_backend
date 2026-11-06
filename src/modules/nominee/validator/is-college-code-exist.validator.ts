@@ -53,6 +53,7 @@ export class IsCollegeCodeExistConstraint implements ValidatorConstraintInterfac
     const missingCodes = (validationArguments?.object as any)[
       `${validationArguments?.property}_missing`
     ];
+
     if (missingCodes && missingCodes.length > 0) {
       return `The following college codes do not exist in the system: ${missingCodes.join(', ')}`;
     }

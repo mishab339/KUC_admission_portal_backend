@@ -33,11 +33,10 @@ import { RankListModule } from '@/modules/ranklists/rankLIst.module';
 import { SystemSettingsModule } from '@/modules/system-settings/system-settings.module';
 import { SeatMatrixModule } from '@/modules/seat-matrix/seat-matrix.module';
 import { RedisModule } from '@/common/redis/redis.module';
-import { AllotmentModule } from './modules/allotment/allotment.module';
-import { NomineeModule } from './modules/nominee/nominee.module';
+import { AllotmentModule } from '@/modules/allotment/allotment.module';
+import { NomineeModule } from '@/modules/nominee/nominee.module';
 
 const ENV = process.env.NODE_ENV;
-console.log(ENV);
 
 @Module({
   imports: [

@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
@@ -35,8 +36,8 @@ export class GlobalStatutoryQuota {
   @Column({ type: 'simple-json', nullable: true })
   applicableCollegeCategories!: CollegeCategory[] | null;
 
-  @Column({ default: true })
-  isSupernumerary!: boolean; // Always true for over-and-above seats
+  // @Column({ default: true })
+  // isSupernumerary!: boolean; // Always true for over-and-above seats
 
   @Column({ default: true })
   isActive!: boolean;
@@ -49,4 +50,7 @@ export class GlobalStatutoryQuota {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @DeleteDateColumn()
+  deletedAt?: Date | null;
 }

@@ -8,8 +8,13 @@ import {
   IsBoolean,
   IsNotEmpty,
   ValidateIf,
+  ArrayNotEmpty,
+  IsNumber,
 } from 'class-validator';
-import { NomineeScope } from '@/modules/nominee/entities/nominee.entity';
+import {
+  NomineeScope,
+  ValueType,
+} from '@/modules/nominee/entities/nominee.entity';
 import { IsCollegeCodeExist } from '@/modules/nominee/decorator/is-college-code-exist.decorator';
 
 export class CreateNomineeDto {
@@ -34,20 +39,27 @@ export class CreateNomineeDto {
   documentRequired!: string;
 
   @IsEnum(NomineeScope)
-  scope!: NomineeScope;
+  @IsOptional()
+  scope?: NomineeScope = NomineeScope.ALL_COLLEGES;
 
   // Only require college codes if the scope is SPECIFIC_COLLEGES
   @ValidateIf((o) => o.scope === NomineeScope.SPECIFIC_COLLEGES)
   @IsArray()
   @IsString({ each: true })
-  @IsNotEmpty({ message: 'eligibleCollegeCodes cannot be empty for SPECIFIC_COLLEGES scope' })
-  @IsCollegeCodeExist({ message: 'Invalid college code(s) detected' })
+  @ArrayNotEmpty({
+    message: 'eligibleCollegeCodes cannot be empty for SPECIFIC_COLLEGES scope',
+  })
+  @IsCollegeCodeExist()
   eligibleCollegeCodes?: string[];
 
-  @IsInt()
+  @IsEnum(ValueType)
+  @IsOptional()
+  valueType?: ValueType = ValueType.FIXED;
+
+  @IsNumber()
   @Min(1)
   @IsOptional()
-  seatsPerProgramme?: number;
+  seatsCount?: number = 1;
 
   @IsBoolean()
   @IsOptional()

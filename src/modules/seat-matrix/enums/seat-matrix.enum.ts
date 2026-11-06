@@ -1,29 +1,35 @@
-export enum SeatQuotaCategory  {
-  // Merit Quota Categories
+export enum SeatQuotaCategory {
+  // ── Merit / CAP-distributed ────────────────────────────────────────────────
   OPEN_MERIT = 'OPEN_MERIT',
-  SEBC_ETB = 'SEBC_ETB', // Ezhava / Thiyya / Billava
-  SEBC_MU = 'SEBC_MU', // Muslim
-  SEBC_LC = 'SEBC_LC', // Latin Catholic
-  SEBC_OBX = 'SEBC_OBX', // Other Backward Christian
-  SEBC_OBH = 'SEBC_OBH', // Other Backward Hindu
-  SCHEDULED_CASTE = 'SC',
-  SCHEDULED_TRIBE = 'ST',
-  EWS = 'EWS',// Economically Weaker Section
+  SC = 'SC',
+  ST = 'ST',
+  EWS = 'EWS',
+  SEBC_ETB = 'SEBC_ETB',
+  SEBC_MU = 'SEBC_MU',
+  SEBC_LC = 'SEBC_LC',
+  SEBC_OBX = 'SEBC_OBX',
+  SEBC_OBH = 'SEBC_OBH',
 
-  // Institutional Quotas
+  // ── Institutional (not CAP-allotted) ──────────────────────────────────────
   COMMUNITY_QUOTA = 'COMMUNITY_QUOTA',
   MANAGEMENT_QUOTA = 'MANAGEMENT_QUOTA',
 
-  // Supernumerary / Over-and-above Seats
-  PWBD = 'PWBD',                   // Persons with Benchmark Disability (5%)
-  SPORTS = 'SPORTS',               // Sports Quota (2 seats)
-  TRANSGENDER = 'TRANSGENDER',     // Transgender (2 seats)
-  CHILDRENS_HOME = 'CHILDRENS_HOME', // Govt. Children's Home (1 seat)
-  LAKSHADWEEP = 'LAKSHADWEEP',     // Union Territory (1 seat)
-  JAMMU_KASHMIR = 'JAMMU_KASHMIR', // J&K Nominees (2 seats)
+  // ── Supernumerary / over-and-above (percentage-based) ─────────────────────
+  PWBD = 'PWBD',
+  EWS_EXTRA = 'EWS_EXTRA',
+  KLM = 'KLM',
+  ULM = 'ULM',
+  MANIPUR = 'MANIPUR',
+  KASHMIRI_MIGRANT = 'KASHMIRI_MIGRANT',
 
-  KLM = 'KANNADA_LINGUISTIC_MINORITY',
-  UML = 'URDU_LINGUISTIC_MINORITY'
+  // ── Supernumerary / over-and-above (fixed count) ─────────────────────────
+  TRANSGENDER = 'TRANSGENDER',
+  SPORTS = 'SPORTS',
+  CHILDRENS_HOME = 'CHILDRENS_HOME',
+  LAKSHADWEEP = 'LAKSHADWEEP',
+  JAMMU_KASHMIR = 'JAMMU_KASHMIR',
+  ANDAMAN = 'ANDAMAN',
+  ARMED_FORCES = 'ARMED_FORCES',
 }
 
 export enum SeatMatrixStatus {

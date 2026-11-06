@@ -1,8 +1,10 @@
 // Placeholder — will be expanded when SeatMatrixService generation logic is implemented.
-export class CreateSeatMatrixDto {}
-
+import { PartialType } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 
+export class CreateSeatMatrixDto {}
+
+export class UpdateSeatMatrixDto extends PartialType(CreateSeatMatrixDto) {}
 export class GenerateSeatMatrixDto {
   @IsUUID()
   @IsNotEmpty()

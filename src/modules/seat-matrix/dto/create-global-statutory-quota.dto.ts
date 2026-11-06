@@ -34,7 +34,10 @@ export class CreateGlobalStatutoryQuotaDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsNotEmpty()
   @Min(0)
-  @ValidateIf((o: CreateGlobalStatutoryQuotaDto) => o.valueType === QuotaValueType.PERCENTAGE)
+  @ValidateIf(
+    (o: CreateGlobalStatutoryQuotaDto) =>
+      o.valueType === QuotaValueType.PERCENTAGE,
+  )
   @Max(100, { message: 'Percentage value cannot exceed 100' })
   value!: number;
 
@@ -43,13 +46,13 @@ export class CreateGlobalStatutoryQuotaDto {
   @IsEnum(CollegeCategory, { each: true })
   applicableCollegeCategories?: CollegeCategory[] | null;
 
-  @IsOptional()
-  @IsBoolean()
-  isSupernumerary?: boolean;
+  // @IsOptional()
+  // @IsBoolean()
+  // isSupernumerary?: boolean;
 
   @IsOptional()
   @IsBoolean()
-  isActive?: boolean;
+  isActive?: boolean = true;
 
   @IsOptional()
   @IsString()
@@ -59,4 +62,6 @@ export class CreateGlobalStatutoryQuotaDto {
   academicYear?: string;
 }
 
-export class UpdateGlobalStatutoryQuotaDto extends PartialType(CreateGlobalStatutoryQuotaDto) {}
+export class UpdateGlobalStatutoryQuotaDto extends PartialType(
+  CreateGlobalStatutoryQuotaDto,
+) {}

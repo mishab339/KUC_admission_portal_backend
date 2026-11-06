@@ -7,25 +7,19 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-rule-template-k/seat-quota-template.entity';
-import { CollegeNomineeConfig } from '@/modules/seat-matrix/entities/college-nominee-config.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { District } from '@/modules/location/entities/district.entity';
-import { CreateSeatMatrixDto } from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
-import { UpdateSeatMatrixDto } from '@/modules/seat-matrix/dto/update-seat-matrix.dto';
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
-import { resolveSeatRule } from '@/modules/seat-matrix/config/seat-allocation-rule.config';
-import { SeatMatrixEngine } from '@/modules/seat-matrix/jobs/seat-matrix-generator.engine';
+import {
+  CreateSeatMatrixDto,
+  UpdateSeatMatrixDto,
+} from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
-import { SeatMatrixItem } from '@/modules/seat-matrix/entities/seat-matrix-item.entity';
-import { SeatRuleService } from '@/modules/seat-matrix/services/seat-rule.service';
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
-import { QuotaAllocationType } from '@/modules/seat-matrix/entities/seat-rule-template-a/seat-rule-quota.entity';
 import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 
@@ -43,15 +37,6 @@ export class SeatMatrixService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
 
-    @InjectRepository(SeatMatrixTwo)
-    private readonly seatMatrixTwoRepo: Repository<SeatMatrixTwo>,
-
-    @InjectRepository(SeatQuotaTemplate)
-    private readonly templateRepo: Repository<SeatQuotaTemplate>,
-
-    @InjectRepository(CollegeNomineeConfig)
-    private readonly nomineeConfigRepo: Repository<CollegeNomineeConfig>,
-
     @InjectRepository(SeatMatrix)
     private readonly seatMatrixRepo: Repository<SeatMatrix>,
 
@@ -66,8 +51,6 @@ export class SeatMatrixService {
 
     @InjectRepository(District)
     private readonly districtRepo: Repository<District>,
-
-    private readonly seatRuleService: SeatRuleService,
   ) {}
 
   // ── Placeholder methods — to be implemented ────────────────────────────────
@@ -96,10 +79,6 @@ export class SeatMatrixService {
       communityCategory = CollegeCommunityCategory.NOT_APPLICABLE;
     }
 
-    console.log(isUnaided)
-    console.log(collegeCategory)
-    console.log(communityCategory)
-    
     // const ruleTemplate = resolveSeatRule(
     //   collegeCategory,
     //   communityCategory,
@@ -107,214 +86,214 @@ export class SeatMatrixService {
     //   isUnaided,
     // );
 
-    const ruleTemplate = await this.seatRuleService.resolveMatchingRule(
-      collegeCategory,
-      communityCategory,
-      college.district.districtName,
-      academicYear,
-    );
+    // const ruleTemplate = await this.seatRuleService.resolveMatchingRule(
+    //   collegeCategory,
+    //   communityCategory,
+    //   college.district.districtName,
+    //   academicYear,
+    // );
 
-    const regularQuotas = ruleTemplate.quotas
-      .filter((q) => !q.isSupernumerary)
-      .map((q) => ({
-        quota: q.quotaCategory,
-        percentage: Number(q.percentage),
-        isCapSeat: q.isCapSeat,
-      }));
+    // const regularQuotas = ruleTemplate.quotas
+    //   .filter((q) => !q.isSupernumerary)
+    //   .map((q) => ({
+    //     quota: q.quotaCategory,
+    //     percentage: Number(q.percentage),
+    //     isCapSeat: q.isCapSeat,
+    //   }));
 
-    const supernumeraryQuotas = ruleTemplate.quotas
-      .filter((q) => q.isSupernumerary)
-      .map((q) => ({
-        quota: q.quotaCategory,
-        type: q.allocationType,
-        value:
-          q.allocationType === QuotaAllocationType.FIXED
-            ? q.fixedCount
-            : Number(q.percentage),
-      }));
+    // const supernumeraryQuotas = ruleTemplate.quotas
+    //   .filter((q) => q.isSupernumerary)
+    //   .map((q) => ({
+    //     quota: q.quotaCategory,
+    //     type: q.allocationType,
+    //     value:
+    //       q.allocationType === QuotaAllocationType.FIXED
+    //         ? q.fixedCount
+    //         : Number(q.percentage),
+    //   }));
 
-    return SeatMatrixEngine.generateMatrix(seatsCount, {
-      regularQuotas,
-      supernumeraryQuotas,
-    });
+    // return SeatMatrixEngine.generateMatrix(seatsCount, {
+    //   regularQuotas,
+    //   supernumeraryQuotas,
+    // });
   }
 
-  async create(
-    collegeCourseId: string,
-    academicYear = '2025-2026',
-    // overrideIntake?: number,
-  ): Promise<SeatMatrixTwo> {
+  // async create(
+  //   collegeCourseId: string,
+  //   academicYear = '2025-2026',
+  //   // overrideIntake?: number,
+  // ): Promise<SeatMatrixTwo> {
 
-    const collegeCourse = await this.collegeCourseRepo.findOne({
-      where: { id: collegeCourseId },
-      relations: ['college'],
-    });
+  //   const collegeCourse = await this.collegeCourseRepo.findOne({
+  //     where: { id: collegeCourseId },
+  //     relations: ['college'],
+  //   });
 
-    if (!collegeCourse) {
-      throw new NotFoundException(`CollegeCourse ${collegeCourseId} not found`);
-    }
+  //   if (!collegeCourse) {
+  //     throw new NotFoundException(`CollegeCourse ${collegeCourseId} not found`);
+  //   }
 
-    const intake = collegeCourse.seatsCount;
+  //   const intake = collegeCourse.seatsCount;
 
-    if (!intake || intake <= 0) {
-      throw new BadRequestException(
-        'Sanctioned seat intake must be greater than 0',
-      );
-    }
+  //   if (!intake || intake <= 0) {
+  //     throw new BadRequestException(
+  //       'Sanctioned seat intake must be greater than 0',
+  //     );
+  //   }
 
-    const { college, category } = collegeCourse;
-    const isUnaided = category === CourseCategory.UNAIDED;
+  //   const { college, category } = collegeCourse;
+  //   const isUnaided = category === CourseCategory.UNAIDED;
 
-    const rule = resolveSeatRule(
-      college.collegeCategory,
-      college.communityCategory,
-      college.districtId,
-      isUnaided,
-    );
+  //   const rule = resolveSeatRule(
+  //     college.collegeCategory,
+  //     college.communityCategory,
+  //     college.districtId,
+  //     isUnaided,
+  //   );
 
-    const generated = SeatMatrixEngine.generateMatrix(intake, rule);
+  //   const generated = SeatMatrixEngine.generateMatrix(intake, rule);
 
-    return this.dataSource.transaction(async (manager) => {
-      let seatMatrix = await manager.findOne(SeatMatrixTwo, {
-        where: { collegeCourseId, academicYear },
-      });
+  //   return this.dataSource.transaction(async (manager) => {
+  //     let seatMatrix = await manager.findOne(SeatMatrixTwo, {
+  //       where: { collegeCourseId, academicYear },
+  //     });
 
-      if (seatMatrix && seatMatrix.status === SeatMatrixStatus.LOCKED) {
-        throw new BadRequestException(
-          'Seat matrix is LOCKED and cannot be regenerated.',
-        );
-      }
+  //     if (seatMatrix && seatMatrix.status === SeatMatrixStatus.LOCKED) {
+  //       throw new BadRequestException(
+  //         'Seat matrix is LOCKED and cannot be regenerated.',
+  //       );
+  //     }
 
-      if (!seatMatrix) {
-        seatMatrix = manager.create(SeatMatrixTwo, {
-          collegeCourseId,
-          academicYear,
-          sanctionedIntake: generated.sanctionedIntake,
-          totalCapSeats: generated.totalCapSeats,
-          totalNonCapSeats: generated.totalNonCapSeats,
-          totalSupernumerarySeats: generated.totalSupernumerarySeats,
-          status: SeatMatrixStatus.DRAFT,
-        });
-      }
+  //     if (!seatMatrix) {
+  //       seatMatrix = manager.create(SeatMatrixTwo, {
+  //         collegeCourseId,
+  //         academicYear,
+  //         sanctionedIntake: generated.sanctionedIntake,
+  //         totalCapSeats: generated.totalCapSeats,
+  //         totalNonCapSeats: generated.totalNonCapSeats,
+  //         totalSupernumerarySeats: generated.totalSupernumerarySeats,
+  //         status: SeatMatrixStatus.DRAFT,
+  //       });
+  //     }
 
-      const savedMatrix = await manager.save(SeatMatrixTwo, seatMatrix);
+  //     const savedMatrix = await manager.save(SeatMatrixTwo, seatMatrix);
 
-      const items = generated.items.map((item) =>
-        manager.create(SeatMatrixItem, {
-          seatMatrixId: savedMatrix.id,
-          quotaCategory: item.quotaCategory,
-          percentage: item.percentage,
-          allocatedSeats: item.allocatedSeats,
-          isSupernumerary: item.isSupernumerary,
-          isCapSeat: item.isCapSeat,
-        }),
-      );
+  //     const items = generated.items.map((item) =>
+  //       manager.create(SeatMatrixItem, {
+  //         seatMatrixId: savedMatrix.id,
+  //         quotaCategory: item.quotaCategory,
+  //         percentage: item.percentage,
+  //         allocatedSeats: item.allocatedSeats,
+  //         isSupernumerary: item.isSupernumerary,
+  //         isCapSeat: item.isCapSeat,
+  //       }),
+  //     );
 
-      await manager.save(SeatMatrixItem, items);
+  //     await manager.save(SeatMatrixItem, items);
 
-      return manager.findOneOrFail(SeatMatrixTwo, {
-        where: { id: savedMatrix.id },
-        relations: ['items'],
-      });
-    });
-  }
+  //     return manager.findOneOrFail(SeatMatrixTwo, {
+  //       where: { id: savedMatrix.id },
+  //       relations: ['items'],
+  //     });
+  //   });
+  // }
 
-  async generateForCollege(collegeId: string, academicYear = '2025-2026') {
-    const courses = await this.collegeCourseRepo.find({
-      where: { collegeId, isActive: true },
-    });
+  // async generateForCollege(collegeId: string, academicYear = '2025-2026') {
+  //   const courses = await this.collegeCourseRepo.find({
+  //     where: { collegeId, isActive: true },
+  //   });
 
-    const results: SeatMatrixTwo[] = [];
+  //   const results: SeatMatrixTwo[] = [];
 
-    for (const cc of courses) {
-      if (cc.seatsCount > 0) {
-        results.push(await this.create(cc.id, academicYear));
-      }
-    }
+  //   for (const cc of courses) {
+  //     if (cc.seatsCount > 0) {
+  //       results.push(await this.create(cc.id, academicYear));
+  //     }
+  //   }
 
-    return results;
-  }
+  //   return results;
+  // }
 
-  async publishSeatMatrix(
-    id: string,
-    publishedBy: string,
-  ): Promise<SeatMatrixTwo> {
-    const matrix = await this.seatMatrixTwoRepo.findOne({ where: { id } });
+  // async publishSeatMatrix(
+  //   id: string,
+  //   publishedBy: string,
+  // ): Promise<SeatMatrixTwo> {
+  //   const matrix = await this.seatMatrixTwoRepo.findOne({ where: { id } });
 
-    if (!matrix) throw new NotFoundException('Seat Matrix not found');
+  //   if (!matrix) throw new NotFoundException('Seat Matrix not found');
 
-    matrix.status = SeatMatrixStatus.PUBLISHED;
-    matrix.approvedBy = publishedBy;
-    matrix.publishedAt = new Date();
-    return this.seatMatrixTwoRepo.save(matrix);
-  }
+  //   matrix.status = SeatMatrixStatus.PUBLISHED;
+  //   matrix.approvedBy = publishedBy;
+  //   matrix.publishedAt = new Date();
+  //   return this.seatMatrixTwoRepo.save(matrix);
+  // }
 
-  async findAll(
-    queryDto: PaginationQueryDto,
-  ): Promise<PaginatedResult<SeatMatrixTwo>> {
-    const { page = 1, limit = 10 } = queryDto;
-    const skip = (page - 1) * limit;
+  // async findAll(
+  //   queryDto: PaginationQueryDto,
+  // ): Promise<PaginatedResult<SeatMatrixTwo>> {
+  //   const { page = 1, limit = 10 } = queryDto;
+  //   const skip = (page - 1) * limit;
 
-    try {
-      const [data, totalItems] = await this.seatMatrixTwoRepo.findAndCount({
-        skip,
-        take: limit,
-        order: { id: 'DESC' },
-      });
+  //   try {
+  //     const [data, totalItems] = await this.seatMatrixTwoRepo.findAndCount({
+  //       skip,
+  //       take: limit,
+  //       order: { id: 'DESC' },
+  //     });
 
-      const totalPages = Math.ceil(totalItems / limit);
+  //     const totalPages = Math.ceil(totalItems / limit);
 
-      return {
-        data,
-        meta: {
-          totalItems,
-          itemCount: data.length,
-          itemsPerPage: limit,
-          totalPages,
-          currentPage: page,
-        },
-      };
-    } catch (error) {
-      this.logger.error(
-        `Failed to fetch seat matrices list: ${(error as Error).message}`,
-        (error as Error).stack,
-      );
+  //     return {
+  //       data,
+  //       meta: {
+  //         totalItems,
+  //         itemCount: data.length,
+  //         itemsPerPage: limit,
+  //         totalPages,
+  //         currentPage: page,
+  //       },
+  //     };
+  //   } catch (error) {
+  //     this.logger.error(
+  //       `Failed to fetch seat matrices list: ${(error as Error).message}`,
+  //       (error as Error).stack,
+  //     );
 
-      throw new InternalServerErrorException(
-        'An error occurred while retrieving seat matrices',
-      );
-    }
-  }
+  //     throw new InternalServerErrorException(
+  //       'An error occurred while retrieving seat matrices',
+  //     );
+  //   }
+  // }
 
-  async findOne(id: string): Promise<SeatMatrixTwo> {
-    try {
-      const seatMatrix = await this.seatMatrixTwoRepo.findOne({
-        where: { id },
-        relations: ['items'],
-      });
+  // async findOne(id: string): Promise<SeatMatrixTwo> {
+  //   try {
+  //     const seatMatrix = await this.seatMatrixTwoRepo.findOne({
+  //       where: { id },
+  //       relations: ['items'],
+  //     });
 
-      if (!seatMatrix) {
-        throw new NotFoundException(
-          `Seat matrix with ID "${id}" was not found`,
-        );
-      }
+  //     if (!seatMatrix) {
+  //       throw new NotFoundException(
+  //         `Seat matrix with ID "${id}" was not found`,
+  //       );
+  //     }
 
-      return seatMatrix;
-    } catch (error: any) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
+  //     return seatMatrix;
+  //   } catch (error: any) {
+  //     if (error instanceof NotFoundException) {
+  //       throw error;
+  //     }
 
-      this.logger.error(
-        `Failed to fetch seat matrix with ID "${id}": ${(error as Error).message}`,
-        (error as Error).stack,
-      );
+  //     this.logger.error(
+  //       `Failed to fetch seat matrix with ID "${id}": ${(error as Error).message}`,
+  //       (error as Error).stack,
+  //     );
 
-      throw new InternalServerErrorException(
-        'An error occurred while retrieving the seat matrix',
-      );
-    }
-  }
+  //     throw new InternalServerErrorException(
+  //       'An error occurred while retrieving the seat matrix',
+  //     );
+  //   }
+  // }
 
   update(_id: number, _dto: UpdateSeatMatrixDto) {
     return 'SeatMatrixService.update — not yet implemented';

@@ -13,13 +13,18 @@ export enum NomineeScope {
   SPECIFIC_COLLEGES = 'SPECIFIC_COLLEGES', // e.g., KLM in Manjeswaram & Kasaragod; ULM in Brennen
 }
 
-@Entity('nominee_categories')
-@Unique(['code', 'deletedAt']) 
+export enum ValueType {
+  PERCENTAGE = 'PERCENTAGE',
+  FIXED = 'FIXED',
+}
+
+@Entity('nominee')
+@Unique(['code', 'deletedAt'])
 export class Nominee {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   code!: string;
   // e.g. 'LAKSHADWEEP', 'JAMMU_KASHMIR', 'ANDAMAN_NICOBAR', 'KASHMIRI_MIGRANT', 'DEFENCE_CASUALTY', 'MANIPUR_STRIFE', 'KLM', 'ULM'
 
@@ -45,9 +50,11 @@ export class Nominee {
   @Column({ type: 'simple-array', nullable: true })
   eligibleCollegeCodes!: string[] | null;
 
-  /** Standard seat entitlement per programme */
-  @Column({ type: 'int', default: 1 })
-  seatsPerProgramme!: number;
+  @Column({ type: 'varchar', length: 50, default: ValueType.FIXED })
+  valueType!: ValueType;
+
+  @Column({ type: 'float', default: 1 })
+  seatsCount!: number;
 
   @Column({ default: true })
   isActive!: boolean;

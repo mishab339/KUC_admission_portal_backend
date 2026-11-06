@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Persons with Benchmark Disability (PWBD) - 5%",
+    "quotaCategory": "PWBD",
+    "valueType": "PERCENTAGE",
+    "value": 5.0,
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCING"],
+    "isSupernumerary": true,
+    "isActive": true,
+    "academicYear": "2025-2026"
+  },
+  {
+    "name": "Reservation for Transgender Persons",
+    "quotaCategory": "TRANSGENDER",
+    "valueType": "FIXED_SEATS",
+    "value": 2,
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "UN_AIDED"],
+    "isSupernumerary": true,
+    "isActive": true,
+    "academicYear": "2025-2026"
+  },
+  {
+    "name": "Reservation for Govt. Children's Home Inmates",
+    "quotaCategory": "CHILDRENS_HOME_INMATES",
+    "valueType": "FIXED_SEATS",
+    "value": 1,
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED"],
+    "isSupernumerary": true,
+    "isActive": true,
+    "academicYear": "2025-2026"
+  },
+  {
+    "name": "Reservation for Sports & Games",
+    "quotaCategory": "SPORTS",
+    "valueType": "FIXED_SEATS",
+    "value": 2,
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "UN_AIDED"],
+    "isSupernumerary": true,
+    "isActive": true,
+    "academicYear": "2025-2026"
+  }
+]

@@ -4,6 +4,7 @@ import {
 } from '@/modules/allotment/dto/create-allotment-round.dto';
 import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.entity';
 import { AllotmentRoundService } from '@/modules/allotment/services/allotment-round.service';
+import { join, resolve } from 'path';
 import {
   Controller,
   Get,
@@ -52,7 +53,7 @@ export class AllotmentRoundController {
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateDto: UpdateAllotmentRoundDto,
-  ): Promise<AllotmentRound> {
+  ): Promise<AllotmentRound> {  
     return this.allotmentRoundService.update(id, updateDto);
   }
 

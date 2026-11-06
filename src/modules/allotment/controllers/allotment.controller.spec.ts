@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AllotmentController } from './allotment.controller';
-import { AllotmentService } from './allotment.service';
+import { AllotmentService } from '@/modules/allotment/services/allotment.service';
+import { AllotmentController } from '@/modules/allotment/controllers/allotment.controller';
 
 describe('AllotmentController', () => {
   let controller: AllotmentController;

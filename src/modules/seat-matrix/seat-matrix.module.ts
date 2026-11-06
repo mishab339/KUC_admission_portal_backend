@@ -2,41 +2,43 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SeatMatrixController } from '@/modules/seat-matrix/controllers/seat-matrix.controller';
 import { SeatMatrixService } from '@/modules/seat-matrix/services/seat-matrix.service';
-import { SeatQuotaTemplate } from '@/modules/seat-matrix/entities/seat-rule-template-k/seat-quota-template.entity';
-import { CollegeNomineeConfig } from '@/modules/seat-matrix/entities/college-nominee-config.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { District } from '@/modules/location/entities/district.entity';
-import { SeatMatrixTwo } from '@/modules/seat-matrix/entities/seat-matrices.entity';
-import { SeatRuleService } from '@/modules/seat-matrix/services/seat-rule.service';
-import { SeatRuleTemplateEntity } from '@/modules/seat-matrix/entities/seat-rule-template-a/seat-rule-template.entity.ts';
 import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.entity';
-import { RoundSeatVacancy } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix.entity';
-import { RoundSeatVacancyItem } from '@/modules/seat-matrix/entities/allotment/round-vacancy-seat-matrix-item.entity';
-import { SeatRuleController } from '@/modules/seat-matrix/controllers/seat-rule.controller';
+import { CollegeCategorySeatDistribution } from '@/modules/seat-matrix/entities/college-category-seat-distribution.entity';
+import { CollegeCategorySeatDistributionService } from '@/modules/seat-matrix/services/college-category-seat-distribution.service';
+import { GlobalStatutoryQuotaController } from '@/modules/seat-matrix/controllers/global-statutory-quota.controller';
+import { CollegeCategorySeatDistributionController } from '@/modules/seat-matrix/controllers/college-category-seat-distribution.controller';
+import { GlobalStatutoryService } from '@/modules/seat-matrix/services/global-statutory-quota.service';
+import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      SeatQuotaTemplate,
-      CollegeNomineeConfig,
       SeatMatrix,
       SeatVacancy,
       // Needed by the generation service to read college metadata
       CollegeCourse,
       College,
       District,
-      SeatMatrixTwo,
-      SeatRuleTemplateEntity,
       AllotmentRound,
-      RoundSeatVacancy,
-      RoundSeatVacancyItem
+      CollegeCategorySeatDistribution,
+      GlobalStatutoryQuota,
     ]),
   ],
-  controllers: [SeatMatrixController,SeatRuleController],
-  providers: [SeatMatrixService,SeatRuleService,SeatRuleService],
+  controllers: [
+    SeatMatrixController,
+    GlobalStatutoryQuotaController,
+    CollegeCategorySeatDistributionController,
+  ],
+  providers: [
+    SeatMatrixService,
+    CollegeCategorySeatDistributionService,
+    GlobalStatutoryService,
+  ],
   exports: [
     SeatMatrixService,
     // Export repositories so allotment module can use SeatVacancy directly
