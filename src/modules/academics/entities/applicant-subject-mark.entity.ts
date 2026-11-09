@@ -7,18 +7,19 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-import { ApplicantAcademic } from './applicant-academic.entity';
-import { SectionSubject } from './plusTwo/section-subject.entity';
-// import { ApplicantAcademicSummary } from './applicant-academic-summary.entity';
-// import { BoardsStreamSubjectMapping } from './boards-stream-subject-mapping.entity';
+import { ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
+import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
+import { Subject } from '@/modules/academics/entities/plusTwo/academic-subject.entity';
+// import { ApplicantAcademicSummary } from '@/modules/academics/entities/applicant-academic-summary.entity';
+// import { BoardsStreamSubjectMapping } from '@/modules/academics/entities/boards-stream-subject-mapping.entity';
 
 @Entity('applicant_subject_marks')
 export class ApplicantSubjectMark {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'academic_summary_id', type: 'bigint' })
-  academicSummaryId!: number;
+  @Column({ name: 'academic_summary_id', type: 'uuid' })
+  academicSummaryId!: string;
 
   @Column({ name: 'section_subject_id', type: 'int' })
   sectionSubjectId!: number;
@@ -40,20 +41,6 @@ export class ApplicantSubjectMark {
     transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
   })
   obtainedMarks!: number;
-
-  @Column({ type: 'varchar', length: 5, nullable: true })
-  grade!: string;
-
-  @Column({
-    name: 'grace_mark',
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    default: 0.0,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
-  })
-  graceMark!: number;
-
   // -- Relations --
   @ManyToOne(() => ApplicantAcademic, (academic) => academic.subjectMarks, {
     onDelete: 'CASCADE',

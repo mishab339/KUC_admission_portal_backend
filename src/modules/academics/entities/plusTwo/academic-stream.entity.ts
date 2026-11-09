@@ -1,6 +1,6 @@
 // src/modules/academic/entities/stream-master.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { BoardStream } from './board-stream.entity';
+import { BoardStream } from '@/modules/academics/entities/plusTwo/board-stream.entity';
 
 @Entity('academic_stream')
 export class AcademicStream {

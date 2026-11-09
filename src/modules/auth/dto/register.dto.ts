@@ -10,7 +10,7 @@ import {
   IsUUID,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { UserRole } from '../../../modules/users/enums/user-role.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 export class RegisterDto {
   @ApiProperty({

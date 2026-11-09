@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { CourseType } from '../enum/course-type.enum';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
 import {
   IsBoolean,
   IsEnum,
@@ -15,7 +15,7 @@ export class FilterCourseDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({ enum: CourseType, example: CourseType.BSC })
+  @ApiPropertyOptional({ enum: CourseType, example: CourseType.UG })
   @IsOptional()
   @IsEnum(CourseType)
   courseType?: CourseType;

@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-// import { CountryEntity } from './entities/countries.entity';
+// import { CountryEntity } from '@/modules/location/entities/countries.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Like, Repository } from 'typeorm';
-import { State } from './entities/state.entity';
-import { District } from './entities/district.entity';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
 
 @Injectable()
 export class LocationService {

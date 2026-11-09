@@ -1,24 +1,25 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Course } from './entities/course.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
 import { IsNull, Not, Repository } from 'typeorm';
-import { RuleEngineService } from './services/rule-engine.service';
-import { CreateCourseDto } from './dto/create-course.dto';
-import { FilterCourseDto } from './dto/filter-course.dto';
-import { NotFoundError } from 'rxjs';
-import { CourseType } from './enum/course-type.enum';
-import { UpdateCourseDto } from './dto/update-course.dto';
-import { CreateCourseAIDto } from './dto/create-course-ai.dto';
-import { AIRuleGeneratorService } from './services/ai-rule-generator.service';
-import { AIService } from '../../common/ai/ai.service';
-import { createEligibilityPrompt } from '../../common/ai/prompts/eligibility-rule.prompt';
-import { createIndexPrompt } from '../../common/ai/prompts/index-rule.prompt';
+import { CreateCourseDto } from '@/modules/courses/dto/create-course.dto';
+import { FilterCourseDto } from '@/modules/courses/dto/filter-course.dto';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
+import { UpdateCourseDto } from '@/modules/courses/dto/update-course.dto';
+import { AIService } from '@/common/ai/ai.service';
+import { createEligibilityPrompt } from '@/common/ai/prompts/eligibility-rule.prompt';
+import { createIndexPrompt } from '@/common/ai/prompts/index-rule.prompt';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from 'cache-manager';
+
+const ACTIVE_COURSES_CACHE_KEY = 'courses:active_eligible';
 
 @Injectable()
 export class CourseService {
@@ -26,10 +27,15 @@ export class CourseService {
   constructor(
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
-    private readonly ruleEngineService: RuleEngineService,
-    private readonly aiRuleGeneratorService: AIRuleGeneratorService,
     private readonly aiService: AIService,
+    @Inject(CACHE_MANAGER)
+    private readonly cacheManager: Cache,
   ) {}
+
+  private async invalidateCoursesCache(): Promise<void> {
+    await this.cacheManager.del(ACTIVE_COURSES_CACHE_KEY);
+    this.logger.debug('Active courses cache invalidated');
+  }
   async create(
     createCourseDto: CreateCourseDto,
     userId?: string,
@@ -82,6 +88,7 @@ export class CourseService {
 
       const savedCourse = await this.courseRepository.save(course);
       this.logger.log(`Course created : ${createCourseDto.courseCode}`);
+      await this.invalidateCoursesCache();
       return savedCourse;
     } catch (error) {
       if (
@@ -154,7 +161,6 @@ export class CourseService {
       } = filterDto;
       const queryBuilder = this.courseRepository.createQueryBuilder('course');
       queryBuilder.where('course.deletedAt IS NULL');
-      console.log(filterDto);
       if (search) {
         queryBuilder.andWhere(
           '(course.courseName LIKE :search OR course.courseCode LIKE :search)',
@@ -274,6 +280,7 @@ export class CourseService {
       });
       const updateCourse = await this.courseRepository.save(course);
       this.logger.log(`Course updated: ${id}`);
+      await this.invalidateCoursesCache();
       return updateCourse;
     } catch (error) {
       if (
@@ -294,7 +301,7 @@ export class CourseService {
     course.deletedAt = new Date();
     course.isActive = false;
     await this.courseRepository.save(course);
-
+    await this.invalidateCoursesCache();
     this.logger.log(`Course soft deleted: ${id}`);
     return { message: 'Course deleted successfully' };
   }
@@ -311,6 +318,7 @@ export class CourseService {
     course.isActive = true;
 
     const restored = await this.courseRepository.save(course);
+    await this.invalidateCoursesCache();
     this.logger.log(`Course restored: ${id}`);
 
     return restored;

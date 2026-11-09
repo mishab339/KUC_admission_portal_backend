@@ -1,20 +1,19 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
   IsDateString,
   IsEnum,
-  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
   IsObject,
   IsOptional,
   IsString,
+  Min,
 } from 'class-validator';
-import { CourseType } from '../enum/course-type.enum';
-import { Transform } from 'class-transformer';
-import { EligibilityRule, IndexRule } from '../entities/course.entity';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
 
 export class CreateCourseDto {
   @ApiProperty({ example: 'BSC001', description: 'Unique Course Code' })
@@ -23,7 +22,7 @@ export class CreateCourseDto {
   courseCode!: string;
 
   @ApiProperty({
-    example: 'Bachelor of science in mathematics',
+    example: 'Bachelor of Science in Mathematics',
     description: 'Course name',
   })
   @IsString()
@@ -32,63 +31,63 @@ export class CreateCourseDto {
 
   @ApiProperty({
     enum: CourseType,
-    example: CourseType.BSC,
+    example: CourseType.UG,
     description: 'Type of course',
   })
   @IsEnum(CourseType)
   courseType!: CourseType;
 
-  @ApiProperty({ example: 'false', description: 'Is IN CAP enabled' })
+  @ApiProperty({ example: false, description: 'Is IN CAP enabled' })
   @IsBoolean()
-  @Transform(({ value }) => value === 'true' || value === true)
+  @Transform(({ value }) => {
+    if (typeof value === 'boolean') return value;
+    return value === 'true';
+  })
   isInCap!: boolean;
 
-  @ApiProperty({
-    description: 'Eligibility rule in JSON format',
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    description: 'Eligibility rule in dynamic JSON format',
     example: {
-      type: 'combination',
-      operator: 'AND',
-      conditions: [
+      in: [
+        'Mathematics',
         {
-          field: '12_percentage',
-          operator: '>=',
-          value: 60,
-          message: 'minimum 60% is required',
+          var: 'subjectsStudied',
         },
       ],
     },
   })
-  @IsObject()
   @IsOptional()
-  eligibilityRule?: EligibilityRule;
+  @IsObject()
+  eligibilityRule?: Record<string, any>;
 
   @ApiPropertyOptional({
     example: 'Minimum 60% in 12th standard',
     description: 'Human-readable eligibility description',
   })
-  @IsString()
   @IsOptional()
+  @IsString()
   eligibilityDescription?: string;
 
-  @ApiProperty({
-    description: 'Index calculation rule in JSON format',
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    description: 'Index calculation rule in JSON Logic format',
     example: {
-      type: 'weighted',
-      maxIndex: 100,
-      components: [
+      '+': [
         {
-          name: '12th Percentage',
-          field: '12th_percentage',
-          weight: 0.6,
-          maxValue: 100,
-          mandatory: true,
+          '*': [{ var: '12th_percentage' }, 0.6],
+        },
+        {
+          '*': [{ var: 'entrance_score' }, 0.4],
         },
       ],
     },
   })
-  @IsObject()
   @IsOptional()
-  indexRule?: IndexRule;
+  @IsObject()
+  indexRule?: Record<string, any>;
 
   @ApiPropertyOptional({
     example: '60% from 12th marks + 40% from entrance',
@@ -98,22 +97,25 @@ export class CreateCourseDto {
   @IsString()
   indexCalculationDescription?: string;
 
-  @ApiPropertyOptional({ example: '3', description: 'Duration in years' })
+  @ApiPropertyOptional({ example: 3, description: 'Duration in years' })
   @IsOptional()
   @IsInt()
+  @Min(0)
   duration?: number;
 
   @ApiPropertyOptional({
-    example: '100',
+    example: 100,
     description: 'Total seats availability',
   })
   @IsOptional()
   @IsInt()
+  @Min(0)
   totalSeats?: number;
 
   @ApiPropertyOptional({ example: 50000, description: 'Course fee' })
   @IsOptional()
   @IsNumber()
+  @Min(0)
   courseFee?: number;
 
   @ApiPropertyOptional({
@@ -124,7 +126,10 @@ export class CreateCourseDto {
   @IsString()
   courseDescription?: string;
 
-  @ApiPropertyOptional({ example: ['Mathematics', 'physics', 'Chemistry'] })
+  @ApiPropertyOptional({
+    example: ['Mathematics', 'Physics', 'Chemistry'],
+    type: [String],
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -144,7 +149,7 @@ export class CreateCourseDto {
   isAdmissionOpen?: boolean;
 
   @ApiPropertyOptional({
-    example: '2024-06-01',
+    example: '2026-06-01',
     description: 'Admission start date',
   })
   @IsOptional()
@@ -152,11 +157,11 @@ export class CreateCourseDto {
   admissionStartDate?: string;
 
   @ApiPropertyOptional({
-    example: '2024-06-01',
-    description: 'Admission End Date',
+    example: '2026-06-30',
+    description: 'Admission end date',
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   admissionEndDate?: string;
 
   @ApiPropertyOptional({
@@ -166,5 +171,5 @@ export class CreateCourseDto {
   })
   @IsOptional()
   @IsObject()
-  metadata? : Record<string, any>;
+  metadata?: Record<string, any>;
 }

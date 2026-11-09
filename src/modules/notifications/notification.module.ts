@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { NotificationController } from './notification.controller';
-import { NotificationService } from './notification.service';
+import { NotificationController } from '@/modules/notifications/notification.controller';
+import { NotificationService } from '@/modules/notifications/notification.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Notification } from './entities/notification.entity';
-import { NotificationUserMap } from './entities/notification-user-map.entity';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
+import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
-import { NotificationGateway } from './notification.gateway';
+import { NotificationGateway } from '@/modules/notifications/notification.gateway';
 
 @Module({
   imports: [

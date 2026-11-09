@@ -8,8 +8,8 @@ import {
   ManyToOne,
   ManyToMany,
 } from 'typeorm';
-import { Course } from '../../courses/entities/course.entity';
-import { College } from './college.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { College } from '@/modules/colleges/entities/college.entity';
 @Entity('departments')
 export class Department {
   @PrimaryGeneratedColumn('uuid')

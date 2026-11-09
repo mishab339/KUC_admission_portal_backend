@@ -1,10 +1,10 @@
 import { Cron, CronExpression } from '@nestjs/schedule';
 // import { AppLogger } from 'src/common/services/logger.service';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { STORAGE_SERVICE } from '../../storage/constants/storage.constant';
-import { StorageService } from '../../storage/interface/storage.interface';
+import { STORAGE_SERVICE } from '@/modules/storage/constants/storage.constant';
+import { StorageService } from '@/modules/storage/interface/storage.interface';
 import { InjectRepository } from '@nestjs/typeorm';
-import { MediaFile } from '../entities/file.entity';
+import { MediaFile } from '@/modules/files/entities/file.entity';
 import { LessThan, Repository } from 'typeorm';
 
 

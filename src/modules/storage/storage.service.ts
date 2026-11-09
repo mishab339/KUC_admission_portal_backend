@@ -2,10 +2,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { StorageService } from './interface/storage.interface';
-import { FileCompressionService } from '../files/services/file-compression.service';
-import { FileCategory } from '../files/enums/file-category.enum';
-// import { StorageService } from './interfaces/storage.interface';
+import { StorageService } from '@/modules/storage/interface/storage.interface';
+import { FileCompressionService } from '@/modules/files/services/file-compression.service';
+import { FileCategory } from '@/modules/files/enums/file-category.enum';
+// import { StorageService } from '@/modules/storage/interfaces/storage.interface';
 // import { FileCategory } from 'src/files/enums/file-category.enum';
 // import { FileCompressionService } from 'src/files/services/file-compression.service';
 

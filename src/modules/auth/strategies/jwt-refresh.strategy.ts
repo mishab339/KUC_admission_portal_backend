@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { JwtPayload, RefreshJwtPayload } from '../interface/jwt-payload.interface';
+import { JwtPayload, RefreshJwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 import { Request } from 'express';
 
 @Injectable()

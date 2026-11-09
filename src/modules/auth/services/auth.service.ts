@@ -6,18 +6,18 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { UsersService } from '../../users/users.service';
+import { UsersService } from '@/modules/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { RegisterDto } from '../dto/register.dto';
+import { RegisterDto } from '@/modules/auth/dto/register.dto';
 import * as crypto from 'crypto';
-import { UserStatus } from '../../users/enums/user-status.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import * as bcrypt from 'bcrypt';
 import { StringValue } from 'ms';
-import { ChangePasswordDto } from '../dto/change-password.dto';
-import { User } from '../../users/entities/user.entity';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { JwtPayload } from '../interface/jwt-payload.interface';
+import { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { JwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 
 @Injectable()
 export class AuthService {

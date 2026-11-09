@@ -17,23 +17,25 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CollegeService } from '../services/colleges.service';
-import { CreateCollegeDto } from '../dto/create-college.dto';
-import { FilterCollegeDto } from '../dto/filter-college.dto';
+import { CollegeService } from '@/modules/colleges/services/colleges.service';
+import { CreateCollegeDto } from '@/modules/colleges/dto/create-college.dto';
+import { FilterCollegeDto } from '@/modules/colleges/dto/filter-college.dto';
 import { UUID } from 'crypto';
-import { UpdateCollegeDto } from '../dto/update-college.dto';
+import { UpdateCollegeDto } from '@/modules/colleges/dto/update-college.dto';
 import path from 'path';
-import { BulkUpdateCollegeDto } from '../dto/bulk-update-college.dto';
+import { BulkUpdateCollegeDto } from '@/modules/colleges/dto/bulk-update-college.dto';
 import { AuthGuard } from '@nestjs/passport';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/decorator/role.decorator';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { HttpExceptionFilter } from '../../../common/filters/http-exception.filter';
-import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
-import { CollegeResponseDto } from '../dto/response/college-response.dto';
-import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
-import { CollegeCourse } from '../entities/college-course.entity';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { HttpExceptionFilter } from '@/common/filters/http-exception.filter';
+import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
+import { CollegeResponseDto } from '@/modules/colleges/dto/response/college-response.dto';
+import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { Public } from '@/modules/auth/decorator/public.decorator';
+import { College } from '@/modules/colleges/entities/college.entity';
 
 @ApiTags('Colleges')
 @Controller('colleges')
@@ -122,6 +124,7 @@ export class CollegeController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCollegeDto: UpdateCollegeDto,
   ) {
+    console.log(updateCollegeDto)
     return this.collegeService.update(id, updateCollegeDto);
   }
 
@@ -171,16 +174,84 @@ export class CollegeController {
   }
 
   /**
-   * Assign or update courses and seats for a specific college
+   * Assign or update courses and seats for a specific college.
    * POST /colleges/:collegeId/courses
+   * 
+   * Creates or updates college-course mappings with seat allocations.
+   * Returns the created/updated CollegeCourse entities.
    */
   @Post(':collegeId/courses')
-  @HttpCode(HttpStatus.OK) // Returns 200 OK because it creates OR updates existing entries
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Assign courses to a college with seat configuration',
+    description:
+      'Creates or updates course assignments for a college, including seat allocations per quota category. ' +
+      'If a course is already assigned, it updates the existing configuration.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Courses assigned/updated successfully',
+    type: [CollegeCourse],
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'College or course(s) not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid seat allocation data',
+  })
   async addCoursesToCollege(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @Body() dto: AssignCoursesToCollegeDto,
   ): Promise<CollegeCourse[]> {
     return this.collegeService.addCoursesToCollege(collegeId, dto);
+  }
+
+  /**
+   * Retrieve all courses assigned to a specific college with their configurations.
+   * GET /colleges/:collegeId/courses
+   */
+  @Get(':collegeId/courses')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get all courses assigned to a college',
+    description:
+      'Retrieves the complete list of courses assigned to a specific college along with their seat configurations.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'College courses retrieved successfully',
+    type: [College],
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'College not found',
+  })
+  async GetCollegeWithCourses(
+    @Param('collegeId', ParseUUIDPipe) collegeId: string,
+  ): Promise<College[]> {
+    return this.collegeService.getCollegeWithCourses(collegeId);
+  }
+
+  /**
+   * Retrieve all college-course mappings across all colleges.
+   * GET /colleges/college/courses
+   */
+  @Get('college/courses')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get all college-course mappings',
+    description:
+      'Retrieves all college-course assignments from all colleges in the system with complete configuration details.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'All college-course mappings retrieved',
+    type: [CollegeCourse],
+  })
+  async getAllCollegeCourses():Promise<CollegeCourse[]>{
+    return this.collegeService.getAllCollegeCourses()
   }
 
   @Patch('bulk/update')

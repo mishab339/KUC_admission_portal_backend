@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRedis } from '@nestjs-modules/ioredis';
 import Redis from 'ioredis';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ApplicationSequence } from '../entities/application-sequence.entity';
+import { ApplicationSequence } from '@/modules/applications/entities/application-sequence.entity';
 import { EntityManager, Repository } from 'typeorm';
 
 @Injectable()

@@ -7,9 +7,9 @@ import {
   JoinColumn,
   OneToMany,
 } from 'typeorm';
-import { EducationBoard } from './education-board.entity';
-import { AcademicStream } from './academic-stream.entity';
-import { BoardStreamSection } from './board-stream-section.entity';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
+import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
+import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
 
 @Entity('board_stream')
 export class BoardStream {
@@ -35,9 +35,9 @@ export class BoardStream {
   stream!: AcademicStream;
 
   @OneToMany(
-    () => BoardStreamSection,
+    () => BoardSection,
     (sectionConfig) => sectionConfig.boardStream,
     { cascade: true },
   )
-  sectionConfigs!: BoardStreamSection[];
+  boardSection!: BoardSection[];
 }

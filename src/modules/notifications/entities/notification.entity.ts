@@ -6,15 +6,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { NotificationUserMap } from './notification-user-map.entity';
-
-export enum NotificationTargetType {
-  ALL = 'all',
-  ROLE = 'role',
-  COLLEGES = 'college',
-  SECTION = 'section',
-  INDIVIDUAL = 'individual',
-}
+import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
+import { NotificationTargetType } from '@/modules/notifications/enums/target-type.enum';
 
 @Entity('notifications')
 export class Notification {
@@ -30,6 +23,10 @@ export class Notification {
   /** Who created this notification (admin/staff user id) */
   @Column({ name: 'created_by', nullable: true })
   createdBy!: string;
+
+  /** Who created this notification (admin/staff user id) */
+  @Column({ name: 'updated_by', nullable: true })
+  updatedBy!: string;
 
   @Column({
     type: 'enum',

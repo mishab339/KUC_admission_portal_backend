@@ -8,9 +8,10 @@ import {
   OneToMany,
 } from 'typeorm';
 
-import { ApplicantSubjectMark } from './applicant-subject-mark.entity';
-import { Application } from '../../applications/entities/application.entity';
-import { BoardStream } from './plusTwo/board-stream.entity';
+import { ApplicantSubjectMark } from '@/modules/academics/entities/applicant-subject-mark.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
+import { AcademicStream } from '@/modules/academics/entities/plusTwo/academic-stream.entity';
 
 export enum AcademicLevel {
   SECONDARY = '10TH',
@@ -19,8 +20,8 @@ export enum AcademicLevel {
 
 export enum ExamType {
   REGULAR = 'regular',
-  SAY = 'say',
-  IMPROVEMENT = 'improvement',
+  PART_TIME = 'part-time',
+  OPEN_SCHOOL = 'open-school',
 }
 
 export enum MarkGradeType {
@@ -48,8 +49,11 @@ export class ApplicantAcademic {
   @Column({ name: 'passing_month_year', type: 'varchar', length: 20 })
   passingMonthYear!: string;
 
-  @Column({ name: 'board_stream_id', type: 'int' })
-  boardStreamId!: number;
+  @Column({ name: 'education_board_id', type: 'int' })
+  boardId!: number;
+
+  @Column({ name: 'academic_stream_id', type: 'int', nullable: true })
+  streamId!: number | null;
 
   @Column({
     name: 'total_max_marks',
@@ -57,7 +61,10 @@ export class ApplicantAcademic {
     precision: 10,
     scale: 2,
     nullable: true,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) => (value === null ? null : Number(value)),
+    },
   })
   totalMaxMark!: number;
 
@@ -67,9 +74,15 @@ export class ApplicantAcademic {
     precision: 10,
     scale: 2,
     nullable: true,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) => (value === null ? null : Number(value)),
+    },
   })
   totalObtainedMark!: number;
+
+  @Column({ name: 'english_mark', type: 'int', nullable: true })
+  englishMark!: number | null;
 
   @Column({ name: 'number_of_appearance', type: 'int', default: 1 })
   numberOfAppearance!: number;
@@ -86,7 +99,10 @@ export class ApplicantAcademic {
     precision: 5,
     scale: 2,
     nullable: true,
-    transformer: { to: (v: number) => v, from: (v: string) => parseFloat(v) },
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) => (value === null ? null : Number(value)),
+    },
   })
   percentage!: number;
 
@@ -95,12 +111,20 @@ export class ApplicantAcademic {
   @JoinColumn({ name: 'application_id' })
   application!: Application;
 
-  @ManyToOne(() => BoardStream, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'board_stream_id' })
-  boardStream!: BoardStream;
+  @ManyToOne(() => EducationBoard, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'education_board_id' })
+  educationBoard!: EducationBoard;
 
-  @OneToMany(() => ApplicantSubjectMark, (mark) => mark.academic, {
-    cascade: true,
-  })
+  @ManyToOne(() => AcademicStream, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'academic_stream_id' })
+  academicStream!: AcademicStream | null;
+
+  @OneToMany(
+    () => ApplicantSubjectMark,
+    (subjectMark) => subjectMark.academic,
+    {
+      cascade: true,
+    },
+  )
   subjectMarks!: ApplicantSubjectMark[];
 }

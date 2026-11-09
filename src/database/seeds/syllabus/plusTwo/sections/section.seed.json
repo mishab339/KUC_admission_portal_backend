@@ -1,0 +1,32 @@
+[
+  {
+    "sectionName": "Part 1",
+    "sectionCode": "PART_1",
+    "displayOrder": 1,
+    "isActive": true
+  },
+  {
+    "sectionName": "Second Language",
+    "sectionCode": "SECOND_LANGUAGE",
+    "displayOrder": 2,
+    "isActive": true
+  },
+  {
+    "sectionName": "Part 3",
+    "sectionCode": "PART_3",
+    "displayOrder": 3,
+    "isActive": true
+  },
+  {
+    "sectionName": "Compulsory Subject",
+    "sectionCode": "COMPULSORY_SUBJECT",
+    "displayOrder": 4,
+    "isActive": true
+  },
+  {
+    "sectionName": "Elective Subject",
+    "sectionCode": "ELECTIVE_SUBJECT",
+    "displayOrder": 5,
+    "isActive": true
+  }
+]

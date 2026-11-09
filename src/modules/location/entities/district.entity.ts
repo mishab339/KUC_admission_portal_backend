@@ -7,7 +7,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { State } from './state.entity';
+import { State } from '@/modules/location/entities/state.entity';
 
 @Entity('districts')
 @Index(['districtName', 'stateId'], { unique: true })

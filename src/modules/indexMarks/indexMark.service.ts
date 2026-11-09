@@ -1,11 +1,11 @@
 import { DataSource, Repository } from 'typeorm';
-import { IndexRuleService } from '../rules/services/course-index.service';
-import { ApplicantIndexMark } from './entities/indexMark.entity';
-import { ApplicantOption } from '../applications/entities/applicant-options.entity';
+import { IndexRuleService } from '@/modules/rules/services/course-index.service';
+import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { StudentAcademicProfileDto } from '../applicant/dto/academic-upload.dto';
-import { EligibilityService } from '../applications/services/eligibility.service';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { EligibilityService } from '@/modules/applications/services/eligibility.service';
 import { NotFoundException } from '@nestjs/common';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
 export class IndexMarkService {
   constructor(
@@ -19,7 +19,8 @@ export class IndexMarkService {
 
   async calculateAndSaveIndexMark(
     applicationId: string,
-  ): Promise<ApplicantIndexMark[]> {
+  ): Promise<ApplicantIndex[]> {
+
     const savedOptions = await this.dataSource
       .getRepository(ApplicantOption)
       .find({
@@ -43,7 +44,7 @@ export class IndexMarkService {
       );
     }
 
-    const indexMarkEntities: Partial<ApplicantIndexMark>[] = [];
+    const indexMarkEntities: Partial<ApplicantIndex>[] = [];
 
     for (const option of savedOptions) {
       const collegeCourse = option.collegeCourse;
@@ -57,41 +58,43 @@ export class IndexMarkService {
       const isSameDistrictCollege =
         academicProfile.districtId ===
         college.district.id;
+
       const calculatedIndexMark = this.indexRuleService.calculateIndexMark(
         academicProfile,
         course,
         isSameDistrictCollege,
       );
 
-      indexMarkEntities.push({
-        applicationId,
-        collegeCourseId: collegeCourse.id,
-        relevantSubjectMarks: calculatedIndexMark.relevantSubjectMarks,
-        maxRelevantMarks: calculatedIndexMark.maxRelevantMarks,
-        totalMarksObtained: academicProfile.totalMarksObtained,
-        normalizedScore: calculatedIndexMark.normalizedScore,
-        bonusNccNss: calculatedIndexMark.bonusNccNss,
-        bonusSports: 0.0,
-        bonusExService: calculatedIndexMark.bonusExService,
-        totalBonus: calculatedIndexMark.totalBonus,
-        penaltyGapYear: 0.0,
-        penaltyAttempts: calculatedIndexMark.penaltyAttempts,
-        finalIndexMark: calculatedIndexMark.finalIndexMark,
-        calculationFormulaId: course.courseCode,
-        isEligible: true,
-        ineligibilityReason: null,
-      });
+      // indexMarkEntities.push({
+      //   applicationId,
+      //   collegeCourseId: collegeCourse.id,
+      //   relevantSubjectMarks: calculatedIndexMark.relevantSubjectMarks,
+      //   maxRelevantMarks: calculatedIndexMark.maxRelevantMarks,
+      //   totalMarksObtained: academicProfile.totalMarksObtained,
+      //   normalizedScore: calculatedIndexMark.normalizedScore,
+      //   bonusNccNss: calculatedIndexMark.bonusNccNss,
+      //   bonusSports: 0.0,
+      //   bonusExService: calculatedIndexMark.bonusExService,
+      //   totalBonus: calculatedIndexMark.totalBonus,
+      //   penaltyGapYear: 0.0,
+      //   penaltyAttempts: calculatedIndexMark.penaltyAttempts,
+      //   finalIndexMark: calculatedIndexMark.finalIndexMark,
+      //   calculationFormulaId: course.courseCode,
+      //   isEligible: true,
+      //   ineligibilityReason: null,
+      // });
     }
 
     return await this.dataSource.transaction(async (entityManager) => {
-      await entityManager.delete(ApplicantIndexMark, { applicationId });
+      await entityManager.delete(ApplicantIndex, { applicationId });
 
       // Create new entities
       const entitiesToSave = entityManager.create(
-        ApplicantIndexMark,
+        ApplicantIndex,
         indexMarkEntities,
       );
-      return await entityManager.save(ApplicantIndexMark, entitiesToSave);
+      
+      return await entityManager.save(ApplicantIndex, entitiesToSave);
     });
   }
 

@@ -7,8 +7,9 @@ import {
   Param,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { StudentAcademicProfileDto } from './dto/academic-upload.dto';
-import { ApplicantService } from './applicant.service';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 
 @Controller('applicant')
 export class ApplicantController {
@@ -41,7 +42,7 @@ export class ApplicantController {
   })
   async getApplicantEligibilityAndIndexingData(
     @Param('applicationId') applicationId: string,
-  ): Promise<StudentAcademicProfileDto> {
+  ): Promise<StudentEvaluationContext> {
     if (!applicationId) {
       throw new BadRequestException('Application ID param is required');
     }

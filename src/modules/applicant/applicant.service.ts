@@ -2,8 +2,8 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import {
   ApplicantProfile,
   SubmissionStatus,
-} from './entities/applicant.entity';
-import { RegisterApplicantDto } from '../applications/dto/register-applicant.dto';
+} from '@/modules/applicant/entities/applicant-profile.entity';
+import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
 import {
   BadRequestException,
   ConflictException,
@@ -12,13 +12,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CreateApplicantProfileDto } from './dto/create-applicant.dto';
-import { State } from '../location/entities/state.entity';
-import { District } from '../location/entities/district.entity';
-import { SubmitApplicantProfileDto } from './dto/submit-profile.dto';
-import { StudentAcademicProfileDto } from './dto/academic-upload.dto';
-import { AcademicService } from '../academics/services/academic.service';
-import { ReservationService } from '../reservation/reservation.service';
+import { CreateApplicantProfileDto } from '@/modules/applicant/dto/create-applicant.dto';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
+import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
+import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
+import { AcademicService } from '@/modules/academics/services/academic.service';
+import { ReservationService } from '@/modules/reservation/reservation.service';
+import {
+  CategoryType,
+  StudentEvaluationContext,
+} from '@/modules/applicant/interfaces/student-evaluation.interface';
 
 export class ApplicantService {
   private readonly logger = new Logger(ApplicantService.name);
@@ -54,6 +58,7 @@ export class ApplicantService {
 
     const profile = entityManager.create({
       ...dto,
+      submissionStatus: SubmissionStatus.PENDING,
     });
 
     return entityManager.save(profile);
@@ -71,7 +76,7 @@ export class ApplicantService {
 
     await this.validateLocationRefs(dto);
 
-    const { email, mobileNumber, aadhaarNumber, ...updatableData } = dto;
+    const { email, mobileNumber, ...updatableData } = dto;
 
     Object.assign(profile, {
       ...updatableData,
@@ -108,7 +113,7 @@ export class ApplicantService {
 
   async getApplicantEligibilityAndIndexingData(
     applicationId: string,
-  ): Promise<StudentAcademicProfileDto> {
+  ): Promise<StudentEvaluationContext> {
     if (!applicationId) {
       throw new BadRequestException('Application ID must be provided');
     }
@@ -136,32 +141,60 @@ export class ApplicantService {
       );
     }
 
+    // Build the JSONLogic-ready dictionaries directly from the database query
+    const subjectsStudied: string[] = [];
+    const optionalSubject: string[] = [];
+    const subjectMarks: Record<string, number> = {};
+    const subjectMaxMarks: Record<string, number> = {};
+
+    academic.subjectMarks?.forEach((m) => {
+      const name = m.sectionSubject.subject.subjectName;
+      const isOptional = m.sectionSubject.boardSection.isElective;
+      if (isOptional) {
+        optionalSubject.push(name);
+      }
+      subjectsStudied.push(name);
+      subjectMarks[name] = m.obtainedMarks;
+      subjectMaxMarks[name] = m.maxMarks;
+    });
+    // Return the universal context
     return {
       applicationId,
-      board: academic.boardStream.board.name as any,
-      stream: academic.boardStream.stream as any,
+      dob: new Date(profile.dateOfBirth).toISOString().split('T')[0],
+      board: academic.educationBoard.name as any,
+      stream: academic.academicStream?.streamName as any,
+      category: (reservation.category.name as CategoryType) || 'GENERAL',
+      districtId: profile.districtId ?? null,
+      taluk: profile.taluk ?? null,
+      numberOfAppearance: academic.numberOfAppearance,
+
       totalMarksObtained: academic.totalObtainedMark,
       totalMaxMarks: academic.totalMaxMark,
-      yearAttempts: academic.numberOfAppearance,
-      subjects: academic.subjectMarks.map((m) => ({
-        subjectName: m.sectionSubject.subject.subjectName,
-        marksObtained: m.obtainedMarks,
-        maxMarks: m.maxMarks,
-      })),
-      category: (reservation.category?.code || 'GENERAL') as any,
-      districtId: profile.district.id,
-      prefPrivate: reservation.prefPrivate ?? false,
-      // Boolean weightage flags
-      hasNss: reservation.hasNss,
-      hasNcc: reservation.hasNcc,
-      nccCertType: reservation.nccCertificateType,
-      hasSpc: reservation.hasSpc,
-      hasScouts: reservation.hasScouts,
-      isExServiceDependent: reservation.isExServiceDependent,
+      aggregatePercent:
+        academic.totalMaxMark > 0
+          ? parseFloat(
+              (
+                (academic.totalObtainedMark / academic.totalMaxMark) *
+                100
+              ).toFixed(2),
+            )
+          : 0,
 
-      // Convenience flag: true if student has at least one of these weightages
-      nssOrNccOrSpc:
-        reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
+      subjectsStudied,
+      subjectMarks,
+      subjectMaxMarks,
+      optionalSubject,
+
+      hasNss: Boolean(reservation.hasNss),
+      hasNcc: Boolean(reservation.hasNcc),
+      nccCertType: reservation.nccCertificateType || null,
+      hasSpc: Boolean(reservation.hasSpc),
+      hasScouts: Boolean(reservation.hasScouts),
+      isExServiceDependent: Boolean(reservation.isExServiceDependent),
+      // nssOrNccOrSpc: Boolean(
+      //   reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
+      // ),
+      prefPrivate: Boolean(reservation.prefPrivate),
     };
   }
 

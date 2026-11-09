@@ -7,53 +7,54 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { BCRYPT_ROUNDS } from '../../../common/constants/bcrypt.constant';
-import { User } from '../../users/entities/user.entity';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { RegisterApplicantDto } from '../dto/register-applicant.dto';
-import { Application } from '../entities/application.entity';
-import { ApplicationStatus } from '../enum/application-status.enum';
-import { ApplicationSteps } from '../enum/application-steps.enum';
-import { ApplicationType } from '../enum/application-type.enum';
+import { BCRYPT_ROUNDS } from '@/common/constants/bcrypt.constant';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { ApplicationSteps } from '@/modules/applications/enum/application-steps.enum';
+import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
 import * as bcrypt from 'bcrypt';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { ApplicationNumberService } from './application-number.service';
+import { ApplicationNumberService } from '@/modules/applications/services/application-number.service';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import {
   DocumentDetailDto,
   UploadPhotoSignatureResponseDto,
-} from '../dto/document.dto';
+} from '@/modules/applications/dto/document.dto';
 import {
   DocumentType,
   FileCategory,
-} from '../../files/enums/file-category.enum';
-import { FilesService } from '../../files/services/files.service';
+} from '@/modules/files/enums/file-category.enum';
+import { FilesService } from '@/modules/files/services/files.service';
 import {
   ApplicantDocument,
   DocumentVerificationStatus,
-} from '../entities/applicant-document.entity';
-import { EligibleOption } from '../interfaces/eligible-option.interface';
-import { SaveApplicantOptionsDto } from '../dto/save-opton.dto';
-import { ApplicantOption } from '../entities/applicant-options.entity';
-import { ApplicantService } from '../../applicant/applicant.service';
-import { UsersService } from '../../users/users.service';
-import { RegisterDto } from '../../auth/dto/register.dto';
-import { CreateApplicationDto } from '../dto/create-application.dto';
-import { SubmitApplicantProfileDto } from '../../applicant/dto/submit-profile.dto';
-import { ReservationService } from '../../reservation/reservation.service';
-import { AcademicService } from '../../academics/services/academic.service';
+} from '@/modules/applications/entities/applicant-document.entity';
+import { EligibleOption } from '@/modules/applications/interfaces/eligible-option.interface';
+// import { ApplicantOption } from '@/modules/applications/entities/applicant-options.entity';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
+import { UsersService } from '@/modules/users/users.service';
+import { RegisterDto } from '@/modules/auth/dto/register.dto';
+import { CreateApplicationDto } from '@/modules/applications/dto/create-application.dto';
+import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
+import { ReservationService } from '@/modules/reservation/reservation.service';
+import { AcademicService } from '@/modules/academics/services/academic.service';
 import { dot } from 'node:test/reporters';
-import { InitializeAcademicDto } from '../../academics/dto/initialize-academic.dto';
+import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academic.dto';
 import {
   ApplicantProfile,
   SubmissionStatus,
-} from '../../applicant/entities/applicant.entity';
-import { State } from '../../location/entities/state.entity';
-import { CreateApplicantReservationDto } from '../../reservation/dto/create-reservation.dto';
-import { UploadUgApplicantAcademicDto } from '../../academics/dto/upload-academic.dto';
-import { DocumentService } from '../../documents/documents.service';
-// import { StudentAcademicUploadDto } from '../../rules/dto/academic-upload.dto';
+} from '@/modules/applicant/entities/applicant-profile.entity';
+import { State } from '@/modules/location/entities/state.entity';
+import { CreateApplicantReservationDto } from '@/modules/reservation/dto/create-reservation.dto';
+import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
+import { DocumentService } from '@/modules/documents/documents.service';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
+// import { StudentAcademicUploadDto } from '@/modules/rules/dto/academic-upload.dto';
 
 @Injectable()
 export class ApplicationService {
@@ -186,7 +187,6 @@ export class ApplicationService {
   }
 
   async getApplicationByUserId(userId: string): Promise<Application> {
-    
     if (!userId) {
       throw new BadRequestException('User ID must be provided');
     }
@@ -197,9 +197,7 @@ export class ApplicationService {
     });
 
     if (!application) {
-      throw new NotFoundException(
-        `Application Number ${application} Not Found`,
-      );
+      throw new NotFoundException(`Application not found for user ${userId}`);
     }
 
     return application;
@@ -213,7 +211,7 @@ export class ApplicationService {
 
     await queryRunner.connect();
     await queryRunner.startTransaction();
-
+    
     try {
       const profile = await this.applicantService.submit(
         applicationId,
@@ -343,7 +341,7 @@ export class ApplicationService {
 
   async saveApplicantOptions(
     applicationId: string,
-    dto: SaveApplicantOptionsDto,
+    dto: UploadApplicantOptionsDto,
   ): Promise<ApplicantOption[]> {
     const { options } = dto;
 
@@ -379,21 +377,6 @@ export class ApplicationService {
       );
 
       return await entityManager.save(ApplicantOption, newOptionEntries);
-    });
-  }
-
-  /**
-   * Retrieves active options ordered by priority
-   */
-  async getApplicantOptions(applicationId: string): Promise<ApplicantOption[]> {
-    return await this.dataSource.getRepository(ApplicantOption).find({
-      where: { applicationId, isActive: true },
-      order: { priorityNumber: 'ASC' },
-      relations: [
-        'collegeCourse',
-        'collegeCourse.college',
-        'collegeCourse.course',
-      ],
     });
   }
 

@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { LocationService } from './location.service';
+import { LocationService } from '@/modules/location/location.service';
 
 @Controller('location')
 export class LocationController {

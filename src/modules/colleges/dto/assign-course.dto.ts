@@ -9,7 +9,7 @@ import {
   IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CourseCategory } from '../enums/course-category.enum';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 
 export class CourseAssignmentItemDto {
   @IsUUID('4')

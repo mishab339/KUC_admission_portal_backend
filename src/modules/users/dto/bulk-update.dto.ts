@@ -1,6 +1,6 @@
 import { IsArray, IsEnum, IsNotEmpty, ArrayMinSize, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { UserStatus } from '../enums/user-status.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 
 export class BulkUpdateDto {
   @ApiProperty({

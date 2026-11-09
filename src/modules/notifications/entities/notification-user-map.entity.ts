@@ -7,7 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Notification } from './notification.entity';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
 
 @Entity('notification_user_map')
 export class NotificationUserMap {

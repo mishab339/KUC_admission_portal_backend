@@ -13,15 +13,16 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CollegeType } from '../enums/college-type.enum';
-import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { Course } from '../../courses/entities/course.entity';
-import { Department } from './department.entity';
-import { User } from '../../users/entities/user.entity';
-import { CollegeCourse } from './college-course.entity';
-import { State } from '../../location/entities/state.entity';
-import { District } from '../../location/entities/district.entity';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { Department } from '@/modules/colleges/entities/department.entity';
+import { User } from '@/modules/users/entities/user.entity';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { State } from '@/modules/location/entities/state.entity';
+import { District } from '@/modules/location/entities/district.entity';
+import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
 
 @Entity('colleges')
 @Index(['districtId', 'taluk'])
@@ -29,9 +30,9 @@ export class College {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'uuid'})
-  @Index()
-  userId!: string;
+  @Column({ type: 'uuid', nullable: true })
+  // @Index()
+  userId!: string | null;
 
   @Column({ unique: true, length: 50 })
   collegeCode!: string;
@@ -46,8 +47,8 @@ export class College {
   @Column({ type: 'enum', enum: CollegeCategory })
   collegeCategory!: CollegeCategory;
 
-  @Column({ type: 'simple-json' })
-  collegeTypes!: CollegeType[];
+  // @Column({ type: 'simple-json' })
+  // collegeTypes!: CollegeType[];
 
   @Column({ name: 'district_id' })
   @Index()
@@ -76,16 +77,16 @@ export class College {
   @Column({ length: 255, unique: true })
   email!: string;
 
-  @Column({type:'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   websiteUrl!: string | null;
 
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
-  @Column({type:'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   logoUrl!: string | null;
 
-  @Column({type:'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   imageUrl!: string | null;
 
   @Column({ default: true })
@@ -94,18 +95,16 @@ export class College {
   @OneToMany(() => CollegeCourse, (collegeCourses) => collegeCourses.college)
   collegeCourses!: CollegeCourse[];
 
-  @ManyToMany(() => Course)
-  @JoinTable({
-    name: 'college_courses',
-    joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
-  })
-  courses?: Course[];
+  // @ManyToMany(() => Course)
+  // @JoinTable({
+  //   name: 'college_courses_map',
+  //   joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
+  //   inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
+  // })
+  // courses?: Course[];
 
-  @Column({ type: 'json', nullable: true })
-  courseCategories?: Record<string, string>;
-
-
+  // @Column({ type: 'json', nullable: true })
+  // courseCategories?: Record<string, string>;
 
   @ManyToMany(() => Department, (department) => department.colleges, {
     nullable: true,
@@ -144,19 +143,19 @@ export class College {
   @ManyToOne(() => User, {
     onDelete: 'RESTRICT',
   })
-  @JoinColumn({ name: 'createdBy' })
+  @JoinColumn({ name: 'created_by' })
   createdByUser?: User;
 
   @ManyToOne(() => User, {
     onDelete: 'RESTRICT',
   })
-  @JoinColumn({ name: 'updatedBy' })
+  @JoinColumn({ name: 'updated_by' })
   updatedByUser?: User;
 
   @OneToOne(() => User, (user) => user.college, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'userId' })
+  @JoinColumn({ name: 'user_id' })
   user!: User;
 
   @ManyToOne(() => State, {
@@ -172,4 +171,7 @@ export class College {
   })
   @JoinColumn({ name: 'district_id' })
   district!: District;
+
+  @OneToMany(() => CollegeTypeMapping, (mapping) => mapping.college)
+  typeMapping!: CollegeTypeMapping[];
 }
