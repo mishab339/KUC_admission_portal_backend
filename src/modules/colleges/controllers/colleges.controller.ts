@@ -174,11 +174,33 @@ export class CollegeController {
   }
 
   /**
-   * Assign or update courses and seats for a specific college
+   * Assign or update courses and seats for a specific college.
    * POST /colleges/:collegeId/courses
+   * 
+   * Creates or updates college-course mappings with seat allocations.
+   * Returns the created/updated CollegeCourse entities.
    */
   @Post(':collegeId/courses')
-  @HttpCode(HttpStatus.OK) // Returns 200 OK because it creates OR updates existing entries
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Assign courses to a college with seat configuration',
+    description:
+      'Creates or updates course assignments for a college, including seat allocations per quota category. ' +
+      'If a course is already assigned, it updates the existing configuration.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Courses assigned/updated successfully',
+    type: [CollegeCourse],
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'College or course(s) not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid seat allocation data',
+  })
   async addCoursesToCollege(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @Body() dto: AssignCoursesToCollegeDto,
@@ -186,16 +208,48 @@ export class CollegeController {
     return this.collegeService.addCoursesToCollege(collegeId, dto);
   }
 
+  /**
+   * Retrieve all courses assigned to a specific college with their configurations.
+   * GET /colleges/:collegeId/courses
+   */
   @Get(':collegeId/courses')
-  @HttpCode(HttpStatus.OK) // Returns 200 OK because it creates OR updates existing entries
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get all courses assigned to a college',
+    description:
+      'Retrieves the complete list of courses assigned to a specific college along with their seat configurations.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'College courses retrieved successfully',
+    type: [College],
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'College not found',
+  })
   async GetCollegeWithCourses(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
   ): Promise<College[]> {
     return this.collegeService.getCollegeWithCourses(collegeId);
   }
 
+  /**
+   * Retrieve all college-course mappings across all colleges.
+   * GET /colleges/college/courses
+   */
   @Get('college/courses')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get all college-course mappings',
+    description:
+      'Retrieves all college-course assignments from all colleges in the system with complete configuration details.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'All college-course mappings retrieved',
+    type: [CollegeCourse],
+  })
   async getAllCollegeCourses():Promise<CollegeCourse[]>{
     return this.collegeService.getAllCollegeCourses()
   }
