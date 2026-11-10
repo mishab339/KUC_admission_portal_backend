@@ -22,6 +22,12 @@ import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum'
 import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
 import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
+import { CollegeCategorySeatDistribution } from '@/modules/seat-matrix/entities/college-category-seat-distribution.entity';
+import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
+import {
+  Nominee,
+  NomineeScope,
+} from '@/modules/nominee/entities/nominee.entity';
 
 /**
  * SeatMatrixService — stub.
@@ -51,6 +57,15 @@ export class SeatMatrixService {
 
     @InjectRepository(District)
     private readonly districtRepo: Repository<District>,
+
+    @InjectRepository(CollegeCategorySeatDistribution)
+    private readonly distributionRepo: Repository<CollegeCategorySeatDistribution>,
+
+    @InjectRepository(GlobalStatutoryQuota)
+    private readonly statutoryRepo: Repository<GlobalStatutoryQuota>,
+
+    @InjectRepository(Nominee)
+    private readonly nomineeRepo: Repository<Nominee>,
   ) {}
 
   // ── Placeholder methods — to be implemented ────────────────────────────────
@@ -301,5 +316,98 @@ export class SeatMatrixService {
 
   remove(_id: number) {
     return 'SeatMatrixService.remove — not yet implemented';
+  }
+
+  async generateSeatMatrix(
+    collegeCourseId: string,
+    admissionYear = '2025-2026',
+    userId?: string,
+  ): Promise<SeatMatrix> {
+    // 1. Fetch course details with college and district relations
+    const collegeCourse = await this.collegeCourseRepo.findOne({
+      where: { id: collegeCourseId },
+      relations: ['college', 'college.district'],
+    });
+
+    if (!collegeCourse) {
+      throw new NotFoundException(
+        `CollegeCourse with ID "${collegeCourseId}" not found`,
+      );
+    }
+
+    const {
+      college,
+      seatsCount: sanctionedSeats,
+      category: courseCategory,
+    } = collegeCourse;
+
+    if (!sanctionedSeats || sanctionedSeats <= 0) {
+      throw new BadRequestException(
+        'Sanctioned seats count must be greater than zero',
+      );
+    }
+
+    const isUnaided = courseCategory === CourseCategory.UNAIDED;
+    const effectiveCollegeCategory = isUnaided
+      ? CollegeCategory.SELF_FINANCE
+      : college.collegeCategory;
+
+    const effectiveCommunityCategory = isUnaided
+      ? CollegeCommunityCategory.NOT_APPLICABLE
+      : college.communityCategory;
+
+    const districtName =
+      college.district.districtName.toLowerCase().trim() || '';
+    const isWayanad = districtName.includes('wayanad');
+
+    const distribution = await this.distributionRepo.findOne({
+      where: {
+        collegeCategory: effectiveCollegeCategory,
+        communityCategory: effectiveCommunityCategory,
+        academicYear: admissionYear,
+      },
+    });
+
+    if (!distribution) {
+      throw new NotFoundException(
+        `Seat Distribution not found for ${effectiveCollegeCategory} / ${effectiveCommunityCategory} (${admissionYear})`,
+      );
+    }
+
+    // 4. Fetch Active Statutory Quotas & Nominees
+    const statutoryQuotas = await this.statutoryRepo.find({
+      where: { isActive: true, academicYear: admissionYear },
+    });
+
+    const allNominees = await this.nomineeRepo.find({
+      where: { isActive: true },
+    });
+
+    const applicableNominees = allNominees.filter((n) => {
+      if (n.scope === NomineeScope.ALL_COLLEGES) return true;
+      return n.eligibleCollegeCodes?.includes(college.collegeCode);
+    });
+
+    return this.dataSource.transaction(async (manager) => {});
+  }
+
+  private calculateSanctionedDistribution(
+    totalSeats: number,
+    dist: CollegeCategorySeatDistribution,
+    collegeCategory: CollegeCategory,
+    isWayanad: boolean,
+  ) {
+    // Determine SC / ST percentages (Handle Wayanad invert)
+    let scPct = Number(dist.scPercent);
+    let stPct = Number(dist.stPercent);
+
+    if (isWayanad && collegeCategory === CollegeCategory.GOVERNMENT) {
+      scPct = 5.0;
+      stPct = 15.0;
+    }
+
+    // In Self-Financing, 50% is Management Quota, 50% is Merit
+    let poolForMerit = totalSeats;
+    let managementSeats = 0;
   }
 }
