@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import { setupSwagger } from '@/swagger/swagger.setup';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { useContainer } from 'class-validator';
+import { getCorsConfig } from '@/config/cors.config';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -48,17 +49,7 @@ async function bootstrap() {
   app.setGlobalPrefix(configService.get('APP-PREFIX') || 'api/v1');
 
   // CORS
-  app.enableCors({
-    origin: configService.get('FRONTEND_URL'),
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-tenant-Id',
-      'X-Correlation-Id',
-    ],
-    credentials: true,
-  });
+  app.enableCors(getCorsConfig(configService));
 
   //   // Global filters
   // app.useGlobalFilters(new HttpExceptionFilter());

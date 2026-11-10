@@ -29,6 +29,14 @@ import {
   NomineeScope,
 } from '@/modules/nominee/entities/nominee.entity';
 
+interface QuotaBucket {
+  key: string;
+  percentage: number;
+  exactSeats: number;
+  allocatedSeats: number;
+  remainder: number;
+}
+
 /**
  * SeatMatrixService — stub.
  *
@@ -388,7 +396,14 @@ export class SeatMatrixService {
       return n.eligibleCollegeCodes?.includes(college.collegeCode);
     });
 
-    return this.dataSource.transaction(async (manager) => {});
+    return this.dataSource.transaction(async (manager) => {
+      const regularQuotas = this.calculateSanctionedDistribution(
+        sanctionedSeats,
+        distribution,
+        effectiveCollegeCategory,
+        isWayanad,
+      );
+    });
   }
 
   private calculateSanctionedDistribution(
@@ -409,5 +424,79 @@ export class SeatMatrixService {
     // In Self-Financing, 50% is Management Quota, 50% is Merit
     let poolForMerit = totalSeats;
     let managementSeats = 0;
+
+    if (collegeCategory === CollegeCategory.SELF_FINANCE) {
+      managementSeats = Math.round(
+        (totalSeats * dist.managementQuotaPercent) / 100,
+      );
+      poolForMerit = totalSeats - managementSeats;
+    }
+
+    const quotas: { key: string; pct: number }[] = [
+      { key: 'openSeats', pct: Number(dist.openQuotaPercent) },
+      { key: 'scSeats', pct: Number(dist.scPercent) },
+      { key: 'stSeats', pct: Number(dist.stPercent) },
+      { key: 'sebcEtbSeats', pct: Number(dist.etbPercent) },
+      { key: 'sebcMuSeats', pct: Number(dist.muPercent) },
+      { key: 'sebcObhSeats', pct: Number(dist.obhPercent) },
+      { key: 'sebcLcSeats', pct: Number(dist.lcPercent) },
+      { key: 'sebcObxSeats', pct: Number(dist.obxPercent) },
+    ];
+
+    if (collegeCategory === CollegeCategory.AIDED) {
+      quotas.push(
+        { key: 'communitySeats', pct: Number(dist.communityQuotaPercent) },
+        { key: 'managementSeats', pct: Number(dist.managementQuotaPercent) },
+      );
+    }
+
+    const activeQuotas = quotas.filter((q) => q.pct > 0);
+
+    // Hare-Niemeyer / Largest Remainder distribution
+    const buckets: QuotaBucket[] = activeQuotas.map((q) => {
+      const exact = (poolForMerit * q.pct) / 100.0;
+      const integerPart = Math.floor(exact);
+
+      return {
+        key: q.key,
+        percentage: q.pct,
+        exactSeats: exact,
+        allocatedSeats: integerPart,
+        remainder: exact - integerPart,
+      };
+    });
+
+    const allocatedSum = buckets.reduce((sum, q) => sum + q.allocatedSeats, 0);
+
+    let remainingToDistribute = poolForMerit - allocatedSum;
+
+    buckets.sort((a, b) => a.remainder - b.remainder);
+
+    let idx = 0;
+    while (remainingToDistribute > 0 && idx < buckets.length) {
+      buckets[idx].allocatedSeats += 1;
+      remainingToDistribute--;
+      idx++;
+    }
+
+    // Build the final map
+    const result: Record<string, number> = {
+      openSeats: 0,
+      scSeats: 0,
+      stSeats: 0,
+      sebcEtbSeats: 0,
+      sebcMuSeats: 0,
+      sebcObhSeats: 0,
+      sebcLcSeats: 0,
+      sebcObxSeats: 0,
+      communitySeats: 0,
+      managementSeats,
+    };
+
+    buckets.forEach((b) => {
+      result[b.key] = b.allocatedSeats;
+    });
+
+    return result;
   }
 }
