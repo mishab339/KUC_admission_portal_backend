@@ -11,7 +11,7 @@ export default class SectionSeeder implements Seeder {
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
     const repository = dataSource.getRepository(Section);
-    const jsonPath = path.join(__dirname, './section.json');
+    const jsonPath = path.join(__dirname, './section.seed.json');
     const rawData = await fs.readFile(jsonPath, 'utf-8');
     const sectionData: Record<string, any>[] = JSON.parse(rawData);
 

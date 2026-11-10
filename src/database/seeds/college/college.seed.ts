@@ -8,7 +8,7 @@ import * as fs from 'fs/promises'
 export default class CollegeSeeder implements Seeder {
     public async run(dataSource: DataSource, factoryManager: SeederFactoryManager): Promise<any> {
         const repository = dataSource.getRepository(College);
-        const filePath = path.join(__dirname, './college.json')
+        const filePath = path.join(__dirname, './college.seed.json')
         const rawData = await fs.readFile(filePath, 'utf-8');
         const collegesData: Record<string, any>[] = JSON.parse(rawData)
 

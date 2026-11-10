@@ -11,7 +11,7 @@ export default class EducationBoardSeeder implements Seeder {
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
     const repository = dataSource.getRepository(EducationBoard);
-    const jsonPath = path.join(__dirname, './board.json');
+    const jsonPath = path.join(__dirname, './board.seed.json');
     const rawData = await fs.readFile(jsonPath, 'utf-8');
     const boardData: Record<string, any>[] = JSON.parse(rawData);
 

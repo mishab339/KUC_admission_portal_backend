@@ -14,7 +14,7 @@ export class StatutoryQuota1793968641493 implements Seeder {
     const statutoryQuotaRepository =
       dataSource.getRepository(GlobalStatutoryQuota);
 
-    const filePath = join(__dirname, 'statutory-quota.json');
+    const filePath = join(__dirname, 'statutory-quota.seed.json');
     const rawData = await readFile(filePath, 'utf-8');
     const statutoryQuotaData: Record<string, any>[] = JSON.parse(rawData);
 

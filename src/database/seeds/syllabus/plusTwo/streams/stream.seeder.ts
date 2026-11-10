@@ -12,7 +12,7 @@ export default class StreamSeeder implements Seeder {
   ): Promise<void> {
     const repository = dataSource.getRepository(AcademicStream);
 
-    const jsonPath = path.join(__dirname, './stream.json');
+    const jsonPath = path.join(__dirname, './stream.seed.json');
     const rawData = await fs.readFile(jsonPath, 'utf-8');
     const streams: Record<string, any>[] = JSON.parse(rawData);
 

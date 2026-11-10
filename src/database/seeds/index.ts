@@ -2,7 +2,7 @@
 import { DataSource } from 'typeorm';
 import { Seeder, SeederFactoryManager, runSeeder } from 'typeorm-extension';
 import AdminSeeder from '@/database/seeds/admin/admin.seeder';
-import StateAndDistrictSeeder from '@/database/seeds/stateAndDistrict/stateAndDistrict.seed';
+import StateAndDistrictSeeder from '@/database/seeds/stateAndDistrict/stateAndDistrict.seeder';
 import ReligionCastSeeder from '@/database/seeds/religionCast/religionCast.seeder';
 import EducationBoardSeeder from '@/database/seeds/syllabus/plusTwo/boards/board.seeder';
 import StreamSeeder from '@/database/seeds/syllabus/plusTwo/streams/stream.seeder';
