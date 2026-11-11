@@ -14,7 +14,6 @@ export default class SubjectSeeder implements Seeder {
 
     // 1. Corrected JSON filename & robust path resolution
     const filePath = path.join(__dirname, 'subject.seed.json');
-
     // Fallback check for compiled production build (dist)
     let fileContent: string;
     try {

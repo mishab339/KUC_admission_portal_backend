@@ -1,9 +1,9 @@
 // src/database/seeds/education-board.seeder.ts
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
 import * as path from 'path';
 import * as fs from 'fs/promises';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
 
 export default class EducationBoardSeeder implements Seeder {
   public async run(

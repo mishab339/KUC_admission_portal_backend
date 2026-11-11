@@ -8,7 +8,6 @@ import { ApplicationSteps } from '@/modules/applications/enum/application-steps.
 import { FeeCategory } from '@/modules/applications/enum/fee-category.enum';
 import { NestFactory } from '@nestjs/core';
 import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
-import { faker } from '@faker-js/faker';
 import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
 import {
   AcademicLevel,
@@ -26,12 +25,11 @@ export default class UserSeeder implements Seeder {
     dataSource: DataSource,
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
-    
     // Dynamically import AppModule inside the async run method
     const { AppModule } = await import('@/app.module');
-    const { ApplicationNumberService } = await import(
-      '@/modules/applications/services/application-number.service'
-    );
+    const { faker } = await import('@faker-js/faker');
+    const { ApplicationNumberService } =
+      await import('@/modules/applications/services/application-number.service');
 
     // 1. Boot NestJS context to resolve ApplicationNumberService
     const app = await NestFactory.createApplicationContext(AppModule, {

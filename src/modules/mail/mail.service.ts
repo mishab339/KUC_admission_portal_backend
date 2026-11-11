@@ -1,15 +1,11 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { error } from 'console';
 import { Transporter } from 'nodemailer';
 import * as nodemailer from 'nodemailer';
 import * as fs from 'fs';
 import path from 'path';
 import { MailOptions } from '@/modules/mail/interfaces/mail-options.interface';
 import * as Handlebars from 'handlebars'
-import { string } from 'joi';
-import { timestamp } from 'rxjs';
-import { mailConfig } from '@/config';
 
 @Injectable()
 export class MailServices {

@@ -5,7 +5,6 @@ import compression from 'compression';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { setupSwagger } from '@/swagger/swagger.setup';
-import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { useContainer } from 'class-validator';
 import { getCorsConfig } from '@/config/cors.config';
 

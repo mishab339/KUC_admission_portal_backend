@@ -13,7 +13,6 @@ export class NomineeSeeder1793800751113 implements Seeder {
     factoryManager: SeederFactoryManager,
   ): Promise<any> {
     const nomineeRepository = dataSource.getRepository(Nominee);
-
     const filePath = path.join(__dirname, './nominee.seed.json');
     const rawData = await fs.readFile(filePath, 'utf-8');
     const nomineeData: Record<string, any>[] = JSON.parse(rawData);
