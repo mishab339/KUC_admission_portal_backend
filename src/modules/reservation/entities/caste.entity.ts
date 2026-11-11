@@ -6,7 +6,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { ReservationCategory } from './reservation-category.entity';
+import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
 
 @Entity('castes')
 export class Caste {

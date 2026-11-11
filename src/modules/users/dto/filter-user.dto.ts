@@ -8,8 +8,8 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { UserRole } from '../enums/user-role.enum';
-import { UserStatus } from '../enums/user-status.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import { Transform } from 'class-transformer';
 
 export class FilterUserDto {

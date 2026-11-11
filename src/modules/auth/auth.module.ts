@@ -3,16 +3,16 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
-import { AuthController } from './auth.controller';
-import { AuthService } from './services/auth.service';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
-import { LocalStrategy } from './strategies/local.strategy';
-import { UserModule } from '../users/users.module';
-import { CaptchaService } from './services/captcha.service';
-import { CollegesModule } from '../colleges/colleges.module';
-import { SectionStaffModule } from '../sectionStaffs/section-staffs.module';
-import { JwtApplicantStrategy } from './strategies/applicant-local.strategy';
+import { AuthController } from '@/modules/auth/auth.controller';
+import { AuthService } from '@/modules/auth/services/auth.service';
+import { JwtStrategy } from '@/modules/auth/strategies/jwt.strategy';
+import { JwtRefreshStrategy } from '@/modules/auth/strategies/jwt-refresh.strategy';
+import { LocalStrategy } from '@/modules/auth/strategies/local.strategy';
+import { UserModule } from '@/modules/users/users.module';
+import { CaptchaService } from '@/modules/auth/services/captcha.service';
+import { CollegesModule } from '@/modules/colleges/colleges.module';
+import { SectionStaffModule } from '@/modules/section-staffs/section-staffs.module';
+import { JwtApplicantStrategy } from '@/modules/auth/strategies/applicant-local.strategy';
 
 @Module({
   imports: [

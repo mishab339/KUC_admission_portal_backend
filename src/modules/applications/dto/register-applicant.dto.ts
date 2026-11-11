@@ -10,8 +10,8 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { Gender } from '../enum/gender.enum';
-import { FeeCategory } from '../enum/fee-category.enum';
+import { Gender } from '@/modules/applications/enum/gender.enum';
+import { FeeCategory } from '@/modules/applications/enum/fee-category.enum';
 
 export class RegisterApplicantDto {
   @ApiProperty({

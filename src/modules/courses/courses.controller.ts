@@ -13,26 +13,26 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { CourseService } from './courses.service';
+import { CourseService } from '@/modules/courses/courses.service';
 import {
   ApiBearerAuth,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { CreateCourseDto } from './dto/create-course.dto';
-import { FilterCourseDto } from './dto/filter-course.dto';
+import { CreateCourseDto } from '@/modules/courses/dto/create-course.dto';
+import { FilterCourseDto } from '@/modules/courses/dto/filter-course.dto';
 import { Request } from 'express';
-import { UpdateCourseDto } from './dto/update-course.dto';
-import { SWAGGER_TAGS } from '../../swagger/swagger.constants';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorator/role.decorator';
-import { UserRole } from '../users/enums/user-role.enum';
-import { CreateCourseAIDto } from './dto/create-course-ai.dto';
-import { CurrentUser } from '../auth/decorator/current-user.decorator';
-import { Public } from '../auth/decorator/public.decorator';
-import { ValidateApplicantDto } from './dto/validate-applicant.dto';
+import { UpdateCourseDto } from '@/modules/courses/dto/update-course.dto';
+import { SWAGGER_TAGS } from '@/swagger/swagger.constants';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { CreateCourseAIDto } from '@/modules/courses/dto/create-course-ai.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { Public } from '@/modules/auth/decorator/public.decorator';
+import { ValidateApplicantDto } from '@/modules/courses/dto/validate-applicant.dto';
 
 @ApiTags(SWAGGER_TAGS.COURSES)
 @Controller('courses')
@@ -81,6 +81,7 @@ export class CourseController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Get all courses with filters' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Courses Retrieved' })
   async findAll(@Query() filterDto: FilterCourseDto, @Req() req: Request) {

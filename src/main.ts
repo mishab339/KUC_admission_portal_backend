@@ -9,6 +9,7 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { useContainer } from 'class-validator';
 import { getCorsConfig } from '@/config/cors.config';
 
+
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, {

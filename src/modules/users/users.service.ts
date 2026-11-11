@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from './entities/user.entity';
+import { User } from '@/modules/users/entities/user.entity';
 import {
   DataSource,
   DeepPartial,
@@ -16,15 +16,15 @@ import {
   Repository,
 } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { CreateUserDto } from './dto/create-user.dto';
-import { FilterUserDto } from './dto/filter-user.dto';
-import { UserRole } from './enums/user-role.enum';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { UserStatus } from './enums/user-status.enum';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { BCRYPT_ROUNDS } from '../../common/constants/bcrypt.constant';
-import { CreateApplicantUserDto } from './dto/create-applicant-user.dto';
-import { RegisterApplicantDto } from '../applications/dto/register-applicant.dto';
+import { CreateUserDto } from '@/modules/users/dto/create-user.dto';
+import { FilterUserDto } from '@/modules/users/dto/filter-user.dto';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
+import { UpdateProfileDto } from '@/modules/users/dto/update-profile.dto';
+import { BCRYPT_ROUNDS } from '@/common/constants/bcrypt.constant';
+import { CreateApplicantUserDto } from '@/modules/users/dto/create-applicant-user.dto';
+import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
 
 @Injectable()
 export class UsersService {

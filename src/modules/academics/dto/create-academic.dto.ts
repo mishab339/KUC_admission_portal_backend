@@ -17,8 +17,8 @@ import {
   AcademicLevel,
   ExamType,
   MarkGradeType,
-} from '../entities/applicant-academic.entity';
-import { CreateSubjectMarkDto } from './create-subject-mark.dto';
+} from '@/modules/academics/entities/applicant-academic.entity';
+import { CreateSubjectMarkDto } from '@/modules/academics/dto/create-subject-mark.dto';
 
 export class CreateApplicantAcademicDto {
   @IsEnum(AcademicLevel)
@@ -37,7 +37,11 @@ export class CreateApplicantAcademicDto {
 
   @IsInt()
   @Min(1)
-  boardStreamId!: number;
+  streamId!: number;
+
+  @IsInt()
+  @Min(1)
+  boardId!: number;
 
   @IsInt()
   @Min(1)
@@ -59,8 +63,8 @@ export class CreateApplicantAcademicDto {
   @IsBoolean()
   isArabic!: boolean;
 
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateSubjectMarkDto)
-  subjectMarks!: CreateSubjectMarkDto[];
+  // @IsArray()
+  // @ValidateNested({ each: true })
+  // @Type(() => CreateSubjectMarkDto)
+  // subjectMarks!: CreateSubjectMarkDto[];
 }

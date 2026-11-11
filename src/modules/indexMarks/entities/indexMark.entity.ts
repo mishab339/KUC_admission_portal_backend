@@ -1,88 +1,89 @@
-// applicant-index-mark.entity.ts
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
-  Unique,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  Unique,
+  UpdateDateColumn,
 } from 'typeorm';
-import { CollegeCourse } from '../../colleges/entities/college-course.entity';
+import { Application } from '@/modules/applications/entities/application.entity'; // ADJUST PATH
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity'; // ADJUST PATH
+import { IndexComputationStatus } from '@/modules/indexMarks/enums/index.enum';
+import { IndexCalculationResult } from '@/modules/rules/interfaces/indexMark.interface';
+import { IndexMarkBreakdown } from '@/modules/indexMarks/interfaces/index-mark.interface';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
-@Entity('applicant_index_marks')
-@Unique(['applicationId', 'collegeCourseId']) // Guarantees 1 calculation per course per application
-@Index(['collegeCourseId', 'isEligible', 'finalIndexMark']) // Optimized for merit list sorting & allocation
-export class ApplicantIndexMark {
-  @PrimaryGeneratedColumn({ type: 'bigint' })
+/**
+ * NOTE ON GRAIN: this is keyed by (applicationId, collegeCourseId), NOT
+ * (applicationId, courseId). Clause 7.2 of the prospectus awards district/
+ * taluk/Wayanad-ST weightage that depends on which COLLEGE the course is
+ * offered at, so the same course's total index can legitimately differ
+ * college to college. Do not collapse this to course-level.
+ *
+ * dob and englishMark deliberately do NOT live here — they're fixed
+ * candidate attributes (not course-dependent) and belong on the
+ * Application/candidate profile, joined in at ranklist time instead of
+ * being duplicated across up to 20 rows per student.
+ */
+@Entity('applicant_indices')
+// @Index('IDX_applicant_index_college_course_status', [
+//   'applicantOptionId',
+//   'status',
+// ])
+export class ApplicantIndex {
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 36, nullable: false })
-  @Index()
-  applicationId!: string;
+  @Column({ type: 'uuid' })
+  @Index('UQ_applicant_index_option', { unique: true })
+  applicantOptionId!: string; 
 
-  @Column({ type: 'uuid', nullable: false })
-  collegeCourseId!: string; // Matches CollegeCourse primary key type (UUID)
+  @Column({
+    type: 'enum',
+    enum: IndexComputationStatus,
+    default: IndexComputationStatus.PENDING,
+  })
+  status!: IndexComputationStatus;
 
-  @ManyToOne(() => CollegeCourse, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'collegeCourseId' })
-  collegeCourse!: CollegeCourse;
+  @Column({ type: 'decimal', precision: 7, scale: 2, nullable: true })
+  totalIndex!: string | null;
 
-  // Mark Components
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  relevantSubjectMarks!: number;
+  /** Marks in the subject the course requires (e.g. Mathematics marks for a B.Sc. Maths seat) */
+  @Column({ type: 'decimal', precision: 6, scale: 2, nullable: true })
+  subjectMark!: string | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  maxRelevantMarks!: number;
+  @Column({ type: 'json', nullable: true })
+  breakdown!: IndexMarkBreakdown | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  totalMarksObtained!: number;
-
-  @Column({ type: 'decimal', precision: 10, scale: 4 })
-  normalizedScore!: number;
-
-  // Bonuses
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.0 })
-  bonusNccNss!: number;
-
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.0 })
-  bonusSports!: number;
-
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.0 })
-  bonusExService!: number;
-
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0.0 })
-  totalBonus!: number;
-
-  // Penalties
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.0 })
-  penaltyGapYear!: number;
-
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.0 })
-  penaltyAttempts!: number;
-
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0.0 })
-  totalPenalty!: number;
-
-  // Final Score
-  @Column({ type: 'decimal', precision: 10, scale: 4 })
-  finalIndexMark!: number;
-
-  // Eligibility Status
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  calculationFormulaId!: string | null;
-
-  @Column({ type: 'boolean', default: true })
+  @Column({ default: false })
   isEligible!: boolean;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'varchar', length: 500, nullable: true })
   ineligibilityReason!: string | null;
 
-  @CreateDateColumn({ type: 'timestamp' })
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  ruleSetVersion!: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  errorMessage!: string | null;
+
+  @Column({ type: 'int', default: 0 })
+  attempts!: number;
+
+  @Column({ type: 'datetime', nullable: true })
+  computedAt!: Date | null;
+
+  @CreateDateColumn()
   createdAt!: Date;
 
-  @UpdateDateColumn({ type: 'timestamp' })
+  @UpdateDateColumn()
   updatedAt!: Date;
+
+  @OneToOne(() => ApplicantOption,(option)=> option.applicantIndex, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'applicant_option_id' })
+  applicantOption!: ApplicantOption;
 }

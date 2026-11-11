@@ -17,30 +17,30 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthService } from './services/auth.service';
-import { UsersService } from '../users/users.service';
-import { Public } from './decorator/public.decorator';
-import { RegisterDto } from './dto/register.dto';
-import { IpAddress } from './decorator/ip-address.decorator';
+import { AuthService } from '@/modules/auth/services/auth.service';
+import { UsersService } from '@/modules/users/users.service';
+import { Public } from '@/modules/auth/decorator/public.decorator';
+import { RegisterDto } from '@/modules/auth/dto/register.dto';
+import { IpAddress } from '@/modules/auth/decorator/ip-address.decorator';
 import { string } from 'joi';
-import { LocalAuthGuard } from './guards/local-auth.guard';
-import { LoginDto } from './dto/login.dto';
-import { UserAgent } from './decorator/user-agent.decorator';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { CurrentUser } from './decorator/current-user.decorator';
-import { JwtRefreshAuthGuard } from './guards/jwt-refresh-auth.guard';
-import { UpdateUserDto } from '../users/dto/update-user.dto';
-import { UpdateProfileDto } from '../users/dto/update-profile.dto';
-import { ChangePasswordDto } from './dto/change-password.dto';
-import { ForgotPasswordDto } from './dto/forgot-password.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
-import { VerifyEmailDto } from './dto/verify-email.dto';
-import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { LocalAuthGuard } from '@/modules/auth/guards/local-auth.guard';
+import { LoginDto } from '@/modules/auth/dto/login.dto';
+import { UserAgent } from '@/modules/auth/decorator/user-agent.decorator';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { JwtRefreshAuthGuard } from '@/modules/auth/guards/jwt-refresh-auth.guard';
+import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
+import { UpdateProfileDto } from '@/modules/users/dto/update-profile.dto';
+import { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
+import { ForgotPasswordDto } from '@/modules/auth/dto/forgot-password.dto';
+import { ResetPasswordDto } from '@/modules/auth/dto/reset-password.dto';
+import { VerifyEmailDto } from '@/modules/auth/dto/verify-email.dto';
+import { ResendVerificationDto } from '@/modules/auth/dto/resend-verification.dto';
 import { plainToInstance } from 'class-transformer';
-import { MeResponseDto } from './dto/responses/me-response.dto';
-import { LoginApplicantDto } from './dto/login-applicant.dto';
-import { CaptchaService } from './services/captcha.service';
-import { ApplicantAuthGuard } from './guards/applicant-jwt.guard';
+import { MeResponseDto } from '@/modules/auth/dto/responses/me-response.dto';
+import { LoginApplicantDto } from '@/modules/auth/dto/login-applicant.dto';
+import { CaptchaService } from '@/modules/auth/services/captcha.service';
+import { ApplicantAuthGuard } from '@/modules/auth/guards/applicant-jwt.guard';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -53,7 +53,7 @@ export class AuthController {
 
   // ==================== REGISTRATION ====================
 
-  @Post('/register')
+  @Post('register')
   @Public()
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({
@@ -86,7 +86,7 @@ export class AuthController {
   }
 
   // ==================== LOGIN ====================
-  @Post('/login')
+  @Post('login')
   @Public()
   @UseGuards(LocalAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -445,6 +445,7 @@ export class AuthController {
   }
 
   @Get('captcha')
+  @Public()
   async getCaptcha() {
     const captcha = await this.captchaService.generateCaptcha();
     return {

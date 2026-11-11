@@ -22,12 +22,12 @@ import {
 } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-import { AnnouncementsService } from './announcements.service';
-import { CreateAnnouncementDto } from './dto/create-announcement.dto';
-import { FilterAnnouncementDto } from './dto/filter-announcement.dto';
-import { UpdateAnnouncementsDto } from './dto/update-announcement.dto';
+import { AnnouncementsService } from '@/modules/announcements/announcements.service';
+import { CreateAnnouncementDto } from '@/modules/announcements/dto/create-announcement.dto';
+import { FilterAnnouncementDto } from '@/modules/announcements/dto/filter-announcement.dto';
+import { UpdateAnnouncementsDto } from '@/modules/announcements/dto/update-announcement.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { BulkUpdateStatusDto } from './dto/bulk-update.dto';
+import { BulkUpdateStatusDto } from '@/modules/announcements/dto/bulk-update.dto';
 
 const storage = diskStorage({
   destination: './uploads/flash-news',

@@ -2,9 +2,9 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import {
   EligibilityCondition,
   EligibilityRule,
-} from '../interfaces/eligibility.interface';
+} from '@/modules/courses/interfaces/eligibility.interface';
 import { error } from 'console';
-import { IndexCalculationRule } from '../interfaces/index.interface';
+import { IndexCalculationRule } from '@/modules/courses/interfaces/index.interface';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -302,7 +302,7 @@ export class RuleEngineService {
       }
     }
     return {
-      isValid: error.length === 0,
+      isValid: errors.length === 0,
       errors,
     };
   }
@@ -326,13 +326,13 @@ export class RuleEngineService {
           desc = `${c.field} must be at most ${c.value}`;
           break;
         case '==':
-          `${c.field} must be ${c.value}`;
+          desc = `${c.field} must be ${c.value}`;
           break;
         case 'contains':
           desc = `${c.field} must contain ${c.value}`;
           break;
         case 'between':
-          `${c.field} must be between ${c.value[0]} and ${c.value[1]}`;
+          desc = `${c.field} must be between ${c.value[0]} and ${c.value[1]}`;
           break;
         default:
           desc = c.message || `Condition ${idx} + 1`;

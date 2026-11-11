@@ -1,6 +1,6 @@
 import { IsArray, IsUUID, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { UpdateCollegeDto } from './update-college.dto';
+import { UpdateCollegeDto } from '@/modules/colleges/dto/update-college.dto';
 
 export class BulkUpdateCollegeDto {
   @IsArray()

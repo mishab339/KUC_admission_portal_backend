@@ -5,11 +5,11 @@ import { Transporter } from 'nodemailer';
 import * as nodemailer from 'nodemailer';
 import * as fs from 'fs';
 import path from 'path';
-import { MailOptions } from './interfaces/mail-options.interface';
+import { MailOptions } from '@/modules/mail/interfaces/mail-options.interface';
 import * as Handlebars from 'handlebars'
 import { string } from 'joi';
 import { timestamp } from 'rxjs';
-import { mailConfig } from '../../config';
+import { mailConfig } from '@/config';
 
 @Injectable()
 export class MailServices {

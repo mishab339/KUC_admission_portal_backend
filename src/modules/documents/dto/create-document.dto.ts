@@ -5,9 +5,9 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { DocumentType } from '../../files/enums/file-category.enum';
+import { DocumentType } from '@/modules/files/enums/file-category.enum';
 import { Type } from 'class-transformer';
-import { DocumentVerificationStatus } from '../entities/docuemts.entity';
+import { DocumentVerificationStatus } from '@/modules/documents/entities/docuemts.entity';
 
 export class DocumentDetailDto {
   @IsString()

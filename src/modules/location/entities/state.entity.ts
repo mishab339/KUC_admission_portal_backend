@@ -9,8 +9,8 @@ import {
   ManyToOne,
   OneToMany,
 } from 'typeorm';
-import { District } from './district.entity';
-// import { CountryEntity } from './countries.entity';
+import { District } from '@/modules/location/entities/district.entity';
+// import { CountryEntity } from '@/modules/location/entities/countries.entity';
 
 @Entity('states')
 export class State {

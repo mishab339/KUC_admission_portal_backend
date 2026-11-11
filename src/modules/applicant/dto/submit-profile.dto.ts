@@ -3,7 +3,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsEmail,
-  Length,
   Matches,
   IsDateString,
   IsEnum,
@@ -12,7 +11,7 @@ import {
   Min,
   MaxLength,
 } from 'class-validator';
-import { Gender } from '../enum/applicant.enum';
+import { Gender } from '@/modules/applicant/enum/applicant.enum';
 
 export enum Nationality {
   INDIAN = 'indian',
@@ -45,64 +44,45 @@ export class SubmitApplicantProfileDto {
   })
   landPhone?: string;
 
-  @Matches(/^\d{12}$/, {
-    message: 'Aadhaar number must be exactly 12 digits.',
-  })
-  aadhaarNumber!: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  fatherName?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  motherName?: string;
-
-  @IsOptional()
   @IsBoolean()
-  isKeralite?: boolean;
+  isKeralite!: boolean;
 
   @IsEnum(Nationality)
-  nationality?: Nationality;
+  nationality!: Nationality;
 
-  @IsOptional()
   @IsString()
   @MaxLength(200)
-  houseName?: string;
+  houseName!: string;
 
-  @IsOptional()
   @IsString()
   @MaxLength(200)
-  street?: string;
+  street!: string;
 
-  @IsOptional()
   @IsString()
   @MaxLength(150)
-  place?: string;
+  place!: string;
 
-  @IsOptional()
   @IsString()
   @MaxLength(150)
-  postOffice?: string;
+  postOffice!: string;
 
-  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  taluk!: string;
+
   @IsInt()
   @Min(1)
-  districtId?: number;
+  districtId!: number;
 
-  @IsOptional()
   @IsInt()
   @Min(1)
-  stateId?: number;
+  stateId!: number;
 
-  @IsOptional()
   @IsString()
   @Matches(/^\d{6}$/, {
     message: 'Pincode must be exactly 6 digits.',
   })
-  pincode?: string;
+  pincode!: string;
 
   @IsOptional()
   @IsString()

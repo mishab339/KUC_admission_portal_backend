@@ -1,12 +1,19 @@
+// export enum CourseType {
+//   BA = 'ba',
+//   BSC = 'bsc',
+//   BCOM = 'bcom',
+//   MA = 'ma',
+//   MSC = 'msc',
+//   MCOM = 'mcom',
+//   BED = 'bed',
+//   PHD = 'phd',
+//   DIPLOMA = 'diploma',
+//   CERTIFICATE = 'certificate',
+// }
+
 export enum CourseType {
-  BA = 'ba',
-  BSC = 'bsc',
-  BCOM = 'bcom',
-  MA = 'ma',
-  MSC = 'msc',
-  MCOM = 'mcom',
+  UG = 'ug',
+  PG = 'pg',
   BED = 'bed',
-  PHD = 'phd',
-  DIPLOMA = 'diploma',
-  CERTIFICATE = 'certificate',
+  PG_DEPARTMENT = 'pg_department',
 }

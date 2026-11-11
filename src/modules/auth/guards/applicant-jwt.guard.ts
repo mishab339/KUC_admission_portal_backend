@@ -1,8 +1,8 @@
 import { BadRequestException, ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { APPLICANT_LOCAL_STRATEGY } from '../constants/auth.constants';
+import { APPLICANT_LOCAL_STRATEGY } from '@/modules/auth/constants/auth.constants';
 import { Observable } from 'rxjs';
-import { CaptchaService } from '../services/captcha.service';
+import { CaptchaService } from '@/modules/auth/services/captcha.service';
 
 @Injectable()
 export class ApplicantAuthGuard extends AuthGuard(APPLICANT_LOCAL_STRATEGY) {
