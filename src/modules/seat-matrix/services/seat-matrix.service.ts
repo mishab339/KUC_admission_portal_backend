@@ -23,11 +23,16 @@ import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-commu
 import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 import { CollegeCategorySeatDistribution } from '@/modules/seat-matrix/entities/college-category-seat-distribution.entity';
-import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
+import {
+  GlobalStatutoryQuota,
+  QuotaValueType,
+} from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
 import {
   Nominee,
   NomineeScope,
+  ValueType,
 } from '@/modules/nominee/entities/nominee.entity';
+import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 
 interface QuotaBucket {
   key: string;
@@ -79,28 +84,77 @@ export class SeatMatrixService {
   // ── Placeholder methods — to be implemented ────────────────────────────────
 
   async preview(collegeCourseId: string, academicYear = '2025-2026') {
+    // 1. Fetch course details with college and district relations
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
       relations: ['college', 'college.district'],
     });
 
-    console.log(collegeCourse);
-
     if (!collegeCourse) {
-      throw new NotFoundException(`CollegeCourse ${collegeCourseId} not found`);
+      throw new NotFoundException(
+        `CollegeCourse with ID "${collegeCourseId}" not found`,
+      );
     }
 
-    const { college, seatsCount, category } = collegeCourse;
+    const {
+      college,
+      seatsCount: sanctionedSeats,
+      category: courseCategory,
+    } = collegeCourse;
 
-    let collegeCategory = college.collegeCategory;
-    let communityCategory = college.communityCategory;
-
-    const isUnaided = category === CourseCategory.UNAIDED;
-
-    if (isUnaided) {
-      collegeCategory = CollegeCategory.SELF_FINANCE;
-      communityCategory = CollegeCommunityCategory.NOT_APPLICABLE;
+    if (!sanctionedSeats || sanctionedSeats <= 0) {
+      throw new BadRequestException(
+        'Sanctioned seats count must be greater than zero',
+      );
     }
+
+    const isUnaided = courseCategory === CourseCategory.UNAIDED;
+    const effectiveCollegeCategory = isUnaided
+      ? CollegeCategory.SELF_FINANCE
+      : college.collegeCategory;
+
+    const effectiveCommunityCategory = isUnaided
+      ? CollegeCommunityCategory.NOT_APPLICABLE
+      : college.communityCategory;
+
+      console.log(isUnaided)
+      console.log(effectiveCollegeCategory)
+      console.log(effectiveCommunityCategory)
+
+    const districtName =
+      college.district.districtName.toLowerCase().trim() || '';
+    const isWayanad = districtName.includes('wayanad');
+
+    console.log(districtName)
+    console.log(isWayanad)
+
+    const distribution = await this.distributionRepo.findOne({
+      where: {
+        collegeCategory: effectiveCollegeCategory,
+        communityCategory: effectiveCommunityCategory,
+        academicYear: academicYear,
+      },
+    });
+
+    if (!distribution) {
+      throw new NotFoundException(
+        `Seat Distribution not found for ${effectiveCollegeCategory} / ${effectiveCommunityCategory} (${academicYear})`,
+      );
+    }
+
+    // 4. Fetch Active Statutory Quotas & Nominees
+    const statutoryQuotas = await this.statutoryRepo.find({
+      where: { isActive: true, academicYear: academicYear },
+    });
+
+    const allNominees = await this.nomineeRepo.find({
+      where: { isActive: true },
+    });
+
+    const applicableNominees = allNominees.filter((n) => {
+      if (n.scope === NomineeScope.ALL_COLLEGES) return true;
+      return n.eligibleCollegeCodes?.includes(college.collegeCode);
+    });
 
     // const ruleTemplate = resolveSeatRule(
     //   collegeCategory,
@@ -330,7 +384,7 @@ export class SeatMatrixService {
     collegeCourseId: string,
     admissionYear = '2025-2026',
     userId?: string,
-  ): Promise<SeatMatrix> {
+  ): Promise<void> {
     // 1. Fetch course details with college and district relations
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
@@ -396,14 +450,161 @@ export class SeatMatrixService {
       return n.eligibleCollegeCodes?.includes(college.collegeCode);
     });
 
-    return this.dataSource.transaction(async (manager) => {
-      const regularQuotas = this.calculateSanctionedDistribution(
-        sanctionedSeats,
-        distribution,
-        effectiveCollegeCategory,
-        isWayanad,
-      );
-    });
+    // return this.dataSource.transaction(async (manager) => {
+    //   const regularSeats = this.calculateSanctionedDistribution(
+    //     sanctionedSeats,
+    //     distribution,
+    //     effectiveCollegeCategory,
+    //     isWayanad,
+    //   );
+
+    //   // 5B. Distribute Statutory Supernumeraries
+    //   const statutorySeats = this.calculateStatutorySeats(
+    //     sanctionedSeats,
+    //     effectiveCollegeCategory,
+    //     statutoryQuotas,
+    //   );
+
+    //   // 5C. Distribute Nominee Supernumeraries
+    //   const nomineeSeats = this.calculateNomineeSeats(
+    //     sanctionedSeats,
+    //     applicableNominees,
+    //   );
+
+    //   const ewsSeats =
+    //     distribution.ewsPercent > 0
+    //       ? Math.round(
+    //           (sanctionedSeats * Number(distribution.ewsPercent)) / 100,
+    //         )
+    //       : 0;
+
+    //   // 5E. Derived Totals
+    //   const totalCapSeats =
+    //     regularSeats.openSeats +
+    //     regularSeats.scSeats +
+    //     regularSeats.stSeats +
+    //     regularSeats.sebcEtbSeats +
+    //     regularSeats.sebcMuSeats +
+    //     regularSeats.sebcObhSeats +
+    //     regularSeats.sebcLcSeats +
+    //     regularSeats.sebcObxSeats +
+    //     ewsSeats;
+
+    //   const totalPhysicalSeats =
+    //     sanctionedSeats +
+    //     ewsSeats +
+    //     statutorySeats.pwbdSeats +
+    //     statutorySeats.transgenderSeats +
+    //     statutorySeats.sportsSeats +
+    //     statutorySeats.childrensHomeSeats +
+    //     nomineeSeats.lakshadweepSeats +
+    //     nomineeSeats.jkSeats +
+    //     nomineeSeats.andamanSeats +
+    //     nomineeSeats.klmSeats +
+    //     nomineeSeats.ulmSeats +
+    //     nomineeSeats.manipurSeats +
+    //     nomineeSeats.armedForcesSeats +
+    //     nomineeSeats.kashmiriQuotaSeats;
+
+    //   // 6. Find or Create SeatMatrix
+    //   let matrix = await manager.findOne(SeatMatrix, {
+    //     where: { collegeCourseId, admissionYear },
+    //   });
+
+    //   if (!matrix) {
+    //     matrix = manager.create(SeatMatrix, {
+    //       collegeCourseId,
+    //       admissionYear,
+    //       status: SeatMatrixStatus.DRAFT,
+    //       createdBy: userId ?? null,
+    //     });
+    //   }
+
+    //   Object.assign(matrix, {
+    //     sanctionedSeats,
+    //     ...regularSeats,
+    //     ewsSeats,
+    //     ...statutoryQuotas,
+    //     ...nomineeSeats,
+    //     totalCapSeats,
+    //     totalPhysicalSeats,
+    //     updatedBy: userId ?? null,
+    //   });
+
+    //   const savedMatrix = await manager.save(SeatMatrix, matrix);
+
+    //   // 7. Initialize or Sync SeatVacancy Record
+    //   let vacancy = await manager.findOne(SeatVacancy, {
+    //     where: { seatMatrixId: savedMatrix.id },
+    //   });
+
+    //   if (!vacancy) {
+    //     vacancy = manager.create(SeatVacancy, {
+    //       seatMatrixId: savedMatrix.id,
+    //       collegeCourseId,
+    //       admissionYear,
+    //       roundNumber: 1,
+    //       initializedBy: userId ?? null,
+    //     });
+    //   }
+
+    //   // Sync available seats directly from matrix (1:1 column mapping)
+    //   Object.assign(vacancy, {
+    //     openAvailable: savedMatrix.openSeats,
+    //     openAllotted: 0,
+    //     scAvailable: savedMatrix.scSeats,
+    //     scAllotted: 0,
+    //     stAvailable: savedMatrix.stSeats,
+    //     stAllotted: 0,
+    //     sebcEtbAvailable: savedMatrix.sebcEtbSeats,
+    //     sebcEtbAllotted: 0,
+    //     sebcMuAvailable: savedMatrix.sebcMuSeats,
+    //     sebcMuAllotted: 0,
+    //     sebcObhAvailable: savedMatrix.sebcObhSeats,
+    //     sebcObhAllotted: 0,
+    //     sebcLcAvailable: savedMatrix.sebcLcSeats,
+    //     sebcLcAllotted: 0,
+    //     sebcObxAvailable: savedMatrix.sebcObxSeats,
+    //     sebcObxAllotted: 0,
+    //     communityAvailable: savedMatrix.communitySeats,
+    //     communityAllotted: 0,
+    //     managementAvailable: savedMatrix.managementSeats,
+    //     managementAllotted: 0,
+    //     ewsAvailable: savedMatrix.ewsSeats,
+    //     ewsAllotted: 0,
+    //     pwbdAvailable: savedMatrix.pwbdSeats,
+    //     pwbdAllotted: 0,
+    //     transgenderAvailable: savedMatrix.transgenderSeats,
+    //     transgenderAllotted: 0,
+    //     sportsAvailable: savedMatrix.sportsSeats,
+    //     sportsAllotted: 0,
+    //     govtHomeAvailable: savedMatrix.childrensHomeSeats,
+    //     govtHomeAllotted: 0,
+    //     lakshadweepAvailable: savedMatrix.lakshadweepSeats,
+    //     lakshadweepAllotted: 0,
+    //     jkAvailable: savedMatrix.jkSeats,
+    //     jkAllotted: 0,
+    //     andamanAvailable: savedMatrix.andamanSeats,
+    //     andamanAllotted: 0,
+    //     klmAvailable: savedMatrix.klmSeats,
+    //     klmAllotted: 0,
+    //     ulmAvailable: savedMatrix.ulmSeats,
+    //     ulmAllotted: 0,
+    //     manipurAvailable: savedMatrix.manipurSeats,
+    //     manipurAllotted: 0,
+    //     armedForcesAvailable: savedMatrix.armedForcesSeats,
+    //     armedForcesAllotted: 0,
+    //     totalCapAvailable: savedMatrix.totalCapSeats,
+    //     totalPhysicalAvailable: savedMatrix.totalPhysicalSeats,
+    //     lastUpdatedBy: userId ?? null,
+    //   });
+
+    //   await manager.save(SeatVacancy, vacancy);
+    //   this.logger.log(
+    //     `Generated SeatMatrix and Vacancy for Course ${collegeCourseId} (${admissionYear})`,
+    //   );
+    //   return savedMatrix;
+    // });
   }
 
   private calculateSanctionedDistribution(
@@ -498,5 +699,95 @@ export class SeatMatrixService {
     });
 
     return result;
+  }
+
+  private calculateStatutorySeats(
+    sanctioned: number,
+    collegeCategory: CollegeCategory,
+    quotas: GlobalStatutoryQuota[],
+  ) {
+    const seats = {
+      pwbdSeats: 0,
+      transgenderSeats: 0,
+      sportsSeats: 0,
+      childrensHomeSeats: 0,
+    };
+
+    for (const q of quotas) {
+      if (
+        q.applicableCollegeCategories &&
+        q.applicableCollegeCategories.length > 0 &&
+        !q.applicableCollegeCategories.includes(collegeCategory)
+      ) {
+        continue;
+      }
+
+      const count =
+        q.valueType === QuotaValueType.FIXED_SEATS
+          ? Math.round(Number(q.value))
+          : Math.round((sanctioned * Number(q.value)) / 100);
+
+      const code = String(q.quotaCategory).toUpperCase();
+
+      if (code === SeatQuotaCategory.PWBD) seats.pwbdSeats = count;
+      else if (code === SeatQuotaCategory.TRANSGENDER)
+        seats.transgenderSeats = count;
+      else if (code === SeatQuotaCategory.SPORTS) seats.sportsSeats = count;
+      else if (code === SeatQuotaCategory.CHILDRENS_HOME)
+        seats.childrensHomeSeats = count;
+    }
+
+    return seats;
+  }
+
+  /**
+   * Computes nominee supernumerary quotas based on matching Nominee records
+   */
+  private calculateNomineeSeats(sanctioned: number, nominees: Nominee[]) {
+    const seats = {
+      lakshadweepSeats: 0,
+      jkSeats: 0,
+      andamanSeats: 0,
+      klmSeats: 0,
+      ulmSeats: 0,
+      manipurSeats: 0,
+      armedForcesSeats: 0,
+      kashmiriQuotaSeats: 0,
+    };
+
+    for (const n of nominees) {
+      const count =
+        n.SeatValueType === ValueType.FIXED
+          ? Math.round(n.seatsValue)
+          : Math.round((sanctioned * n.seatsValue) / 100);
+
+      switch (n.code) {
+        case SeatQuotaCategory.LAKSHADWEEP:
+          seats.lakshadweepSeats = count;
+          break;
+        case SeatQuotaCategory.JAMMU_KASHMIR:
+          seats.jkSeats = count;
+          break;
+        case SeatQuotaCategory.ANDAMAN_NICOBAR:
+          seats.andamanSeats = count;
+          break;
+        case SeatQuotaCategory.KLM:
+          seats.klmSeats = count;
+          break;
+        case SeatQuotaCategory.ULM:
+          seats.ulmSeats = count;
+          break;
+        case SeatQuotaCategory.STRIFE_HIT_STUDENTS:
+          seats.manipurSeats = count;
+          break;
+        case SeatQuotaCategory.ARMED_FORCES:
+          seats.armedForcesSeats = count;
+          break;
+        case SeatQuotaCategory.KASHMIRI_QUOTA:
+          seats.kashmiriQuotaSeats = count;
+          break;
+      }
+    }
+    return seats;
   }
 }

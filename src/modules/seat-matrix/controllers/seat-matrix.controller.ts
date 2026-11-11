@@ -26,7 +26,6 @@ export class SeatMatrixController {
 
   @Get('preview/:collegeCourseId')
   preview(@Param('collegeCourseId') collegeCourseId: string) {
-    console.log(collegeCourseId);
     return this.seatMatrixService.preview(collegeCourseId);
   }
 

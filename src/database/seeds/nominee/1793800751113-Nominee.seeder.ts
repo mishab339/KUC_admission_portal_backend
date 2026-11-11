@@ -18,9 +18,7 @@ export class NomineeSeeder1793800751113 implements Seeder {
     const nomineeData: Record<string, any>[] = JSON.parse(rawData);
 
     for (const nominee of nomineeData) {
-      await nomineeRepository.upsert(nomineeRepository.create(nominee), [
-        'code',
-      ]);
+      await nomineeRepository.upsert(nomineeRepository.create(nominee),['code']);
     }
     console.log(
       `Successfully seeded ${nomineeData.length} Nominee Categories from JSON.`,

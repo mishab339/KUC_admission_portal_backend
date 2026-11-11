@@ -22,22 +22,11 @@
     "isActive": true
   },
   {
-    "code": "KASHMIRI_MIGRANT",
-    "name": "Concession for Wards of Kashmiri Migrants",
-    "description": "5% intake capacity increase and up to 10% cutoff relaxation for UG courses in all Affiliated Colleges. Domicile requirement waived.",
-    "sponsoringAuthority": "Relief and Rehabilitation Commissioner (Migrants), J&K",
-    "documentRequired": "Kashmiri Migrant Certificate issued by Competent Authority",
-    "scope": "ALL_COLLEGES",
-    "valueType": "PERCENTAGE",
-    "seatsCount": 5,
-    "isActive": true
-  },
-  {
-    "code": "KASHMIRI_NON_MIGRANT",
-    "name": "Concession for Wards of Kashmiri Pandit / Kashmiri Hindu Families (Non-Migrants)",
-    "description": "5% intake capacity increase and up to 10% cutoff relaxation for UG courses in all Affiliated Colleges for families living in Kashmir Valley.",
-    "sponsoringAuthority": "District Magistrate / Revenue Authority, UT of J&K",
-    "documentRequired": "Domicile Certificate and Valley Residence Proof",
+    "code": "KASHMIRI_MIGRANT_AND_NON_MIGRANT",
+    "name": "Concession for Wards of Kashmiri Migrants and Kashmiri Pandit / Kashmiri Hindu Families (Non-Migrants)",
+    "description": "Applicable for admission to UG courses in all Affiliated Arts & Science Colleges. Includes up to 10% cutoff relaxation subject to minimum eligibility and up to 5% course-wise intake capacity increase. Domicile requirement is waived for Kashmiri Migrants; Domicile Certificate is required for Non-Migrants.",
+    "sponsoringAuthority": "Relief and Rehabilitation Commissioner (Migrants) / District Magistrate / Competent Revenue Authority, UT of J&K",
+    "documentRequired": "Kashmiri Migrant Certificate (Domicile Waived) OR Domicile Certificate & Kashmir Valley Resident Certificate (for Non-Migrants)",
     "scope": "ALL_COLLEGES",
     "valueType": "PERCENTAGE",
     "seatsCount": 5,
@@ -61,7 +50,10 @@
     "sponsoringAuthority": "Higher Education Department, Government of Kerala",
     "documentRequired": "Linguistic Minority Certificate issued by Revenue Authority (Tahsildar / Village Officer)",
     "scope": "SPECIFIC_COLLEGES",
-    "eligibleCollegeCodes": ["KU-001-GOVINDAPAI-MEMORIAL", "KU-002-GOVT-COLLEGE-KASARAG"],
+    "eligibleCollegeCodes": [
+      "KU-001-GOVINDAPAI-MEMORIAL",
+      "KU-002-GOVT-COLLEGE-KASARAG"
+    ],
     "valueType": "PERCENTAGE",
     "seatsCount": 5,
     "isActive": true
@@ -79,7 +71,7 @@
     "isActive": true
   },
   {
-    "code": "DEFENCE_CASUALTY",
+    "code": "ARMED_FORCES",
     "name": "Reservation for Widows / Wards of Armed Forces Personnel Killed or Disabled in Action",
     "description": "Additional seats created over and above the sanctioned strength as required for widows/wards of Army/Navy/Air Force personnel killed or disabled in action during peace time, per UGC policy. (Not applicable to paramilitary/CAPF/GREF/Coast Guard).",
     "sponsoringAuthority": "Zilla Sainik Welfare Office / Army Headquarters / Ministry of Defence",

@@ -55,7 +55,7 @@ export class SeatMatrix {
   collegeCourse!: CollegeCourse;
 
   @Column({ name: 'admission_year', type: 'varchar', length: 10 })
-  admissionYear!: string; 
+  admissionYear!: string;
 
   // ── Snapshot of sanctioned seats at generation time ───────────────────────
 
@@ -91,7 +91,7 @@ export class SeatMatrix {
   @Column({ name: 'sebc_mu_seats', type: 'int', default: 0 })
   sebcMuSeats!: number;
 
-    /** Other Backward Hindu seats (3% of sanctioned). */
+  /** Other Backward Hindu seats (3% of sanctioned). */
   @Column({ name: 'sebc_obh_seats', type: 'int', default: 0 })
   sebcObhSeats!: number;
 
@@ -120,7 +120,7 @@ export class SeatMatrix {
   @Column({ name: 'pwbd_seats', type: 'int', default: 0 })
   pwbdSeats!: number;
 
-    /** Sports quota seats — fixed count from nominee config. Default 2. */
+  /** Sports quota seats — fixed count from nominee config. Default 2. */
   @Column({ name: 'sports_seats', type: 'int', default: 0 })
   sportsSeats!: number;
 
@@ -156,9 +156,9 @@ export class SeatMatrix {
   @Column({ name: 'manipur_seats', type: 'int', default: 0 })
   manipurSeats!: number;
 
-  /** Kashmiri migrants — ceil(sanctioned * kashmiri_pct / 100). */
-  @Column({ name: 'kashmiri_migrant_seats', type: 'int', default: 0 })
-  kashmiriMigrantSeats!: number;
+  /** Wards of Kashmiri Migrants & Non-Migrant Kashmiri Pandits/Hindus — ceil(sanctioned * kashmiri_pct / 100). */
+  @Column({ name: 'kashmiri_quota_seats', type: 'int', default: 0 })
+  kashmiriQuotaSeats!: number;
 
   /** Armed Forces (widow / ward) seats — set by college nominee config. */
   @Column({ name: 'armed_forces_seats', type: 'int', default: 0 })

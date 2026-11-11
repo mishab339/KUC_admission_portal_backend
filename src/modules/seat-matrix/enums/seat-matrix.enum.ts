@@ -19,8 +19,8 @@ export enum SeatQuotaCategory {
   EWS_EXTRA = 'EWS_EXTRA',
   KLM = 'KLM',
   ULM = 'ULM',
-  MANIPUR = 'MANIPUR',
-  KASHMIRI_MIGRANT = 'KASHMIRI_MIGRANT',
+  STRIFE_HIT_STUDENTS = 'STRIFE_HIT_STUDENTS',
+  KASHMIRI_QUOTA = 'KASHMIRI_QUOTA',
 
   // ── Supernumerary / over-and-above (fixed count) ─────────────────────────
   TRANSGENDER = 'TRANSGENDER',
@@ -28,7 +28,7 @@ export enum SeatQuotaCategory {
   CHILDRENS_HOME = 'CHILDRENS_HOME',
   LAKSHADWEEP = 'LAKSHADWEEP',
   JAMMU_KASHMIR = 'JAMMU_KASHMIR',
-  ANDAMAN = 'ANDAMAN',
+  ANDAMAN_NICOBAR = 'ANDAMAN_NICOBAR',
   ARMED_FORCES = 'ARMED_FORCES',
 }
 

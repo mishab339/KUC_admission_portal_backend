@@ -1,3 +1,4 @@
+import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -24,8 +25,8 @@ export class Nominee {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ length: 50 })
-  code!: string;
+  @Column({ type: 'varchar', length: 50, unique: true })
+  code!: SeatQuotaCategory;
   // e.g. 'LAKSHADWEEP', 'JAMMU_KASHMIR', 'ANDAMAN_NICOBAR', 'KASHMIRI_MIGRANT', 'DEFENCE_CASUALTY', 'MANIPUR_STRIFE', 'KLM', 'ULM'
 
   @Column({ length: 200 })
@@ -51,10 +52,10 @@ export class Nominee {
   eligibleCollegeCodes!: string[] | null;
 
   @Column({ type: 'varchar', length: 50, default: ValueType.FIXED })
-  valueType!: ValueType;
+  SeatValueType!: ValueType;
 
   @Column({ type: 'float', default: 1 })
-  seatsCount!: number;
+  seatsValue!: number;
 
   @Column({ default: true })
   isActive!: boolean;
