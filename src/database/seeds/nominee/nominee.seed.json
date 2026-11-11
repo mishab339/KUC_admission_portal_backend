@@ -1,0 +1,103 @@
+[
+  {
+    "code": "LAKSHADWEEP",
+    "name": "Reservation for Candidates from Union Territory of Lakshadweep",
+    "description": "An additional seat created for each UG Degree Programme in all Affiliated Colleges, exclusively for students sponsored by UT of Lakshadweep.",
+    "sponsoringAuthority": "Director of Education, Administration of UT of Lakshadweep",
+    "documentRequired": "Sponsorship Certificate issued by Lakshadweep Administration",
+    "scope": "ALL_COLLEGES",
+    "valueType": "FIXED",
+    "seatsCount": 1,
+    "isActive": true
+  },
+  {
+    "code": "JAMMU_KASHMIR",
+    "name": "Reservation for Candidates from Jammu and Kashmir",
+    "description": "Two seats created over and above the sanctioned strength to accommodate candidates belonging to Jammu & Kashmir for admission to UG programmes in Affiliated Colleges.",
+    "sponsoringAuthority": "Government of Jammu & Kashmir / Higher Education Department",
+    "documentRequired": "Domicile Certificate / Residence Proof issued by Competent Authority of UT of Jammu & Kashmir",
+    "scope": "ALL_COLLEGES",
+    "valueType": "FIXED",
+    "seatsCount": 2,
+    "isActive": true
+  },
+  {
+    "code": "KASHMIRI_MIGRANT",
+    "name": "Concession for Wards of Kashmiri Migrants",
+    "description": "5% intake capacity increase and up to 10% cutoff relaxation for UG courses in all Affiliated Colleges. Domicile requirement waived.",
+    "sponsoringAuthority": "Relief and Rehabilitation Commissioner (Migrants), J&K",
+    "documentRequired": "Kashmiri Migrant Certificate issued by Competent Authority",
+    "scope": "ALL_COLLEGES",
+    "valueType": "PERCENTAGE",
+    "seatsCount": 5,
+    "isActive": true
+  },
+  {
+    "code": "KASHMIRI_NON_MIGRANT",
+    "name": "Concession for Wards of Kashmiri Pandit / Kashmiri Hindu Families (Non-Migrants)",
+    "description": "5% intake capacity increase and up to 10% cutoff relaxation for UG courses in all Affiliated Colleges for families living in Kashmir Valley.",
+    "sponsoringAuthority": "District Magistrate / Revenue Authority, UT of J&K",
+    "documentRequired": "Domicile Certificate and Valley Residence Proof",
+    "scope": "ALL_COLLEGES",
+    "valueType": "PERCENTAGE",
+    "seatsCount": 5,
+    "isActive": true
+  },
+  {
+    "code": "ANDAMAN_NICOBAR",
+    "name": "Reservation for Native Students of Union Territory of Andaman and Nicobar Islands",
+    "description": "An additional seat created over and above the sanctioned strength for each UG Degree Programme in all Affiliated Colleges, exclusively for native students from UT of Andaman and Nicobar Islands.",
+    "sponsoringAuthority": "Administration of Union Territory of Andaman & Nicobar Islands / Directorate of Education",
+    "documentRequired": "Native / Domicile Certificate issued by Competent Authority of UT of Andaman & Nicobar Islands",
+    "scope": "ALL_COLLEGES",
+    "valueType": "FIXED",
+    "seatsCount": 1,
+    "isActive": true
+  },
+  {
+    "code": "KLM",
+    "name": "Reservation for Kannada Linguistic Minority (KLM)",
+    "description": "5% additional seats reserved over and above the sanctioned strength for Kannada Linguistic Minority students in Govt. College Manjeswaram and Govt. College Kasaragod as per G.O. (Ms.) No. 148/96/H.Edn. Unfilled seats remain vacant.",
+    "sponsoringAuthority": "Higher Education Department, Government of Kerala",
+    "documentRequired": "Linguistic Minority Certificate issued by Revenue Authority (Tahsildar / Village Officer)",
+    "scope": "SPECIFIC_COLLEGES",
+    "eligibleCollegeCodes": ["KU-001-GOVINDAPAI-MEMORIAL", "KU-002-GOVT-COLLEGE-KASARAG"],
+    "valueType": "PERCENTAGE",
+    "seatsCount": 5,
+    "isActive": true
+  },
+  {
+    "code": "ULM",
+    "name": "Reservation for Urdu Linguistic Minority (ULM)",
+    "description": "2% additional seats reserved over and above the sanctioned strength for Urdu Linguistic Minority students in Govt. Brennen College, Thalassery as per G.O. (Ms.) No. 167/67/Edn. In the absence of candidates who studied Urdu as a second language in higher secondary, SSLC Urdu candidates will be considered. Unfilled seats remain vacant.",
+    "sponsoringAuthority": "Higher Education Department, Government of Kerala",
+    "documentRequired": "Linguistic Minority Certificate / Proof of studying Urdu in SSLC or Higher Secondary",
+    "scope": "SPECIFIC_COLLEGES",
+    "eligibleCollegeCodes": ["KU-007-GOVT-BRENNEN-COLLEGE"],
+    "valueType": "PERCENTAGE",
+    "seatsCount": 2,
+    "isActive": true
+  },
+  {
+    "code": "DEFENCE_CASUALTY",
+    "name": "Reservation for Widows / Wards of Armed Forces Personnel Killed or Disabled in Action",
+    "description": "Additional seats created over and above the sanctioned strength as required for widows/wards of Army/Navy/Air Force personnel killed or disabled in action during peace time, per UGC policy. (Not applicable to paramilitary/CAPF/GREF/Coast Guard).",
+    "sponsoringAuthority": "Zilla Sainik Welfare Office / Army Headquarters / Ministry of Defence",
+    "documentRequired": "Educational Concession Certificate / Defence Casualty Certificate issued by Competent Military Authority",
+    "scope": "ALL_COLLEGES",
+    "valueType": "FIXED",
+    "seatsCount": 1,
+    "isActive": true
+  },
+  {
+    "code": "STRIFE_HIT_STUDENTS",
+    "name": "Reservation for Strife-Hit Students from Manipur and Other States",
+    "description": "10% supernumerary seats for each UG Degree Programme in all affiliated colleges, exclusively for strife-hit students from Manipur and other states outside Kerala. Unfilled seats shall not be filled up by other candidates.",
+    "sponsoringAuthority": "Higher Education Department / District Collector / Designated State Government Authority of the respective State",
+    "documentRequired": "Strife-Hit Victim Certificate / Revenue Authority Certificate confirming displacement or strife impact from outside Kerala",
+    "scope": "ALL_COLLEGES",
+    "valueType": "PERCENTAGE",
+    "seatsCount": 10,
+    "isActive": true
+  }
+]

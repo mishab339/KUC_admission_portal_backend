@@ -1,14 +1,16 @@
 import { DataSource } from 'typeorm';
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
-import { UserRole } from '../../../modules/users/enums/user-role.enum';
-import { UserStatus } from '../../../modules/users/enums/user-status.enum';
-import { User } from '../../../modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
+import { User } from '@/modules/users/entities/user.entity';
+import { resolve } from 'path';
 
 export default class AdminSeeder implements Seeder {
   public async run(
     dataSource: DataSource,
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
+    console.log('Factory path:', resolve(__dirname, 'factories/**/*{.ts,.js}'));
     const userRepository = dataSource.getRepository(User);
 
     // 1. Strict Environment Variable Validation Guards
@@ -42,12 +44,12 @@ export default class AdminSeeder implements Seeder {
         isEmailVerified: true,
       });
       await userRepository.save(admin);
-      
+
       // bulk fake data — only for non-prod
       if (process.env.NODE_ENV !== 'production') {
         const userFactory = factoryManager.get(User);
         console.log(userFactory);
-        await userFactory.saveMany(50);
+        await userFactory.saveMany(1000);
       }
 
       console.log(

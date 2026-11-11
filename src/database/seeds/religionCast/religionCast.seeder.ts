@@ -1,9 +1,9 @@
 // src/database/seeds/reservation-master.seeder.ts
 import { Seeder } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import { Religion } from '../../../modules/reservation/entities/religion.entity';
-import { ReservationCategory } from '../../../modules/reservation/entities/reservation-category.entity';
-import { Caste } from '../../../modules/reservation/entities/caste.entity';
+import { Religion } from '@/modules/reservation/entities/religion.entity';
+import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
+import { Caste } from '@/modules/reservation/entities/caste.entity';
 import { Logger } from '@nestjs/common';
 
 export default class ReligionCastSeeder implements Seeder {
@@ -45,8 +45,26 @@ export default class ReligionCastSeeder implements Seeder {
         isLayerIndependent: true,
       },
       {
-        name: 'Other Backward Classes',
-        code: 'OBC',
+        name: 'Muslim',
+        code: 'SEBC_MU',
+        religionId: null,
+        isLayerIndependent: false,
+      },
+      {
+        name: 'Latin Catholic',
+        code: 'SEBC_LC',
+        religionId: null,
+        isLayerIndependent: false,
+      },
+      {
+        name: 'Other Backward Christian',
+        code: 'SEBC_OBX',
+        religionId: null,
+        isLayerIndependent: false,
+      },
+      {
+        name: 'Other Backward Hindu',
+        code: 'SEBC_OBH',
         religionId: null,
         isLayerIndependent: false,
       },
