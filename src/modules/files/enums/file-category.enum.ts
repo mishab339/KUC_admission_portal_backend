@@ -17,6 +17,7 @@ export enum FileCategory {
   STAFF = 'staff',
   DOCUMENT = 'document',
   NOTICE = 'notice',
+  CORRECTION = 'correction'
 }
 
 export enum DocumentType {

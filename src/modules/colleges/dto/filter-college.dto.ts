@@ -1,17 +1,36 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CollegeCommunityCategory } from '../enums/college-community-category.enum';
-import { CollegeType } from '../enums/college-type.enum';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
+import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
 import {
   IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
   IsString,
+  Max,
+  Min,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
-export class FilterCollegeDto {
+export class PaginationQueryDto {
+  @ApiPropertyOptional({ example: 1, default: 1 })
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Transform(({ value }) => parseInt(value))
+  page?: number = 1;
+
+  @ApiPropertyOptional({ example: 10, default: 10 })
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Max(100, { message: 'Page limit cannot exceed 100 items per request' })
+  @Transform(({ value }) => parseInt(value))
+  limit?: number = 10;
+}
+
+export class FilterCollegeDto extends PaginationQueryDto {
   @ApiPropertyOptional({ example: 'government' })
   @IsOptional()
   @IsString()
@@ -64,18 +83,6 @@ export class FilterCollegeDto {
   @IsBoolean()
   @Transform(({ value }) => value === 'true')
   isAdmissionOpen?: boolean;
-
-  @ApiPropertyOptional({ example: 1, default: 1 })
-  @IsOptional()
-  @IsNumber()
-  @Transform(({ value }) => parseInt(value))
-  page?: number = 1;
-
-  @ApiPropertyOptional({ example: 10, default: 10 })
-  @IsOptional()
-  @IsNumber()
-  @Transform(({ value }) => parseInt(value))
-  limit?: number = 10;
 
   @ApiPropertyOptional({
     example: 'collegeName',

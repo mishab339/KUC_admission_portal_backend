@@ -9,17 +9,21 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Request,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { NotificationService } from './notification.service';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { CurrentUser } from '../auth/decorator/current-user.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Roles } from '../auth/decorator/role.decorator';
-import { UserRole } from '../users/enums/user-role.enum';
-import { RolesGuard } from '../auth/guards/roles.guard';
+import { NotificationService } from '@/modules/notifications/notification.service';
+import {
+  CreateNotificationDto,
+  UpdateNotificationDto,
+} from '@/modules/notifications/dto/create-notification.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
 
 @ApiTags('Notification')
 @Controller('notification')
@@ -33,7 +37,6 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   @Post()
   @Roles(UserRole.ADMIN, UserRole.SECTION)
-  @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'Create notification' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -56,14 +59,37 @@ export class NotificationController {
     };
   }
 
+  @Put(':id')
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @ApiOperation({ summary: 'Update notification' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'notification updated successfully',
+  })
+  @ApiBody({ type: UpdateNotificationDto })
+  async update(
+    @Param('id') notificationId: string,
+    @Body() dto: UpdateNotificationDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    const notification = await this.notificationService.updateNotification(
+      notificationId,
+      dto,
+      userId,
+    );
+
+    return {
+      status: HttpStatus.OK,
+      message: 'Notification updated successfully',
+      data: notification,
+    };
+  }
   // ─────────────────────────────────────────────────────────────
   // GET /notifications
   // Returns the authenticated user's notifications with read state.
   // ─────────────────────────────────────────────────────────────
-
   @Get()
-  async findMyNotifications(@Request() req: any) {
-    const userId = req.user?.id ?? 'DEMO_USER'; // remove fallback in production
+  async findMyNotifications(@CurrentUser('id') userId: string) {
     const notifications = await this.notificationService.findForUser(userId);
 
     return {

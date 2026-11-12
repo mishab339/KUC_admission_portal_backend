@@ -4,17 +4,19 @@ import {
   Entity,
   Index,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../../users/entities/user.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
-import { ApplicationStatus } from '../enum/application-status.enum';
-import { ApplicationType } from '../enum/application-type.enum';
-import { ApplicationSteps } from '../enum/application-steps.enum';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
+import { ApplicationSteps } from '@/modules/applications/enum/application-steps.enum';
 import { UUID } from 'crypto';
-import { FeeCategory } from '../enum/fee-category.enum';
-import { ApplicantProfile } from '../../applicant/entities/applicant.entity';
+import { FeeCategory } from '@/modules/applications/enum/fee-category.enum';
+import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 
 @Entity('applications')
 @Index(['userId', 'applicationType'])
@@ -46,11 +48,6 @@ export class Application {
     unique: true,
   })
   applicationNumber!: string;
-
-  @OneToOne(() => ApplicantProfile, (details) => details.application, {
-    cascade: true,
-  })
-  applicantProfile!: ApplicantProfile;
 
   @Column({
     type: 'enum',
@@ -88,6 +85,18 @@ export class Application {
   isFrozen!: boolean;
 
   @Column({
+    name:'is_correction_fee_paid',
+    default:false
+  })
+  isCorrectionFeePaid!:boolean
+
+    @Column({
+    name:'is_application_fee_paid',
+    default:false
+  })
+  isApplicationFeePaid!:boolean
+
+  @Column({
     name: 'submitted_at',
     type: 'timestamp',
     nullable: true,
@@ -98,4 +107,15 @@ export class Application {
     name: 'created_at',
   })
   createdAt!: Date;
+
+  @OneToOne(() => ApplicantProfile, (details) => details.application, {
+    cascade: true,
+  })
+  applicantProfile!: ApplicantProfile;
+
+  // --- Added Relation ---
+  @OneToMany(() => ApplicantOption, (option) => option.application, {
+    cascade: true,
+  })
+  options!: ApplicantOption[];
 }

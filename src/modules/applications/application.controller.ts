@@ -15,23 +15,25 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
-import { RegisterApplicantDto } from './dto/register-applicant.dto';
-import { CurrentUser } from '../auth/decorator/current-user.decorator';
-import { getClientIp } from './utils/client-ip.util';
-import { ApplicationService } from './services/application.service';
+import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { getClientIp } from '@/modules/applications/utils/client-ip.util';
+import { ApplicationService } from '@/modules/applications/services/application.service';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
-import { UploadPhotoSignatureResponseDto } from './dto/document.dto';
-import { EligibilityService } from './services/eligibility.service';
-import { SaveApplicantOptionsDto } from './dto/save-opton.dto';
-import { SubmitApplicantProfileDto } from '../applicant/dto/submit-profile.dto';
-import { InitializeAcademicDto } from '../academics/dto/initialize-academic.dto';
-import { CreateApplicantReservationDto } from '../reservation/dto/create-reservation.dto';
-import { UploadUgApplicantAcademicDto } from '../academics/dto/upload-academic.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Roles } from '../auth/decorator/role.decorator';
-import { UserRole } from '../users/enums/user-role.enum';
-import { RolesGuard } from '../auth/guards/roles.guard';
-// import { Applicant } from './entities/applicant.entity';
+import { UploadPhotoSignatureResponseDto } from '@/modules/applications/dto/document.dto';
+import { EligibilityService } from '@/modules/applications/services/eligibility.service';
+import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
+import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academic.dto';
+import { CreateApplicantReservationDto } from '@/modules/reservation/dto/create-reservation.dto';
+import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { Public } from '@/modules/auth/decorator/public.decorator';
+import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
+import { multerOptions } from '@/modules/correction/config/correction-attatchement-multer.config';
+// import { Applicant } from '@/modules/applications/entities/applicant.entity';
 
 @ApiTags('Application')
 @Controller('application')
@@ -41,15 +43,14 @@ export class ApplicationController {
     private readonly eligibilityService: EligibilityService,
   ) {}
 
-  // @Public()
   @Post('/register')
+  @Public()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Register a new student applicant',
   })
   @ApiBody({ type: RegisterApplicantDto })
   async registerApplicant(@Body() registerDto: RegisterApplicantDto) {
-    console.log(registerDto);
     const result = await this.applicationService.register(registerDto);
     return { success: true, ...result };
   }
@@ -71,7 +72,6 @@ export class ApplicationController {
   }
 
   @Post('/submit/profile-details')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Submit personal details (final)' })
@@ -108,7 +108,7 @@ export class ApplicationController {
     );
     return {
       success: true,
-      message: 'Applicant profile saved successfully',
+      message: 'Applicant reservation saved successfully',
       data: result,
     };
   }
@@ -137,7 +137,6 @@ export class ApplicationController {
   }
 
   @Post('/submit/academics')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   async uploadUg12thMark(
@@ -164,10 +163,13 @@ export class ApplicationController {
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'photo', maxCount: 1 },
-      { name: 'signature', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'photo', maxCount: 1 },
+        { name: 'signature', maxCount: 1 },
+      ],
+      // multerOptions,
+    ),
   )
   async uploadPhotoAndSignature(
     @UploadedFiles()
@@ -177,6 +179,8 @@ export class ApplicationController {
     },
     @CurrentUser('id') userId: string,
   ): Promise<UploadPhotoSignatureResponseDto> {
+
+    console.log(files)
     const application =
       await this.applicationService.getApplicationByUserId(userId);
     return this.applicationService.uploadPhotoAndSignature(
@@ -185,25 +189,25 @@ export class ApplicationController {
     );
   }
 
-  @Get('/eligible/courses')
-  async getEligibleCourses(
-    @CurrentUser('id') userId: string,
-    @Query('collegeId') collegeId?: string,
-    @Query('courseId') courseId?: string,
-  ) {
-    const application =
-      await this.applicationService.getApplicationByUserId(userId);
-    return await this.eligibilityService.getEligibilityCollegeCourses(
-      application.id,
-      collegeId,
-      courseId,
-    );
-  }
+  // @Get('/eligible/courses')
+  // async getEligibleCourses(
+  //   @CurrentUser('id') userId: string,
+  //   @Query('collegeId') collegeId?: string,
+  //   @Query('courseId') courseId?: string,
+  // ) {
+  //   const application =
+  //     await this.applicationService.getApplicationByUserId(userId);
+  //   return await this.eligibilityService.getEligibilityCollegeCourses(
+  //     application.id,
+  //     collegeId,
+  //     courseId,
+  //   );
+  // }
 
   @Post('applicant/options')
   @HttpCode(HttpStatus.OK)
   async saveOptions(
-    @Body() dto: SaveApplicantOptionsDto,
+    @Body() dto: UploadApplicantOptionsDto,
     @CurrentUser('id') userId: string,
   ) {
     const application =
@@ -220,15 +224,15 @@ export class ApplicationController {
     };
   }
 
-  @Get('applicant-options/:applicationId')
-  async getOptions(
-    @Param('applicationId', ParseUUIDPipe) applicationId: string,
-  ) {
-    const options =
-      await this.applicationService.getApplicantOptions(applicationId);
-    return {
-      statusCode: HttpStatus.OK,
-      data: options,
-    };
-  }
+  // @Get('applicant-options/:applicationId')
+  // async getOptions(
+  //   @Param('applicationId', ParseUUIDPipe) applicationId: string,
+  // ) {
+  //   const options =
+  //     await this.applicationService.getApplicantOptions(applicationId);
+  //   return {
+  //     statusCode: HttpStatus.OK,
+  //     data: options,
+  //   };
+  // }
 }

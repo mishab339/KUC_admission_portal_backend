@@ -1,5 +1,5 @@
 import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
-import { ReservationService } from './reservation.service';
+import { ReservationService } from '@/modules/reservation/reservation.service';
 
 @Controller('reservation')
 export class ReservationController {

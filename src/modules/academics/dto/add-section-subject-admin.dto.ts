@@ -1,0 +1,50 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class SectionSubjectEntryDto {
+  @ApiProperty({ example: 5, description: 'Subject ID to attach to this board section' })
+  @IsInt()
+  @IsNotEmpty()
+  subjectId!: number;
+
+  @ApiPropertyOptional({
+    example: 100,
+    description: 'Maximum marks for this subject in this section (default 100)',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  totalMark?: number;
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Whether this subject is optional for the student (default false)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isOptional?: boolean;
+}
+
+export class AddSectionSubjectAdminDto {
+  @ApiProperty({
+    type: [SectionSubjectEntryDto],
+    description: 'Subjects to attach to the board section',
+    example: [
+      { subjectId: 1, totalMark: 100 },
+      { subjectId: 2, totalMark: 50, isOptional: true },
+    ],
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SectionSubjectEntryDto)
+  subjects!: SectionSubjectEntryDto[];
+}

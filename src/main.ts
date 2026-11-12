@@ -1,14 +1,14 @@
 import { NestFactory, Reflector } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { AppModule } from '@/app.module';
 import { ConsoleLogger, Logger, ValidationPipe } from '@nestjs/common';
 import compression from 'compression';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
-import { setupSwagger } from './swagger/swagger.setup';
-import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+import { setupSwagger } from '@/swagger/swagger.setup';
+import { useContainer } from 'class-validator';
+import { getCorsConfig } from '@/config/cors.config';
 
 async function bootstrap() {
-  
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, {
     logger: new ConsoleLogger({
@@ -18,6 +18,9 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const isProduction = process.env.NODE_ENV === 'production';
+
+  // Bind class-validator to the NestJS container
+  useContainer(app.select(AppModule), { fallbackOnErrors: true });
 
   // // Global JWT Authentication Guard
   // const reflector = app.get(Reflector);
@@ -41,21 +44,11 @@ async function bootstrap() {
 
   app.use(compression());
 
-    // Global prefix
+  // Global prefix
   app.setGlobalPrefix(configService.get('APP-PREFIX') || 'api/v1');
-  
+
   // CORS
-  app.enableCors({
-    origin: configService.get('FRONTEND_URL'),
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-tenant-Id',
-      'X-Correlation-Id',
-    ],
-    credentials: true,
-  });
+  app.enableCors(getCorsConfig(configService));
 
   //   // Global filters
   // app.useGlobalFilters(new HttpExceptionFilter());
@@ -68,9 +61,10 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
+      // transformOptions: {
+      //   enableImplicitConversion: true,
+
+      // },
       disableErrorMessages: isProduction, // Hide validation details in production
     }),
   );
@@ -78,7 +72,7 @@ async function bootstrap() {
   setupSwagger(app, configService);
 
   const port = configService.get('PORT') ?? 3000;
-  console.log(port)
+  console.log(port);
   await app.listen(port);
 
   console.log(`🚀 Application is running on: http://localhost:${port}`);

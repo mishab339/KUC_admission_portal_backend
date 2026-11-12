@@ -3,7 +3,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import { AIProvider } from '../interfaces/ai-provider.interface';
+import { AIProvider } from '@/common/ai/interfaces/ai-provider.interface';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsString, Matches } from 'class-validator';
-import { OtpType } from '../enum/otp-type.enum';
+import { OtpType } from '@/modules/applications/enum/otp-type.enum';
 
 export class VerifyOtpDto {
   @ApiProperty({

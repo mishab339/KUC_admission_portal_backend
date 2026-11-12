@@ -19,18 +19,18 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { UsersService } from './users.service';
-import { Roles } from '../auth/decorator/role.decorator';
-import { UserRole } from './enums/user-role.enum';
-import { CreateUserDto } from './dto/create-user.dto';
-import { FilterUserDto } from './dto/filter-user.dto';
-import { User } from './entities/user.entity';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { UpdateStatusDto } from './dto/update-user-status.dto';
-import { UpdateRoleDto } from './dto/update-role.dto';
-import { BulkUpdateDto } from './dto/bulk-update.dto';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { UsersService } from '@/modules/users/users.service';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { CreateUserDto } from '@/modules/users/dto/create-user.dto';
+import { FilterUserDto } from '@/modules/users/dto/filter-user.dto';
+import { User } from '@/modules/users/entities/user.entity';
+import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
+import { UpdateStatusDto } from '@/modules/users/dto/update-user-status.dto';
+import { UpdateRoleDto } from '@/modules/users/dto/update-role.dto';
+import { BulkUpdateDto } from '@/modules/users/dto/bulk-update.dto';
 
 @ApiTags('Users')
 @Controller('users')

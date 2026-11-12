@@ -8,32 +8,32 @@ import {
   UpdateDateColumn,
   Unique,
 } from 'typeorm';
-import { College } from '../../colleges/entities/college.entity';
-import { Course } from '../../courses/entities/course.entity';
-import { CourseCategory } from '../enums/course-category.enum';
+import { College } from '@/modules/colleges/entities/college.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 
 @Entity('college_courses')
-@Unique(['collegeId', 'courseId']) // Ensures a college can't add the same course twice
+@Unique(['collegeId', 'courseId', 'category']) // Ensures a college can't add the same course twice
 export class CollegeCourse {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({ name: 'college_id', type: 'uuid' })
   collegeId!: string;
 
-  @Column()
+  @Column({ name: 'course_id', type: 'uuid' })
   courseId!: string;
 
   @ManyToOne(() => College, (college) => college.collegeCourses, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'collegeId' })
+  @JoinColumn({ name: 'college_id' })
   college!: College;
 
   @ManyToOne(() => Course, (course) => course.collegeCourses, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'courseId' })
+  @JoinColumn({ name: 'course_id' })
   course!: Course;
 
   // Distinguishes between Aided vs Unaided seat allocations

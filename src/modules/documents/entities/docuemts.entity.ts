@@ -10,9 +10,9 @@ import {
   Unique,
 } from 'typeorm';
 
-import { MediaFile } from '../../files/entities/file.entity';
-import { DocumentType } from '../../files/enums/file-category.enum';
-import { Application } from '../../applications/entities/application.entity';
+import { MediaFile } from '@/modules/files/entities/file.entity';
+import { DocumentType } from '@/modules/files/enums/file-category.enum';
+import { Application } from '@/modules/applications/entities/application.entity';
 
 export enum DocumentVerificationStatus {
   PENDING = 'PENDING',
@@ -29,10 +29,6 @@ export class ApplicantDocument {
   @Column({ name: 'application_id', type: 'uuid' })
   applicationId!: string;
 
-  @ManyToOne(() => Application, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'application_id' })
-  application!: Application;
-
   @Column({
     name: 'document_type',
     type: 'enum',
@@ -43,10 +39,6 @@ export class ApplicantDocument {
   @Column({ name: 'media_file_id', type: 'uuid' })
   mediaFileId!: string;
 
-  @OneToOne(() => MediaFile, { cascade: true, onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'media_file_id' })
-  mediaFile!: MediaFile;
-
   @Column({
     type: 'enum',
     enum: DocumentVerificationStatus,
@@ -54,7 +46,12 @@ export class ApplicantDocument {
   })
   status!: DocumentVerificationStatus;
 
-  @Column({ name: 'rejection_reason', nullable: true, type: 'varchar', length: '255' })
+  @Column({
+    name: 'rejection_reason',
+    nullable: true,
+    type: 'varchar',
+    length: '255',
+  })
   rejectionReason?: string;
 
   @CreateDateColumn({ name: 'created_at' })
@@ -62,4 +59,12 @@ export class ApplicantDocument {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  @ManyToOne(() => Application, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'application_id' })
+  application!: Application;
+
+  @OneToOne(() => MediaFile, { cascade: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'media_file_id' })
+  mediaFile!: MediaFile;
 }

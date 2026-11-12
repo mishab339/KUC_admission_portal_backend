@@ -1,0 +1,246 @@
+type of exam:
+ 1. Regular
+ 2. Part time
+ 3. Open School
+
+Boards
+    1. HSE
+    2. VHSE - kerala / HSE NSQF
+    3. CBSE
+    4. ISC
+    5. THSE
+    6. others
+    
+streams
+ 1. science
+ 2. commerce
+ 3. humanities
+ 4. physical science
+ 5. integrated science
+ 5. Arts
+
+streams in 1. HSE
+ 1. science
+ 2. commerce
+ 3. humanities
+
+streams in 2. VHSE - kerala / HSE NSQF
+ 1. science
+ 2. commerce
+ 3. humanities
+
+streams in 3. CBSE
+ 1. science
+ 2. commerce
+ 3. humanities
+
+streams in 4. ISC
+ 1. science
+ 2. commerce
+ 3. humanities
+
+streams in 5. THSE
+ 1. physical science
+ 2. integrated science
+
+streams in 6. others
+1. science
+2. commerce
+3. humanities
+4. Arts
+
+board -> stream -> section
+==========================
+HSE -> science
+  1.Part 1 
+  2.second language
+  3.part 3 subjects
+        subject 1, subject 2, subject 3, subject 4
+
+1. part 1
+   1. english
+
+2. second language
+
+| No. | Language                                      |
+| --: | --------------------------------------------- |
+|   1 | Select                                        |
+|   2 | Arabic                                        |
+|   3 | French                                        |
+|   4 | German                                        |
+|   5 | Hindi                                         |
+|   6 | Kannada                                       |
+|   7 | Latin                                         |
+|   8 | Malayalam                                     |
+|   9 | Russian                                       |
+|  10 | Sanskrit                                      |
+|  11 | Syriac                                        |
+|  12 | Tamil                                         |
+|  13 | Urdu                                          |
+|  14 | Arabic Language & Literature (Afzal-ul-ulama) |
+
+3. Part 3 subjects
+
+| No. | Subject               |
+| --: | --------------------- |
+|   1 | Biology               |
+|   2 | Chemistry             |
+|   3 | Computer Applications |
+|   4 | Computer Science      |
+|   5 | Economics             |
+|   6 | Electronics           |
+|   7 | Geology               |
+|   8 | Home Science          |
+|   9 | Mathematics           |
+|  10 | Physics               |
+|  11 | Political Science     |
+|  12 | Psychology            |
+|  13 | Statistics            |
+|  14 | Business Statistics   |
+|  15 | Applied Statistics    |
+
+
+HSE -> humanities
+
+1 & 2 same as science
+3. part 3 subjects
+
+| No. | Subject                                           |
+| --: | ------------------------------------------------- |
+|   1 | Anthropology                                      |
+|   2 | Arabic                                            |
+|   3 | Communicative English                             |
+|   4 | Computer Applications                             |
+|   5 | Economics                                         |
+|   6 | English Literature                                |
+|   7 | Gandhian Studies                                  |
+|   8 | Geography                                         |
+|   9 | Geology                                           |
+|  10 | Hindi                                             |
+|  11 | History                                           |
+|  12 | Islamic History and Culture                       |
+|  13 | Journalism                                        |
+|  14 | Kannada                                           |
+|  15 | Malayalam                                         |
+|  16 | Mathematics                                       |
+|  17 | Music                                             |
+|  18 | Philosophy                                        |
+|  19 | Political Science                                 |
+|  20 | Psychology                                        |
+|  21 | Sanskrit Sahithya                                 |
+|  22 | Sanskrit Sastra                                   |
+|  23 | Social Work                                       |
+|  24 | Sociology                                         |
+|  25 | Statistics                                        |
+|  26 | Tamil                                             |
+|  27 | Urdu                                              |
+|  28 | Arabic (Afzal-ul-ulama)                           |
+|  29 | Mohiniyattam                                      |
+|  30 | Grammer Morphology and Compilation                |
+|  31 | History of Islam and History of Arabic Literature |
+|  32 | Education                                         |
+|  33 | Islamic History                                   |
+|  34 | Fiqh Literature                                   |
+|  35 | Arabic Language & Literature (Afzal-ul-ulama)     |
+|  36 | Thadou Kuki                                       |
+|  37 | Alternative English                               |
+|  38 | Bharatanatyam                                     |
+|  39 | Business Statistics                               |
+|  40 | Applied Statistics                                |
+|  41 | Kuchippudi                                        |
+|  42 | Nutrition                                         |
+|  43 | Physical Activity Trainer                         |
+|  44 | NIL                                               |
+
+HSE -> commerce
+ 1 & 2 same as science
+
+ 3. part 3 subjects
+ | No. | Subject                                  |
+| --: | ---------------------------------------- |
+|   1 | Accountancy                              |
+|   2 | Business Studies                         |
+|   3 | Computer Applications                    |
+|   4 | Economics                                |
+|   5 | Geology                                  |
+|   6 | Mathematics                              |
+|   7 | Political Science                        |
+|   8 | Psychology                               |
+|   9 | Statistics                               |
+|  10 | Painting                                 |
+|  11 | Book Keeping and Accountancy             |
+|  12 | Organization of Comm & Mgmt              |
+|  13 | Secretarial Practice                     |
+|  14 | Knowledge Tradition & Practises of India |
+|  15 | Business Statistics                      |
+|  16 | Applied Statistics                       |
+|  17 | Tourism                                  |
+|  18 | Human Ecology and Family Sciences        |
+
+
+
+VHSE - kerala / HSE NSQF -> science
+
+1. part 1 
+   English
+   VHSE - kerala / HSE NSQF
+
+2. part 2
+   Entrepreneurship Development
+
+3. part 3 subjects
+
+| Sl. No. | Subject Name              |
+| ------: | ------------------------- |
+|       1 | Select                    |
+|       2 | Biology                   |
+|       3 | Chemistry                 |
+|       4 | Mathematics               |
+|       5 | Physics                   |
+|       6 | Mohiniyattam              |
+|       7 | Business Statistics       |
+|       8 | Applied Statistics        |
+|       9 | Nutrition                 |
+|      10 | Physical Activity Trainer |
+
+
+VHSE - kerala / HSE NSQF -> humanities
+
+1. part 1 
+   English
+   VHSE - kerala / HSE NSQF
+
+2. part 2
+   Entrepreneurship Development
+
+3. part 3 subjects
+
+ | Sl. No. | Subject Name    |
+| ------: | --------------- |
+|       1 | Select          |
+|       2 | Economics       |
+|       3 | Geography       |
+|       4 | History         |
+|       5 | Islamic History |
+
+
+VHSE - kerala / HSE NSQF -> commerce
+
+1. part 1 
+   English
+   VHSE - kerala / HSE NSQF
+
+2. part 2
+   Entrepreneurship Development
+
+3. part 3 subjects
+
+| Sl. No. | Subject Name                      |
+| ------: | --------------------------------- |
+|       1 | Select                            |
+|       2 | Accountancy                       |
+|       3 | Business Studies                  |
+|       4 | Management                        |
+|       5 | Painting                          |
+|       6 | Tourism                           |
+|       7 | Human Ecology and Family Sciences |

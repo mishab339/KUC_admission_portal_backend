@@ -1,6 +1,4 @@
-// src/modules/academic/dto/upload-ug-applicant-marks.dto.ts
 import {
-  IsUUID,
   IsEnum,
   IsString,
   IsNumber,
@@ -9,68 +7,118 @@ import {
   IsArray,
   ValidateNested,
   Min,
-  Max,
   ArrayNotEmpty,
+  Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ExamType, MarkGradeType } from '../entities/applicant-academic.entity';
-// import { ExamType, MarkGradeType } from '../entities/applicant-academic-summary.entity';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ExamType, MarkGradeType } from '@/modules/academics/entities/applicant-academic.entity';
 
-/**
- * Individual Subject Mark Entry
- */
 export class SubjectMarkInputDto {
+  /**
+   * The SectionSubject.id — the admin-configured subject slot for this
+   * board+section. Using this (not the master Subject.id) removes all
+   * ambiguity and directly links the mark to the right section row.
+   */
+  @ApiProperty({
+    example: 12,
+    description: 'SectionSubject ID (board-section-subject mapping)',
+  })
   @IsNumber()
-  boardStreamSectionSubjectId!: number;
+  @Min(1)
+  sectionSubjectId!: number;
 
-  @IsNumber()
-  @Min(0)
-  maxMarks!: number;
-
-  @IsNumber()
+  @ApiProperty({
+    example: 185,
+    description: 'Marks obtained by the student for this subject',
+  })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   obtainedMarks!: number;
 
-  @IsOptional()
-  @IsString()
-  grade?: string;
-
-  @IsOptional()
-  @IsNumber()
+  @ApiProperty({
+    example: 185,
+    description: 'Marks obtained by the student for this subject',
+  })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
-  graceMark?: number;
+  maxMarks!: number;
 }
 
-/**
- * UG Mark Upload DTO (Fixed specifically for 12th level)
- */
 export class UploadUgApplicantAcademicDto {
+  @ApiProperty({ enum: ExamType })
   @IsEnum(ExamType)
   typeOfExamination!: ExamType;
 
+  @ApiProperty({ example: 'TCH24001234' })
   @IsString()
   registerNumber!: string;
 
+  @ApiProperty({ example: '03/2024', description: 'Passing month and year' })
   @IsString()
-  passingMonthYear!: string; // e.g. "03/2024"
+  passingMonthYear!: string;
 
-  @IsNumber()
-  boardId!: number; // Added to easily fetch EducationBoard.maxMarks
-
-  @IsNumber()
-  boardStreamId!: number;
-
+  @ApiProperty({ example: 1, description: 'Education Board ID' })
   @IsNumber()
   @Min(1)
+  boardId!: number;
+
+  @ApiProperty({
+    example: 2,
+    description: 'Academic Stream ID (BoardStream.streamId)',
+  })
+  @IsNumber()
+  @Min(1)
+  streamId!: number;
+
+  @ApiProperty({
+    example: 1,
+    description: 'Number of attempts (1 = first attempt)',
+  })
+  @IsNumber()
+  @Min(1)
+  @Max(10)
   numberOfAppearance!: number;
 
+  @ApiProperty({ enum: MarkGradeType })
   @IsEnum(MarkGradeType)
   markOrGrade!: MarkGradeType;
 
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Whether student studied Arabic as a subject',
+  })
   @IsOptional()
   @IsBoolean()
   isArabic?: boolean;
 
+  /**
+   * Frontend-supplied total obtained marks — the student can see their
+   * total as they enter subject marks.
+   * Backend cross-validates this against the sum of individual obtainedMarks
+   * and against the server-derived totalMaxMark.
+   */
+  @ApiProperty({
+    example: 1050,
+    description: 'Total marks obtained (cross-validated server-side)',
+  })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  totalObtainedMark!: number;
+
+  @ApiProperty({
+    example: 1050,
+    description: 'Total Maximum mark (cross-validated server-side)',
+  })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  totalMaxMark!: number;
+
+  @ApiProperty({
+    type: [SubjectMarkInputDto],
+    description:
+      'One entry per subject. Use SectionSubject.id as sectionSubjectId.',
+  })
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })

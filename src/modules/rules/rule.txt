@@ -1,0 +1,104 @@
+Universal Context Assumption
+All rule examples evaluate against this standardized student payload:
+
+{
+  "totalMarks": 1120,
+  "totalMaxMarks": 1200,
+  "subjectsStudied": ["Mathematics", "Physics", "Chemistry", "English"],
+  "subjectMarks": { "Mathematics": 195, "Physics": 185, "Chemistry": 180, "English": 180 },
+  "subjectMaxMarks": { "Mathematics": 200, "Physics": 200, "Chemistry": 200, "English": 200 },
+  "yearAttempts": 1,
+  "hasNss": true,
+  "hasNcc": true,
+  "nccCertType": "B",
+  "hasSpc": false
+}
+
+1. Multi-Subject Eligibility 
+CheckLogic: Student must have studied both Mathematics AND Physics,
+ AND achieved at least a 50% score in Mathematics (e.g., $\ge 100$ out of $200$).
+
+{
+  "and": [
+    { "in": ["Mathematics", { "var": "subjectsStudied" }] },
+    { "in": ["Physics", { "var": "subjectsStudied" }] },
+    { ">=": [{ "var": "subjectMarks.Mathematics" }, 100] }
+  ]
+}
+
+
+2. Percentage Calculation with Standard Bonus MarksLogic:
+ Calculate qualifying percentage base score: $\frac{\text{totalMarks}}{\text{totalMaxMarks}} \times 100$. 
+ Add 15 bonus points for NSS/NCC, plus an extra 5 points if passed in first attempt (yearAttempts == 1).
+
+{
+  "+": [
+    {
+      "*": [
+        { "/": [{ "var": "totalMarks" }, { "var": "totalMaxMarks" }] },
+        100
+      ]
+    },
+    { "if": [{ "or": [{ "var": "hasNss" }, { "var": "hasNcc" }] }, 15, 0] },
+    { "if": [{ "==": [{ "var": "yearAttempts" }, 1] }, 5, 0] }
+  ]
+}
+
+
+3. Tiered Weightage Additions (NCC Certificate Tiering)
+   Logic: Compute index mark as Total Marks + Math Marks + NCC Certificate Bonus ($C = 20\text{ pts}$, $B = 15\text{ pts}$, $A = 10\text{ pts}$).
+
+{
+  "+": [
+    { "var": "totalMarks" },
+    { "var": "subjectMarks.Mathematics" },
+    {
+      "if": [
+        { "var": "hasNcc" },
+        {
+          "if": [
+            { "==": [{ "var": "nccCertType" }, "C"] }, 20,
+            { "==": [{ "var": "nccCertType" }, "B"] }, 15,
+            { "==": [{ "var": "nccCertType" }, "A"] }, 10,
+            0
+          ]
+        },
+        0
+      ]
+    }
+  ]
+}
+
+
+4. Dynamic Multi-Subject Score NormalizationLogic: Compute B.Sc Computer Science Index: $\text{Total Marks} + \text{Highest of (Maths or Physics)} + \text{Computer Science (if studied, else 0)}$.
+
+
+{
+  "+": [
+    { "var": "totalMarks" },
+    { "max": [{ "var": "subjectMarks.Mathematics" }, { "var": "subjectMarks.Physics" }] },
+    {
+      "if": [
+        { "in": ["Computer Science", { "var": "subjectsStudied" }] },
+        { "var": "subjectMarks.Computer Science" },
+        0
+      ]
+    }
+  ]
+}
+
+
+5. Multi-Attempt Deduction Penalty
+Logic: Deduct 10 marks for every attempt after the first appearance.
+
+{
+  "-": [
+    { "var": "totalMarks" },
+    {
+      "*": [
+        { "-": [{ "max": [{ "var": "yearAttempts" }, 1] }, 1] },
+        10
+      ]
+    }
+  ]
+}

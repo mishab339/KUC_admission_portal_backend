@@ -2,9 +2,7 @@ import { Module } from '@nestjs/common';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { join } from 'path';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter';
-import { MailServices } from './mail.service';
-import { partials } from 'handlebars';
-import { dir } from 'console';
+import { MailServices } from '@/modules/mail/mail.service';
 
 @Module({
   imports: [

@@ -6,4 +6,5 @@ export enum CollegeCommunityCategory {
   FORWARD_MINORITY = 'forward_minority',
   BACKWARD_MINORITY = 'backward_minority',
   OTHERS = 'others',
+  NOT_APPLICABLE = 'not_applicable',
 }

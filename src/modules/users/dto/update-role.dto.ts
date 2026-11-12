@@ -1,6 +1,6 @@
 import { IsEnum, IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { UserRole } from '../enums/user-role.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 export class UpdateRoleDto {
   @ApiProperty({

@@ -2,23 +2,21 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  Notification,
-  NotificationTargetType,
-} from './entities/notification.entity';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
 import { DataSource, Repository } from 'typeorm';
-import { NotificationUserMap } from './entities/notification-user-map.entity';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { NotificationGateway } from './notification.gateway';
+import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
+import {
+  CreateNotificationDto,
+  UpdateNotificationDto,
+} from '@/modules/notifications/dto/create-notification.dto';
+import { NotificationGateway } from '@/modules/notifications/notification.gateway';
+import { NotificationTargetType } from '@/modules/notifications/enums/target-type.enum';
 
-/**
- * Minimal shape expected from your User entity / auth layer.
- * Adjust to match your actual User entity fields.
- */
 export interface UserRef {
   id: string;
   role: string; // e.g. 'student' | 'staff' | 'admin'
@@ -41,14 +39,6 @@ export class NotificationService {
     private readonly gateway: NotificationGateway,
   ) {}
 
-  // ─────────────────────────────────────────────────────────────
-  // CREATE
-  // ─────────────────────────────────────────────────
-
-  /**
-   * Create a notification and immediately push it to all target recipients
-   * over WebSocket.
-   */
   async create(dto: CreateNotificationDto, createdBy: string) {
     this.validateTargetValue(dto.targetType, dto.targetValue);
 
@@ -64,6 +54,7 @@ export class NotificationService {
         targetValue: dto.targetValue ?? null,
         createdBy,
       });
+
       await queryRunner.manager.save(notification);
 
       // 2. Resolve recipient user IDs
@@ -72,42 +63,177 @@ export class NotificationService {
         dto.targetValue,
       );
 
+      console.log(recipientIds);
       //3. Bulk-insert notification_user_map rows
       if (recipientIds.length > 0) {
-        const maps = recipientIds.map((userId) =>
-          queryRunner.manager.create(NotificationUserMap, {
+        const CHUNK_SIZE = 1000;
+        for (let i = 0; i < recipientIds.length; i += CHUNK_SIZE) {
+          const chunk = recipientIds.slice(i, i + CHUNK_SIZE);
+          const mapEntities = chunk.map((userId) => ({
             notificationId: notification.id,
             userId,
             isRead: false,
-          }),
-        );
-        await queryRunner.manager.save(maps);
+          }));
+
+          const data = await queryRunner.manager
+            .createQueryBuilder()
+            .insert()
+            .into(NotificationUserMap)
+            .values(mapEntities)
+            .execute();
+        }
       }
 
       await queryRunner.commitTransaction();
 
       // 4. Push over WebSocket (outside transaction – fire and forget)
-      this.gateway.broadcastNotification(
+      this.sendSocketNotification(
         notification,
         recipientIds,
         dto.targetType,
         dto.targetValue,
       );
+
       this.logger.log(
         `Notification "${notification.id}" created -> ${recipientIds.length} recipients (${dto.targetType})`,
       );
+
       return notification;
-    } catch (error) {
+    } catch (error: any) {
       await queryRunner.rollbackTransaction();
-      if (error instanceof Error) {
-        this.logger.error(`Failed to create notification: ${error.message}`);
+      this.logger.error(
+        `Failed to create notification: ${error.message}`,
+        error.stack,
+      );
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
+      throw new InternalServerErrorException(
+        'Failed to process and broadcast notification',
+      );
     } finally {
       await queryRunner.release();
     }
   }
 
+  async updateNotification(
+    id: string,
+    dto: UpdateNotificationDto,
+    updatedBy?: string,
+  ): Promise<Notification> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const notification = await queryRunner.manager.findOne(Notification, {
+        where: { id },
+      });
+
+      if (!notification) {
+        throw new NotFoundException(`Notification is not found`);
+      }
+
+      const isTargetingChanged =
+        (dto.targetType && dto.targetType !== notification.targetType) ||
+        (dto.targetValue !== undefined &&
+          dto.targetValue !== notification.targetValue);
+      const newTargetType = dto.targetType ?? notification.targetType;
+      const newTargetValue = dto.targetValue ?? notification.targetValue;
+      
+      Object.assign(notification, {
+        ...dto,
+        targetType: newTargetType,
+        targetValue: newTargetValue,
+        updatedBy: updatedBy,
+      });
+
+      const updatedNotification = await queryRunner.manager.save(notification);
+
+      let activeRecipientIds: string[] = [];
+
+      const existingMap = await queryRunner.manager.find(NotificationUserMap, {
+        where: { notificationId: notification.id },
+        select: ['userId', 'id'],
+      });
+
+      const existingRecipientIds: string[] = existingMap.map(
+        (map) => map.userId,
+      );
+
+      if (isTargetingChanged) {
+        this.validateTargetValue(newTargetType, newTargetValue);
+
+        const newRecipientIds = await this.resolveRecipients(
+          newTargetType,
+          newTargetValue,
+        );
+
+        activeRecipientIds = newRecipientIds;
+
+        const newRecipientSet = new Set(newRecipientIds);
+        const existingRecipientSet = new Set(existingRecipientIds);
+
+        const mapsToDelete = existingMap.filter(
+          (map) => !newRecipientSet.has(map.userId),
+        );
+
+        const userIdsToInsert = newRecipientIds.filter(
+          (userId) => !existingRecipientSet.has(userId),
+        );
+
+        if (mapsToDelete.length > 0) {
+          await queryRunner.manager.remove(NotificationUserMap, mapsToDelete);
+        }
+
+        if (userIdsToInsert.length > 0) {
+          const CHUNK_SIZE = 1000;
+          for (let i = 0; i < userIdsToInsert.length; i += CHUNK_SIZE) {
+            const chunk = userIdsToInsert.slice(i, i + CHUNK_SIZE);
+
+            const mapEntities = chunk.map((userId) => ({
+              notificationId: notification.id,
+              userId,
+              isRead: false,
+            }));
+
+            await queryRunner.manager
+              .createQueryBuilder()
+              .insert()
+              .into(NotificationUserMap)
+              .values(mapEntities)
+              .execute();
+          }
+        }
+      } else {
+        activeRecipientIds = existingRecipientIds;
+      }
+
+      await queryRunner.commitTransaction();
+
+      this.sendSocketNotification(
+        updatedNotification,
+        activeRecipientIds,
+        newTargetType,
+        newTargetValue,
+      );
+      return updatedNotification;
+    } catch (error: any) {
+      this.logger.error(
+        `Failed to update notification "${id}": ${error.message}`,
+        error.stack,
+      );
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `Failed to update notification with ID "${id}"`,
+      );
+    }
+  }
   // ─────────────────────────────────────────────────────────────
   // READ – per user
   // ─────────────────────────────────────────────────────────────
@@ -128,27 +254,23 @@ export class NotificationService {
     }));
   }
 
-  /** Count of unread notifications for a user (used by bell badge) */
   async unreadCount(userId: string): Promise<number> {
     return this.userMapRepo.count({ where: { userId, isRead: false } });
   }
-
-  // ─────────────────────────────────────────────────────────────
-  // MARK AS READ
-  // ─────────────────────────────────────────────────────────────
 
   async markAsRead(notificationId: string, userId: string): Promise<void> {
     const map = await this.userMapRepo.findOne({
       where: { notificationId, userId },
     });
+
     if (!map)
       throw new NotFoundException('Notification not fount for this user');
+
     if (!map.isRead) {
       map.isRead = true;
       map.readAt = new Date();
       await this.userMapRepo.save(map);
 
-      // Emit updated unread count to the user's personal socket room
       const unread = await this.unreadCount(userId);
       await this.gateway.emitUnreadCount(userId, unread);
     }
@@ -161,9 +283,7 @@ export class NotificationService {
     );
     this.gateway.emitUnreadCount(userId, 0);
   }
-  // ─────────────────────────────────────────────────────────────
-  // DELETE (admin only)
-  // ─────────────────────────────────────────────────────────────
+
   async remove(
     notificationId: string,
     requesterId: string,
@@ -172,8 +292,9 @@ export class NotificationService {
     const notification = await this.notificationRepo.findOne({
       where: { id: notificationId },
     });
-    console.log(notification)
+
     if (!notification) throw new NotFoundException('Notification not found');
+
     if (requesterRole !== 'admin' && notification.createdBy !== requesterId) {
       throw new ForbiddenException(
         'You do not have permission to delete this notification',
@@ -182,23 +303,17 @@ export class NotificationService {
     await this.notificationRepo.remove(notification);
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // ADMIN – list all
-  // ─────────────────────────────────────────────────────────────
-
   async findAll(): Promise<Notification[]> {
     return this.notificationRepo.find({ order: { createdAt: 'DESC' } });
   }
 
   private validateTargetValue(
     targetType: NotificationTargetType,
-    targetValue?: string,
+    targetValue?: string | null,
   ): void {
     const requiresValue = [
-      NotificationTargetType.COLLEGES,
       NotificationTargetType.INDIVIDUAL,
       NotificationTargetType.ROLE,
-      NotificationTargetType.SECTION,
     ];
 
     if (requiresValue.includes(targetType) && !targetValue) {
@@ -208,20 +323,9 @@ export class NotificationService {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // HELPERS
-  // ─────────────────────────────────────────────────────────────
-
-  /**
-   * Resolve the list of user IDs that should receive this notification.
-   *
-   * This queries your existing users table. Adjust the query to match
-   * your actual User entity/table name and column names.
-   */
-
   private async resolveRecipients(
     targetType: NotificationTargetType,
-    targetValue?: string,
+    targetValue?: string | null,
   ): Promise<string[]> {
     const userTable = 'users';
 
@@ -232,6 +336,7 @@ export class NotificationService {
         );
         return rows.map((r: any) => r.id);
       }
+
       case NotificationTargetType.ROLE: {
         const rows = await this.dataSource.query(
           `SELECT id FROM \`${userTable}\` WHERE role = ? AND status = "active"`,
@@ -239,20 +344,20 @@ export class NotificationService {
         );
         return rows.map((r: any) => r.id);
       }
-      case NotificationTargetType.COLLEGES: {
-        const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND status = active`,
-          [targetValue],
-        );
-        return rows.map((r: any) => r.id);
-      }
-      case NotificationTargetType.SECTION: {
-        const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND status = "active"`,
-          [targetValue],
-        );
-        return rows.map((r: any) => r.id);
-      }
+      // case NotificationTargetType.COLLEGES: {
+      //   const rows = await this.dataSource.query(
+      //     `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND status = active`,
+      //     [targetValue],
+      //   );
+      //   return rows.map((r: any) => r.id);
+      // }
+      // case NotificationTargetType.SECTION: {
+      //   const rows = await this.dataSource.query(
+      //     `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND status = "active"`,
+      //     [targetValue],
+      //   );
+      //   return rows.map((r: any) => r.id);
+      // }
       case NotificationTargetType.INDIVIDUAL: {
         return targetValue ? [targetValue] : [];
       }
@@ -260,5 +365,28 @@ export class NotificationService {
       default:
         return [];
     }
+  }
+
+  private sendSocketNotification(
+    notification: Notification,
+    recipientIds: string[],
+    targetType: NotificationTargetType,
+    targetValue?: string | null,
+  ): void {
+    setImmediate(async () => {
+      try {
+        await this.gateway.broadcastNotification(
+          notification,
+          recipientIds,
+          targetType,
+          targetValue,
+        );
+      } catch (wsError: any) {
+        this.logger.error(
+          `WebSocket broadcast failed for notification "${notification.id}": ${wsError.message}`,
+          wsError.stack,
+        );
+      }
+    });
   }
 }

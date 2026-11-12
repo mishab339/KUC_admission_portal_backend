@@ -1,6 +1,6 @@
 // src/modules/master-data/entities/religion.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { ReservationCategory } from './reservation-category.entity';
+import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
 
 @Entity('religions')
 export class Religion {

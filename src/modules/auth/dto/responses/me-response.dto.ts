@@ -1,7 +1,7 @@
 // src/modules/auth/dto/responses/me.response.dto.ts
 
 import { Expose } from 'class-transformer';
-import { UserRole } from '../../../users/enums/user-role.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 export class MeResponseDto {
   @Expose()

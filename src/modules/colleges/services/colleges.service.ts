@@ -6,27 +6,29 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { College } from '../entities/college.entity';
+import { College } from '@/modules/colleges/entities/college.entity';
 import { DataSource, In, IsNull, Not, Repository, Unique } from 'typeorm';
-import { CreateCollegeDto } from '../dto/create-college.dto';
-import { FilterCollegeDto } from '../dto/filter-college.dto';
+import { CreateCollegeDto } from '@/modules/colleges/dto/create-college.dto';
+import { FilterCollegeDto } from '@/modules/colleges/dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
 import { UUID } from 'crypto';
 import { isNull } from 'util';
 import * as bcrypt from 'bcrypt';
-import { UpdateCollegeDto } from '../dto/update-college.dto';
-import { User } from '../../users/entities/user.entity';
-import { UserRole } from '../../users/enums/user-role.enum';
-import { MailServices } from '../../mail/mail.service';
-import { AssignCoursesToCollegeDto } from '../dto/assign-course.dto';
-import { CollegeCourse } from '../entities/college-course.entity';
-import { Course } from '../../courses/entities/course.entity';
-import { CollegeResponseDto } from '../dto/response/college-response.dto';
-import { PaginatedResult } from '../../../common/interfaces/paginated-response.interface';
+import { UpdateCollegeDto } from '@/modules/colleges/dto/update-college.dto';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { MailServices } from '@/modules/mail/mail.service';
+import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { Course } from '@/modules/courses/entities/course.entity';
+import { CollegeResponseDto } from '@/modules/colleges/dto/response/college-response.dto';
+import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 import { plainToInstance } from 'class-transformer';
-import { CollegeType } from '../enums/college-type.enum';
-import { CollegeCategory } from '../enums/college-category.enum';
-import { CourseCategory } from '../enums/course-category.enum';
+// import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
+import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
+import { CollegeType } from '@/modules/colleges/entities/college-type.entity';
+import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
 
 @Injectable()
 export class CollegeService {
@@ -38,6 +40,8 @@ export class CollegeService {
     private readonly collegeCourseRepository: Repository<CollegeCourse>,
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
+    @InjectRepository(CollegeType)
+    private readonly collegeTypeRepo: Repository<CollegeType>,
 
     private readonly dataSource: DataSource,
     private readonly mailService: MailServices,
@@ -97,13 +101,64 @@ export class CollegeService {
         );
       }
 
+      const { courses, collegeTypes, ...collegeData } = createCollegeDto;
+
       const college = queryRunner.manager.create(College, {
-        ...createCollegeDto,
+        ...collegeData,
         userId: savedUser.id,
         createdBy: userId,
       });
 
       const savedCollege = await queryRunner.manager.save(college);
+
+      if (courses && courses.length > 0) {
+        const courseIds = courses.map((course) => course.courseId);
+        const existingCourses = await queryRunner.manager.findBy(Course, {
+          id: In(courseIds),
+        });
+
+        if (existingCourses.length !== new Set(courseIds).size) {
+          throw new BadRequestException(
+            'One or more provided course IDs are invalid.',
+          );
+        }
+
+        const collegeCourses = courses.map((course) =>
+          queryRunner.manager.create(CollegeCourse, {
+            collegeId: savedCollege.id,
+            courseId: course.courseId,
+            category: course.category,
+            seatsCount: course.seatsCount,
+            collegeSpecificFee: course.collegeSpecificFee,
+            isActive: course.isActive ?? true,
+          }),
+        );
+
+        await queryRunner.manager.save(CollegeCourse, collegeCourses);
+      }
+
+      if (collegeTypes && collegeTypes.length > 0) {
+        const existingCollegeType = await queryRunner.manager.findBy(
+          CollegeType,
+          {
+            id: In(collegeTypes),
+          },
+        );
+
+        if (existingCollegeType.length !== new Set(collegeTypes).size) {
+          throw new BadRequestException(
+            'One or more provided college type IDs are invalid.',
+          );
+        }
+
+        const collegeTypeMapping = collegeTypes.map((item) =>
+          queryRunner.manager.create(CollegeTypeMapping, {
+            collegeId: savedCollege.id,
+            collegeTypeId: item,
+          }),
+        );
+        await queryRunner.manager.save(CollegeTypeMapping, collegeTypeMapping);
+      }
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
@@ -235,6 +290,11 @@ export class CollegeService {
       );
 
       const skip = (page - 1) * limit;
+
+      queryBuilder
+        .leftJoinAndSelect('college.collegeCourses', 'collegeCourses')
+        .leftJoinAndSelect('collegeCourses.course', 'courses');
+
       queryBuilder.skip(skip).take(limit);
 
       const [data, total] = await queryBuilder.getManyAndCount();
@@ -272,6 +332,7 @@ export class CollegeService {
       if (!college) {
         throw new NotFoundException(`College with ID ${id} is Not Found`);
       }
+
       return college;
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -327,7 +388,9 @@ export class CollegeService {
     userId?: string,
   ): Promise<College> {
     try {
+      console.log(id);
       const college = await this.findOne(id);
+      console.log(college);
       if (
         updateCollegeDto.collegeCode &&
         updateCollegeDto.collegeCode !== college.collegeCode
@@ -341,11 +404,12 @@ export class CollegeService {
           );
         }
       }
+
       Object.assign(college, {
         ...updateCollegeDto,
         updatedBy: userId,
       });
-      console.log(college);
+
       const updatedCollege = await this.collegeRepository.save(college);
       this.logger.log(`college updated with ID:${id}`);
       return updatedCollege;
@@ -516,6 +580,34 @@ export class CollegeService {
   /**
    * Get college statistics
    */
+
+  async getCollegeWithCourses(collegeId: string): Promise<College[]> {
+    const courses = await this.collegeRepository.find({
+      where: { id: collegeId },
+      relations: { collegeCourses: { course: true } },
+    });
+
+    if (courses.length === 0) {
+      throw new NotFoundException(
+        `No courses found for college ID: ${collegeId}`,
+      );
+    }
+
+    return courses;
+  }
+
+  async getAllCollegeCourses(): Promise<CollegeCourse[]> {
+    const collegeCourses = await this.collegeCourseRepository.find({
+      relations: { college: true, course: true },
+    });
+
+    if (collegeCourses.length === 0) {
+      throw new NotFoundException('College - Courses is empty');
+    }
+
+    return collegeCourses;
+  }
+
   async getStatistics(): Promise<any> {
     try {
       const total = await this.collegeRepository.count({
@@ -569,7 +661,10 @@ export class CollegeService {
     updateData: Partial<UpdateCollegeDto>,
   ): Promise<{ updated: number }> {
     try {
-      const result = await this.collegeRepository.update(ids, updateData);
+      const result = await this.collegeRepository.update(
+        ids,
+        updateData as any,
+      );
 
       this.logger.log(`Bulk updated ${result.affected} colleges`);
 
