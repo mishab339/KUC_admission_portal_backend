@@ -17,6 +17,8 @@ export class NomineeSeeder1793800751113 implements Seeder {
     const rawData = await fs.readFile(filePath, 'utf-8');
     const nomineeData: Record<string, any>[] = JSON.parse(rawData);
 
+    console.log(nomineeData)
+    
     for (const nominee of nomineeData) {
       await nomineeRepository.upsert(nomineeRepository.create(nominee),['code']);
     }

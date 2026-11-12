@@ -183,10 +183,10 @@ export class SeatVacancy {
   ulmAllotted!: number;
 
   @Column({ name: 'manipur_available', type: 'int', default: 0 })
-  manipurAvailable!: number;
+  strifeHitAvailable!: number;
 
   @Column({ name: 'manipur_allotted', type: 'int', default: 0 })
-  manipurAllotted!: number;
+  strifeHitAllotted!: number;
 
   @Column({ name: 'kashmiri_migrant_available', type: 'int', default: 0 })
   kashmiriMigrantAvailable!: number;

@@ -25,7 +25,7 @@ export enum SeatQuotaCategory {
   // ── Supernumerary / over-and-above (fixed count) ─────────────────────────
   TRANSGENDER = 'TRANSGENDER',
   SPORTS = 'SPORTS',
-  CHILDRENS_HOME = 'CHILDRENS_HOME',
+  CHILDRENS_HOME_INMATES = 'CHILDRENS_HOME_INMATES',
   LAKSHADWEEP = 'LAKSHADWEEP',
   JAMMU_KASHMIR = 'JAMMU_KASHMIR',
   ANDAMAN_NICOBAR = 'ANDAMAN_NICOBAR',

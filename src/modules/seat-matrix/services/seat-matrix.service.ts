@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -20,8 +21,6 @@ import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
-import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
-import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 import { CollegeCategorySeatDistribution } from '@/modules/seat-matrix/entities/college-category-seat-distribution.entity';
 import {
   GlobalStatutoryQuota,
@@ -33,6 +32,10 @@ import {
   ValueType,
 } from '@/modules/nominee/entities/nominee.entity';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
+import {
+  PaginatedResult,
+  SeatMatrixQueryDto,
+} from '@/modules/seat-matrix/dto/seat-matrix-filter.dto';
 
 interface QuotaBucket {
   key: string;
@@ -41,6 +44,17 @@ interface QuotaBucket {
   allocatedSeats: number;
   remainder: number;
 }
+
+// Allowed sort columns to prevent SQL injection via dynamic orderBy
+const ALLOWED_SORT_FIELDS: Record<string, string> = {
+  createdAt: 'matrix.createdAt',
+  updatedAt: 'matrix.updatedAt',
+  admissionYear: 'matrix.admissionYear',
+  sanctionedSeats: 'matrix.sanctionedSeats',
+  totalCapSeats: 'matrix.totalCapSeats',
+  totalPhysicalSeats: 'matrix.totalPhysicalSeats',
+  status: 'matrix.status',
+};
 
 /**
  * SeatMatrixService — stub.
@@ -117,16 +131,9 @@ export class SeatMatrixService {
       ? CollegeCommunityCategory.NOT_APPLICABLE
       : college.communityCategory;
 
-      console.log(isUnaided)
-      console.log(effectiveCollegeCategory)
-      console.log(effectiveCommunityCategory)
-
     const districtName =
       college.district.districtName.toLowerCase().trim() || '';
     const isWayanad = districtName.includes('wayanad');
-
-    console.log(districtName)
-    console.log(isWayanad)
 
     const distribution = await this.distributionRepo.findOne({
       where: {
@@ -156,221 +163,67 @@ export class SeatMatrixService {
       return n.eligibleCollegeCodes?.includes(college.collegeCode);
     });
 
-    // const ruleTemplate = resolveSeatRule(
-    //   collegeCategory,
-    //   communityCategory,
-    //   college.district.districtName,
-    //   isUnaided,
-    // );
+    const regularSeats = this.calculateSanctionedDistribution(
+      sanctionedSeats,
+      distribution,
+      effectiveCollegeCategory,
+      isWayanad,
+    );
 
-    // const ruleTemplate = await this.seatRuleService.resolveMatchingRule(
-    //   collegeCategory,
-    //   communityCategory,
-    //   college.district.districtName,
-    //   academicYear,
-    // );
+    // 5B. Distribute Statutory Supernumeraries
+    const statutorySeats = this.calculateStatutorySeats(
+      sanctionedSeats,
+      effectiveCollegeCategory,
+      statutoryQuotas,
+    );
 
-    // const regularQuotas = ruleTemplate.quotas
-    //   .filter((q) => !q.isSupernumerary)
-    //   .map((q) => ({
-    //     quota: q.quotaCategory,
-    //     percentage: Number(q.percentage),
-    //     isCapSeat: q.isCapSeat,
-    //   }));
+    // 5C. Distribute Nominee Supernumeraries
+    const nomineeSeats = this.calculateNomineeSeats(
+      sanctionedSeats,
+      applicableNominees,
+    );
 
-    // const supernumeraryQuotas = ruleTemplate.quotas
-    //   .filter((q) => q.isSupernumerary)
-    //   .map((q) => ({
-    //     quota: q.quotaCategory,
-    //     type: q.allocationType,
-    //     value:
-    //       q.allocationType === QuotaAllocationType.FIXED
-    //         ? q.fixedCount
-    //         : Number(q.percentage),
-    //   }));
+    const ewsSeats =
+      distribution.ewsPercent > 0
+        ? Math.round((sanctionedSeats * Number(distribution.ewsPercent)) / 100)
+        : 0;
 
-    // return SeatMatrixEngine.generateMatrix(seatsCount, {
-    //   regularQuotas,
-    //   supernumeraryQuotas,
-    // });
+    // 5E. Derived Totals
+    const totalCapSeats =
+      regularSeats.openSeats +
+      regularSeats.scSeats +
+      regularSeats.stSeats +
+      regularSeats.sebcEtbSeats +
+      regularSeats.sebcMuSeats +
+      regularSeats.sebcObhSeats +
+      regularSeats.sebcLcSeats +
+      regularSeats.sebcObxSeats +
+      ewsSeats;
+
+    const totalPhysicalSeats =
+      sanctionedSeats +
+      ewsSeats +
+      statutorySeats.pwbdSeats +
+      statutorySeats.transgenderSeats +
+      statutorySeats.sportsSeats +
+      statutorySeats.childrensHomeSeats +
+      nomineeSeats.lakshadweepSeats +
+      nomineeSeats.jkSeats +
+      nomineeSeats.andamanSeats +
+      nomineeSeats.klmSeats +
+      nomineeSeats.ulmSeats +
+      nomineeSeats.strifeHitSeats +
+      nomineeSeats.armedForcesSeats +
+      nomineeSeats.kashmiriQuotaSeats;
+
+    return {
+      ...regularSeats,
+      ...statutorySeats,
+      ...nomineeSeats,
+      totalCapSeats,
+      totalPhysicalSeats,
+    };
   }
-
-  // async create(
-  //   collegeCourseId: string,
-  //   academicYear = '2025-2026',
-  //   // overrideIntake?: number,
-  // ): Promise<SeatMatrixTwo> {
-
-  //   const collegeCourse = await this.collegeCourseRepo.findOne({
-  //     where: { id: collegeCourseId },
-  //     relations: ['college'],
-  //   });
-
-  //   if (!collegeCourse) {
-  //     throw new NotFoundException(`CollegeCourse ${collegeCourseId} not found`);
-  //   }
-
-  //   const intake = collegeCourse.seatsCount;
-
-  //   if (!intake || intake <= 0) {
-  //     throw new BadRequestException(
-  //       'Sanctioned seat intake must be greater than 0',
-  //     );
-  //   }
-
-  //   const { college, category } = collegeCourse;
-  //   const isUnaided = category === CourseCategory.UNAIDED;
-
-  //   const rule = resolveSeatRule(
-  //     college.collegeCategory,
-  //     college.communityCategory,
-  //     college.districtId,
-  //     isUnaided,
-  //   );
-
-  //   const generated = SeatMatrixEngine.generateMatrix(intake, rule);
-
-  //   return this.dataSource.transaction(async (manager) => {
-  //     let seatMatrix = await manager.findOne(SeatMatrixTwo, {
-  //       where: { collegeCourseId, academicYear },
-  //     });
-
-  //     if (seatMatrix && seatMatrix.status === SeatMatrixStatus.LOCKED) {
-  //       throw new BadRequestException(
-  //         'Seat matrix is LOCKED and cannot be regenerated.',
-  //       );
-  //     }
-
-  //     if (!seatMatrix) {
-  //       seatMatrix = manager.create(SeatMatrixTwo, {
-  //         collegeCourseId,
-  //         academicYear,
-  //         sanctionedIntake: generated.sanctionedIntake,
-  //         totalCapSeats: generated.totalCapSeats,
-  //         totalNonCapSeats: generated.totalNonCapSeats,
-  //         totalSupernumerarySeats: generated.totalSupernumerarySeats,
-  //         status: SeatMatrixStatus.DRAFT,
-  //       });
-  //     }
-
-  //     const savedMatrix = await manager.save(SeatMatrixTwo, seatMatrix);
-
-  //     const items = generated.items.map((item) =>
-  //       manager.create(SeatMatrixItem, {
-  //         seatMatrixId: savedMatrix.id,
-  //         quotaCategory: item.quotaCategory,
-  //         percentage: item.percentage,
-  //         allocatedSeats: item.allocatedSeats,
-  //         isSupernumerary: item.isSupernumerary,
-  //         isCapSeat: item.isCapSeat,
-  //       }),
-  //     );
-
-  //     await manager.save(SeatMatrixItem, items);
-
-  //     return manager.findOneOrFail(SeatMatrixTwo, {
-  //       where: { id: savedMatrix.id },
-  //       relations: ['items'],
-  //     });
-  //   });
-  // }
-
-  // async generateForCollege(collegeId: string, academicYear = '2025-2026') {
-  //   const courses = await this.collegeCourseRepo.find({
-  //     where: { collegeId, isActive: true },
-  //   });
-
-  //   const results: SeatMatrixTwo[] = [];
-
-  //   for (const cc of courses) {
-  //     if (cc.seatsCount > 0) {
-  //       results.push(await this.create(cc.id, academicYear));
-  //     }
-  //   }
-
-  //   return results;
-  // }
-
-  // async publishSeatMatrix(
-  //   id: string,
-  //   publishedBy: string,
-  // ): Promise<SeatMatrixTwo> {
-  //   const matrix = await this.seatMatrixTwoRepo.findOne({ where: { id } });
-
-  //   if (!matrix) throw new NotFoundException('Seat Matrix not found');
-
-  //   matrix.status = SeatMatrixStatus.PUBLISHED;
-  //   matrix.approvedBy = publishedBy;
-  //   matrix.publishedAt = new Date();
-  //   return this.seatMatrixTwoRepo.save(matrix);
-  // }
-
-  // async findAll(
-  //   queryDto: PaginationQueryDto,
-  // ): Promise<PaginatedResult<SeatMatrixTwo>> {
-  //   const { page = 1, limit = 10 } = queryDto;
-  //   const skip = (page - 1) * limit;
-
-  //   try {
-  //     const [data, totalItems] = await this.seatMatrixTwoRepo.findAndCount({
-  //       skip,
-  //       take: limit,
-  //       order: { id: 'DESC' },
-  //     });
-
-  //     const totalPages = Math.ceil(totalItems / limit);
-
-  //     return {
-  //       data,
-  //       meta: {
-  //         totalItems,
-  //         itemCount: data.length,
-  //         itemsPerPage: limit,
-  //         totalPages,
-  //         currentPage: page,
-  //       },
-  //     };
-  //   } catch (error) {
-  //     this.logger.error(
-  //       `Failed to fetch seat matrices list: ${(error as Error).message}`,
-  //       (error as Error).stack,
-  //     );
-
-  //     throw new InternalServerErrorException(
-  //       'An error occurred while retrieving seat matrices',
-  //     );
-  //   }
-  // }
-
-  // async findOne(id: string): Promise<SeatMatrixTwo> {
-  //   try {
-  //     const seatMatrix = await this.seatMatrixTwoRepo.findOne({
-  //       where: { id },
-  //       relations: ['items'],
-  //     });
-
-  //     if (!seatMatrix) {
-  //       throw new NotFoundException(
-  //         `Seat matrix with ID "${id}" was not found`,
-  //       );
-  //     }
-
-  //     return seatMatrix;
-  //   } catch (error: any) {
-  //     if (error instanceof NotFoundException) {
-  //       throw error;
-  //     }
-
-  //     this.logger.error(
-  //       `Failed to fetch seat matrix with ID "${id}": ${(error as Error).message}`,
-  //       (error as Error).stack,
-  //     );
-
-  //     throw new InternalServerErrorException(
-  //       'An error occurred while retrieving the seat matrix',
-  //     );
-  //   }
-  // }
 
   update(_id: number, _dto: UpdateSeatMatrixDto) {
     return 'SeatMatrixService.update — not yet implemented';
@@ -383,8 +236,8 @@ export class SeatMatrixService {
   async generateSeatMatrix(
     collegeCourseId: string,
     admissionYear = '2025-2026',
-    userId?: string,
-  ): Promise<void> {
+    userId: string,
+  ): Promise<SeatMatrix> {
     // 1. Fetch course details with college and district relations
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
@@ -450,161 +303,382 @@ export class SeatMatrixService {
       return n.eligibleCollegeCodes?.includes(college.collegeCode);
     });
 
-    // return this.dataSource.transaction(async (manager) => {
-    //   const regularSeats = this.calculateSanctionedDistribution(
-    //     sanctionedSeats,
-    //     distribution,
-    //     effectiveCollegeCategory,
-    //     isWayanad,
-    //   );
+    return this.dataSource.transaction(async (manager) => {
+      const regularSeats = this.calculateSanctionedDistribution(
+        sanctionedSeats,
+        distribution,
+        effectiveCollegeCategory,
+        isWayanad,
+      );
 
-    //   // 5B. Distribute Statutory Supernumeraries
-    //   const statutorySeats = this.calculateStatutorySeats(
-    //     sanctionedSeats,
-    //     effectiveCollegeCategory,
-    //     statutoryQuotas,
-    //   );
+      // 5B. Distribute Statutory Supernumeraries
+      const statutorySeats = this.calculateStatutorySeats(
+        sanctionedSeats,
+        effectiveCollegeCategory,
+        statutoryQuotas,
+      );
 
-    //   // 5C. Distribute Nominee Supernumeraries
-    //   const nomineeSeats = this.calculateNomineeSeats(
-    //     sanctionedSeats,
-    //     applicableNominees,
-    //   );
+      // 5C. Distribute Nominee Supernumeraries
+      const nomineeSeats = this.calculateNomineeSeats(
+        sanctionedSeats,
+        applicableNominees,
+      );
 
-    //   const ewsSeats =
-    //     distribution.ewsPercent > 0
-    //       ? Math.round(
-    //           (sanctionedSeats * Number(distribution.ewsPercent)) / 100,
-    //         )
-    //       : 0;
+      const ewsSeats =
+        distribution.ewsPercent > 0
+          ? Math.round(
+              (sanctionedSeats * Number(distribution.ewsPercent)) / 100,
+            )
+          : 0;
 
-    //   // 5E. Derived Totals
-    //   const totalCapSeats =
-    //     regularSeats.openSeats +
-    //     regularSeats.scSeats +
-    //     regularSeats.stSeats +
-    //     regularSeats.sebcEtbSeats +
-    //     regularSeats.sebcMuSeats +
-    //     regularSeats.sebcObhSeats +
-    //     regularSeats.sebcLcSeats +
-    //     regularSeats.sebcObxSeats +
-    //     ewsSeats;
+      console.log(regularSeats);
+      console.log(statutorySeats);
+      console.log(nomineeSeats);
+      console.log(ewsSeats);
 
-    //   const totalPhysicalSeats =
-    //     sanctionedSeats +
-    //     ewsSeats +
-    //     statutorySeats.pwbdSeats +
-    //     statutorySeats.transgenderSeats +
-    //     statutorySeats.sportsSeats +
-    //     statutorySeats.childrensHomeSeats +
-    //     nomineeSeats.lakshadweepSeats +
-    //     nomineeSeats.jkSeats +
-    //     nomineeSeats.andamanSeats +
-    //     nomineeSeats.klmSeats +
-    //     nomineeSeats.ulmSeats +
-    //     nomineeSeats.manipurSeats +
-    //     nomineeSeats.armedForcesSeats +
-    //     nomineeSeats.kashmiriQuotaSeats;
+      // 5E. Derived Totals
+      const totalCapSeats =
+        regularSeats.openSeats +
+        regularSeats.scSeats +
+        regularSeats.stSeats +
+        regularSeats.sebcEtbSeats +
+        regularSeats.sebcMuSeats +
+        regularSeats.sebcObhSeats +
+        regularSeats.sebcLcSeats +
+        regularSeats.sebcObxSeats +
+        ewsSeats;
 
-    //   // 6. Find or Create SeatMatrix
-    //   let matrix = await manager.findOne(SeatMatrix, {
-    //     where: { collegeCourseId, admissionYear },
-    //   });
+      const totalPhysicalSeats =
+        sanctionedSeats +
+        ewsSeats +
+        statutorySeats.pwbdSeats +
+        statutorySeats.transgenderSeats +
+        statutorySeats.sportsSeats +
+        statutorySeats.childrensHomeSeats +
+        nomineeSeats.lakshadweepSeats +
+        nomineeSeats.jkSeats +
+        nomineeSeats.andamanSeats +
+        nomineeSeats.klmSeats +
+        nomineeSeats.ulmSeats +
+        nomineeSeats.strifeHitSeats +
+        nomineeSeats.armedForcesSeats +
+        nomineeSeats.kashmiriQuotaSeats;
 
-    //   if (!matrix) {
-    //     matrix = manager.create(SeatMatrix, {
-    //       collegeCourseId,
-    //       admissionYear,
-    //       status: SeatMatrixStatus.DRAFT,
-    //       createdBy: userId ?? null,
-    //     });
-    //   }
+      // 6. Find or Create SeatMatrix
+      let matrix = await manager.findOne(SeatMatrix, {
+        where: { collegeCourseId, admissionYear },
+      });
 
-    //   Object.assign(matrix, {
-    //     sanctionedSeats,
-    //     ...regularSeats,
-    //     ewsSeats,
-    //     ...statutoryQuotas,
-    //     ...nomineeSeats,
-    //     totalCapSeats,
-    //     totalPhysicalSeats,
-    //     updatedBy: userId ?? null,
-    //   });
+      if (!matrix) {
+        matrix = manager.create(SeatMatrix, {
+          collegeCourseId,
+          admissionYear,
+          status: SeatMatrixStatus.DRAFT,
+          createdBy: userId ?? null,
+        });
+      }
 
-    //   const savedMatrix = await manager.save(SeatMatrix, matrix);
+      await manager.merge(SeatMatrix, matrix, {
+        sanctionedSeats,
+        ...regularSeats,
+        ewsSeats,
+        ...statutorySeats,
+        ...nomineeSeats,
+        totalCapSeats,
+        totalPhysicalSeats,
+        updatedBy: userId ?? null,
+      });
 
-    //   // 7. Initialize or Sync SeatVacancy Record
-    //   let vacancy = await manager.findOne(SeatVacancy, {
-    //     where: { seatMatrixId: savedMatrix.id },
-    //   });
+      // Object.assign(matrix, {
+      //   sanctionedSeats,
+      //   ...regularSeats,
+      //   ewsSeats,
+      //   ...statutorySeats,
+      //   ...nomineeSeats,
+      //   totalCapSeats,
+      //   totalPhysicalSeats,
+      //   updatedBy: userId ?? null,
+      // });
 
-    //   if (!vacancy) {
-    //     vacancy = manager.create(SeatVacancy, {
-    //       seatMatrixId: savedMatrix.id,
-    //       collegeCourseId,
-    //       admissionYear,
-    //       roundNumber: 1,
-    //       initializedBy: userId ?? null,
-    //     });
-    //   }
+      const savedMatrix = await manager.save(SeatMatrix, matrix);
 
-    //   // Sync available seats directly from matrix (1:1 column mapping)
-    //   Object.assign(vacancy, {
-    //     openAvailable: savedMatrix.openSeats,
-    //     openAllotted: 0,
-    //     scAvailable: savedMatrix.scSeats,
-    //     scAllotted: 0,
-    //     stAvailable: savedMatrix.stSeats,
-    //     stAllotted: 0,
-    //     sebcEtbAvailable: savedMatrix.sebcEtbSeats,
-    //     sebcEtbAllotted: 0,
-    //     sebcMuAvailable: savedMatrix.sebcMuSeats,
-    //     sebcMuAllotted: 0,
-    //     sebcObhAvailable: savedMatrix.sebcObhSeats,
-    //     sebcObhAllotted: 0,
-    //     sebcLcAvailable: savedMatrix.sebcLcSeats,
-    //     sebcLcAllotted: 0,
-    //     sebcObxAvailable: savedMatrix.sebcObxSeats,
-    //     sebcObxAllotted: 0,
-    //     communityAvailable: savedMatrix.communitySeats,
-    //     communityAllotted: 0,
-    //     managementAvailable: savedMatrix.managementSeats,
-    //     managementAllotted: 0,
-    //     ewsAvailable: savedMatrix.ewsSeats,
-    //     ewsAllotted: 0,
-    //     pwbdAvailable: savedMatrix.pwbdSeats,
-    //     pwbdAllotted: 0,
-    //     transgenderAvailable: savedMatrix.transgenderSeats,
-    //     transgenderAllotted: 0,
-    //     sportsAvailable: savedMatrix.sportsSeats,
-    //     sportsAllotted: 0,
-    //     govtHomeAvailable: savedMatrix.childrensHomeSeats,
-    //     govtHomeAllotted: 0,
-    //     lakshadweepAvailable: savedMatrix.lakshadweepSeats,
-    //     lakshadweepAllotted: 0,
-    //     jkAvailable: savedMatrix.jkSeats,
-    //     jkAllotted: 0,
-    //     andamanAvailable: savedMatrix.andamanSeats,
-    //     andamanAllotted: 0,
-    //     klmAvailable: savedMatrix.klmSeats,
-    //     klmAllotted: 0,
-    //     ulmAvailable: savedMatrix.ulmSeats,
-    //     ulmAllotted: 0,
-    //     manipurAvailable: savedMatrix.manipurSeats,
-    //     manipurAllotted: 0,
-    //     armedForcesAvailable: savedMatrix.armedForcesSeats,
-    //     armedForcesAllotted: 0,
-    //     totalCapAvailable: savedMatrix.totalCapSeats,
-    //     totalPhysicalAvailable: savedMatrix.totalPhysicalSeats,
-    //     lastUpdatedBy: userId ?? null,
-    //   });
+      // 7. Initialize or Sync SeatVacancy Record
+      let vacancy = await manager.findOne(SeatVacancy, {
+        where: { seatMatrixId: savedMatrix.id },
+      });
 
-    //   await manager.save(SeatVacancy, vacancy);
-    //   this.logger.log(
-    //     `Generated SeatMatrix and Vacancy for Course ${collegeCourseId} (${admissionYear})`,
-    //   );
-    //   return savedMatrix;
-    // });
+      if (!vacancy) {
+        vacancy = manager.create(SeatVacancy, {
+          seatMatrixId: savedMatrix.id,
+          collegeCourseId,
+          admissionYear,
+          roundNumber: 1,
+          initializedBy: userId ?? null,
+        });
+      }
+
+      // Sync available seats directly from matrix (1:1 column mapping)
+      Object.assign(vacancy, {
+        openAvailable: savedMatrix.openSeats,
+        openAllotted: 0,
+        scAvailable: savedMatrix.scSeats,
+        scAllotted: 0,
+        stAvailable: savedMatrix.stSeats,
+        stAllotted: 0,
+        sebcEtbAvailable: savedMatrix.sebcEtbSeats,
+        sebcEtbAllotted: 0,
+        sebcMuAvailable: savedMatrix.sebcMuSeats,
+        sebcMuAllotted: 0,
+        sebcObhAvailable: savedMatrix.sebcObhSeats,
+        sebcObhAllotted: 0,
+        sebcLcAvailable: savedMatrix.sebcLcSeats,
+        sebcLcAllotted: 0,
+        sebcObxAvailable: savedMatrix.sebcObxSeats,
+        sebcObxAllotted: 0,
+        communityAvailable: savedMatrix.communitySeats,
+        communityAllotted: 0,
+        managementAvailable: savedMatrix.managementSeats,
+        managementAllotted: 0,
+        ewsAvailable: savedMatrix.ewsSeats,
+        ewsAllotted: 0,
+        pwbdAvailable: savedMatrix.pwbdSeats,
+        pwbdAllotted: 0,
+        transgenderAvailable: savedMatrix.transgenderSeats,
+        transgenderAllotted: 0,
+        sportsAvailable: savedMatrix.sportsSeats,
+        sportsAllotted: 0,
+        govtHomeAvailable: savedMatrix.childrensHomeSeats,
+        govtHomeAllotted: 0,
+        lakshadweepAvailable: savedMatrix.lakshadweepSeats,
+        lakshadweepAllotted: 0,
+        jkAvailable: savedMatrix.jkSeats,
+        jkAllotted: 0,
+        andamanAvailable: savedMatrix.andamanSeats,
+        andamanAllotted: 0,
+        klmAvailable: savedMatrix.klmSeats,
+        klmAllotted: 0,
+        ulmAvailable: savedMatrix.ulmSeats,
+        ulmAllotted: 0,
+        manipurAvailable: savedMatrix.strifeHitSeats,
+        manipurAllotted: 0,
+        armedForcesAvailable: savedMatrix.armedForcesSeats,
+        armedForcesAllotted: 0,
+        totalCapAvailable: savedMatrix.totalCapSeats,
+        totalPhysicalAvailable: savedMatrix.totalPhysicalSeats,
+        lastUpdatedBy: userId ?? null,
+      });
+
+      await manager.save(SeatVacancy, vacancy);
+      this.logger.log(
+        `Generated SeatMatrix and Vacancy for Course ${collegeCourseId} (${admissionYear})`,
+      );
+      return savedMatrix;
+    });
+  }
+
+  async generateForCollege(
+    collegeId: string,
+    userId: string,
+    academicYear?: string,
+  ): Promise<SeatMatrix[]> {
+    const collegeCourses = await this.collegeCourseRepo.find({
+      where: { collegeId },
+      select: { id: true },
+    });
+
+    if (!collegeCourses.length) {
+      return [];
+    }
+
+    return Promise.all(
+      collegeCourses.map((course) =>
+        this.generateSeatMatrix(course.id, academicYear, userId),
+      ),
+    );
+  }
+
+  async publishSeatMatrix(id: string, userId: string): Promise<SeatMatrix> {
+    return this.dataSource.transaction(async (manager) => {
+      // 1. Lock the SeatMatrix row (SELECT ... FOR UPDATE) to prevent concurrent publishes
+      const matrix = await manager.findOne(SeatMatrix, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!matrix) {
+        throw new NotFoundException(`Seat matrix with ID "${id}" not found.`);
+      }
+
+      // 2. State transition guard
+      if (matrix.status === SeatMatrixStatus.PUBLISHED) {
+        throw new ConflictException('Seat matrix is already published.');
+      }
+
+      if (matrix.status !== SeatMatrixStatus.DRAFT) {
+        throw new BadRequestException(
+          `Cannot publish seat matrix in "${matrix.status}" status.`,
+        );
+      }
+
+      // 3. Domain integrity checks before locking permanently
+      this.validateMatrixBeforePublish(matrix);
+
+      // 4. Verify & lock the associated SeatVacancy record
+      const vacancy = await manager.findOne(SeatVacancy, {
+        where: { seatMatrixId: matrix.id },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!vacancy) {
+        throw new BadRequestException(
+          'Cannot publish: Seat vacancy record is missing. Regenerate the matrix first.',
+        );
+      }
+
+      // 5. Transition to PUBLISHED with audit metadata
+      manager.merge(SeatMatrix, matrix, {
+        status: SeatMatrixStatus.PUBLISHED,
+        publishedBy: userId,
+        publishedAt: new Date(),
+        updatedBy: userId,
+      });
+
+      return manager.save(SeatMatrix, matrix);
+    });
+  }
+
+  async findAll(
+    queryDto: SeatMatrixQueryDto,
+  ): Promise<PaginatedResult<SeatMatrix>> {
+    const {
+      page = 1,
+      limit = 20,
+      admissionYear,
+      status,
+      collegeCourseId,
+      collegeId,
+      search,
+      sortBy = 'createdAt',
+      sortOrder = 'DESC',
+    } = queryDto;
+
+    const skip = (page - 1) * limit;
+
+    const qb = this.seatMatrixRepo
+      .createQueryBuilder('matrix')
+      .leftJoinAndSelect('matrix.collegeCourse', 'collegeCourse')
+      .leftJoinAndSelect('collegeCourse.college', 'college')
+      .leftJoinAndSelect('collegeCourse', 'course');
+
+    if (admissionYear) {
+      qb.andWhere('matrix.admissionYear = :admissionYear', { admissionYear });
+    }
+
+    if (status) {
+      qb.andWhere('matrix.status = :status', { status });
+    }
+
+    if (collegeCourseId) {
+      qb.andWhere('matrix.collegeCourseId = :collegeCourseId', {
+        collegeCourseId,
+      });
+    }
+
+    if (collegeId) {
+      qb.andWhere('collegeCourse.collegeId = :collegeId', { collegeId });
+    }
+
+    if (search?.trim()) {
+      qb.andWhere(
+        '(college.name LIKE :search OR course.name LIKE :search OR course.code LIKE :search)',
+        { search: `%${search}%` },
+      );
+    }
+
+    const sortColumn = ALLOWED_SORT_FIELDS[sortBy] ?? 'matrix.createdAt';
+
+    qb.orderBy(sortColumn, sortOrder).skip(skip).take(limit);
+    const [data, total] = await qb.getManyAndCount();
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    };
+  }
+
+  async findOne(id: string): Promise<SeatMatrix> {
+    const matrix = await this.seatMatrixRepo.findOne({
+      where: { id },
+      relations: {
+        collegeCourse: {
+          college: true,
+          course: true,
+        },
+      },
+    });
+
+    if (!matrix) {
+      throw new NotFoundException(`Seat matrix with ID "${id}" not found.`);
+    }
+
+    return matrix;
+  }
+
+  private validateMatrixBeforePublish(seatMatrix: SeatMatrix): void {
+    if (seatMatrix.sanctionedSeats <= 0) {
+      throw new BadRequestException(
+        'Cannot publish a seat matrix with zero sanctioned seats.',
+      );
+    }
+
+    const calculatedCapSum =
+      seatMatrix.openSeats +
+      seatMatrix.scSeats +
+      seatMatrix.stSeats +
+      seatMatrix.sebcEtbSeats +
+      seatMatrix.sebcMuSeats +
+      seatMatrix.sebcObhSeats +
+      seatMatrix.sebcLcSeats +
+      seatMatrix.sebcObxSeats +
+      (seatMatrix.communitySeats ?? 0) +
+      (seatMatrix.managementSeats ?? 0) +
+      seatMatrix.ewsSeats;
+
+    if (calculatedCapSum !== seatMatrix.totalCapSeats) {
+      throw new BadRequestException(
+        `Seat mismatch: sum of CAP categories (${calculatedCapSum}) does not equal totalCapSeats (${seatMatrix.totalCapSeats}).`,
+      );
+    }
+
+    const calculatedPhysicalSum =
+      seatMatrix.sanctionedSeats +
+      seatMatrix.ewsSeats +
+      seatMatrix.pwbdSeats +
+      seatMatrix.transgenderSeats +
+      seatMatrix.sportsSeats +
+      seatMatrix.childrensHomeSeats +
+      seatMatrix.lakshadweepSeats +
+      seatMatrix.jkSeats +
+      seatMatrix.andamanSeats +
+      seatMatrix.klmSeats +
+      seatMatrix.ulmSeats +
+      seatMatrix.strifeHitSeats +
+      seatMatrix.armedForcesSeats +
+      seatMatrix.kashmiriQuotaSeats;
+    if (calculatedPhysicalSum !== seatMatrix.totalPhysicalSeats) {
+      throw new BadRequestException(
+        `Seat mismatch: sum of physical seats (${calculatedPhysicalSum}) does not equal totalPhysicalSeats (${seatMatrix.totalPhysicalSeats}).`,
+      );
+    }
   }
 
   private calculateSanctionedDistribution(
@@ -667,12 +741,17 @@ export class SeatMatrixService {
       };
     });
 
+    console.log(buckets);
+
     const allocatedSum = buckets.reduce((sum, q) => sum + q.allocatedSeats, 0);
 
     let remainingToDistribute = poolForMerit - allocatedSum;
 
-    buckets.sort((a, b) => a.remainder - b.remainder);
+    buckets.sort((a, b) => b.remainder - a.remainder);
 
+    console.log(buckets);
+    console.log(remainingToDistribute);
+    console.log('allocated sum' + allocatedSum);
     let idx = 0;
     while (remainingToDistribute > 0 && idx < buckets.length) {
       buckets[idx].allocatedSeats += 1;
@@ -727,13 +806,13 @@ export class SeatMatrixService {
           ? Math.round(Number(q.value))
           : Math.round((sanctioned * Number(q.value)) / 100);
 
-      const code = String(q.quotaCategory).toUpperCase();
+      const code = q.quotaCategory;
 
       if (code === SeatQuotaCategory.PWBD) seats.pwbdSeats = count;
       else if (code === SeatQuotaCategory.TRANSGENDER)
         seats.transgenderSeats = count;
       else if (code === SeatQuotaCategory.SPORTS) seats.sportsSeats = count;
-      else if (code === SeatQuotaCategory.CHILDRENS_HOME)
+      else if (code === SeatQuotaCategory.CHILDRENS_HOME_INMATES)
         seats.childrensHomeSeats = count;
     }
 
@@ -750,7 +829,7 @@ export class SeatMatrixService {
       andamanSeats: 0,
       klmSeats: 0,
       ulmSeats: 0,
-      manipurSeats: 0,
+      strifeHitSeats: 0,
       armedForcesSeats: 0,
       kashmiriQuotaSeats: 0,
     };
@@ -778,7 +857,7 @@ export class SeatMatrixService {
           seats.ulmSeats = count;
           break;
         case SeatQuotaCategory.STRIFE_HIT_STUDENTS:
-          seats.manipurSeats = count;
+          seats.strifeHitSeats = count;
           break;
         case SeatQuotaCategory.ARMED_FORCES:
           seats.armedForcesSeats = count;

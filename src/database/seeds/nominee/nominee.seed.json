@@ -6,8 +6,8 @@
     "sponsoringAuthority": "Director of Education, Administration of UT of Lakshadweep",
     "documentRequired": "Sponsorship Certificate issued by Lakshadweep Administration",
     "scope": "ALL_COLLEGES",
-    "valueType": "FIXED",
-    "seatsCount": 1,
+    "SeatValueType": "FIXED",
+    "seatsValue": 1,
     "isActive": true
   },
   {
@@ -17,19 +17,19 @@
     "sponsoringAuthority": "Government of Jammu & Kashmir / Higher Education Department",
     "documentRequired": "Domicile Certificate / Residence Proof issued by Competent Authority of UT of Jammu & Kashmir",
     "scope": "ALL_COLLEGES",
-    "valueType": "FIXED",
-    "seatsCount": 2,
+    "SeatValueType": "FIXED",
+    "seatsValue": 2,
     "isActive": true
   },
   {
-    "code": "KASHMIRI_MIGRANT_AND_NON_MIGRANT",
+    "code": "KASHMIRI_QUOTA",
     "name": "Concession for Wards of Kashmiri Migrants and Kashmiri Pandit / Kashmiri Hindu Families (Non-Migrants)",
     "description": "Applicable for admission to UG courses in all Affiliated Arts & Science Colleges. Includes up to 10% cutoff relaxation subject to minimum eligibility and up to 5% course-wise intake capacity increase. Domicile requirement is waived for Kashmiri Migrants; Domicile Certificate is required for Non-Migrants.",
     "sponsoringAuthority": "Relief and Rehabilitation Commissioner (Migrants) / District Magistrate / Competent Revenue Authority, UT of J&K",
     "documentRequired": "Kashmiri Migrant Certificate (Domicile Waived) OR Domicile Certificate & Kashmir Valley Resident Certificate (for Non-Migrants)",
     "scope": "ALL_COLLEGES",
-    "valueType": "PERCENTAGE",
-    "seatsCount": 5,
+    "SeatValueType": "PERCENTAGE",
+    "seatsValue": 5,
     "isActive": true
   },
   {
@@ -39,8 +39,8 @@
     "sponsoringAuthority": "Administration of Union Territory of Andaman & Nicobar Islands / Directorate of Education",
     "documentRequired": "Native / Domicile Certificate issued by Competent Authority of UT of Andaman & Nicobar Islands",
     "scope": "ALL_COLLEGES",
-    "valueType": "FIXED",
-    "seatsCount": 1,
+    "SeatValueType": "FIXED",
+    "seatsValue": 1,
     "isActive": true
   },
   {
@@ -54,8 +54,8 @@
       "KU-001-GOVINDAPAI-MEMORIAL",
       "KU-002-GOVT-COLLEGE-KASARAG"
     ],
-    "valueType": "PERCENTAGE",
-    "seatsCount": 5,
+    "SeatValueType": "PERCENTAGE",
+    "seatsValue": 5,
     "isActive": true
   },
   {
@@ -66,8 +66,8 @@
     "documentRequired": "Linguistic Minority Certificate / Proof of studying Urdu in SSLC or Higher Secondary",
     "scope": "SPECIFIC_COLLEGES",
     "eligibleCollegeCodes": ["KU-007-GOVT-BRENNEN-COLLEGE"],
-    "valueType": "PERCENTAGE",
-    "seatsCount": 2,
+    "SeatValueType": "PERCENTAGE",
+    "seatsValue": 2,
     "isActive": true
   },
   {
@@ -77,8 +77,8 @@
     "sponsoringAuthority": "Zilla Sainik Welfare Office / Army Headquarters / Ministry of Defence",
     "documentRequired": "Educational Concession Certificate / Defence Casualty Certificate issued by Competent Military Authority",
     "scope": "ALL_COLLEGES",
-    "valueType": "FIXED",
-    "seatsCount": 1,
+    "SeatValueType": "FIXED",
+    "seatsValue": 1,
     "isActive": true
   },
   {
@@ -88,8 +88,8 @@
     "sponsoringAuthority": "Higher Education Department / District Collector / Designated State Government Authority of the respective State",
     "documentRequired": "Strife-Hit Victim Certificate / Revenue Authority Certificate confirming displacement or strife impact from outside Kerala",
     "scope": "ALL_COLLEGES",
-    "valueType": "PERCENTAGE",
-    "seatsCount": 10,
+    "SeatValueType": "PERCENTAGE",
+    "seatsValue": 10,
     "isActive": true
   }
 ]

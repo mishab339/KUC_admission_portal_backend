@@ -154,7 +154,7 @@ export class SeatMatrix {
 
   /** Strife-hit Manipur students — ceil(sanctioned * manipur_pct / 100). */
   @Column({ name: 'manipur_seats', type: 'int', default: 0 })
-  manipurSeats!: number;
+  strifeHitSeats!: number;
 
   /** Wards of Kashmiri Migrants & Non-Migrant Kashmiri Pandits/Hindus — ceil(sanctioned * kashmiri_pct / 100). */
   @Column({ name: 'kashmiri_quota_seats', type: 'int', default: 0 })
