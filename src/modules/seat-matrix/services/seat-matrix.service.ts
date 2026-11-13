@@ -304,6 +304,7 @@ export class SeatMatrixService {
     });
 
     return this.dataSource.transaction(async (manager) => {
+
       const regularSeats = this.calculateSanctionedDistribution(
         sanctionedSeats,
         distribution,
@@ -419,7 +420,7 @@ export class SeatMatrixService {
 
       // Sync available seats directly from matrix (1:1 column mapping)
       Object.assign(vacancy, {
-        openAvailable: savedMatrix.openSeats,
+        openAvailable: savedMatrix.generalSeats,
         openAllotted: 0,
         scAvailable: savedMatrix.scSeats,
         scAllotted: 0,
@@ -641,7 +642,7 @@ export class SeatMatrixService {
     }
 
     const calculatedCapSum =
-      seatMatrix.openSeats +
+      seatMatrix.generalSeats +
       seatMatrix.scSeats +
       seatMatrix.stSeats +
       seatMatrix.sebcEtbSeats +
@@ -708,7 +709,7 @@ export class SeatMatrixService {
     }
 
     const quotas: { key: string; pct: number }[] = [
-      { key: 'openSeats', pct: Number(dist.openQuotaPercent) },
+      { key: 'generalSeats', pct: Number(dist.generalQuotaPercent) },
       { key: 'scSeats', pct: Number(dist.scPercent) },
       { key: 'stSeats', pct: Number(dist.stPercent) },
       { key: 'sebcEtbSeats', pct: Number(dist.etbPercent) },
@@ -761,7 +762,7 @@ export class SeatMatrixService {
 
     // Build the final map
     const result: Record<string, number> = {
-      openSeats: 0,
+      generalSeats: 0,
       scSeats: 0,
       stSeats: 0,
       sebcEtbSeats: 0,

@@ -58,11 +58,11 @@ export class SeatVacancy {
   // Pair of (available, allotted) for every quota type.
   // available + allotted = total seats from SeatMatrix (invariant).
 
-  @Column({ name: 'open_available', type: 'int', default: 0 })
-  openAvailable!: number;
+  @Column({ name: 'general_available', type: 'int', default: 0 })
+  generalAvailable!: number;
 
-  @Column({ name: 'open_allotted', type: 'int', default: 0 })
-  openAllotted!: number;
+  @Column({ name: 'general_allotted', type: 'int', default: 0 })
+  generalAllotted!: number;
 
   @Column({ name: 'sc_available', type: 'int', default: 0 })
   scAvailable!: number;

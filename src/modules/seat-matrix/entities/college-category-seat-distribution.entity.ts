@@ -52,7 +52,7 @@ export class CollegeCategorySeatDistribution {
 
   // --- Percentage Breakdown (Must sum to 100.00%) ---
   @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.0 })
-  openQuotaPercent!: number;
+  generalQuotaPercent!: number;
 
   @Column({ type: 'decimal', precision: 5, scale: 2, default: 15.0 })
   scPercent!: number;

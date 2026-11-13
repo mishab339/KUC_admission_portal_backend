@@ -40,7 +40,7 @@ import { UsersService } from '@/modules/users/users.service';
 import { RegisterDto } from '@/modules/auth/dto/register.dto';
 import { CreateApplicationDto } from '@/modules/applications/dto/create-application.dto';
 import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
-import { ReservationService } from '@/modules/reservation/reservation.service';
+import { ReservationService } from '@/modules/reservation/services/reservation.service';
 import { AcademicService } from '@/modules/academics/services/academic.service';
 import { dot } from 'node:test/reporters';
 import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academic.dto';

@@ -107,7 +107,7 @@ export default class UserSeeder implements Seeder {
               ApplicantReservation,
               {
                 applicationId: savedApp.id,
-                religionId: faker.number.int({ min: 1, max: 5 }),
+                religionId: faker.number.int({ min: 1, max: 4 }),
                 categoryId: faker.number.int({ min: 1, max: 6 }),
                 casteId: faker.number.int({ min: 1, max: 20 }),
                 creamyLayerCategory: 'not_applicable',

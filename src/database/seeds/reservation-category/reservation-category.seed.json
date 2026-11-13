@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "name": "General / OEC",
+    "code": "GENERAL",
+    "religion_id": null,
+    "is_layer_dependent": false,
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "name": "SEBC Muslim",
+    "code": "SEBC_MUSLIM",
+    "religion_id": 2,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 3,
+    "name": "SEBC Other Backward Hindu",
+    "code": "SEBC_OBH",
+    "religion_id": 1,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 4,
+    "name": "SEBC Ezhava / Thiyya / Billava",
+    "code": "SEBC_ETB",
+    "religion_id": 1,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 5,
+    "name": "SEBC Latin Catholic (LC)",
+    "code": "SEBC_LC",
+    "religion_id": 3,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 6,
+    "name": "SEBC Other Backward Christian (OBX)",
+    "code": "SEBC_OBX",
+    "religion_id": 3,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 7,
+    "name": "SEBC Viswakarma",
+    "code": "SEBC_VK",
+    "religion_id": 1,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 8,
+    "name": "SEBC Dheevara",
+    "code": "SEBC_DH",
+    "religion_id": 1,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 9,
+    "name": "SEBC Kusavan",
+    "code": "SEBC_KU",
+    "religion_id": 1,
+    "is_layer_dependent": true,
+    "is_active": true
+  },
+  {
+    "id": 10,
+    "name": "Scheduled Caste (SC)",
+    "code": "SC",
+    "religion_id": 1,
+    "is_layer_dependent": false,
+    "is_active": true
+  },
+  {
+    "id": 11,
+    "name": "Scheduled Tribe (ST)",
+    "code": "ST",
+    "religion_id": null,
+    "is_layer_dependent": false,
+    "is_active": true
+  },
+  {
+    "id": 12,
+    "name": "Others",
+    "code": "OTHERS",
+    "religion_id": null,
+    "is_layer_dependent": false,
+    "is_active": true
+  }
+]

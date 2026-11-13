@@ -235,7 +235,7 @@ export class CollegeCategorySeatDistributionService {
     existing: CollegeCategorySeatDistribution,
     dto: UpdateCollegeCategorySeatDistributionDto,
   ): void {
-    const openQuota = dto.openQuotaPercent ?? Number(existing.openQuotaPercent);
+    const openQuota = dto.generalQuotaPercent ?? Number(existing.generalQuotaPercent);
     const sc = dto.scPercent ?? Number(existing.scPercent);
     const st = dto.stPercent ?? Number(existing.stPercent);
     const community =
@@ -272,7 +272,7 @@ export class CollegeCategorySeatDistributionService {
   private validatePercentageSum(
     dto: CreateCollegeCategorySeatDistributionDto,
   ): void {
-    const openQuota = dto.openQuotaPercent ?? 0;
+    const openQuota = dto.generalQuotaPercent ?? 0;
     const sc = dto.scPercent ?? 15.0;
     const st = dto.stPercent ?? 5.0;
     const community = dto.communityQuotaPercent ?? 0;

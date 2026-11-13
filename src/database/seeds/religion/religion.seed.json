@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "Hindu",
+    "code": "HINDU",
+    "isActive": true
+  },
+  {
+    "id": 2,
+    "name": "Islam",
+    "code": "ISLAM",
+    "isActive": true
+  },
+  {
+    "id": 3,
+    "name": "Christian",
+    "code": "CHRISTIAN",
+    "isActive": true
+  },
+  {
+    "id": 4,
+    "name": "Others",
+    "code": "OTHERS",
+    "isActive": true
+  }
+]

@@ -1,0 +1,3012 @@
+[
+    {
+        "name":  "General",
+        "categoryId":  1,
+        "religionId":  1,
+        "isActive":  true,
+        "id":  1
+    },
+    {
+        "name":  "General",
+        "categoryId":  1,
+        "religionId":  2,
+        "isActive":  true,
+        "id":  2
+    },
+    {
+        "name":  "General",
+        "categoryId":  1,
+        "religionId":  3,
+        "isActive":  true,
+        "id":  3
+    },
+    {
+        "name":  "Other",
+        "categoryId":  1,
+        "religionId":  1,
+        "isActive":  true,
+        "id":  4
+    },
+    {
+        "name":  "Other",
+        "categoryId":  1,
+        "religionId":  2,
+        "isActive":  true,
+        "id":  5
+    },
+    {
+        "name":  "Other",
+        "categoryId":  1,
+        "religionId":  3,
+        "isActive":  true,
+        "id":  6
+    },
+    {
+        "name":  "Mappila",
+        "categoryId":  1,
+        "religionId":  2,
+        "isActive":  true,
+        "id":  7
+    },
+    {
+        "name":  "Not Mention",
+        "categoryId":  1,
+        "religionId":  4,
+        "isActive":  true,
+        "id":  8
+    },
+    {
+        "name":  "Allar(Alan)",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  9
+    },
+    {
+        "name":  "Andhra Nair",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  10
+    },
+    {
+        "name":  "Andhuru Nair",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  11
+    },
+    {
+        "name":  "Arayan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  12
+    },
+    {
+        "name":  "Arayavathi",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  13
+    },
+    {
+        "name":  "Bovi",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  14
+    },
+    {
+        "name":  "Chakkamar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  15
+    },
+    {
+        "name":  "Chemman/Chemmar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  16
+    },
+    {
+        "name":  "Chingathan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  17
+    },
+    {
+        "name":  "Dheevara",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  18
+    },
+    {
+        "name":  "Dheevaran",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  19
+    },
+    {
+        "name":  "Irivavan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  20
+    },
+    {
+        "name":  "Kalanadi",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  21
+    },
+    {
+        "name":  "Konga-Malayan(Kasaragod, Kannur,Wayanad \u0026 Kozhikode Districts)",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  22
+    },
+    {
+        "name":  "Kudumbi",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  23
+    },
+    {
+        "name":  "Kulalan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  24
+    },
+    {
+        "name":  "Kumbharan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  25
+    },
+    {
+        "name":  "Kundu- Vadiyan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  26
+    },
+    {
+        "name":  "Kunnuvarmannadi",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  27
+    },
+    {
+        "name":  "Kusavan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  28
+    },
+    {
+        "name":  "Madiga",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  29
+    },
+    {
+        "name":  "Malamuthan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  30
+    },
+    {
+        "name":  "Malavettuvar (Except Kasaragod \u0026 Kannur Districts)",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  31
+    },
+    {
+        "name":  "Malayalar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  32
+    },
+    {
+        "name":  "Malayan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  33
+    },
+    {
+        "name":  "Mogaveerar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  34
+    },
+    {
+        "name":  "Mogayar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  35
+    },
+    {
+        "name":  "Mokaya",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  36
+    },
+    {
+        "name":  "Mukkuvan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  37
+    },
+    {
+        "name":  "Nulayan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  38
+    },
+    {
+        "name":  "Odan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  39
+    },
+    {
+        "name":  "Panimalayan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  40
+    },
+    {
+        "name":  "Paniyakal",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  41
+    },
+    {
+        "name":  "Pathiyan (other than Dhobies)",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  42
+    },
+    {
+        "name":  "Pulaya Vettuvan(Except Kochi State)",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  43
+    },
+    {
+        "name":  "Scheduled Caste converted to Christianity",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  44
+    },
+    {
+        "name":  "Valan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  45
+    },
+    {
+        "name":  "Valanchiyar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  46
+    },
+    {
+        "name":  "Velaan",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  47
+    },
+    {
+        "name":  "Velaar",
+        "categoryId":  1,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  48
+    },
+    {
+        "name":  "Billava",
+        "categoryId":  4,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  49
+    },
+    {
+        "name":  "Ezhavas",
+        "categoryId":  4,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  50
+    },
+    {
+        "name":  "Illuvan",
+        "categoryId":  4,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  51
+    },
+    {
+        "name":  "Ishuvan",
+        "categoryId":  4,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  52
+    },
+    {
+        "name":  "Izhuvan",
+        "categoryId":  4,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  53
+    },
+    {
+        "name":  "Thiyyas",
+        "categoryId":  4,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  54
+    },
+    {
+        "name":  "Agasa",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  55
+    },
+    {
+        "name":  "Arayas",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  56
+    },
+    {
+        "name":  "Valan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  57
+    },
+    {
+        "name":  "Mukkuvan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  58
+    },
+    {
+        "name":  "Mukaya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  59
+    },
+    {
+        "name":  "Mogayan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  60
+    },
+    {
+        "name":  "Arayan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  61
+    },
+    {
+        "name":  "Bovies",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  62
+    },
+    {
+        "name":  "Kharvi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  63
+    },
+    {
+        "name":  "Nulayan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  64
+    },
+    {
+        "name":  "Arayavathi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  65
+    },
+    {
+        "name":  "Aremahrati",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  66
+    },
+    {
+        "name":  "Arya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  67
+    },
+    {
+        "name":  "Dheevara",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  68
+    },
+    {
+        "name":  "Dheevaran",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  69
+    },
+    {
+        "name":  "Atagara",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  70
+    },
+    {
+        "name":  "Devanga",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  71
+    },
+    {
+        "name":  "Kaikolan (Sengunthar)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  72
+    },
+    {
+        "name":  "Pattarya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  73
+    },
+    {
+        "name":  "Saliyas",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  74
+    },
+    {
+        "name":  "Padmasali",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  75
+    },
+    {
+        "name":  "Pattusali",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  76
+    },
+    {
+        "name":  "Thogatta",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  77
+    },
+    {
+        "name":  "Karanibhakatula",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  78
+    },
+    {
+        "name":  "Senapathula",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  79
+    },
+    {
+        "name":  "Sali",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  80
+    },
+    {
+        "name":  "Sale",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  81
+    },
+    {
+        "name":  "Karikalabhakula",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  82
+    },
+    {
+        "name":  "Chaliya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  83
+    },
+    {
+        "name":  "Sourashtra",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  84
+    },
+    {
+        "name":  "Khatri",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  85
+    },
+    {
+        "name":  "Patnukaram",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  86
+    },
+    {
+        "name":  "Illathupillai",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  87
+    },
+    {
+        "name":  "Illa Vellalar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  88
+    },
+    {
+        "name":  "Illathar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  89
+    },
+    {
+        "name":  "Bestha",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  90
+    },
+    {
+        "name":  "Bhandari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  91
+    },
+    {
+        "name":  "Bhondari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  92
+    },
+    {
+        "name":  "Boya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  93
+    },
+    {
+        "name":  "Boyan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  94
+    },
+    {
+        "name":  "Chavalakkaran",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  95
+    },
+    {
+        "name":  "Chekkala (Chekkala Nair)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  96
+    },
+    {
+        "name":  "Devadiga",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  97
+    },
+    {
+        "name":  "Ezhavathi (Vathi)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  98
+    },
+    {
+        "name":  "Ezhuthachan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  99
+    },
+    {
+        "name":  "Kadupattan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  100
+    },
+    {
+        "name":  "Gudigara",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  101
+    },
+    {
+        "name":  "Galada Konkani",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  102
+    },
+    {
+        "name":  "Ganjam Reddies",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  103
+    },
+    {
+        "name":  "Gatti",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  104
+    },
+    {
+        "name":  "Gowda",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  105
+    },
+    {
+        "name":  "Ganika",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  106
+    },
+    {
+        "name":  "Nagavamsom",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  107
+    },
+    {
+        "name":  "Hegde",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  108
+    },
+    {
+        "name":  "Hindu Nadar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  109
+    },
+    {
+        "name":  "Idiga",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  110
+    },
+    {
+        "name":  "Settibalija",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  111
+    },
+    {
+        "name":  "Jangam",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  112
+    },
+    {
+        "name":  "Jogi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  113
+    },
+    {
+        "name":  "Jhetty",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  114
+    },
+    {
+        "name":  "Kanisu",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  115
+    },
+    {
+        "name":  "Kaniyar-Panicker",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  116
+    },
+    {
+        "name":  "Kaniyan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  117
+    },
+    {
+        "name":  "Kanisan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  118
+    },
+    {
+        "name":  "Kannian",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  119
+    },
+    {
+        "name":  "Kani",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  120
+    },
+    {
+        "name":  "Ganaga",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  121
+    },
+    {
+        "name":  "Kudumbi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  122
+    },
+    {
+        "name":  "Kalarikurup",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  123
+    },
+    {
+        "name":  "Kalari Panicker",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  124
+    },
+    {
+        "name":  "Kerala Muthali",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  125
+    },
+    {
+        "name":  "Kusavan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  126
+    },
+    {
+        "name":  "Kulala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  127
+    },
+    {
+        "name":  "Kumbaran",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  128
+    },
+    {
+        "name":  "Odan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  129
+    },
+    {
+        "name":  "Oudan (Donga)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  130
+    },
+    {
+        "name":  "Odda (Vodda or Vadde or Veddai)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  131
+    },
+    {
+        "name":  "Velaan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  132
+    },
+    {
+        "name":  "Andhra Nair",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  133
+    },
+    {
+        "name":  "Anthuru Nair",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  134
+    },
+    {
+        "name":  "Kalavanthula",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  135
+    },
+    {
+        "name":  "Kallan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  136
+    },
+    {
+        "name":  "Isanattu Kallar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  137
+    },
+    {
+        "name":  "Kabera",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  138
+    },
+    {
+        "name":  "Korachas",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  139
+    },
+    {
+        "name":  "Viswakarmas",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  140
+    },
+    {
+        "name":  "Viswakarma",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  141
+    },
+    {
+        "name":  "Asari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  142
+    },
+    {
+        "name":  "Chaptegara",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  143
+    },
+    {
+        "name":  "Kallassari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  144
+    },
+    {
+        "name":  "Kalthachan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  145
+    },
+    {
+        "name":  "Kammala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  146
+    },
+    {
+        "name":  "Kamsala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  147
+    },
+    {
+        "name":  "Kannan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  148
+    },
+    {
+        "name":  "Karuvan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  149
+    },
+    {
+        "name":  "Kitaran",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  150
+    },
+    {
+        "name":  "Kollan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  151
+    },
+    {
+        "name":  "Malayala Kammala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  152
+    },
+    {
+        "name":  "Moosari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  153
+    },
+    {
+        "name":  "Pandikammala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  154
+    },
+    {
+        "name":  "Pandithattan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  155
+    },
+    {
+        "name":  "Perumkollan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  156
+    },
+    {
+        "name":  "Thachan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  157
+    },
+    {
+        "name":  "Thattan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  158
+    },
+    {
+        "name":  "Vilkurup",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  159
+    },
+    {
+        "name":  "Villasan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  160
+    },
+    {
+        "name":  "Viswabrahmanan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  161
+    },
+    {
+        "name":  "Viswabrahmanar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  162
+    },
+    {
+        "name":  "Viswakarmala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  163
+    },
+    {
+        "name":  "Palisa Perumkollan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  164
+    },
+    {
+        "name":  "Kannadiyans",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  165
+    },
+    {
+        "name":  "Kavuthiyan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  166
+    },
+    {
+        "name":  "Kavudiyaru",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  167
+    },
+    {
+        "name":  "Kelasi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  168
+    },
+    {
+        "name":  "Kalasi Panicker",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  169
+    },
+    {
+        "name":  "Koppala Velamas",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  170
+    },
+    {
+        "name":  "Krishnanvaka",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  171
+    },
+    {
+        "name":  "Kuruba",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  172
+    },
+    {
+        "name":  "Kurumba",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  173
+    },
+    {
+        "name":  "Maravan (Maravar)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  174
+    },
+    {
+        "name":  "Madivala",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  175
+    },
+    {
+        "name":  "Maruthuvar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  176
+    },
+    {
+        "name":  "Mahratta (Non-Brahman)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  177
+    },
+    {
+        "name":  "Melakudi (Kudiyan)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  178
+    },
+    {
+        "name":  "Mogaveera",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  179
+    },
+    {
+        "name":  "Moili",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  180
+    },
+    {
+        "name":  "Mukhari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  181
+    },
+    {
+        "name":  "Modibanda",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  182
+    },
+    {
+        "name":  "Moovari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  183
+    },
+    {
+        "name":  "Moniagar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  184
+    },
+    {
+        "name":  "Naicken",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  185
+    },
+    {
+        "name":  "Tholuva Naicker",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  186
+    },
+    {
+        "name":  "Vettilakkara Naicker",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  187
+    },
+    {
+        "name":  "Padyachi (Villayankuppam)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  188
+    },
+    {
+        "name":  "Palli",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  189
+    },
+    {
+        "name":  "Panniyar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  190
+    },
+    {
+        "name":  "Pannayar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  191
+    },
+    {
+        "name":  "Parkavakulam",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  192
+    },
+    {
+        "name":  "Surithiman",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  193
+    },
+    {
+        "name":  "Malayaman",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  194
+    },
+    {
+        "name":  "Nathaman",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  195
+    },
+    {
+        "name":  "Moopanar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  196
+    },
+    {
+        "name":  "Nainar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  197
+    },
+    {
+        "name":  "Rajapuri",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  198
+    },
+    {
+        "name":  "Sakravar (Kavathi)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  199
+    },
+    {
+        "name":  "Chakravar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  200
+    },
+    {
+        "name":  "Senaithalaivar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  201
+    },
+    {
+        "name":  "Elavania",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  202
+    },
+    {
+        "name":  "Senaikudayam",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  203
+    },
+    {
+        "name":  "Chetty",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  204
+    },
+    {
+        "name":  "Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  205
+    },
+    {
+        "name":  "Kottar Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  206
+    },
+    {
+        "name":  "Parakka Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  207
+    },
+    {
+        "name":  "Elur Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  208
+    },
+    {
+        "name":  "Attingal Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  209
+    },
+    {
+        "name":  "Pudukkada Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  210
+    },
+    {
+        "name":  "Iraniel Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  211
+    },
+    {
+        "name":  "Sripandara Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  212
+    },
+    {
+        "name":  "Telugu Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  213
+    },
+    {
+        "name":  "Udiyankulangara Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  214
+    },
+    {
+        "name":  "Peroorkada Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  215
+    },
+    {
+        "name":  "Sadhu Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  216
+    },
+    {
+        "name":  "24 Mana Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  217
+    },
+    {
+        "name":  "Wayanadan Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  218
+    },
+    {
+        "name":  "Kalavara Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  219
+    },
+    {
+        "name":  "24 Mana Telugu Chetties",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  220
+    },
+    {
+        "name":  "Tholkolan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  221
+    },
+    {
+        "name":  "Thottiyan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  222
+    },
+    {
+        "name":  "Uppara (Sagara)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  223
+    },
+    {
+        "name":  "Ural Goundan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  224
+    },
+    {
+        "name":  "Valaiyan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  225
+    },
+    {
+        "name":  "Vada Balija",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  226
+    },
+    {
+        "name":  "Vakkaliga",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  227
+    },
+    {
+        "name":  "Vaduvan (Vadugan)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  228
+    },
+    {
+        "name":  "Veera Saivas",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  229
+    },
+    {
+        "name":  "Pandaram",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  230
+    },
+    {
+        "name":  "Vairavi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  231
+    },
+    {
+        "name":  "Vairagi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  232
+    },
+    {
+        "name":  "Yogeeswar Matapathi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  233
+    },
+    {
+        "name":  "Yogi",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  234
+    },
+    {
+        "name":  "Veluthedathu Nair",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  235
+    },
+    {
+        "name":  "Vannathan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  236
+    },
+    {
+        "name":  "Veluthedan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  237
+    },
+    {
+        "name":  "Rajaka",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  238
+    },
+    {
+        "name":  "Vilakkithala Nair",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  239
+    },
+    {
+        "name":  "Vilakkathalavan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  240
+    },
+    {
+        "name":  "Ambattan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  241
+    },
+    {
+        "name":  "Pranopakari",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  242
+    },
+    {
+        "name":  "Pandithar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  243
+    },
+    {
+        "name":  "Nusuvan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  244
+    },
+    {
+        "name":  "Vaniya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  245
+    },
+    {
+        "name":  "Vanika",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  246
+    },
+    {
+        "name":  "Vanika Vaisya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  247
+    },
+    {
+        "name":  "Vaisya Chetty",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  248
+    },
+    {
+        "name":  "Vanibha Chetty",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  249
+    },
+    {
+        "name":  "Ayiravar Nagarathar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  250
+    },
+    {
+        "name":  "Vaniyan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  251
+    },
+    {
+        "name":  "Yadava",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  252
+    },
+    {
+        "name":  "Kolaya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  253
+    },
+    {
+        "name":  "Ayar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  254
+    },
+    {
+        "name":  "Mayar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  255
+    },
+    {
+        "name":  "Maniyani",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  256
+    },
+    {
+        "name":  "Eruman",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  257
+    },
+    {
+        "name":  "Golla",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  258
+    },
+    {
+        "name":  "Kolaries",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  259
+    },
+    {
+        "name":  "Chakkamar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  260
+    },
+    {
+        "name":  "Mogers of Kasaragod Taluk",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  261
+    },
+    {
+        "name":  "Reddiars (throughout the state except in Malabar area)",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  262
+    },
+    {
+        "name":  "Mooppar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  263
+    },
+    {
+        "name":  "Kallan Moopan",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  264
+    },
+    {
+        "name":  "Kallan Moopar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  265
+    },
+    {
+        "name":  "Ambalakkaran",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  266
+    },
+    {
+        "name":  "Ambalakkarar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  267
+    },
+    {
+        "name":  "Araya",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  268
+    },
+    {
+        "name":  "Valinjiar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  269
+    },
+    {
+        "name":  "Paniakkal",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  270
+    },
+    {
+        "name":  "Paniakel",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  271
+    },
+    {
+        "name":  "Bovis Mukayar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  272
+    },
+    {
+        "name":  "Mukaveeran",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  273
+    },
+    {
+        "name":  "Mogavirar",
+        "categoryId":  3,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  274
+    },
+    {
+        "name":  "Adi Andhra",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  275
+    },
+    {
+        "name":  "Adi Dravida",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  276
+    },
+    {
+        "name":  "Adi Karnataka",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  277
+    },
+    {
+        "name":  "Ajila",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  278
+    },
+    {
+        "name":  "Arunthathiyar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  279
+    },
+    {
+        "name":  "Ayyanavar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  280
+    },
+    {
+        "name":  "Baira",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  281
+    },
+    {
+        "name":  "Bakuda",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  282
+    },
+    {
+        "name":  "Bathada",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  283
+    },
+    {
+        "name":  "Bharathar (Other than Parathar)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  284
+    },
+    {
+        "name":  "Paravan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  285
+    },
+    {
+        "name":  "Chakkiliyan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  286
+    },
+    {
+        "name":  "Chamar Muchi",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  287
+    },
+    {
+        "name":  "Chandala",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  288
+    },
+    {
+        "name":  "Cheruman",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  289
+    },
+    {
+        "name":  "Domban",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  290
+    },
+    {
+        "name":  "Gosangi",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  291
+    },
+    {
+        "name":  "Hasla",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  292
+    },
+    {
+        "name":  "Holeya",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  293
+    },
+    {
+        "name":  "Kadaiyan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  294
+    },
+    {
+        "name":  "Kakkalan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  295
+    },
+    {
+        "name":  "Kakkan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  296
+    },
+    {
+        "name":  "Kalladi",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  297
+    },
+    {
+        "name":  "Kanakkan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  298
+    },
+    {
+        "name":  "Padanna",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  299
+    },
+    {
+        "name":  "Padannan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  300
+    },
+    {
+        "name":  "Kavara (Other than Telugu speaking or Tamil speaking Balija Kavarai, Gavara, Gavarai, Gavarai Naidu, Balija Naidu, Gajalu Balija or Valai Chetty)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  301
+    },
+    {
+        "name":  "Koosa",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  302
+    },
+    {
+        "name":  "Kootan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  303
+    },
+    {
+        "name":  "Koodan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  304
+    },
+    {
+        "name":  "Kudumban",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  305
+    },
+    {
+        "name":  "Kuravan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  306
+    },
+    {
+        "name":  "Sidhanar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  307
+    },
+    {
+        "name":  "Kuravar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  308
+    },
+    {
+        "name":  "Kurava",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  309
+    },
+    {
+        "name":  "Sidhana",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  310
+    },
+    {
+        "name":  "Maila",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  311
+    },
+    {
+        "name":  "Malayan (In the areas comprising the Kannur, Kasaragod, Kozhikode \u0026 Wayanad Districts)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  312
+    },
+    {
+        "name":  "Mannan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  313
+    },
+    {
+        "name":  "Pathiyan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  314
+    },
+    {
+        "name":  "Perumannan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  315
+    },
+    {
+        "name":  "Vannan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  316
+    },
+    {
+        "name":  "Velan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  317
+    },
+    {
+        "name":  "Peruvannan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  318
+    },
+    {
+        "name":  "Moger (Other than Mogeyar)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  319
+    },
+    {
+        "name":  "Mundala",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  320
+    },
+    {
+        "name":  "Nalakeyava",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  321
+    },
+    {
+        "name":  "Nalkadaya",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  322
+    },
+    {
+        "name":  "Nayadi",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  323
+    },
+    {
+        "name":  "Pallan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  324
+    },
+    {
+        "name":  "Palluvan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  325
+    },
+    {
+        "name":  "Pulluvan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  326
+    },
+    {
+        "name":  "Pambada",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  327
+    },
+    {
+        "name":  "Panan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  328
+    },
+    {
+        "name":  "Paraiyan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  329
+    },
+    {
+        "name":  "Parayan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  330
+    },
+    {
+        "name":  "Sambavar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  331
+    },
+    {
+        "name":  "Sambavan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  332
+    },
+    {
+        "name":  "Sambava",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  333
+    },
+    {
+        "name":  "Paraya",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  334
+    },
+    {
+        "name":  "Paraiya",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  335
+    },
+    {
+        "name":  "Parayar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  336
+    },
+    {
+        "name":  "Pulayan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  337
+    },
+    {
+        "name":  "Cheramar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  338
+    },
+    {
+        "name":  "Pulaya",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  339
+    },
+    {
+        "name":  "Pulayar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  340
+    },
+    {
+        "name":  "Cherama",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  341
+    },
+    {
+        "name":  "Cheraman",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  342
+    },
+    {
+        "name":  "Wayanad Pulayan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  343
+    },
+    {
+        "name":  "Wayanadan Pulayan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  344
+    },
+    {
+        "name":  "Matha",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  345
+    },
+    {
+        "name":  "Matha Pulayan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  346
+    },
+    {
+        "name":  "Puthirai Vannan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  347
+    },
+    {
+        "name":  "Raneyar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  348
+    },
+    {
+        "name":  "Samagara",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  349
+    },
+    {
+        "name":  "Samban",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  350
+    },
+    {
+        "name":  "Semman",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  351
+    },
+    {
+        "name":  "Chemman",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  352
+    },
+    {
+        "name":  "Chemmar",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  353
+    },
+    {
+        "name":  "Thandan (excluding Ezhuvas and Thiyyas who are known as Thandan, in the erstwhile Cochin and Malabar areas)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  354
+    },
+    {
+        "name":  "Thachar (other than carpenters)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  355
+    },
+    {
+        "name":  "Thoti",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  356
+    },
+    {
+        "name":  "Vallon",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  357
+    },
+    {
+        "name":  "Valluvan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  358
+    },
+    {
+        "name":  "Vetan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  359
+    },
+    {
+        "name":  "Vettuvan",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  360
+    },
+    {
+        "name":  "Pulaya Vettuvan (in the areas of erstwhile Cochin state only)",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  361
+    },
+    {
+        "name":  "Nerian",
+        "categoryId":  7,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  362
+    },
+    {
+        "name":  "Adiyan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  363
+    },
+    {
+        "name":  "Arandan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  364
+    },
+    {
+        "name":  "Arandanan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  365
+    },
+    {
+        "name":  "Eravallan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  366
+    },
+    {
+        "name":  "Hill Pulaya",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  367
+    },
+    {
+        "name":  "Mala Pulayan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  368
+    },
+    {
+        "name":  "Kurumba Pulayan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  369
+    },
+    {
+        "name":  "Kuravazhi Pulayan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  370
+    },
+    {
+        "name":  "Pamba Pulayan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  371
+    },
+    {
+        "name":  "Irular",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  372
+    },
+    {
+        "name":  "Irulan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  373
+    },
+    {
+        "name":  "Kadar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  374
+    },
+    {
+        "name":  "Wayanad Kadar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  375
+    },
+    {
+        "name":  "Kanikkaran",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  376
+    },
+    {
+        "name":  "Kanikkar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  377
+    },
+    {
+        "name":  "Kattunayakan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  378
+    },
+    {
+        "name":  "Kochuvelan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  379
+    },
+    {
+        "name":  "Koraga",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  380
+    },
+    {
+        "name":  "Kudiya",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  381
+    },
+    {
+        "name":  "Melakudi",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  382
+    },
+    {
+        "name":  "Kurichchan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  383
+    },
+    {
+        "name":  "Kurichiyan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  384
+    },
+    {
+        "name":  "Kurumans",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  385
+    },
+    {
+        "name":  "Mullu Kuruman",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  386
+    },
+    {
+        "name":  "Mulla Kuruman",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  387
+    },
+    {
+        "name":  "Mala Kuruman",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  388
+    },
+    {
+        "name":  "Kurumbas",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  389
+    },
+    {
+        "name":  "Kurumbar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  390
+    },
+    {
+        "name":  "Kurumban",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  391
+    },
+    {
+        "name":  "Maha Malasar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  392
+    },
+    {
+        "name":  "Malai Arayan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  393
+    },
+    {
+        "name":  "Mala Arayan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  394
+    },
+    {
+        "name":  "Malai Pandaram",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  395
+    },
+    {
+        "name":  "Malai Vedan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  396
+    },
+    {
+        "name":  "Malavedan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  397
+    },
+    {
+        "name":  "Malakkuravan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  398
+    },
+    {
+        "name":  "Malasar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  399
+    },
+    {
+        "name":  "Malayan, Nattu Malayan, Konga Malayan (excluding the areas comprising the Kasaragod, Kannur, Wayanad and Kozhikode Districts)",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  400
+    },
+    {
+        "name":  "Malayarayar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  401
+    },
+    {
+        "name":  "Mannan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  402
+    },
+    {
+        "name":  "Muthuvan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  403
+    },
+    {
+        "name":  "Mudugar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  404
+    },
+    {
+        "name":  "Muduvan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  405
+    },
+    {
+        "name":  "Palleyan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  406
+    },
+    {
+        "name":  "Palliyan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  407
+    },
+    {
+        "name":  "Palliyar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  408
+    },
+    {
+        "name":  "Paliyan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  409
+    },
+    {
+        "name":  "Paniyan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  410
+    },
+    {
+        "name":  "Ulladan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  411
+    },
+    {
+        "name":  "Ullatan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  412
+    },
+    {
+        "name":  "Uraly",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  413
+    },
+    {
+        "name":  "Mala Vettuvan (in Kasaragod \u0026 Kannur districts)",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  414
+    },
+    {
+        "name":  "Ten Kurumban",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  415
+    },
+    {
+        "name":  "Jenu Kurumban",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  416
+    },
+    {
+        "name":  "Thachanadan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  417
+    },
+    {
+        "name":  "Thachanadan Moopan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  418
+    },
+    {
+        "name":  "Cholanaickan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  419
+    },
+    {
+        "name":  "Mavilan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  420
+    },
+    {
+        "name":  "Karimpalan",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  421
+    },
+    {
+        "name":  "Vetta Kuruman",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  422
+    },
+    {
+        "name":  "Mala Panikkar",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  423
+    },
+    {
+        "name":  "Maratis of Kasaragod and Hosdurg Taluk",
+        "categoryId":  8,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  424
+    },
+    {
+        "name":  "Latin Catholic",
+        "categoryId":  5,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  425
+    },
+    {
+        "name":  "SIUC",
+        "categoryId":  6,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  426
+    },
+    {
+        "name":  "Converts from Scheduled Castes to Christianity",
+        "categoryId":  6,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  427
+    },
+    {
+        "name":  "Nadar belonging to Christian religious denominations other than SIUC",
+        "categoryId":  6,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  428
+    },
+    {
+        "name":  "Muslim",
+        "categoryId":  2,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  429
+    },
+    {
+        "name":  "Mappila",
+        "categoryId":  2,
+        "religionId":  null,
+        "isActive":  true,
+        "id":  430
+    }
+]

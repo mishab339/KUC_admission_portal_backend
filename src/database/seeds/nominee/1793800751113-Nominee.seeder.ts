@@ -16,12 +16,11 @@ export class NomineeSeeder1793800751113 implements Seeder {
     const filePath = path.join(__dirname, './nominee.seed.json');
     const rawData = await fs.readFile(filePath, 'utf-8');
     const nomineeData: Record<string, any>[] = JSON.parse(rawData);
-
-    console.log(nomineeData)
     
     for (const nominee of nomineeData) {
       await nomineeRepository.upsert(nomineeRepository.create(nominee),['code']);
     }
+    
     console.log(
       `Successfully seeded ${nomineeData.length} Nominee Categories from JSON.`,
     );

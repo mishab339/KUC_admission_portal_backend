@@ -70,8 +70,8 @@ export class SeatMatrix {
   // These columns sum to exactly sanctionedSeats (open absorbs rounding residual).
 
   /** Open / Merit quota seats. Absorbs rounding residual. */
-  @Column({ name: 'open_seats', type: 'int', default: 0 })
-  openSeats!: number;
+  @Column({ name: 'general_seats', type: 'int', default: 0 })
+  generalSeats!: number;
 
   /** Scheduled Caste seats (15% normally; 5% in Wayanad Govt colleges). */
   @Column({ name: 'sc_seats', type: 'int', default: 0 })

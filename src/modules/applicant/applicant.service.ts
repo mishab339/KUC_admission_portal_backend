@@ -18,7 +18,7 @@ import { District } from '@/modules/location/entities/district.entity';
 import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
 import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
 import { AcademicService } from '@/modules/academics/services/academic.service';
-import { ReservationService } from '@/modules/reservation/reservation.service';
+import { ReservationService } from '@/modules/reservation/services/reservation.service';
 import {
   CategoryType,
   StudentEvaluationContext,

@@ -35,7 +35,7 @@ export class CreateCollegeCategorySeatDistributionDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(100)
-  openQuotaPercent?: number;
+  generalQuotaPercent?: number;
 
   @IsOptional()
   @Type(() => Number)
