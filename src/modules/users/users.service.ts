@@ -241,6 +241,7 @@ export class UsersService {
       isRevoked: false,
     });
   }
+  
   async updateProfile(id: string, updateDto: UpdateProfileDto): Promise<User> {
     const user = await this.findById(id);
 
