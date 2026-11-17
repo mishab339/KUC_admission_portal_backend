@@ -13,8 +13,4 @@ export class GenerateSeatMatrixDto {
   @IsString()
   @IsOptional()
   academicYear?: string;
-
-  // @Min(1)
-  // @IsOptional()
-  // overrideIntake?: number;
 }

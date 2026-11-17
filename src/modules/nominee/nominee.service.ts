@@ -16,6 +16,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FilterNomineesDto } from '@/modules/nominee/dto/filter-nominee.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
+import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 
 @Injectable()
 export class NomineeService {
@@ -25,7 +26,7 @@ export class NomineeService {
     private readonly nomineeRepository: Repository<Nominee>,
   ) {}
   async create(createNomineeDto: CreateNomineeDto) {
-    const { scope, eligibleCollegeCodes, code, ...rest } = createNomineeDto;
+    const { scope, eligibleCollegeCodes,code, ...rest } = createNomineeDto;
     // 1. Business Logic: Sanitize dependent fields based on Scope
     let sanitizedCollegeCodes = eligibleCollegeCodes ?? null;
 
@@ -41,7 +42,7 @@ export class NomineeService {
 
     const nominee = this.nomineeRepository.create({
       ...rest,
-      code: code.toUpperCase().trim(),
+      code,
       scope,
       eligibleCollegeCodes: sanitizedCollegeCodes,
     });
@@ -107,11 +108,11 @@ export class NomineeService {
     };
   }
 
-  async findOne(identifier: string): Promise<Nominee> {
+  async findOne(identifier: SeatQuotaCategory | string): Promise<Nominee> {
     const normalized = identifier.trim();
 
     const nominee = await this.nomineeRepository.findOne({
-      where: [{ id: normalized }, { code: normalized.toUpperCase() }],
+      where: [{ id: normalized }, { code: normalized as SeatQuotaCategory }],
     });
 
     if (!nominee) {
@@ -142,7 +143,7 @@ export class NomineeService {
 
     // 3. Apply standard formatting
     if (updateNomineeDto.code) {
-      nominee.code = updateNomineeDto.code.toUpperCase().trim();
+      nominee.code = updateNomineeDto.code;
     }
 
     // 4. Re-run Business Logic on the combined entity

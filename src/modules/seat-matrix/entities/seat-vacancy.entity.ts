@@ -4,9 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToOne,
   JoinColumn,
   Index,
+  ManyToOne,
 } from 'typeorm';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 
@@ -183,10 +183,10 @@ export class SeatVacancy {
   ulmAllotted!: number;
 
   @Column({ name: 'manipur_available', type: 'int', default: 0 })
-  manipurAvailable!: number;
+  strifeHitAvailable!: number;
 
   @Column({ name: 'manipur_allotted', type: 'int', default: 0 })
-  manipurAllotted!: number;
+  strifeHitAllotted!: number;
 
   @Column({ name: 'kashmiri_migrant_available', type: 'int', default: 0 })
   kashmiriMigrantAvailable!: number;
@@ -228,7 +228,12 @@ export class SeatVacancy {
    *
    * Immutable audit trail — never overwrite entries, only append.
    */
-  @Column({ name: 'conversion_log', type: 'json', nullable: true, default: null })
+  @Column({
+    name: 'conversion_log',
+    type: 'json',
+    nullable: true,
+    default: null,
+  })
   conversionLog!: ConversionLogEntry[] | null;
 
   // ── Audit ─────────────────────────────────────────────────────────────────
@@ -245,7 +250,7 @@ export class SeatVacancy {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
-    @OneToOne(() => SeatMatrix, { onDelete: 'CASCADE' })
+  @ManyToOne(() => SeatMatrix, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'seat_matrix_id' })
   seatMatrix!: SeatMatrix;
 }

@@ -19,7 +19,7 @@ export default class StateAndDistrictSeeder implements Seeder {
     const stateRepo = dataSource.getRepository(State);
     const districtRepo = dataSource.getRepository(District);
 
-    const jsonPath = path.join(__dirname, 'states-and-districts.json');
+    const jsonPath = path.join(__dirname, 'states-and-districts.seed.json');
     const rawData = fs.readFileSync(jsonPath, 'utf-8');
     // const {
     //   states,

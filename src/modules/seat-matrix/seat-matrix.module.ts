@@ -14,6 +14,7 @@ import { GlobalStatutoryQuotaController } from '@/modules/seat-matrix/controller
 import { CollegeCategorySeatDistributionController } from '@/modules/seat-matrix/controllers/college-category-seat-distribution.controller';
 import { GlobalStatutoryService } from '@/modules/seat-matrix/services/global-statutory-quota.service';
 import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
+import { Nominee } from '@/modules/nominee/entities/nominee.entity';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-stat
       AllotmentRound,
       CollegeCategorySeatDistribution,
       GlobalStatutoryQuota,
+      Nominee
     ]),
   ],
   controllers: [

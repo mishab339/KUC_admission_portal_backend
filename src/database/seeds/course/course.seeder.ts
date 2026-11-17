@@ -14,7 +14,7 @@ export default class CourseSeeder implements Seeder {
   public async run(dataSource: DataSource): Promise<void> {
     const repository = dataSource.getRepository(Course);
 
-    const filePath = path.join(__dirname, './course.json');
+    const filePath = path.join(__dirname, './course.seed.json');
     const rawData = await fs.readFile(filePath, 'utf-8');
     const coursesData: Record<string, any>[] = JSON.parse(rawData);
 

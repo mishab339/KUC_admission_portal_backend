@@ -1,9 +1,9 @@
 // src/database/seeds/education-board.seeder.ts
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
 import * as path from 'path';
 import * as fs from 'fs/promises';
+import { EducationBoard } from '@/modules/academics/entities/plusTwo/education-board.entity';
 
 export default class EducationBoardSeeder implements Seeder {
   public async run(
@@ -11,7 +11,7 @@ export default class EducationBoardSeeder implements Seeder {
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
     const repository = dataSource.getRepository(EducationBoard);
-    const jsonPath = path.join(__dirname, './board.json');
+    const jsonPath = path.join(__dirname, './board.seed.json');
     const rawData = await fs.readFile(jsonPath, 'utf-8');
     const boardData: Record<string, any>[] = JSON.parse(rawData);
 
