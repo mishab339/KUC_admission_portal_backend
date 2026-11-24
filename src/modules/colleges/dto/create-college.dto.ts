@@ -108,13 +108,16 @@ export class CreateCollegeDto {
 
   @ApiProperty({
     name: 'collegeTypes',
-    type: [Number],
-    example: [1, 2],
+    type: [String],
+    example: [
+      '550e8400-e29b-41d4-a716-446655440000',
+      '6ba7b810-9dad-41d1-80b4-00c04fd430c8',
+    ],
   })
   @IsArray()
   @ArrayMinSize(1)
   @IsInt({ each: true })
-  collegeTypes!: number[];
+  collegeTypes!: string[];
 
   // @ApiPropertyOptional({
   //   example: ['uuid-1', 'uuid-2'],

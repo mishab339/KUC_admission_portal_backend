@@ -19,13 +19,13 @@ export class CollegeTypeMapping {
   collegeId!: string;
 
   @Column('uuid')
-  collegeTypeId!: number;
+  collegeTypeId!: string;
 
   @ManyToOne(() => College, (college) => college.typeMapping)
-  @JoinColumn({ name: 'collegeId' })
+  @JoinColumn({ name: 'college_id' })
   college!: College;
 
   @ManyToOne(() => CollegeType)
-  @JoinColumn({ name: 'collegeTypeId' })
+  @JoinColumn({ name: 'college_type_id' })
   collegeType!: CollegeType;
 }
