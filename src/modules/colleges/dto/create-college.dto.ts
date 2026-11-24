@@ -116,7 +116,7 @@ export class CreateCollegeDto {
   })
   @IsArray()
   @ArrayMinSize(1)
-  @IsInt({ each: true })
+  @IsString({ each: true })
   collegeTypes!: string[];
 
   // @ApiPropertyOptional({

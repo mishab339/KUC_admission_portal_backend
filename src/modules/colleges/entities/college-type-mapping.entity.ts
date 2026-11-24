@@ -15,17 +15,21 @@ export class CollegeTypeMapping {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column('uuid')
+  @Column({ type: 'uuid', name: 'college_id' })
   collegeId!: string;
 
-  @Column('uuid')
+  @Column({ type: 'uuid', name: 'college_type_id' })
   collegeTypeId!: string;
 
-  @ManyToOne(() => College, (college) => college.typeMapping)
+  @ManyToOne(() => College, (college) => college.typeMapping, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'college_id' })
   college!: College;
 
-  @ManyToOne(() => CollegeType)
+  @ManyToOne(() => CollegeType, (collegeType) => collegeType.collegeMapping, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'college_type_id' })
   collegeType!: CollegeType;
 }
