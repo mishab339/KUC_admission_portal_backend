@@ -15,6 +15,9 @@ import { CollegeCategorySeatDistributionController } from '@/modules/seat-matrix
 import { GlobalStatutoryService } from '@/modules/seat-matrix/services/global-statutory-quota.service';
 import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
 import { Nominee } from '@/modules/nominee/entities/nominee.entity';
+import { SeatCapacityConfigService } from '@/modules/seat-matrix/services/seat-capacity-config.service';
+import { SeatCapacityConfigController } from '@/modules/seat-matrix/controllers/seat-capacity-config.controller';
+import { CollegeCourseCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
 
 @Module({
   imports: [
@@ -28,18 +31,21 @@ import { Nominee } from '@/modules/nominee/entities/nominee.entity';
       AllotmentRound,
       CollegeCategorySeatDistribution,
       GlobalStatutoryQuota,
-      Nominee
+      CollegeCourseCapacityConfig,
+      Nominee,
     ]),
   ],
   controllers: [
     SeatMatrixController,
     GlobalStatutoryQuotaController,
     CollegeCategorySeatDistributionController,
+    SeatCapacityConfigController
   ],
   providers: [
     SeatMatrixService,
     CollegeCategorySeatDistributionService,
     GlobalStatutoryService,
+    SeatCapacityConfigService,
   ],
   exports: [
     SeatMatrixService,

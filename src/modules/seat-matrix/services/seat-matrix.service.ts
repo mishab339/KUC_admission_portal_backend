@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
@@ -36,6 +36,7 @@ import {
   PaginatedResult,
   SeatMatrixQueryDto,
 } from '@/modules/seat-matrix/dto/seat-matrix-filter.dto';
+import { CollegeCourseCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
 
 interface QuotaBucket {
   key: string;
@@ -93,6 +94,9 @@ export class SeatMatrixService {
 
     @InjectRepository(Nominee)
     private readonly nomineeRepo: Repository<Nominee>,
+
+    @InjectRepository(CollegeCourseCapacityConfig)
+    private readonly capacityConfigRepo: Repository<CollegeCourseCapacityConfig>,
   ) {}
 
   // ── Placeholder methods — to be implemented ────────────────────────────────
@@ -107,6 +111,17 @@ export class SeatMatrixService {
     if (!collegeCourse) {
       throw new NotFoundException(
         `CollegeCourse with ID "${collegeCourseId}" not found`,
+      );
+    }
+
+    // 1. Fetch Capacity Config for this course (or fall back to defaults)
+    const config = await this.capacityConfigRepo.findOne({
+      where: { collegeCourseId, academicYear },
+    });
+
+    if (!config) {
+      throw new NotFoundException(
+        'seat capacity configuration is not found for this course',
       );
     }
 
@@ -132,7 +147,7 @@ export class SeatMatrixService {
       : college.communityCategory;
 
     const districtName =
-      college.district.districtName.toLowerCase().trim() || '';
+      college.district?.districtName.toLowerCase().trim() ?? '';
     const isWayanad = districtName.includes('wayanad');
 
     const distribution = await this.distributionRepo.findOne({
@@ -158,10 +173,9 @@ export class SeatMatrixService {
       where: { isActive: true },
     });
 
-    const applicableNominees = allNominees.filter((n) => {
-      if (n.scope === NomineeScope.ALL_COLLEGES) return true;
-      return n.eligibleCollegeCodes?.includes(college.collegeCode);
-    });
+    const applicableNominees = allNominees.filter((nominee) =>
+      config.allowedNomineeCodes?.includes(nominee.code),
+    );
 
     const regularSeats = this.calculateSanctionedDistribution(
       sanctionedSeats,
@@ -175,6 +189,7 @@ export class SeatMatrixService {
       sanctionedSeats,
       effectiveCollegeCategory,
       statutoryQuotas,
+      config,
     );
 
     // 5C. Distribute Nominee Supernumeraries
@@ -184,13 +199,13 @@ export class SeatMatrixService {
     );
 
     const ewsSeats =
-      distribution.ewsPercent > 0
+      config.allowEws && distribution.ewsPercent > 0
         ? Math.round((sanctionedSeats * Number(distribution.ewsPercent)) / 100)
         : 0;
 
     // 5E. Derived Totals
     const totalCapSeats =
-      regularSeats.openSeats +
+      regularSeats.generalSeats +
       regularSeats.scSeats +
       regularSeats.stSeats +
       regularSeats.sebcEtbSeats +
@@ -235,243 +250,67 @@ export class SeatMatrixService {
 
   async generateSeatMatrix(
     collegeCourseId: string,
-    admissionYear = '2025-2026',
+    academicYear = '2025-2026',
     userId: string,
   ): Promise<SeatMatrix> {
-    // 1. Fetch course details with college and district relations
-    const collegeCourse = await this.collegeCourseRepo.findOne({
-      where: { id: collegeCourseId },
-      relations: ['college', 'college.district'],
-    });
-
-    if (!collegeCourse) {
-      throw new NotFoundException(
-        `CollegeCourse with ID "${collegeCourseId}" not found`,
-      );
-    }
-
-    const {
-      college,
-      seatsCount: sanctionedSeats,
-      category: courseCategory,
-    } = collegeCourse;
-
-    if (!sanctionedSeats || sanctionedSeats <= 0) {
-      throw new BadRequestException(
-        'Sanctioned seats count must be greater than zero',
-      );
-    }
-
-    const isUnaided = courseCategory === CourseCategory.UNAIDED;
-    const effectiveCollegeCategory = isUnaided
-      ? CollegeCategory.SELF_FINANCE
-      : college.collegeCategory;
-
-    const effectiveCommunityCategory = isUnaided
-      ? CollegeCommunityCategory.NOT_APPLICABLE
-      : college.communityCategory;
-
-    const districtName =
-      college.district.districtName.toLowerCase().trim() || '';
-    const isWayanad = districtName.includes('wayanad');
-
-    const distribution = await this.distributionRepo.findOne({
-      where: {
-        collegeCategory: effectiveCollegeCategory,
-        communityCategory: effectiveCommunityCategory,
-        academicYear: admissionYear,
-      },
-    });
-
-    if (!distribution) {
-      throw new NotFoundException(
-        `Seat Distribution not found for ${effectiveCollegeCategory} / ${effectiveCommunityCategory} (${admissionYear})`,
-      );
-    }
-
-    // 4. Fetch Active Statutory Quotas & Nominees
-    const statutoryQuotas = await this.statutoryRepo.find({
-      where: { isActive: true, academicYear: admissionYear },
-    });
-
-    const allNominees = await this.nomineeRepo.find({
-      where: { isActive: true },
-    });
-
-    const applicableNominees = allNominees.filter((n) => {
-      if (n.scope === NomineeScope.ALL_COLLEGES) return true;
-      return n.eligibleCollegeCodes?.includes(college.collegeCode);
-    });
-
+    const computed = await this.computeMatrix(collegeCourseId, academicYear);
     return this.dataSource.transaction(async (manager) => {
-
-      const regularSeats = this.calculateSanctionedDistribution(
-        sanctionedSeats,
-        distribution,
-        effectiveCollegeCategory,
-        isWayanad,
-      );
-
-      // 5B. Distribute Statutory Supernumeraries
-      const statutorySeats = this.calculateStatutorySeats(
-        sanctionedSeats,
-        effectiveCollegeCategory,
-        statutoryQuotas,
-      );
-
-      // 5C. Distribute Nominee Supernumeraries
-      const nomineeSeats = this.calculateNomineeSeats(
-        sanctionedSeats,
-        applicableNominees,
-      );
-
-      const ewsSeats =
-        distribution.ewsPercent > 0
-          ? Math.round(
-              (sanctionedSeats * Number(distribution.ewsPercent)) / 100,
-            )
-          : 0;
-
-      console.log(regularSeats);
-      console.log(statutorySeats);
-      console.log(nomineeSeats);
-      console.log(ewsSeats);
-
-      // 5E. Derived Totals
-      const totalCapSeats =
-        regularSeats.openSeats +
-        regularSeats.scSeats +
-        regularSeats.stSeats +
-        regularSeats.sebcEtbSeats +
-        regularSeats.sebcMuSeats +
-        regularSeats.sebcObhSeats +
-        regularSeats.sebcLcSeats +
-        regularSeats.sebcObxSeats +
-        ewsSeats;
-
-      const totalPhysicalSeats =
-        sanctionedSeats +
-        ewsSeats +
-        statutorySeats.pwbdSeats +
-        statutorySeats.transgenderSeats +
-        statutorySeats.sportsSeats +
-        statutorySeats.childrensHomeSeats +
-        nomineeSeats.lakshadweepSeats +
-        nomineeSeats.jkSeats +
-        nomineeSeats.andamanSeats +
-        nomineeSeats.klmSeats +
-        nomineeSeats.ulmSeats +
-        nomineeSeats.strifeHitSeats +
-        nomineeSeats.armedForcesSeats +
-        nomineeSeats.kashmiriQuotaSeats;
-
-      // 6. Find or Create SeatMatrix
       let matrix = await manager.findOne(SeatMatrix, {
-        where: { collegeCourseId, admissionYear },
+        where: { collegeCourseId, academicYear },
+        lock: { mode: 'pessimistic_write' },
       });
+
+      if (
+        matrix &&
+        (matrix.status === SeatMatrixStatus.PUBLISHED ||
+          matrix.status === SeatMatrixStatus.LOCKED)
+      ) {
+        throw new ConflictException(
+          `Cannot regenerate SeatMatrix in "${matrix.status}" status.`,
+        );
+      }
 
       if (!matrix) {
         matrix = manager.create(SeatMatrix, {
           collegeCourseId,
-          admissionYear,
+          academicYear,
           status: SeatMatrixStatus.DRAFT,
           createdBy: userId ?? null,
         });
       }
 
-      await manager.merge(SeatMatrix, matrix, {
-        sanctionedSeats,
-        ...regularSeats,
-        ewsSeats,
-        ...statutorySeats,
-        ...nomineeSeats,
-        totalCapSeats,
-        totalPhysicalSeats,
+      manager.merge(SeatMatrix, matrix, {
+        sanctionedSeats: computed.sanctionedSeats,
+        ...computed.regularSeats,
+        ewsSeats: computed.ewsSeats,
+        ...computed.statutorySeats,
+        ...computed.nomineeSeats,
+        totalCapSeats: computed.totalCapSeats,
+        totalPhysicalSeats: computed.totalPhysicalSeats,
         updatedBy: userId ?? null,
       });
 
-      // Object.assign(matrix, {
-      //   sanctionedSeats,
-      //   ...regularSeats,
-      //   ewsSeats,
-      //   ...statutorySeats,
-      //   ...nomineeSeats,
-      //   totalCapSeats,
-      //   totalPhysicalSeats,
-      //   updatedBy: userId ?? null,
-      // });
-
       const savedMatrix = await manager.save(SeatMatrix, matrix);
 
-      // 7. Initialize or Sync SeatVacancy Record
       let vacancy = await manager.findOne(SeatVacancy, {
         where: { seatMatrixId: savedMatrix.id },
+        lock: { mode: 'pessimistic_write' },
       });
 
       if (!vacancy) {
         vacancy = manager.create(SeatVacancy, {
           seatMatrixId: savedMatrix.id,
           collegeCourseId,
-          admissionYear,
+          admissionYear: academicYear,
           roundNumber: 1,
           initializedBy: userId ?? null,
         });
       }
 
-      // Sync available seats directly from matrix (1:1 column mapping)
-      Object.assign(vacancy, {
-        openAvailable: savedMatrix.generalSeats,
-        openAllotted: 0,
-        scAvailable: savedMatrix.scSeats,
-        scAllotted: 0,
-        stAvailable: savedMatrix.stSeats,
-        stAllotted: 0,
-        sebcEtbAvailable: savedMatrix.sebcEtbSeats,
-        sebcEtbAllotted: 0,
-        sebcMuAvailable: savedMatrix.sebcMuSeats,
-        sebcMuAllotted: 0,
-        sebcObhAvailable: savedMatrix.sebcObhSeats,
-        sebcObhAllotted: 0,
-        sebcLcAvailable: savedMatrix.sebcLcSeats,
-        sebcLcAllotted: 0,
-        sebcObxAvailable: savedMatrix.sebcObxSeats,
-        sebcObxAllotted: 0,
-        communityAvailable: savedMatrix.communitySeats,
-        communityAllotted: 0,
-        managementAvailable: savedMatrix.managementSeats,
-        managementAllotted: 0,
-        ewsAvailable: savedMatrix.ewsSeats,
-        ewsAllotted: 0,
-        pwbdAvailable: savedMatrix.pwbdSeats,
-        pwbdAllotted: 0,
-        transgenderAvailable: savedMatrix.transgenderSeats,
-        transgenderAllotted: 0,
-        sportsAvailable: savedMatrix.sportsSeats,
-        sportsAllotted: 0,
-        govtHomeAvailable: savedMatrix.childrensHomeSeats,
-        govtHomeAllotted: 0,
-        lakshadweepAvailable: savedMatrix.lakshadweepSeats,
-        lakshadweepAllotted: 0,
-        jkAvailable: savedMatrix.jkSeats,
-        jkAllotted: 0,
-        andamanAvailable: savedMatrix.andamanSeats,
-        andamanAllotted: 0,
-        klmAvailable: savedMatrix.klmSeats,
-        klmAllotted: 0,
-        ulmAvailable: savedMatrix.ulmSeats,
-        ulmAllotted: 0,
-        manipurAvailable: savedMatrix.strifeHitSeats,
-        manipurAllotted: 0,
-        armedForcesAvailable: savedMatrix.armedForcesSeats,
-        armedForcesAllotted: 0,
-        totalCapAvailable: savedMatrix.totalCapSeats,
-        totalPhysicalAvailable: savedMatrix.totalPhysicalSeats,
-        lastUpdatedBy: userId ?? null,
-      });
-
+      this.syncVacancyFromMatrix(manager, vacancy, savedMatrix, userId);
       await manager.save(SeatVacancy, vacancy);
       this.logger.log(
-        `Generated SeatMatrix and Vacancy for Course ${collegeCourseId} (${admissionYear})`,
+        `Generated SeatMatrix & SeatVacancy for Course ${collegeCourseId} (${academicYear})`,
       );
       return savedMatrix;
     });
@@ -481,21 +320,34 @@ export class SeatMatrixService {
     collegeId: string,
     userId: string,
     academicYear?: string,
-  ): Promise<SeatMatrix[]> {
+  ): Promise<{
+    generated: SeatMatrix[];
+    skipped: { collegeCourseId: string; reason: string }[];
+  }> {
     const collegeCourses = await this.collegeCourseRepo.find({
       where: { collegeId },
       select: { id: true },
     });
 
-    if (!collegeCourses.length) {
-      return [];
-    }
+    const generated: SeatMatrix[] = [];
+    const skipped: { collegeCourseId: string; reason: string }[] = [];
 
-    return Promise.all(
-      collegeCourses.map((course) =>
-        this.generateSeatMatrix(course.id, academicYear, userId),
-      ),
-    );
+    for (const course of collegeCourses) {
+      try {
+        const matrix = await this.generateSeatMatrix(
+          course.id,
+          academicYear,
+          userId,
+        );
+        generated.push(matrix);
+      } catch (err: any) {
+        skipped.push({
+          collegeCourseId: course.id,
+          reason: err?.message ?? 'Unknown error',
+        });
+      }
+    }
+    return { generated, skipped };
   }
 
   async publishSeatMatrix(id: string, userId: string): Promise<SeatMatrix> {
@@ -554,7 +406,7 @@ export class SeatMatrixService {
     const {
       page = 1,
       limit = 20,
-      admissionYear,
+      academicYear,
       status,
       collegeCourseId,
       collegeId,
@@ -571,8 +423,8 @@ export class SeatMatrixService {
       .leftJoinAndSelect('collegeCourse.college', 'college')
       .leftJoinAndSelect('collegeCourse', 'course');
 
-    if (admissionYear) {
-      qb.andWhere('matrix.admissionYear = :admissionYear', { admissionYear });
+    if (academicYear) {
+      qb.andWhere('matrix.academicYear = :academicYear', { academicYear });
     }
 
     if (status) {
@@ -591,7 +443,7 @@ export class SeatMatrixService {
 
     if (search?.trim()) {
       qb.andWhere(
-        '(college.name LIKE :search OR course.name LIKE :search OR course.code LIKE :search)',
+        '(college.collegeName LIKE :search OR course.name LIKE :search OR course.code LIKE :search)',
         { search: `%${search}%` },
       );
     }
@@ -634,6 +486,157 @@ export class SeatMatrixService {
     return matrix;
   }
 
+  private async computeMatrix(collegeCourseId: string, academicYear: string) {
+    const collegeCourse = await this.collegeCourseRepo.findOne({
+      where: { id: collegeCourseId },
+      relations: ['college', 'college.district'],
+    });
+
+    if (!collegeCourse) {
+      throw new NotFoundException(
+        `CollegeCourse with ID "${collegeCourseId}" not found`,
+      );
+    }
+
+    const {
+      college,
+      seatsCount: sanctionedSeats,
+      category: courseCategory,
+    } = collegeCourse;
+    if (!sanctionedSeats || sanctionedSeats <= 0) {
+      throw new BadRequestException(
+        'Sanctioned seats count must be greater than zero',
+      );
+    }
+
+    const config = await this.capacityConfigRepo.findOne({
+      where: { collegeCourseId, academicYear },
+    });
+
+    if (!config) {
+      throw new NotFoundException(
+        `Seat capacity configuration not found for course ${collegeCourseId} (${academicYear})`,
+      );
+    }
+    const isUnaided = courseCategory === CourseCategory.UNAIDED;
+
+    const effectiveCollegeCategory = isUnaided
+      ? CollegeCategory.SELF_FINANCE
+      : college.collegeCategory;
+    const effectiveCommunityCategory = isUnaided
+      ? CollegeCommunityCategory.NOT_APPLICABLE
+      : college.communityCategory;
+
+    const districtName =
+      college.district?.districtName?.toLowerCase().trim() ?? '';
+    const isWayanad = districtName.includes('wayanad');
+
+    const distribution = await this.distributionRepo.findOne({
+      where: {
+        collegeCategory: effectiveCollegeCategory,
+        communityCategory: effectiveCommunityCategory,
+        academicYear,
+      },
+    });
+
+    if (!distribution) {
+      throw new NotFoundException(
+        `Seat Distribution not found for ${effectiveCollegeCategory} / ${effectiveCommunityCategory} (${academicYear})`,
+      );
+    }
+
+    const [statutoryQuotas, allNominees] = await Promise.all([
+      this.statutoryRepo.find({ where: { isActive: true, academicYear } }),
+      this.nomineeRepo.find({ where: { isActive: true } }),
+    ]);
+
+    const applicableNominees = this.filterApplicableNominees(
+      allNominees,
+      config,
+    );
+
+    const regularSeats = this.calculateSanctionedDistribution(
+      sanctionedSeats,
+      distribution,
+      effectiveCollegeCategory,
+      isWayanad,
+    );
+
+    const statutorySeats = this.calculateStatutorySeats(
+      sanctionedSeats,
+      effectiveCollegeCategory,
+      statutoryQuotas,
+      config,
+    );
+
+    const nomineeSeats = this.calculateNomineeSeats(
+      sanctionedSeats,
+      applicableNominees,
+    );
+
+    const ewsSeats =
+      config.allowEws && Number(distribution.ewsPercent) > 0
+        ? Math.round((sanctionedSeats * Number(distribution.ewsPercent)) / 100)
+        : 0;
+
+    const totalCapSeats =
+      regularSeats.generalSeats +
+      regularSeats.scSeats +
+      regularSeats.stSeats +
+      regularSeats.sebcEtbSeats +
+      regularSeats.sebcMuSeats +
+      regularSeats.sebcObhSeats +
+      regularSeats.sebcLcSeats +
+      regularSeats.sebcObxSeats +
+      ewsSeats;
+
+    const totalPhysicalSeats =
+      sanctionedSeats +
+      ewsSeats +
+      statutorySeats.pwbdSeats +
+      statutorySeats.transgenderSeats +
+      statutorySeats.sportsSeats +
+      statutorySeats.childrensHomeSeats +
+      nomineeSeats.lakshadweepSeats +
+      nomineeSeats.jkSeats +
+      nomineeSeats.andamanSeats +
+      nomineeSeats.klmSeats +
+      nomineeSeats.ulmSeats +
+      nomineeSeats.strifeHitSeats +
+      nomineeSeats.armedForcesSeats +
+      nomineeSeats.kashmiriQuotaSeats;
+
+    if (totalPhysicalSeats > config.maxClassroomCapacity) {
+      throw new BadRequestException(
+        `Total physical seats (${totalPhysicalSeats}) exceeds maxClassroomCapacity (${config.maxClassroomCapacity}).`,
+      );
+    }
+
+    return {
+      sanctionedSeats,
+      regularSeats,
+      statutorySeats,
+      nomineeSeats,
+      ewsSeats,
+      totalCapSeats,
+      totalPhysicalSeats,
+    };
+  }
+
+  private filterApplicableNominees(
+    allNominees: Nominee[],
+    config: CollegeCourseCapacityConfig,
+  ): Nominee[] {
+    if (!config.allowNominees) return [];
+    return allNominees.filter((nominee) => {
+      const hasExplicitAllowList =
+        Array.isArray(config.allowedNomineeCodes) &&
+        config.allowedNomineeCodes.length > 0;
+      if (!hasExplicitAllowList) return false;
+      return config.allowedNomineeCodes!.includes(nominee.code);
+    });
+  }
+
   private validateMatrixBeforePublish(seatMatrix: SeatMatrix): void {
     if (seatMatrix.sanctionedSeats <= 0) {
       throw new BadRequestException(
@@ -650,8 +653,8 @@ export class SeatMatrixService {
       seatMatrix.sebcObhSeats +
       seatMatrix.sebcLcSeats +
       seatMatrix.sebcObxSeats +
-      (seatMatrix.communitySeats ?? 0) +
-      (seatMatrix.managementSeats ?? 0) +
+      // (seatMatrix.communitySeats ?? 0) +
+      // (seatMatrix.managementSeats ?? 0) +
       seatMatrix.ewsSeats;
 
     if (calculatedCapSum !== seatMatrix.totalCapSeats) {
@@ -689,12 +692,12 @@ export class SeatMatrixService {
     isWayanad: boolean,
   ) {
     // Determine SC / ST percentages (Handle Wayanad invert)
-    let scPct = Number(dist.scPercent);
-    let stPct = Number(dist.stPercent);
+    let scPercent = Number(dist.scPercent);
+    let stPercent = Number(dist.stPercent);
 
     if (isWayanad && collegeCategory === CollegeCategory.GOVERNMENT) {
-      scPct = 5.0;
-      stPct = 15.0;
+      scPercent = 5.0;
+      stPercent = 15.0;
     }
 
     // In Self-Financing, 50% is Management Quota, 50% is Merit
@@ -710,8 +713,8 @@ export class SeatMatrixService {
 
     const quotas: { key: string; pct: number }[] = [
       { key: 'generalSeats', pct: Number(dist.generalQuotaPercent) },
-      { key: 'scSeats', pct: Number(dist.scPercent) },
-      { key: 'stSeats', pct: Number(dist.stPercent) },
+      { key: 'scSeats', pct: Number(scPercent) },
+      { key: 'stSeats', pct: Number(stPercent) },
       { key: 'sebcEtbSeats', pct: Number(dist.etbPercent) },
       { key: 'sebcMuSeats', pct: Number(dist.muPercent) },
       { key: 'sebcObhSeats', pct: Number(dist.obhPercent) },
@@ -742,17 +745,12 @@ export class SeatMatrixService {
       };
     });
 
-    console.log(buckets);
-
     const allocatedSum = buckets.reduce((sum, q) => sum + q.allocatedSeats, 0);
 
     let remainingToDistribute = poolForMerit - allocatedSum;
 
     buckets.sort((a, b) => b.remainder - a.remainder);
 
-    console.log(buckets);
-    console.log(remainingToDistribute);
-    console.log('allocated sum' + allocatedSum);
     let idx = 0;
     while (remainingToDistribute > 0 && idx < buckets.length) {
       buckets[idx].allocatedSeats += 1;
@@ -785,6 +783,7 @@ export class SeatMatrixService {
     sanctioned: number,
     collegeCategory: CollegeCategory,
     quotas: GlobalStatutoryQuota[],
+    config: CollegeCourseCapacityConfig,
   ) {
     const seats = {
       pwbdSeats: 0,
@@ -809,11 +808,19 @@ export class SeatMatrixService {
 
       const code = q.quotaCategory;
 
-      if (code === SeatQuotaCategory.PWBD) seats.pwbdSeats = count;
-      else if (code === SeatQuotaCategory.TRANSGENDER)
+      if (config.allowPwbd && code === SeatQuotaCategory.PWBD)
+        seats.pwbdSeats = count;
+      else if (
+        config.allowTransgender &&
+        code === SeatQuotaCategory.TRANSGENDER
+      )
         seats.transgenderSeats = count;
-      else if (code === SeatQuotaCategory.SPORTS) seats.sportsSeats = count;
-      else if (code === SeatQuotaCategory.CHILDRENS_HOME_INMATES)
+      else if (config.allowSports && code === SeatQuotaCategory.SPORTS)
+        seats.sportsSeats = count;
+      else if (
+        config.allowGovtHome &&
+        code === SeatQuotaCategory.CHILDRENS_HOME_INMATES
+      )
         seats.childrensHomeSeats = count;
     }
 
@@ -869,5 +876,62 @@ export class SeatMatrixService {
       }
     }
     return seats;
+  }
+
+  private syncVacancyFromMatrix(
+    manager: EntityManager,
+    vacancy: SeatVacancy,
+    savedMatrix: SeatMatrix,
+    userId?: string,
+  ): SeatVacancy {
+    return manager.merge(SeatVacancy, vacancy, {
+      generalAvailable: savedMatrix.generalSeats,
+      generalAllotted: 0,
+      scAvailable: savedMatrix.scSeats,
+      scAllotted: 0,
+      stAvailable: savedMatrix.stSeats,
+      stAllotted: 0,
+      sebcEtbAvailable: savedMatrix.sebcEtbSeats,
+      sebcEtbAllotted: 0,
+      sebcMuAvailable: savedMatrix.sebcMuSeats,
+      sebcMuAllotted: 0,
+      sebcObhAvailable: savedMatrix.sebcObhSeats,
+      sebcObhAllotted: 0,
+      sebcLcAvailable: savedMatrix.sebcLcSeats,
+      sebcLcAllotted: 0,
+      sebcObxAvailable: savedMatrix.sebcObxSeats,
+      sebcObxAllotted: 0,
+      communityAvailable: savedMatrix.communitySeats,
+      communityAllotted: 0,
+      managementAvailable: savedMatrix.managementSeats,
+      managementAllotted: 0,
+      ewsAvailable: savedMatrix.ewsSeats,
+      ewsAllotted: 0,
+      pwbdAvailable: savedMatrix.pwbdSeats,
+      pwbdAllotted: 0,
+      transgenderAvailable: savedMatrix.transgenderSeats,
+      transgenderAllotted: 0,
+      sportsAvailable: savedMatrix.sportsSeats,
+      sportsAllotted: 0,
+      govtHomeAvailable: savedMatrix.childrensHomeSeats,
+      govtHomeAllotted: 0,
+      lakshadweepAvailable: savedMatrix.lakshadweepSeats,
+      lakshadweepAllotted: 0,
+      jkAvailable: savedMatrix.jkSeats,
+      jkAllotted: 0,
+      andamanAvailable: savedMatrix.andamanSeats,
+      andamanAllotted: 0,
+      klmAvailable: savedMatrix.klmSeats,
+      klmAllotted: 0,
+      ulmAvailable: savedMatrix.ulmSeats,
+      ulmAllotted: 0,
+      strifeHitAvailable: savedMatrix.strifeHitSeats,
+      strifeHitAllotted: 0,
+      armedForcesAvailable: savedMatrix.armedForcesSeats,
+      armedForcesAllotted: 0,
+      totalCapAvailable: savedMatrix.totalCapSeats,
+      totalPhysicalAvailable: savedMatrix.totalPhysicalSeats,
+      lastUpdatedBy: userId ?? null,
+    });
   }
 }

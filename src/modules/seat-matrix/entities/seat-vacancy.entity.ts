@@ -7,8 +7,11 @@ import {
   JoinColumn,
   Index,
   ManyToOne,
+  Unique,
+  OneToOne,
 } from 'typeorm';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
+import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.entity';
 
 /**
  * Live vacancy tracker for a published SeatMatrix.
@@ -37,6 +40,10 @@ import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
  * admin dashboard can show a unified vacancy picture across all quota types.
  */
 @Entity('seat_vacancies')
+@Unique('UQ_vacancy_matrix_course_round_year', [
+  'collegeCourseId',
+  'academicYear',
+])
 export class SeatVacancy {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -45,14 +52,13 @@ export class SeatVacancy {
   seatMatrixId!: string;
 
   @Column({ name: 'college_course_id', type: 'uuid' })
-  @Index('IDX_seat_vacancy_college_course')
   collegeCourseId!: string;
 
   @Column({ name: 'round_number', type: 'int' })
   roundNumber!: number;
 
-  @Column({ name: 'admission_year', type: 'varchar', length: 10 })
-  admissionYear!: string;
+  @Column({ name: 'academic_year', type: 'varchar', length: 10 })
+  academicYear!: string;
 
   // ── CAP quota vacancies ───────────────────────────────────────────────────
   // Pair of (available, allotted) for every quota type.

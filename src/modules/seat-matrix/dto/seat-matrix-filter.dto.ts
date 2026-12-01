@@ -8,7 +8,7 @@ export class SeatMatrixQueryDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsString()
-  admissionYear?: string;
+  academicYear?: string;
 
   @IsOptional()
   @IsEnum(SeatMatrixStatus)

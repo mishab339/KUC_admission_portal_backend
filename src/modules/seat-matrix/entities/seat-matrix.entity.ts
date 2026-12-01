@@ -37,9 +37,8 @@ import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status
 @Entity('seat_matrices')
 @Unique('UQ_seat_matrix_course_round_year', [
   'collegeCourseId',
-  'admissionYear',
+  'academicYear'
 ])
-@Index('IDX_seat_matrix_course_year', ['collegeCourseId', 'admissionYear'])
 @Index('IDX_seat_matrix_status', ['status'])
 export class SeatMatrix {
   @PrimaryGeneratedColumn('uuid')
@@ -54,8 +53,8 @@ export class SeatMatrix {
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
 
-  @Column({ name: 'admission_year', type: 'varchar', length: 10 })
-  admissionYear!: string;
+  @Column({ name: 'academic_year', type: 'varchar', length: 10 })
+  academicYear!: string;
 
   // ── Snapshot of sanctioned seats at generation time ───────────────────────
 

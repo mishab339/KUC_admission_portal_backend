@@ -39,19 +39,19 @@ export class CreateNomineeDto {
   @IsNotEmpty()
   documentRequired!: string;
 
-  @IsEnum(NomineeScope)
-  @IsOptional()
-  scope?: NomineeScope = NomineeScope.ALL_COLLEGES;
+  // @IsEnum(NomineeScope)
+  // @IsOptional()
+  // scope?: NomineeScope = NomineeScope.ALL_COLLEGES;
 
-  // Only require college codes if the scope is SPECIFIC_COLLEGES
-  @ValidateIf((o) => o.scope === NomineeScope.SPECIFIC_COLLEGES)
-  @IsArray()
-  @IsString({ each: true })
-  @ArrayNotEmpty({
-    message: 'eligibleCollegeCodes cannot be empty for SPECIFIC_COLLEGES scope',
-  })
-  @IsCollegeCodeExist()
-  eligibleCollegeCodes?: string[];
+  // // Only require college codes if the scope is SPECIFIC_COLLEGES
+  // @ValidateIf((o) => o.scope === NomineeScope.SPECIFIC_COLLEGES)
+  // @IsArray()
+  // @IsString({ each: true })
+  // @ArrayNotEmpty({
+  //   message: 'eligibleCollegeCodes cannot be empty for SPECIFIC_COLLEGES scope',
+  // })
+  // @IsCollegeCodeExist()
+  // eligibleCollegeCodes?: string[];
 
   @IsEnum(ValueType)
   @IsOptional()

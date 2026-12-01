@@ -26,25 +26,23 @@ export class NomineeService {
     private readonly nomineeRepository: Repository<Nominee>,
   ) {}
   async create(createNomineeDto: CreateNomineeDto) {
-    const { scope, eligibleCollegeCodes,code, ...rest } = createNomineeDto;
-    // 1. Business Logic: Sanitize dependent fields based on Scope
-    let sanitizedCollegeCodes = eligibleCollegeCodes ?? null;
+    const { code, ...rest } = createNomineeDto;
+    // // 1. Business Logic: Sanitize dependent fields based on Scope
+    // let sanitizedCollegeCodes = eligibleCollegeCodes ?? null;
 
-    if (scope === NomineeScope.ALL_COLLEGES) {
-      sanitizedCollegeCodes = null;
-    } else if (scope === NomineeScope.SPECIFIC_COLLEGES) {
-      if (!sanitizedCollegeCodes || sanitizedCollegeCodes.length === 0) {
-        throw new BadRequestException(
-          'Specific colleges scope requires at least one eligible college code.',
-        );
-      }
-    }
+    // if (scope === NomineeScope.ALL_COLLEGES) {
+    //   sanitizedCollegeCodes = null;
+    // } else if (scope === NomineeScope.SPECIFIC_COLLEGES) {
+    //   if (!sanitizedCollegeCodes || sanitizedCollegeCodes.length === 0) {
+    //     throw new BadRequestException(
+    //       'Specific colleges scope requires at least one eligible college code.',
+    //     );
+    //   }
+    // }
 
     const nominee = this.nomineeRepository.create({
       ...rest,
       code,
-      scope,
-      eligibleCollegeCodes: sanitizedCollegeCodes,
     });
 
     try {
@@ -146,20 +144,20 @@ export class NomineeService {
       nominee.code = updateNomineeDto.code;
     }
 
-    // 4. Re-run Business Logic on the combined entity
-    if (nominee.scope === NomineeScope.ALL_COLLEGES) {
-      // Force clear the colleges if scope was changed to ALL_COLLEGES
-      nominee.eligibleCollegeCodes = null;
-    } else if (nominee.scope === NomineeScope.SPECIFIC_COLLEGES) {
-      if (
-        !nominee.eligibleCollegeCodes ||
-        nominee.eligibleCollegeCodes.length === 0
-      ) {
-        throw new BadRequestException(
-          'Specific colleges scope requires at least one eligible college code.',
-        );
-      }
-    }
+    // // 4. Re-run Business Logic on the combined entity
+    // if (nominee.scope === NomineeScope.ALL_COLLEGES) {
+    //   // Force clear the colleges if scope was changed to ALL_COLLEGES
+    //   nominee.eligibleCollegeCodes = null;
+    // } else if (nominee.scope === NomineeScope.SPECIFIC_COLLEGES) {
+    //   if (
+    //     !nominee.eligibleCollegeCodes ||
+    //     nominee.eligibleCollegeCodes.length === 0
+    //   ) {
+    //     throw new BadRequestException(
+    //       'Specific colleges scope requires at least one eligible college code.',
+    //     );
+    //   }
+    // }
     try {
       return await this.nomineeRepository.save(nominee);
     } catch (error: any) {
