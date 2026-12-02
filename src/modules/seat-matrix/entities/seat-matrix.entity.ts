@@ -35,10 +35,8 @@ import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status
  * total. They do NOT reduce the sanctioned pool.
  */
 @Entity('seat_matrices')
-@Unique('UQ_seat_matrix_course_round_year', [
-  'collegeCourseId',
-  'academicYear'
-])
+@Unique('UQ_seat_matrix_course_round_year', ['collegeCourseId', 'academicYear'])
+@Index('IDX_seat_matrix_college_course', ['collegeCourseId'])
 @Index('IDX_seat_matrix_status', ['status'])
 export class SeatMatrix {
   @PrimaryGeneratedColumn('uuid')

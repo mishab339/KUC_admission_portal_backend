@@ -40,18 +40,20 @@ import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.ent
  * admin dashboard can show a unified vacancy picture across all quota types.
  */
 @Entity('seat_vacancies')
-@Unique('UQ_vacancy_matrix_course_round_year', [
+@Index('IDX_vacancy_seat_matrix_id', ['seatMatrixId'])
+@Unique('UQ_vacancy_course_round_year', [
   'collegeCourseId',
+  'roundNumber',
   'academicYear',
 ])
 export class SeatVacancy {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'seat_matrix_id', type: 'uuid', unique: true })
+  @Column({ name: 'seat_matrix_id', type: 'varchar', length: 36 })
   seatMatrixId!: string;
 
-  @Column({ name: 'college_course_id', type: 'uuid' })
+  @Column({ name: 'college_course_id', type: 'varchar', length: 36 })
   collegeCourseId!: string;
 
   @Column({ name: 'round_number', type: 'int' })

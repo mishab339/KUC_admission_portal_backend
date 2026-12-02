@@ -18,6 +18,8 @@ import { Nominee } from '@/modules/nominee/entities/nominee.entity';
 import { SeatCapacityConfigService } from '@/modules/seat-matrix/services/seat-capacity-config.service';
 import { SeatCapacityConfigController } from '@/modules/seat-matrix/controllers/seat-capacity-config.controller';
 import { CollegeCourseCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
+import { SeatVacancyController } from '@/modules/seat-matrix/controllers/seat-vacancy.controller';
+import { SeatVacancyService } from '@/modules/seat-matrix/services/seat-vacancy.service';
 
 @Module({
   imports: [
@@ -39,13 +41,15 @@ import { CollegeCourseCapacityConfig } from '@/modules/seat-matrix/entities/coll
     SeatMatrixController,
     GlobalStatutoryQuotaController,
     CollegeCategorySeatDistributionController,
-    SeatCapacityConfigController
+    SeatCapacityConfigController,
+    SeatVacancyController,
   ],
   providers: [
     SeatMatrixService,
     CollegeCategorySeatDistributionService,
     GlobalStatutoryService,
     SeatCapacityConfigService,
+    SeatVacancyService,
   ],
   exports: [
     SeatMatrixService,
