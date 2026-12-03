@@ -10,15 +10,63 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiBody,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 
+@ApiTags('Seat Vacancy')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({
+  description: 'Unauthorized - Invalid or missing authentication token',
+})
+@ApiForbiddenResponse({
+  description: 'Forbidden - Requires ADMIN role',
+})
 @Controller('seat-vacancies')
 @Roles(UserRole.ADMIN)
 export class SeatVacancyController {
   constructor(private readonly seatVacancyService: SeatVacancyService) {}
 
-  /**
-   * Prepare / initialize vacancies for an allotment round before executing allotment.
-   */
+  @ApiOperation({
+    summary: 'Prepare seat vacancies for an allotment round',
+    description:
+      'Initializes or regenerates the seat vacancy matrix for a given allotment round prior to executing seat allotment, with optional de-reservation.',
+  })
+  @ApiParam({
+    name: 'roundId',
+    type: 'string',
+    format: 'uuid',
+    description: 'Unique identifier (UUID) of the allotment round',
+    example: '550e8400-e29b-41d4-a716-446655440000',
+  })
+  @ApiBody({
+    type: PrepareVacancyDto,
+    required: false,
+    description: 'Optional flags controlling regeneration and de-reservation behavior',
+  })
+  @ApiCreatedResponse({
+    description: 'Seat vacancies successfully prepared for the allotment round',
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid roundId UUID format or invalid request body',
+  })
+  @ApiNotFoundResponse({
+    description: 'Allotment round or underlying seat matrix not found',
+  })
+  @ApiConflictResponse({
+    description:
+      'Vacancies already prepared for this round (pass forceRegenerate: true to overwrite)',
+  })
   @Post('rounds/:roundId/prepare')
   prepareForRound(
     @Param('roundId', ParseUUIDPipe) roundId: string,

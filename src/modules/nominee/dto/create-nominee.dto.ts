@@ -17,11 +17,12 @@ import {
 } from '@/modules/nominee/entities/nominee.entity';
 import { IsCollegeCodeExist } from '@/modules/nominee/decorator/is-college-code-exist.decorator';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 
 export class CreateNomineeDto {
   @IsEnum(SeatQuotaCategory)
   @IsNotEmpty()
-  code!: SeatQuotaCategory;
+  code!: NomineeQuotaCode;
 
   @IsString()
   @IsNotEmpty()

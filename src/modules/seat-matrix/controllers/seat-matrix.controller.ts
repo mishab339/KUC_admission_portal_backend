@@ -6,7 +6,10 @@ import {
   GenerateSeatMatrixDto,
   UpdateSeatMatrixDto,
 } from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
-import { PaginatedResult, SeatMatrixQueryDto } from '@/modules/seat-matrix/dto/seat-matrix-filter.dto';
+import {
+  PaginatedResult,
+  SeatMatrixQueryDto,
+} from '@/modules/seat-matrix/dto/seat-matrix-filter.dto';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatMatrixService } from '@/modules/seat-matrix/services/seat-matrix.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
@@ -27,8 +30,11 @@ export class SeatMatrixController {
   constructor(private readonly seatMatrixService: SeatMatrixService) {}
 
   @Get('preview/:collegeCourseId')
-  preview(@Param('collegeCourseId') collegeCourseId: string) {
-    return this.seatMatrixService.preview(collegeCourseId);
+  preview(
+    @Param('collegeCourseId') collegeCourseId: string,
+    @Query('academicYear') academicYear?: string,
+  ) {
+    return this.seatMatrixService.preview(collegeCourseId, academicYear);
   }
 
   @Post('generate')
@@ -38,8 +44,8 @@ export class SeatMatrixController {
   ) {
     return this.seatMatrixService.generateSeatMatrix(
       dto.collegeCourseId,
-      dto.academicYear,
       adminId,
+      dto.academicYear,
     );
   }
 
@@ -69,9 +75,9 @@ export class SeatMatrixController {
     return this.seatMatrixService.findAll(queryDto);
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.seatMatrixService.findOne(id);
+  @Get(':collegeCourseId')
+  findOneByCourse(@Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string) {
+    return this.seatMatrixService.findOneByCourse(collegeCourseId);
   }
 
   @Patch(':id')

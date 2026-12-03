@@ -36,7 +36,22 @@ import {
   PaginatedResult,
   SeatMatrixQueryDto,
 } from '@/modules/seat-matrix/dto/seat-matrix-filter.dto';
-import { CollegeCourseCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
+import { SeatCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
+
+export enum SeatMatrixValidationCode {
+  CAPACITY_EXCEEDED = 'CAPACITY_EXCEEDED',
+  // Easy to extend later: INVALID_NOMINEE_CODE, QUOTA_MISMATCH, etc.
+}
+
+export type ValidationSeverity = 'WARNING' | 'ERROR';
+
+export interface SeatMatrixValidationIssue {
+  code: SeatMatrixValidationCode;
+  severity: ValidationSeverity;
+  message: string;
+  meta?: Record<string, number | string | boolean>;
+}
 
 interface QuotaBucket {
   key: string;
@@ -95,148 +110,30 @@ export class SeatMatrixService {
     @InjectRepository(Nominee)
     private readonly nomineeRepo: Repository<Nominee>,
 
-    @InjectRepository(CollegeCourseCapacityConfig)
-    private readonly capacityConfigRepo: Repository<CollegeCourseCapacityConfig>,
+    @InjectRepository(SeatCapacityConfig)
+    private readonly capacityConfigRepo: Repository<SeatCapacityConfig>,
   ) {}
 
   // ── Placeholder methods — to be implemented ────────────────────────────────
 
-  async preview(collegeCourseId: string, academicYear = '2025-2026') {
-    // 1. Fetch course details with college and district relations
-    const collegeCourse = await this.collegeCourseRepo.findOne({
-      where: { id: collegeCourseId },
-      relations: ['college', 'college.district'],
-    });
+  async preview(collegeCourseId: string, academicYear?: string) {
+    const currentYear = new Date().getFullYear();
+    const targetedYear = academicYear ?? `${currentYear}-${currentYear + 1}`;
 
-    if (!collegeCourse) {
-      throw new NotFoundException(
-        `CollegeCourse with ID "${collegeCourseId}" not found`,
-      );
-    }
-
-    // 1. Fetch Capacity Config for this course (or fall back to defaults)
-    const config = await this.capacityConfigRepo.findOne({
-      where: { collegeCourseId, academicYear },
-    });
-
-    if (!config) {
-      throw new NotFoundException(
-        'seat capacity configuration is not found for this course',
-      );
-    }
-
-    const {
-      college,
-      seatsCount: sanctionedSeats,
-      category: courseCategory,
-    } = collegeCourse;
-
-    if (!sanctionedSeats || sanctionedSeats <= 0) {
-      throw new BadRequestException(
-        'Sanctioned seats count must be greater than zero',
-      );
-    }
-
-    const isUnaided = courseCategory === CourseCategory.UNAIDED;
-    const effectiveCollegeCategory = isUnaided
-      ? CollegeCategory.SELF_FINANCE
-      : college.collegeCategory;
-
-    const effectiveCommunityCategory = isUnaided
-      ? CollegeCommunityCategory.NOT_APPLICABLE
-      : college.communityCategory;
-
-    const districtName =
-      college.district?.districtName.toLowerCase().trim() ?? '';
-    const isWayanad = districtName.includes('wayanad');
-
-    const distribution = await this.distributionRepo.findOne({
-      where: {
-        collegeCategory: effectiveCollegeCategory,
-        communityCategory: effectiveCommunityCategory,
-        academicYear: academicYear,
-      },
-    });
-
-    if (!distribution) {
-      throw new NotFoundException(
-        `Seat Distribution not found for ${effectiveCollegeCategory} / ${effectiveCommunityCategory} (${academicYear})`,
-      );
-    }
-
-    // 4. Fetch Active Statutory Quotas & Nominees
-    const statutoryQuotas = await this.statutoryRepo.find({
-      where: { isActive: true, academicYear: academicYear },
-    });
-
-    const allNominees = await this.nomineeRepo.find({
-      where: { isActive: true },
-    });
-
-    const applicableNominees = allNominees.filter((nominee) =>
-      config.allowedNomineeCodes?.includes(nominee.code),
+    const computedMatrix = await this.computeMatrix(
+      collegeCourseId,
+      targetedYear,
     );
-
-    const regularSeats = this.calculateSanctionedDistribution(
-      sanctionedSeats,
-      distribution,
-      effectiveCollegeCategory,
-      isWayanad,
-    );
-
-    // 5B. Distribute Statutory Supernumeraries
-    const statutorySeats = this.calculateStatutorySeats(
-      sanctionedSeats,
-      effectiveCollegeCategory,
-      statutoryQuotas,
-      config,
-    );
-
-    // 5C. Distribute Nominee Supernumeraries
-    const nomineeSeats = this.calculateNomineeSeats(
-      sanctionedSeats,
-      applicableNominees,
-    );
-
-    const ewsSeats =
-      config.allowEws && distribution.ewsPercent > 0
-        ? Math.round((sanctionedSeats * Number(distribution.ewsPercent)) / 100)
-        : 0;
-
-    // 5E. Derived Totals
-    const totalCapSeats =
-      regularSeats.generalSeats +
-      regularSeats.scSeats +
-      regularSeats.stSeats +
-      regularSeats.sebcEtbSeats +
-      regularSeats.sebcMuSeats +
-      regularSeats.sebcObhSeats +
-      regularSeats.sebcLcSeats +
-      regularSeats.sebcObxSeats +
-      ewsSeats;
-
-    const totalPhysicalSeats =
-      sanctionedSeats +
-      ewsSeats +
-      statutorySeats.pwbdSeats +
-      statutorySeats.transgenderSeats +
-      statutorySeats.sportsSeats +
-      statutorySeats.childrensHomeSeats +
-      nomineeSeats.lakshadweepSeats +
-      nomineeSeats.jkSeats +
-      nomineeSeats.andamanSeats +
-      nomineeSeats.klmSeats +
-      nomineeSeats.ulmSeats +
-      nomineeSeats.strifeHitSeats +
-      nomineeSeats.armedForcesSeats +
-      nomineeSeats.kashmiriQuotaSeats;
 
     return {
-      ...regularSeats,
-      ...statutorySeats,
-      ...nomineeSeats,
-      totalCapSeats,
-      totalPhysicalSeats,
+      sanctionedSeats: computedMatrix.sanctionedSeats,
+      ...computedMatrix.regularSeats,
+      ...computedMatrix.statutorySeats,
+      ...computedMatrix.nomineeSeats,
+      ewsSeats: computedMatrix.ewsSeats,
+      totalCapSeats: computedMatrix.totalCapSeats,
+      totalPhysicalSeats: computedMatrix.totalPhysicalSeats,
+      issues: computedMatrix.issues,
     };
   }
 
@@ -250,13 +147,26 @@ export class SeatMatrixService {
 
   async generateSeatMatrix(
     collegeCourseId: string,
-    academicYear = '2025-2026',
     userId: string,
+    academicYear?: string,
   ): Promise<SeatMatrix> {
-    const computed = await this.computeMatrix(collegeCourseId, academicYear);
+    const currentYear = new Date().getFullYear();
+    const targetYear = academicYear ?? `${currentYear}-${currentYear + 1}`;
+    const computed = await this.computeMatrix(collegeCourseId, targetYear);
+
+    if (!computed.canPersist) {
+      throw new BadRequestException({
+        message: 'Seat matrix validation failed',
+        issues: computed.issues.map((issue) => ({
+          ...issue,
+          severity: 'ERROR' as const,
+        })),
+      });
+    }
+
     return this.dataSource.transaction(async (manager) => {
       let matrix = await manager.findOne(SeatMatrix, {
-        where: { collegeCourseId, academicYear },
+        where: { collegeCourseId, academicYear: targetYear },
         lock: { mode: 'pessimistic_write' },
       });
 
@@ -270,10 +180,12 @@ export class SeatMatrixService {
         );
       }
 
+      console.log(targetYear);
+
       if (!matrix) {
         matrix = manager.create(SeatMatrix, {
           collegeCourseId,
-          academicYear,
+          academicYear: targetYear,
           status: SeatMatrixStatus.DRAFT,
           createdBy: userId ?? null,
         });
@@ -301,7 +213,7 @@ export class SeatMatrixService {
         vacancy = manager.create(SeatVacancy, {
           seatMatrixId: savedMatrix.id,
           collegeCourseId,
-          admissionYear: academicYear,
+          academicYear: targetYear,
           roundNumber: 1,
           initializedBy: userId ?? null,
         });
@@ -336,8 +248,8 @@ export class SeatMatrixService {
       try {
         const matrix = await this.generateSeatMatrix(
           course.id,
-          academicYear,
           userId,
+          academicYear,
         );
         generated.push(matrix);
       } catch (err: any) {
@@ -468,19 +380,26 @@ export class SeatMatrixService {
     };
   }
 
-  async findOne(id: string): Promise<SeatMatrix> {
+  async findOneByCourse(collegeCourseId: string): Promise<SeatMatrix> {
     const matrix = await this.seatMatrixRepo.findOne({
-      where: { id },
+      where: { collegeCourseId },
       relations: {
         collegeCourse: {
           college: true,
           course: true,
         },
       },
+      select: {
+        collegeCourse: {
+          id:true,
+          college: { id: true, collegeName: true },
+          course: { id: true, courseName: true },
+        },
+      },
     });
 
     if (!matrix) {
-      throw new NotFoundException(`Seat matrix with ID "${id}" not found.`);
+      throw new NotFoundException(`Seat matrix not found.`);
     }
 
     return matrix;
@@ -510,7 +429,7 @@ export class SeatMatrixService {
     }
 
     const config = await this.capacityConfigRepo.findOne({
-      where: { collegeCourseId, academicYear },
+      where: { collegeCourseId },
     });
 
     if (!config) {
@@ -546,7 +465,7 @@ export class SeatMatrixService {
     }
 
     const [statutoryQuotas, allNominees] = await Promise.all([
-      this.statutoryRepo.find({ where: { isActive: true, academicYear } }),
+      this.statutoryRepo.find({ where: { isActive: true } }),
       this.nomineeRepo.find({ where: { isActive: true } }),
     ]);
 
@@ -606,10 +525,21 @@ export class SeatMatrixService {
       nomineeSeats.armedForcesSeats +
       nomineeSeats.kashmiriQuotaSeats;
 
+    const issues: SeatMatrixValidationIssue[] = [];
+
     if (totalPhysicalSeats > config.maxClassroomCapacity) {
-      throw new BadRequestException(
-        `Total physical seats (${totalPhysicalSeats}) exceeds maxClassroomCapacity (${config.maxClassroomCapacity}).`,
-      );
+      const excessSeats = totalPhysicalSeats - config.maxClassroomCapacity;
+
+      issues.push({
+        code: SeatMatrixValidationCode.CAPACITY_EXCEEDED,
+        severity: 'WARNING',
+        message: `Total physical seats (${totalPhysicalSeats}) exceeds maxClassroomCapacity (${config.maxClassroomCapacity}) by ${excessSeats} seat(s).`,
+        meta: {
+          totalPhysicalSeats,
+          maxClassroomCapacity: config.maxClassroomCapacity,
+          excessSeats,
+        },
+      });
     }
 
     return {
@@ -620,12 +550,14 @@ export class SeatMatrixService {
       ewsSeats,
       totalCapSeats,
       totalPhysicalSeats,
+      canPersist: issues.length === 0,
+      issues,
     };
   }
 
   private filterApplicableNominees(
     allNominees: Nominee[],
-    config: CollegeCourseCapacityConfig,
+    config: SeatCapacityConfig,
   ): Nominee[] {
     if (!config.allowNominees) return [];
     return allNominees.filter((nominee) => {
@@ -783,7 +715,7 @@ export class SeatMatrixService {
     sanctioned: number,
     collegeCategory: CollegeCategory,
     quotas: GlobalStatutoryQuota[],
-    config: CollegeCourseCapacityConfig,
+    config: SeatCapacityConfig,
   ) {
     const seats = {
       pwbdSeats: 0,
@@ -849,28 +781,28 @@ export class SeatMatrixService {
           : Math.round((sanctioned * n.seatsValue) / 100);
 
       switch (n.code) {
-        case SeatQuotaCategory.LAKSHADWEEP:
+        case NomineeQuotaCode.LAKSHADWEEP:
           seats.lakshadweepSeats = count;
           break;
-        case SeatQuotaCategory.JAMMU_KASHMIR:
+        case NomineeQuotaCode.JAMMU_KASHMIR:
           seats.jkSeats = count;
           break;
-        case SeatQuotaCategory.ANDAMAN_NICOBAR:
+        case NomineeQuotaCode.ANDAMAN_NICOBAR:
           seats.andamanSeats = count;
           break;
-        case SeatQuotaCategory.KLM:
+        case NomineeQuotaCode.KLM:
           seats.klmSeats = count;
           break;
-        case SeatQuotaCategory.ULM:
+        case NomineeQuotaCode.ULM:
           seats.ulmSeats = count;
           break;
-        case SeatQuotaCategory.STRIFE_HIT_STUDENTS:
+        case NomineeQuotaCode.STRIFE_HIT_STUDENTS:
           seats.strifeHitSeats = count;
           break;
-        case SeatQuotaCategory.ARMED_FORCES:
+        case NomineeQuotaCode.ARMED_FORCES:
           seats.armedForcesSeats = count;
           break;
-        case SeatQuotaCategory.KASHMIRI_QUOTA:
+        case NomineeQuotaCode.KASHMIRI_QUOTA:
           seats.kashmiriQuotaSeats = count;
           break;
       }

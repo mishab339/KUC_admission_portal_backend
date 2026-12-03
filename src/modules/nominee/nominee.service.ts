@@ -17,6 +17,7 @@ import { Repository } from 'typeorm';
 import { FilterNomineesDto } from '@/modules/nominee/dto/filter-nominee.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 
 @Injectable()
 export class NomineeService {
@@ -106,11 +107,11 @@ export class NomineeService {
     };
   }
 
-  async findOne(identifier: SeatQuotaCategory | string): Promise<Nominee> {
+  async findOne(identifier: NomineeQuotaCode | string): Promise<Nominee> {
     const normalized = identifier.trim();
 
     const nominee = await this.nomineeRepository.findOne({
-      where: [{ id: normalized }, { code: normalized as SeatQuotaCategory }],
+      where: [{ id: normalized }, { code: normalized as NomineeQuotaCode }],
     });
 
     if (!nominee) {

@@ -1,3 +1,4 @@
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   Entity,
@@ -26,7 +27,7 @@ export class Nominee {
   id!: string;
 
   @Column({ type: 'varchar', length: 50, unique: true })
-  code!: SeatQuotaCategory;
+  code!: NomineeQuotaCode;
   // e.g. 'LAKSHADWEEP', 'JAMMU_KASHMIR', 'ANDAMAN_NICOBAR', 'KASHMIRI_MIGRANT', 'DEFENCE_CASUALTY', 'MANIPUR_STRIFE', 'KLM', 'ULM'
 
   @Column({ length: 200 })

@@ -7,6 +7,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
+  Index,
 } from 'typeorm';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { Course } from '@/modules/courses/entities/course.entity';
@@ -14,6 +15,7 @@ import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 
 @Entity('college_courses')
 @Unique(['collegeId', 'courseId', 'category']) // Ensures a college can't add the same course twice
+@Index('IDX_college_courses_course_id', ['courseId'])
 export class CollegeCourse {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

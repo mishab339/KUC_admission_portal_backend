@@ -11,12 +11,11 @@ import {
 } from 'typeorm';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 
-@Entity('college_course_capacity_configs')
+@Entity('seat_capacity_configs')
 @Unique('UQ_COURSE_CAPACITY_CONFIG_COURSE_YEAR', [
   'collegeCourseId',
-  'academicYear',
 ])
-export class CollegeCourseCapacityConfig {
+export class SeatCapacityConfig {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -27,9 +26,6 @@ export class CollegeCourseCapacityConfig {
   @OneToOne(() => CollegeCourse, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
-
-  @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
-  academicYear!: string;
 
   /**
    * Hard Physical Ceiling: Maximum students the classroom/lab can physically hold.

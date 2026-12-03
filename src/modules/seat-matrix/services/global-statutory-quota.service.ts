@@ -128,7 +128,6 @@ export class GlobalStatutoryService {
       search,
       quotaCategory,
       isActive,
-      academicYear,
     } = filterDto;
     const skip = (page - 1) * limit;
 
@@ -140,10 +139,6 @@ export class GlobalStatutoryService {
 
     if (isActive !== undefined) {
       whereCondition.isActive = isActive;
-    }
-
-    if (academicYear) {
-      whereCondition.academicYear = academicYear;
     }
 
     if (search) {

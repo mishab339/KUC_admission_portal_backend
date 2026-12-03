@@ -1,10 +1,11 @@
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { Nominee } from '@/modules/nominee/entities/nominee.entity';
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 import {
   BulkSeatCapacityConfigDto,
   UpsertSeatCapacityConfigDto,
 } from '@/modules/seat-matrix/dto/seat-capacity-config.dto';
-import { CollegeCourseCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
+import { SeatCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
@@ -21,8 +22,8 @@ import { DataSource, In, Repository } from 'typeorm';
 export class SeatCapacityConfigService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
-    @InjectRepository(CollegeCourseCapacityConfig)
-    private readonly configRepo: Repository<CollegeCourseCapacityConfig>,
+    @InjectRepository(SeatCapacityConfig)
+    private readonly configRepo: Repository<SeatCapacityConfig>,
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepo: Repository<CollegeCourse>,
     @InjectRepository(Nominee)
@@ -32,18 +33,21 @@ export class SeatCapacityConfigService {
   ) {}
 
   async upsert(
+    collegeCourseId: string,
     dto: UpsertSeatCapacityConfigDto,
-  ): Promise<CollegeCourseCapacityConfig> {
-    const academicYear = dto.academicYear ?? '2025-2026';
+  ): Promise<SeatCapacityConfig> {
+    const currentYear = new Date().getFullYear();
+    const academicYear =
+      dto.academicYear ?? `${currentYear}-${currentYear + 1}`;
 
     const collegeCourse = await this.collegeCourseRepo.findOne({
-      where: { id: dto.collegeCourseId },
+      where: { id: collegeCourseId },
       relations: ['college'],
     });
 
     if (!collegeCourse) {
       throw new NotFoundException(
-        `CollegeCourse "${dto.collegeCourseId}" not found.`,
+        `CollegeCourse "${collegeCourseId}" not found.`,
       );
     }
 
@@ -52,20 +56,19 @@ export class SeatCapacityConfigService {
         `maxClassroomCapacity (${dto.maxClassroomCapacity}) cannot be less than sanctioned seats (${collegeCourse.seatsCount}).`,
       );
     }
-    await this.assertMatrixNotPublished(dto.collegeCourseId, academicYear);
+    await this.assertMatrixNotPublished(collegeCourseId, academicYear);
 
     if (dto.allowedNomineeCodes?.length) {
       await this.validateNomineeCodes(dto.allowedNomineeCodes);
     }
 
     let config = await this.configRepo.findOne({
-      where: { collegeCourseId: dto.collegeCourseId, academicYear },
+      where: { collegeCourseId: collegeCourseId },
     });
 
     if (!config) {
       config = this.configRepo.create({
-        collegeCourseId: dto.collegeCourseId,
-        academicYear,
+        collegeCourseId: collegeCourseId,
       });
     }
 
@@ -90,26 +93,31 @@ export class SeatCapacityConfigService {
    * Configure all active courses in a college in one transaction.
    * Skips courses whose SeatMatrix is already PUBLISHED/LOCKED.
    */
-  async bulkUpsertForCollege(dto: BulkSeatCapacityConfigDto) {
+  async bulkUpsertForCollege(
+    collegeId: string,
+    dto: BulkSeatCapacityConfigDto,
+  ) {
     const currentYear = new Date().getFullYear();
     const academicYear =
       dto.academicYear ?? `${currentYear}-${currentYear + 1}`;
+      
     const courses = await this.collegeCourseRepo.find({
-      where: { collegeId: dto.collegeId, isActive: true },
+      where: { collegeId: collegeId, isActive: true },
       relations: ['college'],
     });
 
     if (!courses.length) {
       throw new NotFoundException(
-        `No active courses found for college "${dto.collegeId}".`,
+        `No active courses found for college "${collegeId}".`,
       );
     }
 
     if (dto.allowedNomineeCodes?.length) {
       await this.validateNomineeCodes(dto.allowedNomineeCodes);
     }
+
     return this.dataSource.transaction(async (manager) => {
-      const updated: CollegeCourseCapacityConfig[] = [];
+      const updated: SeatCapacityConfig[] = [];
       const skipped: { collegeCourseId: string; reason: string }[] = [];
       for (const cc of courses) {
         const published = await manager.findOne(SeatMatrix, {
@@ -129,29 +137,30 @@ export class SeatCapacityConfigService {
           continue;
         }
 
-        let config = await manager.findOne(CollegeCourseCapacityConfig, {
-          where: { collegeCourseId: cc.id, academicYear },
+        let config = await manager.findOne(SeatCapacityConfig, {
+          where: { collegeCourseId: cc.id },
         });
 
         if (!config) {
-          config = manager.create(CollegeCourseCapacityConfig, {
+          config = manager.create(SeatCapacityConfig, {
             collegeCourseId: cc.id,
-            academicYear,
           });
         }
 
-        manager.merge(CollegeCourseCapacityConfig, config, {
+        manager.merge(SeatCapacityConfig, config, {
           maxClassroomCapacity: cc.seatsCount + dto.extraCapacityBuffer,
-          allowEws: dto.allowEws ?? true,
-          allowPwbd: dto.allowPwbd ?? true,
-          allowSports: dto.allowSports ?? true,
-          allowTransgender: dto.allowTransgender ?? true,
-          allowGovtHome: dto.allowGovtHome ?? false,
-          allowNominees: dto.allowNominees ?? true,
-          allowedNomineeCodes: dto.allowedNomineeCodes ?? null,
+          allowEws: dto.allowEws ?? config.allowEws ?? true,
+          allowPwbd: dto.allowPwbd ?? config.allowPwbd ?? true,
+          allowSports: dto.allowSports ?? config.allowSports ?? true,
+          allowTransgender:
+            dto.allowTransgender ?? config.allowTransgender ?? true,
+          allowGovtHome: dto.allowGovtHome ?? config.allowGovtHome ?? false,
+          allowNominees: dto.allowNominees ?? config.allowNominees ?? true,
+          allowedNomineeCodes:
+            dto.allowedNomineeCodes ?? config.allowedNomineeCodes ?? null,
         });
 
-        updated.push(await manager.save(CollegeCourseCapacityConfig, config));
+        updated.push(await manager.save(SeatCapacityConfig, config));
       }
       return { updatedCount: updated.length, skipped };
     });
@@ -159,15 +168,15 @@ export class SeatCapacityConfigService {
 
   async findByCollegeCourse(
     collegeCourseId: string,
-    academicYear = '2025-2026',
-  ): Promise<CollegeCourseCapacityConfig> {
+  ): Promise<SeatCapacityConfig> {
     const config = await this.configRepo.findOne({
-      where: { collegeCourseId, academicYear },
+      where: { collegeCourseId },
       relations: ['collegeCourse'],
     });
+
     if (!config) {
       throw new NotFoundException(
-        `Capacity config not found for course "${collegeCourseId}" (${academicYear}).`,
+        `Capacity config not found for course "${collegeCourseId}".`,
       );
     }
     return config;
@@ -203,15 +212,12 @@ export class SeatCapacityConfigService {
       );
     }
   }
-  private async validateNomineeCodes(
-    codes: SeatQuotaCategory[],
-  ): Promise<void> {
+  private async validateNomineeCodes(codes: NomineeQuotaCode[]): Promise<void> {
     const nominees = await this.nomineeRepo.find({
       where: { code: In(codes), isActive: true },
     });
 
     const foundCodes = new Set(nominees.map(({ code }) => code));
-
     const invalidCodes = [...new Set(codes)].filter(
       (code) => !foundCodes.has(code),
     );
