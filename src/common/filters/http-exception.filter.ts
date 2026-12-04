@@ -14,14 +14,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const request = ctx.getRequest<Request>();
     const status = exception.getStatus();
 
-    response
-      .status(status)
-      .json({
-        statusCode: status,
-        timestamp: new Date().toISOString(),
-        url: request.url,
-        error:exception.response.error,
-        message:exception.response.message
-      });
+    console.log(exception);
+
+    response.status(status).json({
+      statusCode: status,
+      timestamp: new Date().toISOString(),
+      url: request.url,
+      error: exception.response.error,
+      message: exception.response.message,
+      issues: exception.response.issues,
+    });
   }
 }
