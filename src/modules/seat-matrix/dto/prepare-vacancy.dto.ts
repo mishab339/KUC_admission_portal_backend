@@ -1,5 +1,11 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsDate,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
 
 export class PrepareVacancyDto {
   @ApiPropertyOptional({
@@ -21,4 +27,15 @@ export class PrepareVacancyDto {
   @IsBoolean()
   @IsOptional()
   applyDeReservation?: boolean;
+
+  @ApiProperty({
+    description:
+      'Academic year for which the vacancy matrix should be prepared',
+    example: '2026-2027',
+  })
+  @IsString()
+  @Matches(/^\d{4}-\d{4}$/, {
+    message: 'academicYear must be in YYYY-YY format (e.g., 2026-2027)',
+  })
+  academicYear!: string;
 }

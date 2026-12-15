@@ -53,6 +53,7 @@ import { SeatVacancyService } from '@/modules/seat-matrix/services/seat-vacancy.
   ],
   exports: [
     SeatMatrixService,
+    SeatVacancyService,
     // Export repositories so allotment module can use SeatVacancy directly
     TypeOrmModule,
   ],

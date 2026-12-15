@@ -70,12 +70,16 @@ async function bootstrap() {
   );
 
   setupSwagger(app, configService);
-
+  // app.enableShutdownHooks();
   const port = configService.get('PORT') ?? 3000;
-  console.log(port);
   await app.listen(port);
 
   console.log(`🚀 Application is running on: http://localhost:${port}`);
   console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
+
+  // // For illustration purposes, delay the shutdown
+  // setTimeout(() => {
+  //   process.kill(process.pid, 'SIGTERM');
+  // }, 5000);
 }
 bootstrap();

@@ -67,13 +67,13 @@ export class SeatVacancyController {
     description:
       'Vacancies already prepared for this round (pass forceRegenerate: true to overwrite)',
   })
-  @Post('rounds/:roundId/prepare')
+  @Post('/rounds/:roundId/prepare')
   prepareForRound(
     @Param('roundId', ParseUUIDPipe) roundId: string,
     @CurrentUser('id') userId: string,
     @Body() dto: PrepareVacancyDto,
   ) {
-    return this.seatVacancyService.prepareVacanciesForRound(roundId, userId, {
+    return this.seatVacancyService.prepareVacanciesForRound(roundId, userId,dto.academicYear, {
       forceRegenerate: dto.forceRegenerate,
       applyDeReservation: dto.applyDeReservation,
     });

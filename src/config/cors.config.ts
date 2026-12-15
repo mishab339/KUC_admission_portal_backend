@@ -2,6 +2,7 @@ import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.int
 import { ConfigService } from '@nestjs/config';
 
 export function getCorsConfig(configService: ConfigService): CorsOptions {
+  
   const allowedOrigins = configService
     .get<string>('CORS_ORIGINS', '')
     .split(',')

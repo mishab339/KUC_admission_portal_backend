@@ -10,7 +10,7 @@ import SubjectSeeder from '@/database/seeds/syllabus/plusTwo/subjects/subject.se
 import CourseSeeder from '@/database/seeds/course/course.seeder';
 import GlobalRuleSeeder from '@/database/seeds/rule/global-rule.seeder';
 import GlobalRuleSetSeeder from '@/database/seeds/rule/global-rule-set.seeder';
-import CollegeSeeder from '@/database/seeds/college/college.seed';
+import CollegeSeeder from '@/database/seeds/college/college.seeder';
 import UserSeeder from '@/database/seeds/users/user.seeder';
 // import { config } from 'dotenv';
 

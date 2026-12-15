@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AllotmentService } from '@/modules/allotment/services/allotment.service';
+import { AllotmentService } from '@/modules/allotment/services/allotment.gemini.service';
 import { AllotmentController } from '@/modules/allotment/controllers/allotment.controller';
 
 describe('AllotmentController', () => {

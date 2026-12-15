@@ -54,9 +54,6 @@ export class Course {
   @Column({ type: 'text', nullable: true })
   indexCalculationDescription!: string;
 
-  @OneToMany(() => CollegeCourse, (collegeCourse) => collegeCourse.course)
-  collegeCourses!: CollegeCourse[];
-
   // Additional fields
   @Column({ type: 'int', default: 0 })
   duration!: number; // in years
@@ -75,12 +72,6 @@ export class Course {
 
   @Column({ type: 'json', nullable: true })
   metadata?: Record<string, any>;
-
-  @ManyToOne(() => Department, (department) => department.courses, {
-    nullable: true,
-  })
-  @JoinColumn({ name: 'departmentId' })
-  department!: Department;
 
   @Column({ nullable: true })
   departmentId!: string;
@@ -113,4 +104,13 @@ export class Course {
 
   @Column({ type: 'timestamp', nullable: true })
   deletedAt!: Date | null;
+
+  @ManyToOne(() => Department, (department) => department.courses, {
+    nullable: true,
+  })
+  @JoinColumn({ name: 'departmentId' })
+  department!: Department;
+
+  @OneToMany(() => CollegeCourse, (collegeCourse) => collegeCourse.course)
+  collegeCourses!: CollegeCourse[];
 }

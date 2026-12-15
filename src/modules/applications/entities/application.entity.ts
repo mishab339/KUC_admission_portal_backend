@@ -37,8 +37,8 @@ export class Application {
 
   @Column({
     name: 'app_type',
-    type: 'enum',
-    enum: ApplicationType,
+    type: 'varchar',
+    length: 50,
   })
   applicationType!: ApplicationType;
 
@@ -50,24 +50,24 @@ export class Application {
   applicationNumber!: string;
 
   @Column({
-    type: 'enum',
-    enum: ApplicationStatus,
+    type: 'varchar',
+    length: 50,
     default: ApplicationStatus.DRAFT,
   })
   status!: ApplicationStatus;
 
   @Column({
     name: 'fee_category',
-    type: 'enum',
-    enum: FeeCategory,
+    type: 'varchar',
+    length: 50,
     default: FeeCategory.GENERAL,
   })
   feeCategory!: FeeCategory;
 
   @Column({
     name: 'current_step',
-    type: 'enum',
-    enum: ApplicationSteps,
+    type: 'varchar',
+    length: 50,
     default: ApplicationSteps.STEP_1_PERSONAL,
   })
   currentStep!: ApplicationSteps;
@@ -85,16 +85,16 @@ export class Application {
   isFrozen!: boolean;
 
   @Column({
-    name:'is_correction_fee_paid',
-    default:false
+    name: 'is_correction_fee_paid',
+    default: false,
   })
-  isCorrectionFeePaid!:boolean
+  isCorrectionFeePaid!: boolean;
 
-    @Column({
-    name:'is_application_fee_paid',
-    default:false
+  @Column({
+    name: 'is_application_fee_paid',
+    default: false,
   })
-  isApplicationFeePaid!:boolean
+  isApplicationFeePaid!: boolean;
 
   @Column({
     name: 'submitted_at',

@@ -19,7 +19,6 @@ export class CastSeeder1794570692222 implements Seeder {
 
     for (const data of casteData) {
       const caste = casteRepo.create(data);
-      console.log(caste);
       await casteRepo.upsert(caste, ['name', 'categoryId', 'religionId']);
     }
 

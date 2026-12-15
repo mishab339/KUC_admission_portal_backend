@@ -13,7 +13,7 @@ export class ReservationCategorySeeder1794570553684 implements Seeder {
   ): Promise<any> {
     const categoryRepo = dataSource.getRepository(ReservationCategory);
 
-    const path = join(__dirname, './reservation-category.seed.json');
+    const path = join(__dirname, './reservation-category-latest.seed.json');
     const rawData = await readFile(path, 'utf-8');
     const categoryData: Record<string, any>[] = JSON.parse(rawData);
 

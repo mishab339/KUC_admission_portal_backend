@@ -36,6 +36,7 @@ import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { Public } from '@/modules/auth/decorator/public.decorator';
 import { College } from '@/modules/colleges/entities/college.entity';
+import { UpdateCollegeCourseDto } from '@/modules/colleges/dto/update-college-course.dto';
 
 @ApiTags('Colleges')
 @Controller('colleges')
@@ -124,7 +125,7 @@ export class CollegeController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCollegeDto: UpdateCollegeDto,
   ) {
-    console.log(updateCollegeDto)
+    console.log(updateCollegeDto);
     return this.collegeService.update(id, updateCollegeDto);
   }
 
@@ -176,7 +177,7 @@ export class CollegeController {
   /**
    * Assign or update courses and seats for a specific college.
    * POST /colleges/:collegeId/courses
-   * 
+   *
    * Creates or updates college-course mappings with seat allocations.
    * Returns the created/updated CollegeCourse entities.
    */
@@ -230,8 +231,17 @@ export class CollegeController {
   })
   async GetCollegeWithCourses(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
-  ): Promise<College[]> {
+  ): Promise<College> {
     return this.collegeService.getCollegeWithCourses(collegeId);
+  }
+
+  @Patch('/college-courses/:collegeCourseId')
+  updateCollegeCourse(
+    @Param('collegeId', ParseUUIDPipe) collegeId: string,
+    @Param('collegeCourseId', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateCollegeCourseDto,
+  ) {
+    return this.collegeService.updateCollegeCourses(id, dto);
   }
 
   /**
@@ -250,8 +260,8 @@ export class CollegeController {
     description: 'All college-course mappings retrieved',
     type: [CollegeCourse],
   })
-  async getAllCollegeCourses():Promise<CollegeCourse[]>{
-    return this.collegeService.getAllCollegeCourses()
+  async getAllCollegeCourses(): Promise<CollegeCourse[]> {
+    return this.collegeService.getAllCollegeCourses();
   }
 
   @Patch('bulk/update')

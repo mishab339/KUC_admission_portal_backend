@@ -146,8 +146,8 @@ export class SeatMatrixService {
   }
 
   async generateSeatMatrix(
-    collegeCourseId: string,
     userId: string,
+    collegeCourseId: string,
     academicYear?: string,
   ): Promise<SeatMatrix> {
     const currentYear = new Date().getFullYear();
@@ -204,23 +204,23 @@ export class SeatMatrixService {
 
       const savedMatrix = await manager.save(SeatMatrix, matrix);
 
-      let vacancy = await manager.findOne(SeatVacancy, {
-        where: { seatMatrixId: savedMatrix.id },
-        lock: { mode: 'pessimistic_write' },
-      });
+      // let vacancy = await manager.findOne(SeatVacancy, {
+      //   where: { seatMatrixId: savedMatrix.id },
+      //   lock: { mode: 'pessimistic_write' },
+      // });
 
-      if (!vacancy) {
-        vacancy = manager.create(SeatVacancy, {
-          seatMatrixId: savedMatrix.id,
-          collegeCourseId,
-          academicYear: targetYear,
-          roundNumber: 1,
-          initializedBy: userId ?? null,
-        });
-      }
+      // if (!vacancy) {
+      //   vacancy = manager.create(SeatVacancy, {
+      //     seatMatrixId: savedMatrix.id,
+      //     collegeCourseId,
+      //     academicYear: targetYear,
+      //     roundNumber: 1,
+      //     initializedBy: userId ?? null,
+      //   });
+      // }
 
-      this.syncVacancyFromMatrix(manager, vacancy, savedMatrix, userId);
-      await manager.save(SeatVacancy, vacancy);
+      // this.syncVacancyFromMatrix(manager, vacancy, savedMatrix, userId);
+      // await manager.save(SeatVacancy, vacancy);
       this.logger.log(
         `Generated SeatMatrix & SeatVacancy for Course ${collegeCourseId} (${academicYear})`,
       );
@@ -247,8 +247,8 @@ export class SeatMatrixService {
     for (const course of collegeCourses) {
       try {
         const matrix = await this.generateSeatMatrix(
-          course.id,
           userId,
+          course.id,
           academicYear,
         );
         generated.push(matrix);
@@ -262,7 +262,10 @@ export class SeatMatrixService {
     return { generated, skipped };
   }
 
-  async publishSeatMatrix(id: string, userId: string): Promise<SeatMatrix> {
+  async publishSeatMatrix(
+    id: string,
+    userId: string,
+  ): Promise<{ success: boolean; message: string }> {
     return this.dataSource.transaction(async (manager) => {
       // 1. Lock the SeatMatrix row (SELECT ... FOR UPDATE) to prevent concurrent publishes
       const matrix = await manager.findOne(SeatMatrix, {
@@ -308,7 +311,9 @@ export class SeatMatrixService {
         updatedBy: userId,
       });
 
-      return manager.save(SeatMatrix, matrix);
+      await manager.save(SeatMatrix, matrix);
+
+      return { success: true, message: 'successfully published seat matrix' };
     });
   }
 
@@ -391,7 +396,7 @@ export class SeatMatrixService {
       },
       select: {
         collegeCourse: {
-          id:true,
+          id: true,
           college: { id: true, collegeName: true },
           course: { id: true, courseName: true },
         },
@@ -619,13 +624,13 @@ export class SeatMatrixService {
 
   private calculateSanctionedDistribution(
     totalSeats: number,
-    dist: CollegeCategorySeatDistribution,
+    distribution: CollegeCategorySeatDistribution,
     collegeCategory: CollegeCategory,
     isWayanad: boolean,
   ) {
     // Determine SC / ST percentages (Handle Wayanad invert)
-    let scPercent = Number(dist.scPercent);
-    let stPercent = Number(dist.stPercent);
+    let scPercent = Number(distribution.scPercent);
+    let stPercent = Number(distribution.stPercent);
 
     if (isWayanad && collegeCategory === CollegeCategory.GOVERNMENT) {
       scPercent = 5.0;
@@ -638,26 +643,32 @@ export class SeatMatrixService {
 
     if (collegeCategory === CollegeCategory.SELF_FINANCE) {
       managementSeats = Math.round(
-        (totalSeats * dist.managementQuotaPercent) / 100,
+        (totalSeats * distribution.managementQuotaPercent) / 100,
       );
       poolForMerit = totalSeats - managementSeats;
     }
 
     const quotas: { key: string; pct: number }[] = [
-      { key: 'generalSeats', pct: Number(dist.generalQuotaPercent) },
+      { key: 'generalSeats', pct: Number(distribution.generalQuotaPercent) },
       { key: 'scSeats', pct: Number(scPercent) },
       { key: 'stSeats', pct: Number(stPercent) },
-      { key: 'sebcEtbSeats', pct: Number(dist.etbPercent) },
-      { key: 'sebcMuSeats', pct: Number(dist.muPercent) },
-      { key: 'sebcObhSeats', pct: Number(dist.obhPercent) },
-      { key: 'sebcLcSeats', pct: Number(dist.lcPercent) },
-      { key: 'sebcObxSeats', pct: Number(dist.obxPercent) },
+      { key: 'sebcEtbSeats', pct: Number(distribution.etbPercent) },
+      { key: 'sebcMuSeats', pct: Number(distribution.muPercent) },
+      { key: 'sebcObhSeats', pct: Number(distribution.obhPercent) },
+      { key: 'sebcLcSeats', pct: Number(distribution.lcPercent) },
+      { key: 'sebcObxSeats', pct: Number(distribution.obxPercent) },
     ];
 
     if (collegeCategory === CollegeCategory.AIDED) {
       quotas.push(
-        { key: 'communitySeats', pct: Number(dist.communityQuotaPercent) },
-        { key: 'managementSeats', pct: Number(dist.managementQuotaPercent) },
+        {
+          key: 'communitySeats',
+          pct: Number(distribution.communityQuotaPercent),
+        },
+        {
+          key: 'managementSeats',
+          pct: Number(distribution.managementQuotaPercent),
+        },
       );
     }
 

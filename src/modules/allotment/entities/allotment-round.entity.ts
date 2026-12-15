@@ -28,7 +28,7 @@ export enum RoundStatus {
 }
 
 @Entity('allotment_rounds')
-@Index('UQ_ROUND_PER_YEAR', ['roundNumber', 'academicYear'], { unique: true })
+@Index('UQ_ROUND_PER_YEAR', ['roundNumber'], { unique: true })
 export class AllotmentRound {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -39,8 +39,8 @@ export class AllotmentRound {
   @Column({ type: 'varchar' })
   roundType!: RoundType;
 
-  @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
-  academicYear!: string;
+  // @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
+  // academicYear!: string;
 
   @Column({ type: 'varchar' })
   status!: RoundStatus;

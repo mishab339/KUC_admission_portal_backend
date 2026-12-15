@@ -19,11 +19,11 @@ import {
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 
-const QUOTA_COLUMN_PAIRS = [
+export const QUOTA_COLUMN_PAIRS = [
   {
     matrixCol: 'generalSeats',
-    availCol: 'openAvailable',
-    allotCol: 'openAllotted',
+    availCol: 'generalAvailable',
+    allotCol: 'generalAllotted',
     isCap: true,
   },
   {
@@ -172,7 +172,7 @@ export class SeatVacancyService {
     private readonly seatVacancyRepo: Repository<SeatVacancy>,
     @InjectRepository(AllotmentRound)
     private readonly roundRepo: Repository<AllotmentRound>,
-  ) {}
+  ) { }
 
   /**
    * Entry point called before running ANY allotment round.
@@ -184,6 +184,7 @@ export class SeatVacancyService {
   async prepareVacanciesForRound(
     roundId: string,
     userId: string,
+    academicYear: string,
     options: PrepareVacancyOptions = {},
   ): Promise<{
     roundId: string;
@@ -216,17 +217,19 @@ export class SeatVacancyService {
       // Clear any previous draft vacancies for this round if regenerating
       if (options.forceRegenerate) {
         await manager.delete(SeatVacancy, {
-          roundNumber: round.roundNumber,
-          admissionYear: round.academicYear,
+          roundId: round.id,
         });
       }
 
       let coursesPrepared = 0;
 
-      if (round.roundType === RoundType.TRIAL || round.roundNumber === 1) {
+      if (
+        (round.roundType === RoundType.FIRST_ALLOTMENT)
+      ) {
         coursesPrepared = await this.initializeFromBaseMatrices(
           manager,
           round,
+          academicYear,
           userId,
         );
       } else {
@@ -237,6 +240,7 @@ export class SeatVacancyService {
         coursesPrepared = await this.rolloverFromPreviousRound(
           manager,
           round,
+          academicYear,
           userId,
           shouldDeReserve,
         );
@@ -245,7 +249,7 @@ export class SeatVacancyService {
       await manager.save(AllotmentRound, round);
 
       this.logger.log(
-        `Prepared ${coursesPrepared} vacancy records for Round #${round.roundNumber} (${round.roundType}, ${round.academicYear}).`,
+        `Prepared ${coursesPrepared} vacancy records for Round #${round.roundNumber} (${round.roundType}, ${academicYear}).`,
       );
 
       return {
@@ -259,18 +263,19 @@ export class SeatVacancyService {
   private async initializeFromBaseMatrices(
     manager: EntityManager,
     round: AllotmentRound,
+    academicYear: string,
     userId: string,
   ): Promise<number> {
     const matrices = await manager.find(SeatMatrix, {
       where: {
-        academicYear: round.academicYear,
+        academicYear: academicYear,
         status: SeatMatrixStatus.PUBLISHED,
       },
     });
 
     if (!matrices.length) {
       throw new BadRequestException(
-        `No PUBLISHED SeatMatrix records found for academic year "${round.academicYear}".`,
+        `No PUBLISHED SeatMatrix records found for academic year "${academicYear}".`,
       );
     }
 
@@ -280,8 +285,8 @@ export class SeatVacancyService {
       const vacancy = manager.create(SeatVacancy, {
         seatMatrixId: matrix.id,
         collegeCourseId: matrix.collegeCourseId,
-        roundNumber: round.roundNumber,
-        admissionYear: round.academicYear,
+        roundId: round.id,
+        academicYear: academicYear,
         initializedBy: userId,
         lastUpdatedBy: userId,
         conversionLog: null,
@@ -314,19 +319,19 @@ export class SeatVacancyService {
   private async rolloverFromPreviousRound(
     manager: EntityManager,
     round: AllotmentRound,
+    academicYear: string,
     userId: string,
     applyDeReservation: boolean,
   ): Promise<number> {
     const prevRound = await manager.findOne(AllotmentRound, {
       where: {
-        academicYear: round.academicYear,
         roundNumber: round.roundNumber - 1,
       },
     });
 
     if (!prevRound) {
       throw new NotFoundException(
-        `Previous round (#${round.roundNumber - 1}) not found for "${round.academicYear}".`,
+        `Previous round (#${round.roundNumber - 1}) not found for "${academicYear}".`,
       );
     }
 
@@ -341,8 +346,8 @@ export class SeatVacancyService {
 
     const prevVacancies = await manager.find(SeatVacancy, {
       where: {
-        academicYear: round.academicYear,
-        roundNumber: prevRound.roundNumber,
+        academicYear: academicYear,
+        roundId: prevRound.id,
       },
     });
 
@@ -358,8 +363,8 @@ export class SeatVacancyService {
       const next = manager.create(SeatVacancy, {
         seatMatrixId: prev.seatMatrixId,
         collegeCourseId: prev.collegeCourseId,
-        roundNumber: round.roundNumber,
-        admissionYear: round.academicYear,
+        roundId: round.id,
+        academicYear: academicYear,
         initializedBy: userId,
         lastUpdatedBy: userId,
         conversionLog: prev.conversionLog ? [...prev.conversionLog] : [],

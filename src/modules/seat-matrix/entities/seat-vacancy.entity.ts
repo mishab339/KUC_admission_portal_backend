@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.entity';
+import { boolean } from 'joi';
 
 /**
  * Live vacancy tracker for a published SeatMatrix.
@@ -41,9 +42,10 @@ import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.ent
  */
 @Entity('seat_vacancies')
 @Index('IDX_vacancy_seat_matrix_id', ['seatMatrixId'])
+@Index('IDX_vacancy_round_id', ['roundId'])
 @Unique('UQ_vacancy_course_round_year', [
   'collegeCourseId',
-  'roundNumber',
+  'roundId',
   'academicYear',
 ])
 export class SeatVacancy {
@@ -56,8 +58,8 @@ export class SeatVacancy {
   @Column({ name: 'college_course_id', type: 'varchar', length: 36 })
   collegeCourseId!: string;
 
-  @Column({ name: 'round_number', type: 'int' })
-  roundNumber!: number;
+  @Column({ name: 'round_id', type: 'uuid' })
+  roundId!: string;
 
   @Column({ name: 'academic_year', type: 'varchar', length: 10 })
   academicYear!: string;
@@ -261,6 +263,10 @@ export class SeatVacancy {
   @ManyToOne(() => SeatMatrix, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'seat_matrix_id' })
   seatMatrix!: SeatMatrix;
+
+  @ManyToOne(() => AllotmentRound, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'round_id' })
+  round!: AllotmentRound;
 }
 
 // ── Supporting interfaces ──────────────────────────────────────────────────

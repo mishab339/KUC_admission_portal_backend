@@ -29,6 +29,8 @@ import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum'
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { CollegeType } from '@/modules/colleges/entities/college-type.entity';
 import { CollegeTypeMapping } from '@/modules/colleges/entities/college-type-mapping.entity';
+import { truncate } from 'fs';
+import { UpdateCollegeCourseDto } from '@/modules/colleges/dto/update-college-course.dto';
 
 @Injectable()
 export class CollegeService {
@@ -510,7 +512,6 @@ export class CollegeService {
     collegeId: string,
     dto: AssignCoursesToCollegeDto,
   ): Promise<CollegeCourse[]> {
-    // 1. Verify college exists
     const college = await this.collegeRepository.findOneBy({
       id: collegeId,
     });
@@ -519,7 +520,6 @@ export class CollegeService {
       throw new NotFoundException(`College with ID "${collegeId}" not found`);
     }
 
-    // 2. Business Rule: UNAIDED colleges CANNOT select AIDED courses
     if (college.collegeCategory === CollegeCategory.SELF_FINANCE) {
       const hasAidedCourses = dto.courses.some(
         (c) => c.category === CourseCategory.AIDED,
@@ -532,62 +532,87 @@ export class CollegeService {
       }
     }
 
-    const courseIds = dto.courses.map((c) => c.courseId);
+    const courseIds = [...new Set(dto.courses.map((c) => c.courseId))];
 
-    // 2. Validate all provided course IDs exist
-    const validCourses = await this.courseRepository.findBy({
-      id: In(courseIds),
+    const validCourses = await this.courseRepository.find({
+      where: { id: In(courseIds) },
+      select: {
+        id: true,
+        courseName: true,
+      },
     });
 
     if (validCourses.length !== courseIds.length) {
       throw new BadRequestException('One or more course IDs are invalid');
     }
 
-    // 3. Prepare or update CollegeCourse entries
-    const collegeCourseEntities: Partial<CollegeCourse>[] = [];
+    const courseNameMap = new Map(
+      validCourses.map((item) => [item.id, item.courseName]),
+    );
+
+    const requestedPairs = new Set<string>();
 
     for (const item of dto.courses) {
-      // Check if this pairing already exists
-      let record = await this.collegeCourseRepository.findOneBy({
+      const key = JSON.stringify([item.courseId, item.category]);
+
+      if (requestedPairs.has(key)) {
+        throw new BadRequestException(
+          `${courseNameMap.get(item.courseId)} is duplicated in the request.`,
+        );
+      }
+
+      requestedPairs.add(key);
+    }
+
+    const existingRecords = await this.collegeCourseRepository.find({
+      where: {
+        collegeId,
+        courseId: In(courseIds),
+      },
+      select: {
+        courseId: true,
+        category: true,
+      },
+    });
+
+    const existingMap = new Set(
+      existingRecords.map((record) =>
+        JSON.stringify([record.courseId, record.category]),
+      ),
+    );
+
+    for (const item of dto.courses) {
+      const key = JSON.stringify([item.courseId, item.category]);
+
+      if (existingMap.has(key)) {
+        throw new ConflictException(
+          `${courseNameMap.get(item.courseId)} already exists for this college.`,
+        );
+      }
+    }
+
+    const entities = dto.courses.map((item) =>
+      this.collegeCourseRepository.create({
         collegeId,
         courseId: item.courseId,
         category: item.category,
-      });
+        seatsCount: item.seatsCount,
+        collegeSpecificFee: item.collegeSpecificFee,
+      }),
+    );
 
-      if (record) {
-        // Update seatsCount if it already exists
-        record.seatsCount = item.seatsCount;
-        if (item.collegeSpecificFee !== undefined) {
-          record.collegeSpecificFee = item.collegeSpecificFee;
-        }
-      } else {
-        // Create new entry
-        record = this.collegeCourseRepository.create({
-          collegeId,
-          courseId: item.courseId,
-          category: item.category,
-          seatsCount: item.seatsCount,
-          collegeSpecificFee: item.collegeSpecificFee,
-        });
-      }
-
-      collegeCourseEntities.push(record);
-    }
-
-    // 4. Save and return updated mappings
-    return await this.collegeCourseRepository.save(collegeCourseEntities);
+    return await this.collegeCourseRepository.save(entities);
   }
   /**
    * Get college statistics
    */
-
-  async getCollegeWithCourses(collegeId: string): Promise<College[]> {
-    const courses = await this.collegeRepository.find({
+  async getCollegeWithCourses(collegeId: string): Promise<College> {
+    const courses = await this.collegeRepository.findOne({
       where: { id: collegeId },
       relations: { collegeCourses: { course: true } },
     });
 
-    if (courses.length === 0) {
+    if (!courses) {
       throw new NotFoundException(
         `No courses found for college ID: ${collegeId}`,
       );
@@ -606,6 +631,65 @@ export class CollegeService {
     }
 
     return collegeCourses;
+  }
+
+  async updateCollegeCourses(
+    // collegeId: string,
+    id: string,
+    dto: UpdateCollegeCourseDto,
+  ): Promise<CollegeCourse> {
+    
+    const existingCollegeCourse = await this.collegeCourseRepository.findOne({
+      where: { id },
+    });
+
+    if (!existingCollegeCourse) {
+      throw new NotFoundException(
+        `College course mapping with ID "${id}" not found for this college`,
+      );
+    }
+
+    if (dto.courseId && dto.courseId !== existingCollegeCourse.courseId) {
+      const targetCourse = await this.courseRepository.findOne({
+        where: { id: dto.courseId },
+      });
+      if (!targetCourse) {
+        throw new BadRequestException(
+          `Target course with ID "${dto.courseId}" does not exist`,
+        );
+      }
+    }
+
+    // 2. Enforce @Unique(['collegeId', 'courseId', 'category']) before saving
+    const nextCourseId = dto.courseId ?? existingCollegeCourse.courseId;
+    const nextCategory = dto.category ?? existingCollegeCourse.category;
+
+    if (
+      // nextCourseId !== existingCollegeCourse.courseId ||
+      nextCategory !== existingCollegeCourse.category
+    ) {
+      const duplicate = await this.collegeCourseRepository.find({
+        where: {
+          id: Not(id),
+          collegeId: existingCollegeCourse.collegeId,
+          courseId: nextCourseId,
+          category: nextCategory,
+        },
+      });
+
+      if (duplicate) {
+        throw new ConflictException(
+          `This college already has an allocation for this course under category "${nextCategory}"`,
+        );
+      }
+    }
+
+    const updated = this.collegeCourseRepository.merge(
+      existingCollegeCourse,
+      dto,
+    );
+
+    return await this.collegeCourseRepository.save(updated);
   }
 
   async getStatistics(): Promise<any> {

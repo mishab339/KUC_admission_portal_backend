@@ -24,6 +24,7 @@ import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-commu
 import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
+import { string } from 'joi';
 
 // ============================================================================
 // 1. NESTED COLLEGE COURSE DTO

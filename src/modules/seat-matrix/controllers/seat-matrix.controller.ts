@@ -43,8 +43,8 @@ export class SeatMatrixController {
     @CurrentUser('id') adminId: string,
   ) {
     return this.seatMatrixService.generateSeatMatrix(
-      dto.collegeCourseId,
       adminId,
+      dto.collegeCourseId,
       dto.academicYear,
     );
   }

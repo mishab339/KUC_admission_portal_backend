@@ -31,7 +31,6 @@ export class College {
   id!: string;
 
   @Column({ type: 'uuid', nullable: true })
-  // @Index()
   userId!: string | null;
 
   @Column({ unique: true, length: 50 })
@@ -46,9 +45,6 @@ export class College {
 
   @Column({ type: 'enum', enum: CollegeCategory })
   collegeCategory!: CollegeCategory;
-
-  // @Column({ type: 'simple-json' })
-  // collegeTypes!: CollegeType[];
 
   @Column({ name: 'district_id' })
   @Index()
@@ -91,30 +87,6 @@ export class College {
 
   @Column({ default: true })
   isActive!: boolean;
-
-  @OneToMany(() => CollegeCourse, (collegeCourses) => collegeCourses.college)
-  collegeCourses!: CollegeCourse[];
-
-  // @ManyToMany(() => Course)
-  // @JoinTable({
-  //   name: 'college_courses_map',
-  //   joinColumn: { name: 'collegeId', referencedColumnName: 'id' },
-  //   inverseJoinColumn: { name: 'courseId', referencedColumnName: 'id' },
-  // })
-  // courses?: Course[];
-
-  // @Column({ type: 'json', nullable: true })
-  // courseCategories?: Record<string, string>;
-
-  @ManyToMany(() => Department, (department) => department.colleges, {
-    nullable: true,
-  })
-  @JoinTable({
-    name: 'college_department',
-    joinColumn: { name: 'college_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'department_id', referencedColumnName: 'id' },
-  })
-  departments?: Department[];
 
   @Column({ default: false })
   isAdmissionOpen!: boolean;
@@ -174,4 +146,17 @@ export class College {
 
   @OneToMany(() => CollegeTypeMapping, (mapping) => mapping.college)
   typeMapping!: CollegeTypeMapping[];
+
+  @ManyToMany(() => Department, (department) => department.colleges, {
+    nullable: true,
+  })
+  @JoinTable({
+    name: 'college_department',
+    joinColumn: { name: 'college_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'department_id', referencedColumnName: 'id' },
+  })
+  departments?: Department[];
+
+  @OneToMany(() => CollegeCourse, (collegeCourses) => collegeCourses.college)
+  collegeCourses!: CollegeCourse[];
 }
