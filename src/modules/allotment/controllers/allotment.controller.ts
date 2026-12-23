@@ -34,6 +34,8 @@ import { PrepareAllotmentDataDto } from '../dto/prepare-allotment.dto';
 import { AllotmentClaudeService } from '../services/allotemnt.claude.service';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 
+import {Roles} from '@/modules/auth/decorator/role.decorator';
+import {UserRole} from '@/modules/users/enums/user-role.enum';
 @Controller('admin/allotment')
 export class AllotmentController {
   constructor(
@@ -73,6 +75,7 @@ export class AllotmentController {
   /**
    * Admin executes allotment batch run for a given round (Trial, 1st, 2nd, etc.)
    */
+  @Roles(UserRole.ADMIN)
   @Post('rounds/:roundId/execute')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

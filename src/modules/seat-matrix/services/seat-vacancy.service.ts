@@ -210,6 +210,10 @@ export class SeatVacancyService {
         throw new NotFoundException(`AllotmentRound "${roundId}" not found.`);
       }
 
+      if (round.roundType === RoundType.SPOT_ADMISSION && round.spotStartsAt) {
+        throw new ConflictException('Published spot vacancies cannot be regenerated');
+      }
+
       // 2. State machine guard
       if (
         round.status !== RoundStatus.UPCOMING &&

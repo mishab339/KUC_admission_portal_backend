@@ -1,3 +1,4 @@
+import { confirmedSpotChoices, requireClosedSpotWindow } from './spot-admission.service';
 import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
 import { AcademicLevel, ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
 import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
@@ -342,6 +343,10 @@ export class AllotmentClaudeEngineService {
       }
 
       validateConversionSettings(allotmentRound);
+      if (allotmentRound.roundType === RoundType.SPOT_ADMISSION) {
+        requireClosedSpotWindow(allotmentRound);
+
+      }
       const isTrialRound = allotmentRound.roundType === RoundType.TRIAL;
       const readyForTrial =
         isTrialRound && allotmentRound.status === RoundStatus.UPCOMING;
@@ -378,7 +383,10 @@ export class AllotmentClaudeEngineService {
         ? new Map<string, HeldAllotment>()
         : await this.loadHeldAllotments(manager, allotmentRound);
 
-      const restrictedApplications = await this.loadRestrictedSayApplications(manager,allotmentRound.roundType,academicYear);
+      const spotChoices = allotmentRound.roundType === RoundType.SPOT_ADMISSION
+        ? await confirmedSpotChoices(manager,roundId,academicYear)
+        : undefined;
+      const restrictedApplications = spotChoices ? new Set<string>() : await this.loadRestrictedSayApplications(manager,allotmentRound.roundType,academicYear);
       for (const applicationId of restrictedApplications) {
         if (!heldAllotments.has(applicationId)) excludedApplicationIds.add(applicationId);
       }
@@ -402,6 +410,7 @@ export class AllotmentClaudeEngineService {
         manager,
         excludedApplicationIds,
         heldAllotments,
+        spotChoices,
       );
 
       // A later non-supplementary round must preserve an existing seat without offering an upgrade.
@@ -889,6 +898,7 @@ export class AllotmentClaudeEngineService {
     manager: EntityManager,
     excludedApplicationIds: Set<string>,
     heldAllotments: Map<string, HeldAllotment>,
+    spotChoices?: Set<string>,
   ): Promise<AllotmentApplicantData> {
     const buildActiveOptionJoinCondition = (rankListAlias: string) =>
       `ao.application_id = ${rankListAlias}.application_id
@@ -897,7 +907,7 @@ export class AllotmentClaudeEngineService {
 
     // ── Load general rank list entries ─────────────────────────
 
-    const generalRankRows = await manager
+    const generalQuery = manager
       .createQueryBuilder(GeneralRankList, 'grl')
       .innerJoin(ApplicantOption, 'ao', buildActiveOptionJoinCondition('grl'))
       .leftJoin(
@@ -916,11 +926,13 @@ export class AllotmentClaudeEngineService {
         'ao.id as optionId',
         'ao.priority_number as priorityNumber',
       ])
-      .getRawMany<GeneralRankRow>();
+      ;
+    if(spotChoices)generalQuery.innerJoin('grl.rankListRun','approvedGeneral',"approvedGeneral.status = 'completed' AND approvedGeneral.approvedBy IS NOT NULL");
+    const generalRankRows=await generalQuery.getRawMany<GeneralRankRow>();
 
     // ── Load category rank list entries ────────────────────────
 
-    const categoryRankRows = await manager
+    const categoryQuery = manager
       .createQueryBuilder(CategoryRankList, 'crl')
       .innerJoin(ApplicantOption, 'ao', buildActiveOptionJoinCondition('crl'))
       .leftJoin(
@@ -937,7 +949,9 @@ export class AllotmentClaudeEngineService {
         'ao.id as optionId',
         'ao.priority_number as priorityNumber',
       ])
-      .getRawMany<CategoryRankRow>();
+      ;
+    if(spotChoices)categoryQuery.innerJoin('crl.categoryRankListRun','approvedCategory',"approvedCategory.status = 'completed' AND approvedCategory.approvedBy IS NOT NULL");
+    const categoryRankRows=await categoryQuery.getRawMany<CategoryRankRow>();
 
     // ── Initialize applicant data structures ───────────────────
 
@@ -1050,6 +1064,8 @@ export class AllotmentClaudeEngineService {
       }
 
       const collegeCourseId = String(generalRankRow.collegeCourseId);
+      if (spotChoices && !spotChoices.has(applicationId + ':' + collegeCourseId) &&
+          heldAllotments.get(applicationId)?.collegeCourseId !== collegeCourseId) continue;
 
       const reservationInfo = registerApplicantCourseData(
         applicationId,
@@ -1095,6 +1111,8 @@ export class AllotmentClaudeEngineService {
       }
 
       const collegeCourseId = String(categoryRankRow.collegeCourseId);
+      if (spotChoices && !spotChoices.has(applicationId + ':' + collegeCourseId) &&
+          heldAllotments.get(applicationId)?.collegeCourseId !== collegeCourseId) continue;
 
       registerApplicantCourseData(
         applicationId,

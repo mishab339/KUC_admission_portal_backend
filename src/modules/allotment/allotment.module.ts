@@ -31,9 +31,13 @@ import { RankListModule } from '../rank-lists/rank-list.module';
 import { AllotmentClaudeService } from '@/modules/allotment/services/allotemnt.claude.service';
 import { AllotmentClaudeEngineService } from '@/modules/allotment/services/allotment-engine.claude.service';
 
+import { SpotAdmissionController } from './controllers/spot-admission.controller';
+import { SpotAdmissionService } from './services/spot-admission.service';
+
+import { SpotAttendance } from './entities/spot-attendance.entity';
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
+    TypeOrmModule.forFeature([SpotAttendance,
       AllotmentRound,
       Allotment,
       // AllotmentRound,
@@ -46,8 +50,9 @@ import { AllotmentClaudeEngineService } from '@/modules/allotment/services/allot
     RankListModule,
     AllotmentQueueModule,
   ],
-  controllers: [AllotmentController, AllotmentRoundController],
+  controllers: [SpotAdmissionController, AllotmentController, AllotmentRoundController],
   providers: [
+    SpotAdmissionService,
     // AllotmentInputLoader,
     // AllotmentRunService,
     // AllotmentResponseService,

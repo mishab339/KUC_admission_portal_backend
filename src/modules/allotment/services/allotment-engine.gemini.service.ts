@@ -178,6 +178,9 @@ export class AllotmentEngineService {
     }
 
     // Route to appropriate allotment method
+    if (round.roundType === RoundType.SPOT_ADMISSION) {
+      throw new BadRequestException('Spot admission is unavailable through the legacy engine');
+    }
     if (round.roundType === RoundType.TRIAL) {
       return this.executeTrialAllotment(roundId, academicYear);
     } else {

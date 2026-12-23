@@ -69,6 +69,12 @@ export class AllotmentRound {
   @Column({ type: 'timestamp', nullable: true })
   reportingEndDate!: Date | null;
 
+  @Column({name:'spot_starts_at',type:'datetime',nullable:true})
+  spotStartsAt!: Date | null;
+
+  @Column({name:'spot_ends_at',type:'datetime',nullable:true})
+  spotEndsAt!: Date | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 

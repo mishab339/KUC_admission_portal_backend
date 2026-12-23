@@ -127,7 +127,7 @@ export class AllotmentClaudeService {
     );
 
     // Step 1: vacancy of this round (production rounds; trial rounds read the seat matrix directly).
-    if (round.roundType !== RoundType.TRIAL) {
+    if (round.roundType !== RoundType.TRIAL && round.roundType !== RoundType.SPOT_ADMISSION) {
       try {
         await this.seatVacancyService.prepareVacanciesForRound(
           roundId,
