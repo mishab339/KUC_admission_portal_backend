@@ -7,7 +7,8 @@
  */
 export enum WindowType {
   APPLICATION_REGISTRATION = 'application_registration',
+  SUPPLEMENTARY_REGISTRATION = 'supplementary_registration',
   ADMISSION = 'admission',
   OPTION_EDIT = 'option_edit',
-  ALLOTMENT = 'allotment'
+  ALLOTMENT = 'allotment',
 }

@@ -6,13 +6,18 @@ import {
   IsOptional,
   IsArray,
   ValidateNested,
+  ValidateIf,
+  Equals,
   Min,
   ArrayNotEmpty,
   Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ExamType, MarkGradeType } from '@/modules/academics/entities/applicant-academic.entity';
+import {
+  ExamType,
+  MarkGradeType,
+} from '@/modules/academics/entities/applicant-academic.entity';
 
 export class SubjectMarkInputDto {
   /**
@@ -36,19 +41,34 @@ export class SubjectMarkInputDto {
   @Min(0)
   obtainedMarks!: number;
 
-  @ApiProperty({
-    example: 185,
-    description: 'Marks obtained by the student for this subject',
+  @ApiPropertyOptional({
+    description: 'Optional consistency check against configured maximum',
   })
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  maxMarks!: number;
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  maxMarks?: number;
 }
 
 export class UploadUgApplicantAcademicDto {
   @ApiProperty({ enum: ExamType })
   @IsEnum(ExamType)
   typeOfExamination!: ExamType;
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'Passed +2 through the current year SAY examination',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isSayExamination?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Required confirmation of a passing SAY result',
+  })
+  @ValidateIf((record) => record.isSayExamination === true)
+  @Equals(true)
+  hasPassedSay?: boolean;
 
   @ApiProperty({ example: 'TCH24001234' })
   @IsString()
@@ -91,13 +111,13 @@ export class UploadUgApplicantAcademicDto {
   @IsOptional()
   @IsBoolean()
   isArabic?: boolean;
-
   /**
    * Frontend-supplied total obtained marks — the student can see their
    * total as they enter subject marks.
    * Backend cross-validates this against the sum of individual obtainedMarks
    * and against the server-derived totalMaxMark.
    */
+
   @ApiProperty({
     example: 1050,
     description: 'Total marks obtained (cross-validated server-side)',

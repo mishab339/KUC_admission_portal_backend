@@ -10,8 +10,6 @@ export default class SubjectSeeder implements Seeder {
     dataSource: DataSource,
     factoryManager: SeederFactoryManager,
   ): Promise<void> {
-    const repository = dataSource.getRepository(Subject);
-
     // 1. Corrected JSON filename & robust path resolution
     const filePath = path.join(__dirname, 'subject.seed.json');
     // Fallback check for compiled production build (dist)
@@ -27,14 +25,49 @@ export default class SubjectSeeder implements Seeder {
       fileContent = await fs.readFile(distPath, 'utf-8');
     }
 
-    const subjects: Partial<Subject>[] = JSON.parse(fileContent);
-    await repository
-      .createQueryBuilder()
-      .insert()
-      .into(Subject)
-      .values(subjects)
-      .orIgnore() // Skips duplicates against unique `subject_name`
-      .updateEntity(false)
-      .execute();
+    await dataSource.transaction(async (manager) => {
+      const repo = manager.getRepository(Subject);
+      const { inserts, updates } = planSubjects(
+        await repo.find(),
+        JSON.parse(fileContent),
+      );
+      for (const row of inserts) await repo.save(repo.create(row));
+      for (const { id, patch } of updates) await repo.update(id, patch);
+    });
   }
+}
+
+export function planSubjects(existing: Subject[], seed: Subject[]) {
+  const inserts: Subject[] = [];
+  const updates: { id: number; patch: Partial<Subject> }[] = [];
+  for (const item of seed) {
+    const byName = existing.find(
+      (x) =>
+        x.subjectName.trim().toUpperCase() === item.subjectName.toUpperCase(),
+    );
+    const byCode = existing.find((x) => x.subjectCode === item.subjectCode);
+    const row = byCode ?? byName;
+    if (!row) {
+      inserts.push(item);
+      continue;
+    }
+    if (
+      (byName && byName !== row) ||
+      (row.subjectCode && row.subjectCode !== item.subjectCode) ||
+      row.equivalentCode ||
+      (row.groupCodes != null &&
+        row.groupCodes.includes('COMMERCE') !==
+          item.groupCodes?.includes('COMMERCE'))
+    )
+      throw Error('Review existing subject mapping for ' + item.subjectCode);
+    if (!row.subjectCode || row.groupCodes == null)
+      updates.push({
+        id: row.id,
+        patch: {
+          subjectCode: item.subjectCode,
+          groupCodes: row.groupCodes ?? item.groupCodes,
+        },
+      });
+  }
+  return { inserts, updates };
 }

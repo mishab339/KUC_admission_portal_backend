@@ -1,3 +1,10 @@
+import { registrationCategory } from './submission.service';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
+import { lockDraft, lockDraftWithWindow, requireWindow } from './application-state';
+import { validateSayResult } from '@/modules/academics/services/say-examination';
+import { FeeCategory } from '../enum/fee-category.enum';
+import { MailServices } from '@/modules/mail/mail.service';
+import { randomBytes, createHash } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -42,7 +49,6 @@ import { CreateApplicationDto } from '@/modules/applications/dto/create-applicat
 import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
 import { ReservationService } from '@/modules/reservation/services/reservation.service';
 import { AcademicService } from '@/modules/academics/services/academic.service';
-import { dot } from 'node:test/reporters';
 import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academic.dto';
 import {
   ApplicantProfile,
@@ -52,14 +58,13 @@ import { State } from '@/modules/location/entities/state.entity';
 import { CreateApplicantReservationDto } from '@/modules/reservation/dto/create-reservation.dto';
 import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
 import { DocumentService } from '@/modules/documents/documents.service';
-import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
-import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 // import { StudentAcademicUploadDto } from '@/modules/rules/dto/academic-upload.dto';
 
 @Injectable()
 export class ApplicationService {
   private readonly logger = new Logger(ApplicationService.name);
   constructor(
+    private readonly verificationMail: MailServices,
     @InjectRepository(Application)
     private readonly applicationRepo: Repository<Application>,
 
@@ -112,7 +117,8 @@ export class ApplicationService {
 
   async register(
     dto: RegisterApplicantDto,
-  ): Promise<{ message: string; nextStep: string }> {
+  ): Promise<{ message: string; nextStep: string; applicationNumber:string; verificationSent:boolean }> {
+    const code = randomBytes(32).toString('hex');
     // 1. Validate passwords match
     if (dto.password !== dto.confirmPassword) {
       throw new BadRequestException(
@@ -127,6 +133,7 @@ export class ApplicationService {
     await queryRunner.startTransaction();
 
     try {
+      await requireWindow(queryRunner.manager);
       applicationNumber = await this.appNumberService.generate(
         queryRunner.manager,
       );
@@ -139,6 +146,10 @@ export class ApplicationService {
           mobileNumber: dto.mobileNumber,
           password: dto.password,
           role: UserRole.APPLICANT,
+          emailVerificationToken: createHash('sha256')
+            .update(code)
+            .digest('hex'),
+          emailVerificationExpires: new Date(Date.now() + 86400000),
         },
         queryRunner.manager,
       );
@@ -150,7 +161,7 @@ export class ApplicationService {
           applicationNumber,
           status: ApplicationStatus.DRAFT,
           currentStep: ApplicationSteps.STEP_1_PERSONAL,
-          feeCategory: dto.feeCategory,
+          feeCategory: FeeCategory.GENERAL,
         },
         queryRunner.manager,
       );
@@ -177,12 +188,19 @@ export class ApplicationService {
     } finally {
       await queryRunner.release();
     }
-    // 5. Send mobile OTP as first verification step
-    // await this.otpService.sendOtp(dto.mobileNumber, OtpType.MOBILE, ipAddress);
-
+    const sent = await this.verificationMail.sendVerificationCode(
+      dto.email,
+      code,
+    );
     return {
-      message: `Registration successful. Your application number is ${applicationNumber}. An OTP has been sent to your mobile number for verification.`,
-      nextStep: 'Login with Application Number and password',
+      applicationNumber,
+      verificationSent: sent,
+      message:
+        'Registration successful. Your application number is ' +
+        applicationNumber,
+      nextStep: sent
+        ? 'Verify your email before signing in'
+        : 'Request a new verification email',
     };
   }
 
@@ -211,8 +229,9 @@ export class ApplicationService {
 
     await queryRunner.connect();
     await queryRunner.startTransaction();
-    
+
     try {
+      await lockDraft(queryRunner.manager, applicationId);
       const profile = await this.applicantService.submit(
         applicationId,
         dto,
@@ -250,12 +269,28 @@ export class ApplicationService {
     await queryRunner.startTransaction();
 
     try {
+      const draft = await lockDraft(queryRunner.manager, applicationId);
       await this.reservationService.create(
         applicationId,
         dto,
         queryRunner.manager,
       );
 
+      const claim = await queryRunner.manager.findOneOrFail(
+        ApplicantReservation,
+        {
+          where: { applicationId },
+          relations: { category: true },
+        },
+      );
+      if (!claim.category?.isActive)
+        throw new BadRequestException('Inactive reservation category');
+      const feeCategory = registrationCategory(claim);
+      if (draft.isApplicationFeePaid && draft.feeCategory !== feeCategory)
+        throw new ConflictException('Payment category requires reconciliation');
+      await queryRunner.manager.update(Application, applicationId, {
+        feeCategory,
+      });
       await this.updateCurrentApplicationStep(
         applicationId,
         ApplicationSteps.STEP_5_ACADEMIC,
@@ -272,40 +307,25 @@ export class ApplicationService {
   }
 
   async initializeAcademic(applicationId: string, dto: InitializeAcademicDto) {
-    const academic = await this.academicService.initializeAcademic(
-      applicationId,
-      dto,
-    );
-
-    if (!academic) {
-      throw new InternalServerErrorException('Failed to initialize academic');
-    }
-
-    return academic;
+    return this.dataSource.transaction(async (manager) => {
+      await lockDraft(manager, applicationId);
+      return this.academicService.initializeAcademic(
+        applicationId,
+        dto,
+        manager,
+      );
+    });
   }
 
   async submitUgAcademic(
     applicationId: string,
     dto: UploadUgApplicantAcademicDto,
   ) {
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      const academic = await this.academicService.submitUgAcademic(
-        applicationId,
-        dto,
-      );
-
-      await queryRunner.commitTransaction();
-      return academic;
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
+    return this.dataSource.transaction(async (manager) => {
+      const { window } = await lockDraftWithWindow(manager, applicationId);
+      validateSayResult(dto, window);
+      return this.academicService.submitUgAcademic(applicationId, dto, manager);
+    });
   }
 
   async uploadPhotoAndSignature(
@@ -321,7 +341,7 @@ export class ApplicationService {
 
     try {
       // 1. Validate Application existence
-      await this.findApplicationById(applicationId);
+      await lockDraft(queryRunner.manager, applicationId);
       const document = await this.documentService.uploadPhotoAndSignature(
         applicationId,
         files,
@@ -339,51 +359,6 @@ export class ApplicationService {
     }
   }
 
-  async saveApplicantOptions(
-    applicationId: string,
-    dto: UploadApplicantOptionsDto,
-  ): Promise<ApplicantOption[]> {
-    const { options } = dto;
-
-    // 1. Double-check option limit constraint
-    if (options.length > 20) {
-      throw new BadRequestException('You cannot select more than 20 options.');
-    }
-
-    const courseId = options.map((opt) => opt.collegeCourseId);
-    if (new Set(courseId).size !== courseId.length) {
-      throw new BadRequestException(
-        'Duplicate college courses cannot be selected.',
-      );
-    }
-
-    const priorities = options.map((opt) => opt.priorityNumber);
-    if (new Set(priorities).size !== priorities.length) {
-      throw new BadRequestException(
-        'Each option must have a unique priority number.',
-      );
-    }
-
-    return await this.dataSource.transaction(async (entityManager) => {
-      await entityManager.delete(ApplicantOption, { applicationId });
-
-      const newOptionEntries = options.map((opt) =>
-        entityManager.create(ApplicantOption, {
-          applicationId,
-          collegeCourseId: opt.collegeCourseId,
-          priorityNumber: opt.priorityNumber,
-          isActive: true,
-        }),
-      );
-
-      return await entityManager.save(ApplicantOption, newOptionEntries);
-    });
-  }
-
-  //===============================================================
-  //                  PRIVATE HELPER METHODS
-  //===============================================================
-
   private async updateCurrentApplicationStep(
     applicationId: string,
     applicationStep: ApplicationSteps,
@@ -400,7 +375,10 @@ export class ApplicationService {
       throw new NotFoundException('Application not found.');
     }
 
-    application.currentStep = applicationStep;
+    application.currentStep = Math.max(
+      application.currentStep,
+      applicationStep,
+    );
 
     await entityManager.save(application);
 

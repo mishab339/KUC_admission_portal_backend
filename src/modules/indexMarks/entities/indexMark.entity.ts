@@ -40,7 +40,10 @@ export class ApplicantIndex {
 
   @Column({ type: 'uuid' })
   @Index('UQ_applicant_index_option', { unique: true })
-  applicantOptionId!: string; 
+  applicantOptionId!: string;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  computationRequestId!: string | null;
 
   @Column({
     type: 'enum',
@@ -49,12 +52,15 @@ export class ApplicantIndex {
   })
   status!: IndexComputationStatus;
 
-  @Column({ type: 'decimal', precision: 7, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 16, scale: 10, nullable: true })
   totalIndex!: string | null;
 
   /** Marks in the subject the course requires (e.g. Mathematics marks for a B.Sc. Maths seat) */
-  @Column({ type: 'decimal', precision: 6, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 16, scale: 10, nullable: true })
   subjectMark!: string | null;
+
+  @Column({ type: 'decimal', precision: 16, scale: 10, nullable: true })
+  englishMa!: string | null;
 
   @Column({ type: 'json', nullable: true })
   breakdown!: IndexMarkBreakdown | null;
@@ -83,7 +89,9 @@ export class ApplicantIndex {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  @OneToOne(() => ApplicantOption,(option)=> option.applicantIndex, { onDelete: 'CASCADE' })
+  @OneToOne(() => ApplicantOption, (option) => option.applicantIndex, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'applicant_option_id' })
   applicantOption!: ApplicantOption;
 }

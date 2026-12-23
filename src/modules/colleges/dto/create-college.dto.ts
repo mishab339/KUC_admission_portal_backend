@@ -193,6 +193,18 @@ export class CreateCollegeDto {
   @IsEnum(CollegeCommunityCategory)
   communityCategory!: CollegeCommunityCategory;
 
+  @ApiPropertyOptional({
+    type: [Number],
+    description:
+      'Caste master IDs of the community managing a backward minority aided college',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  managingCommunityCasteIds?: number[];
+
   @ApiProperty({
     example: '+91-495-2721234',
   })

@@ -13,6 +13,7 @@ export enum RoundType {
   FIRST_ALLOTMENT = 'FIRST_ALLOTMENT',
   SECOND_ALLOTMENT = 'SECOND_ALLOTMENT',
   THIRD_ALLOTMENT = 'THIRD_ALLOTMENT',
+  SPECIAL_SC_ST = 'SPECIAL_SC_ST',
   SUPPLEMENTARY = 'SUPPLEMENTARY',
   SPOT_ADMISSION = 'SPOT_ADMISSION',
 }
@@ -38,6 +39,23 @@ export class AllotmentRound {
 
   @Column({ type: 'varchar' })
   roundType!: RoundType;
+
+  @Column({ name: 'enable_sc_st_interchange', default: false })
+  enableScStInterchange!: boolean;
+
+  @Column({ name: 'enable_sebc_redistribution', default: false })
+  enableSebcRedistribution!: boolean;
+
+  @Column({ name: 'enable_reservation_conversion', default: false })
+  enableReservationConversion!: boolean;
+
+  @Column({
+    name: 'notification_reference',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  notificationReference!: string | null;
 
   // @Column({ name: 'academic_year', length: 10, default: '2025-2026' })
   // academicYear!: string;

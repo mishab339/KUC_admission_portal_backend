@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common';
 import {
   BadRequestException,
   ConflictException,
@@ -12,6 +13,7 @@ import {
   DeepPartial,
   EntityManager,
   IsNull,
+  MoreThan,
   QueryResult,
   Repository,
 } from 'typeorm';
@@ -99,7 +101,7 @@ export class UsersService {
       // apply filters
       if (search) {
         queryBuilder.andWhere(
-          '(user.email LIKE :search OR user.firstName LIKE :search OR user.lastName :search)',
+          '(user.email LIKE :search OR user.name LIKE :search)',
           { search: `%${search}%` },
         );
       }
@@ -229,6 +231,14 @@ export class UsersService {
     }
   }
 
+
+  async startSession(id:string,refreshToken:string) {
+    await this.userRepo.update(id,{refreshToken});
+  }
+  async rotateSession(id:string,previousDigest:string,refreshToken:string) {
+    const result=await this.userRepo.update({id,refreshToken:previousDigest},{refreshToken});
+    if(result.affected!==1) throw new UnauthorizedException('Session expired');
+  }
   async invalidateSession(id: string): Promise<void> {
     await this.userRepo.update(id, {
       isRevoked: true,
@@ -241,26 +251,13 @@ export class UsersService {
       isRevoked: false,
     });
   }
-  
+
   async updateProfile(id: string, updateDto: UpdateProfileDto): Promise<User> {
     const user = await this.findById(id);
 
-    // Don't allow updating sensitive fields
-    // delete updateDto.password;
-    // delete updateDto.email;
-    // delete updateDto.role;
-    // delete updateDto.refreshToken;
-    // delete updateDto.emailVerificationToken;
-    // delete updateDto.resetPasswordToken;
-
-    const updateData: Partial<User> = {
-      ...updateDto,
-      // dateOfBirth: updateDto.dateOfBirth
-      //   ? new Date(updateDto.dateOfBirth)
-      //   : user.dateOfBirth,
-    };
-
-    Object.assign(user, updateDto);
+    if (updateDto.name !== undefined) user.name = updateDto.name;
+    if (updateDto.phoneNumber !== undefined)
+      user.mobileNumber = updateDto.phoneNumber;
     const savedUser = await this.userRepo.save(user);
     return savedUser;
   }
@@ -268,8 +265,8 @@ export class UsersService {
   async updatePassword(userId: string, newPassword: string): Promise<void> {
     const user = await this.findById(userId);
     const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    console.log(hashedPassword, newPassword);
     user.password = hashedPassword;
+    user.refreshToken = null;
     await this.userRepo.save(user);
     this.logger.log(`Password updated for user: ${userId}`);
   }
@@ -397,6 +394,34 @@ export class UsersService {
     });
   }
 
+  async consumePasswordReset(digest: string, password: string) {
+    const user = await this.findByResetToken(digest);
+    if (
+      !user ||
+      !user.resetPasswordExpires ||
+      user.resetPasswordExpires <= new Date()
+    ) {
+      throw new BadRequestException('Invalid or expired reset code');
+    }
+    const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const result = await this.userRepo.update(
+      {
+        id: user.id,
+        deletedAt: IsNull(),
+        resetPasswordToken: digest,
+        resetPasswordExpires: MoreThan(new Date()),
+      },
+      {
+        password: hash,
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+        refreshToken: null,
+      },
+    );
+    if (result.affected !== 1)
+      throw new BadRequestException('Invalid or expired reset code');
+  }
+
   async clearPasswordResetToken(userId: string): Promise<void> {
     await this.userRepo.update(userId, {
       resetPasswordToken: null,
@@ -416,13 +441,24 @@ export class UsersService {
   }
 
   // ==================== EMAIL VERIFICATION ====================
-  async verifyEmail(userId: string): Promise<void> {
-    await this.userRepo.update(userId, {
-      isEmailVerified: true,
-      emailVerificationToken: null,
-      emailVerificationExpires: null,
-      status: UserStatus.ACTIVE,
-    });
+  async verifyEmail(userId: string, token: string): Promise<void> {
+    const result = await this.userRepo.update(
+      {
+        id: userId,
+        status: UserStatus.PENDING_VERIFICATION,
+        deletedAt: IsNull(),
+        emailVerificationToken: token,
+        emailVerificationExpires: MoreThan(new Date()),
+      },
+      {
+        isEmailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpires: null,
+        status: UserStatus.ACTIVE,
+      },
+    );
+    if (result.affected !== 1)
+      throw new BadRequestException('Invalid or expired verification code');
     this.logger.log(`Email verified for user:${userId}`);
   }
 

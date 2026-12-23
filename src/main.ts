@@ -1,3 +1,4 @@
+import {ShutdownSignal} from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from '@/app.module';
 import { ConsoleLogger, Logger, ValidationPipe } from '@nestjs/common';
@@ -70,7 +71,8 @@ async function bootstrap() {
   );
 
   setupSwagger(app, configService);
-  // app.enableShutdownHooks();
+  app.enableShutdownHooks([ShutdownSignal.SIGTERM, ShutdownSignal.SIGINT]);
+
   const port = configService.get('PORT') ?? 3000;
   await app.listen(port);
 

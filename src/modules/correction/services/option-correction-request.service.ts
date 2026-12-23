@@ -1,4 +1,11 @@
 import {
+  lockApplication,
+  requireWindow,
+} from '@/modules/applications/services/application-state';
+import { checkOptions } from '@/modules/applications/services/submission.service';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -21,8 +28,7 @@ import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-o
 import { generateOptionEditRequestTicketNumber } from '@/utils/ticke-generator.util';
 import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
 import { Application } from '@/modules/applications/entities/application.entity';
-import { SystemSettingsService } from '@/modules/system-settings/services/system-settings.service';
-import { SettingKey } from '@/modules/system-settings/enums/system-settings.enum';
+import { SystemWindowService } from '@/modules/system-settings/services/system-window.service';
 
 @Injectable()
 export class OptionCorrectionRequestService {
@@ -30,7 +36,7 @@ export class OptionCorrectionRequestService {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly optionService: ApplicantOptionService,
-    private readonly settingsService: SystemSettingsService,
+    private readonly windows: SystemWindowService,
 
     @InjectRepository(OptionChangeRequest)
     private readonly optionChangeRepo: Repository<OptionChangeRequest>,
@@ -42,11 +48,12 @@ export class OptionCorrectionRequestService {
     applicationId: string,
     dto: CreateOptionEditRequestDto,
   ): Promise<OptionChangeRequest> {
-
     return await this.dataSource.transaction(async (manager) => {
+      await this.lockSubmitted(manager, applicationId);
       const existingRequest = await manager.findOne(OptionChangeRequest, {
         where: [
           { applicationId, status: OptionRequestStatus.PENDING_ADMIN_APPROVAL },
+          { applicationId, status: OptionRequestStatus.UNLOCKED_FOR_EDIT },
           { applicationId, status: OptionRequestStatus.COMPLETED_AND_LOCKED },
         ],
       });
@@ -67,12 +74,12 @@ export class OptionCorrectionRequestService {
           'No submitted options found for this application.',
         );
       }
-      
+
       const request = manager.create(OptionChangeRequest, {
         ticketNumber: generateOptionEditRequestTicketNumber('OPT'),
         applicationId,
-        isCorrectionFeePaid: true,
-        correctionFeePaymentId: 'abc',
+        isCorrectionFeePaid: false,
+        correctionFeePaymentId: '',
         status: OptionRequestStatus.PENDING_ADMIN_APPROVAL,
         originalOptionsSnapshot: currentOptions, // JSON snapshot
         reasonForChange: dto.reason ?? 'Option correction requested by student',
@@ -144,6 +151,7 @@ export class OptionCorrectionRequestService {
     return await this.dataSource.transaction(async (manager) => {
       const request = await manager.findOne(OptionChangeRequest, {
         where: { id: ticketId },
+        lock: { mode: 'pessimistic_write' },
       });
 
       if (
@@ -174,30 +182,16 @@ export class OptionCorrectionRequestService {
     userId: string,
     dto: UploadApplicantOptionsDto,
   ): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
-      const activeRequest = await manager.findOne(OptionChangeRequest, {
-        where: {
-          applicationId: application.id,
-          status: OptionRequestStatus.UNLOCKED_FOR_EDIT,
-        },
-      });
-
-      if (!activeRequest) {
-        throw new ForbiddenException(
-          'Option editing is locked. Your request must be approved by an administrator before editing.',
-        );
-      }
-      await this.optionService.submitOptions(application, userId, dto);
-    });
+    await this.optionService.submitOptions(application, userId, dto, true);
   }
 
   async lockAndSubmitOptions(
     applicationId: string,
   ): Promise<OptionChangeRequest> {
-    await this.assertCorrectionWindowIsActive();
-
     return await this.dataSource.transaction(async (manager) => {
+      await this.lockSubmitted(manager, applicationId);
       const activeRequest = await manager.findOne(OptionChangeRequest, {
+        lock: { mode: 'pessimistic_write' },
         where: { applicationId, status: OptionRequestStatus.UNLOCKED_FOR_EDIT },
       });
 
@@ -205,6 +199,7 @@ export class OptionCorrectionRequestService {
         throw new NotFoundException('No active edit session found to submit.');
       }
 
+      await checkOptions(manager, applicationId, true);
       activeRequest.status = OptionRequestStatus.COMPLETED_AND_LOCKED;
       const savedRequest = await manager.save(
         OptionChangeRequest,
@@ -221,15 +216,8 @@ export class OptionCorrectionRequestService {
   async getRequestStatus(
     applicationId: string,
   ): Promise<{ canEdit: boolean; ticket: OptionChangeRequest | null }> {
-    const ticket = await this.dataSource
-      .getRepository(OptionChangeRequest)
-      .findOne({
-        where: { applicationId },
-        order: { createdAt: 'DESC' },
-      });
-
-    const canEdit = ticket?.status === OptionRequestStatus.UNLOCKED_FOR_EDIT;
-
+    const { canEdit, ticket } =
+      await this.getStudentDynamicStatus(applicationId);
     return { canEdit, ticket };
   }
 
@@ -239,23 +227,12 @@ export class OptionCorrectionRequestService {
     canEdit: boolean;
     ticket: OptionChangeRequest | null;
   }> {
-    const now = new Date();
-    const isMasterToggleOn = this.settingsService.getBoolean(
-      'OPTION_CORRECTION_WINDOW_ACTIVE',
-      false,
+    const isWindowOpen = await this.windows.isWindowActive(
+      WindowType.OPTION_EDIT,
     );
-    const startDate = this.settingsService.getDate(
-      SettingKey.OPTION_CORRECTION_START_DATE,
-    );
-    const endDate = this.settingsService.getDate(
-      SettingKey.OPTION_CORRECTION_END_DATE,
-    );
-
-    const isWindowOpen =
-      isMasterToggleOn &&
-      (!startDate || now >= startDate) &&
-      (!endDate || now <= endDate);
-
+    const app = await this.dataSource.manager.findOneBy(Application, {
+      id: applicationId,
+    });
     const ticket = await this.dataSource
       .getRepository(OptionChangeRequest)
       .findOne({ where: { applicationId }, order: { createdAt: 'DESC' } });
@@ -263,7 +240,15 @@ export class OptionCorrectionRequestService {
     const isAdminApproved =
       ticket?.status === OptionRequestStatus.UNLOCKED_FOR_EDIT;
 
-    const canEdit = isAdminApproved && isWindowOpen;
+    const canEdit =
+      isAdminApproved &&
+      isWindowOpen &&
+      !!ticket?.approvedBy &&
+      !!ticket.approvedAt &&
+      !!app?.isLocked &&
+      !app.isFrozen &&
+      !!app.submittedAt &&
+      app.status === ApplicationStatus.SUBMITTED;
 
     return {
       isWindowOpen,
@@ -273,28 +258,19 @@ export class OptionCorrectionRequestService {
     };
   }
 
-  private async assertCorrectionWindowIsActive(): Promise<void> {
-    const isMasterToggleOn = this.settingsService.getBoolean(
-      'OPTION_CORRECTION_WINDOW_ACTIVE',
-      false,
-    );
-    const now = new Date();
-    const startDate = this.settingsService.getDate(
-      SettingKey.OPTION_CORRECTION_START_DATE,
-    );
-    const endDate = this.settingsService.getDate(
-      SettingKey.OPTION_CORRECTION_END_DATE,
-    );
-
+  private async lockSubmitted(
+    manager: import('typeorm').EntityManager,
+    applicationId: string,
+  ) {
+    const app = await lockApplication(manager, { id: applicationId });
+    await requireWindow(manager, WindowType.OPTION_EDIT);
     if (
-      !isMasterToggleOn ||
-      (startDate && now < startDate) ||
-      (endDate && now > endDate)
-    ) {
-      throw new ForbiddenException(
-        'Option correction window is closed. Edits cannot be saved.',
-      );
-    }
+      app.isFrozen ||
+      !app.isLocked ||
+      !app.submittedAt ||
+      app.status !== ApplicationStatus.SUBMITTED
+    )
+      throw new ForbiddenException('A submitted application is required');
   }
 
   private async assertOwnsApplication(

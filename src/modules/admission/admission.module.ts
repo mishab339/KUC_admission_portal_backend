@@ -1,11 +1,14 @@
-import { AdmissionDecisionController } from '@/modules/admission/controller/admission-decision.controller';
-import { AdmissionController } from '@/modules/admission/controller/admission.controller';
-import { AdmissionDecisionService } from '@/modules/admission/services/admission-decision.service';
-import { AdmissionService } from '@/modules/admission/services/admission.service';
 import { Module } from '@nestjs/common';
+import { ApplicantModule } from '@/modules/applicant/applicant.module';
+import RuleModule from '@/modules/rules/rule.module';
+import { AdmissionDecisionController } from './controller/admission-decision.controller';
+import { AdmissionDecisionService } from './services/admission-decision.service';
+import { ClaimRemovalService } from './services/claim-removal.service';
 
 @Module({
-  controllers: [AdmissionController, AdmissionDecisionController],
-  providers: [AdmissionService, AdmissionDecisionService],
+  imports: [ApplicantModule, RuleModule],
+  controllers: [AdmissionDecisionController],
+  providers: [AdmissionDecisionService, ClaimRemovalService],
+  exports: [ClaimRemovalService],
 })
 export class AdmissionModule {}

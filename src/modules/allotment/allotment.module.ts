@@ -27,7 +27,7 @@ import { AllotmentQueueModule } from '@/modules/allotment/queues/allotment-queue
 import { AllotmentEngineService } from '@/modules/allotment/services/allotment-engine.gemini.service';
 import { Allotment } from './entities/allotment.gemini.entity';
 import { SeatMatrixModule } from '../seat-matrix/seat-matrix.module';
-import { RankListModule } from '../rank-lists/rankLIst.module';
+import { RankListModule } from '../rank-lists/rank-list.module';
 import { AllotmentClaudeService } from '@/modules/allotment/services/allotemnt.claude.service';
 import { AllotmentClaudeEngineService } from '@/modules/allotment/services/allotment-engine.claude.service';
 

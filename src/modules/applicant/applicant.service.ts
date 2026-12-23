@@ -1,3 +1,5 @@
+import type { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
+import { buildStudentEvaluationContext } from '@/modules/rules/context/student-evaluation-context';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import {
   ApplicantProfile,
@@ -19,10 +21,7 @@ import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profil
 import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
 import { AcademicService } from '@/modules/academics/services/academic.service';
 import { ReservationService } from '@/modules/reservation/services/reservation.service';
-import {
-  CategoryType,
-  StudentEvaluationContext,
-} from '@/modules/applicant/interfaces/student-evaluation.interface';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 
 export class ApplicantService {
   private readonly logger = new Logger(ApplicantService.name);
@@ -113,13 +112,15 @@ export class ApplicantService {
 
   async getApplicantEligibilityAndIndexingData(
     applicationId: string,
+    correctedReservation?: ApplicantReservation,
   ): Promise<StudentEvaluationContext> {
     if (!applicationId) {
       throw new BadRequestException('Application ID must be provided');
     }
     const [academic, reservation, profile] = await Promise.all([
       this.academicService.findByAppId(applicationId),
-      this.reservationService.getApplicantReservation(applicationId),
+      correctedReservation ??
+        this.reservationService.getApplicantReservation(applicationId),
       this.getApplicantProfileByAppId(applicationId),
     ]);
 
@@ -141,61 +142,12 @@ export class ApplicantService {
       );
     }
 
-    // Build the JSONLogic-ready dictionaries directly from the database query
-    const subjectsStudied: string[] = [];
-    const optionalSubject: string[] = [];
-    const subjectMarks: Record<string, number> = {};
-    const subjectMaxMarks: Record<string, number> = {};
-
-    academic.subjectMarks?.forEach((m) => {
-      const name = m.sectionSubject.subject.subjectName;
-      const isOptional = m.sectionSubject.boardSection.isElective;
-      if (isOptional) {
-        optionalSubject.push(name);
-      }
-      subjectsStudied.push(name);
-      subjectMarks[name] = m.obtainedMarks;
-      subjectMaxMarks[name] = m.maxMarks;
-    });
-    // Return the universal context
-    return {
+    return buildStudentEvaluationContext(
       applicationId,
-      dob: new Date(profile.dateOfBirth).toISOString().split('T')[0],
-      board: academic.educationBoard.name as any,
-      stream: academic.academicStream?.streamName as any,
-      category: (reservation.category.name as CategoryType) || 'GENERAL',
-      districtId: profile.districtId ?? null,
-      taluk: profile.taluk ?? null,
-      numberOfAppearance: academic.numberOfAppearance,
-
-      totalMarksObtained: academic.totalObtainedMark,
-      totalMaxMarks: academic.totalMaxMark,
-      aggregatePercent:
-        academic.totalMaxMark > 0
-          ? parseFloat(
-              (
-                (academic.totalObtainedMark / academic.totalMaxMark) *
-                100
-              ).toFixed(2),
-            )
-          : 0,
-
-      subjectsStudied,
-      subjectMarks,
-      subjectMaxMarks,
-      optionalSubject,
-
-      hasNss: Boolean(reservation.hasNss),
-      hasNcc: Boolean(reservation.hasNcc),
-      nccCertType: reservation.nccCertificateType || null,
-      hasSpc: Boolean(reservation.hasSpc),
-      hasScouts: Boolean(reservation.hasScouts),
-      isExServiceDependent: Boolean(reservation.isExServiceDependent),
-      // nssOrNccOrSpc: Boolean(
-      //   reservation.hasNss || reservation.hasNcc || reservation.hasSpc,
-      // ),
-      prefPrivate: Boolean(reservation.prefPrivate),
-    };
+      academic,
+      reservation,
+      profile,
+    );
   }
 
   async lockPersonalDetails(applicationId: string): Promise<ApplicantProfile> {

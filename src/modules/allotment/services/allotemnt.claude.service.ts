@@ -68,6 +68,7 @@ export class AllotmentClaudeService {
   async executeAllotment(
     roundId: string,
     academicYear: string,
+    userId: string,
   ): Promise<AllotmentExecutionResult> {
     const lockName = `allotment:${roundId}`;
 
@@ -86,7 +87,7 @@ export class AllotmentClaudeService {
       }
 
       try {
-        return await this.executeLocked(roundId, academicYear);
+        return await this.executeLocked(roundId, academicYear, userId);
       } finally {
         await queryRunner.query('SELECT RELEASE_LOCK(?)', [lockName]);
       }
@@ -98,6 +99,7 @@ export class AllotmentClaudeService {
   private async executeLocked(
     roundId: string,
     academicYear: string,
+    userId: string,
   ): Promise<AllotmentExecutionResult> {
     const round = await this.roundRepo.findOne({ where: { id: roundId } });
     if (!round)
@@ -114,10 +116,7 @@ export class AllotmentClaudeService {
 
     const runnable = [RoundStatus.UPCOMING, RoundStatus.VACANCY_PREPARED];
 
-    if (
-      round.roundType !== RoundType.TRIAL &&
-      !runnable.includes(round.status)
-    ) {
+    if (!runnable.includes(round.status)) {
       throw new BadRequestException(
         `Round ${round.roundNumber} is in status ${round.status}; allotment can run only from ${runnable.join(' or ')}.`,
       );
@@ -132,7 +131,7 @@ export class AllotmentClaudeService {
       try {
         await this.seatVacancyService.prepareVacanciesForRound(
           roundId,
-          'system',
+          userId,
           academicYear,
           {
             forceRegenerate: true,
@@ -241,6 +240,7 @@ export class AllotmentClaudeService {
     const [{ cnt: unallocated }] = await this.dataSource.query(
       `SELECT COUNT(DISTINCT grl.application_id) AS cnt
          FROM general_rank_list grl
+         JOIN general_rank_list_runs approved ON approved.id=grl.rank_list_run_id AND approved.status='completed' AND approved.approved_by IS NOT NULL
         WHERE NOT EXISTS (SELECT 1 FROM allotments a
                            WHERE a.application_id = grl.application_id AND a.round_id = ?
                              AND a.is_trial = ? AND a.status IN (?, ?))
@@ -472,27 +472,24 @@ export class AllotmentClaudeService {
    *   - set the round back to UPCOMING
    */
   async resetAllotment(roundId: string): Promise<AllotmentResetResult> {
-    const round = await this.roundRepo.findOne({ where: { id: roundId } });
-    if (!round) throw new NotFoundException(`Round ${roundId} not found`);
-
-    const isTrial = round.roundType === RoundType.TRIAL;
-
-    const resettable = [
-      RoundStatus.UPCOMING,
-      RoundStatus.VACANCY_PREPARED,
-      RoundStatus.ALLOTMENT_PUBLISHED,
-    ];
-
-    if (
-      round.status === RoundStatus.COMPLETED ||
-      (!isTrial && !resettable.includes(round.status))
-    ) {
-      throw new BadRequestException(
-        `Round ${round.roundNumber} is in status ${round.status} and cannot be reset (reporting may have started).`,
-      );
-    }
-
     return this.dataSource.transaction(async (manager) => {
+      const round = await manager.findOne(AllotmentRound, {
+        where: { id: roundId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!round) throw new NotFoundException('Allotment round not found');
+      const isTrial = round.roundType === RoundType.TRIAL;
+      const resettable = [
+        RoundStatus.UPCOMING,
+        RoundStatus.VACANCY_PREPARED,
+        RoundStatus.ALLOTMENT_PUBLISHED,
+      ];
+      if (!resettable.includes(round.status)) {
+        throw new BadRequestException(
+          'Cannot reset a round once reporting has started.',
+        );
+      }
+
       const [{ cnt }] = await manager.query(
         `SELECT COUNT(*) AS cnt FROM allotments WHERE round_id = ? AND status = ?`,
         [roundId, AllotmentStatus.PERMANENT_ADMITTED],
@@ -529,7 +526,7 @@ export class AllotmentClaudeService {
       }
 
       const result = await manager.delete(Allotment, { roundId });
-      if (!isTrial) await manager.delete(SeatVacancy, { roundId });
+      await manager.delete(SeatVacancy, { roundId });
       await manager.update(
         AllotmentRound,
         { id: roundId },
@@ -579,7 +576,7 @@ export class AllotmentClaudeService {
 
   private async validateCategoryRankLists(): Promise<void> {
     const rankLists = await this.dataSource.query(
-      `SELECT DISTINCT college_course_id
+      `SELECT DISTINCT crl.college_course_id
          FROM category_rank_list crl
          JOIN category_rank_list_runs run ON run.id = crl.category_rank_list_run_id
         WHERE run.status = 'completed'

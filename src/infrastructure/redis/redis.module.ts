@@ -1,3 +1,4 @@
+import {RedisShutdownService} from './redis-shutdown.service';
 import { REDIS_CLIENT } from '@/infrastructure/redis/redis.constants';
 import { Global, Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -40,6 +41,7 @@ import Redis from 'ioredis';
         return client;
       },
     },
+    RedisShutdownService,
   ],
   exports: [REDIS_CLIENT],
 })

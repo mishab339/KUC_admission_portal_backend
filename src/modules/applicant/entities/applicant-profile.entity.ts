@@ -52,7 +52,7 @@ export class ApplicantProfile {
   @Column({ length: 150, unique: true })
   email!: string;
 
-  @Column({ name: 'mobile_number', length: 10, unique: true })
+  @Column({ name: 'mobile_number', length: 10 })
   mobileNumber!: string;
 
   @Column({
@@ -69,7 +69,6 @@ export class ApplicantProfile {
   @Column({
     name: 'is_keralite',
     default: true,
-    nullable: true,
   })
   isKeralite?: boolean;
 

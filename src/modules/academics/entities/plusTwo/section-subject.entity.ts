@@ -37,4 +37,17 @@ export class SectionSubject {
   @ManyToOne(() => Subject, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'subject_id' })
   subject!: Subject;
+
+  @Column({ name: 'is_compulsory', type: 'boolean', default: false })
+  isCompulsory!: boolean;
+
+  @Column({
+    name: 'include_in_qualifying_total',
+    type: 'boolean',
+    default: true,
+  })
+  includeInQualifyingTotal!: boolean;
+
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive!: boolean;
 }

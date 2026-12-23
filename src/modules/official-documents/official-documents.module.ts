@@ -1,3 +1,4 @@
+import { RecognitionCertificateService } from '@/modules/official-documents/services/recognition-certificate.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -24,8 +25,11 @@ import { TransferCertificateService } from '@/modules/official-documents/service
 import { DocumentVerificationService } from '@/modules/official-documents/services/document-verification.service';
 import { OfficialDocumentsController } from '@/modules/official-documents/controllers/official-documents.controller';
 
+import { AdmissionModule } from '@/modules/admission/admission.module';
+
 @Module({
   imports: [
+    AdmissionModule,
     ScheduleModule.forRoot(),
     FilesModule,
     TypeOrmModule.forFeature([
@@ -42,6 +46,7 @@ import { OfficialDocumentsController } from '@/modules/official-documents/contro
   ],
   controllers: [OfficialDocumentsController],
   providers: [
+    RecognitionCertificateService,
     DocumentSequenceService,
     DocumentCryptoService,
     PdfGeneratorService,

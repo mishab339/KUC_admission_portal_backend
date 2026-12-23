@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   Body,
   Controller,
@@ -32,17 +34,31 @@ export class AcademicController {
    * Submit +2 academic details for a UG application.
    * The currently authenticated applicant's application is resolved from the JWT.
    */
+  @Roles(UserRole.APPLICANT)
   @Post('ug')
   @ApiOperation({ summary: 'Submit UG (+2) academic details' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'Academic details submitted successfully' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation failed' })
-  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Academic details already submitted' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Academic details submitted successfully',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Validation failed',
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'Academic details already submitted',
+  })
   async submitUgAcademic(
     @CurrentUser('id') userId: string,
     @Body() dto: UploadUgApplicantAcademicDto,
   ) {
-    const application = await this.applicationService.getApplicationByUserId(userId);
-    const result = await this.academicService.submitUgAcademic(application.id, dto);
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
+    const result = await this.applicationService.submitUgAcademic(
+      application.id,
+      dto,
+    );
     return {
       statusCode: HttpStatus.CREATED,
       message: 'Academic details submitted successfully.',
@@ -56,9 +72,13 @@ export class AcademicController {
    */
   @Get('ug')
   @ApiOperation({ summary: 'Get submitted academic details' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Academic details retrieved' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Academic details retrieved',
+  })
   async getUgAcademic(@CurrentUser('id') userId: string) {
-    const application = await this.applicationService.getApplicationByUserId(userId);
+    const application =
+      await this.applicationService.getApplicationByUserId(userId);
     const result = await this.academicService.findByAppId(application.id);
     return {
       statusCode: HttpStatus.OK,

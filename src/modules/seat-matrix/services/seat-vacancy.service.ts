@@ -4,10 +4,7 @@ import {
   RoundType,
 } from '@/modules/allotment/entities/allotment-round.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
-import {
-  ConversionLogEntry,
-  SeatVacancy,
-} from '@/modules/seat-matrix/entities/seat-vacancy.entity';
+import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import {
   Injectable,
@@ -17,7 +14,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, Not, Repository } from 'typeorm';
 
 export const QUOTA_COLUMN_PAIRS = [
   {
@@ -142,8 +139,8 @@ export const QUOTA_COLUMN_PAIRS = [
   },
   {
     matrixCol: 'strifeHitSeats',
-    availCol: 'manipurAvailable',
-    allotCol: 'manipurAllotted',
+    availCol: 'strifeHitAvailable',
+    allotCol: 'strifeHitAllotted',
     isCap: false,
   },
   {
@@ -152,12 +149,18 @@ export const QUOTA_COLUMN_PAIRS = [
     allotCol: 'armedForcesAllotted',
     isCap: false,
   },
+  {
+    matrixCol: 'kashmiriQuotaSeats',
+    availCol: 'kashmiriMigrantAvailable',
+    allotCol: 'kashmiriMigrantAllotted',
+    isCap: false,
+  },
 ] as const;
 
 export interface PrepareVacancyOptions {
   /** Recompute vacancies if round is still in VACANCY_PREPARED state */
   forceRegenerate?: boolean;
-  /** Apply SC/ST/SEBC -> Open de-reservation (auto-enabled for SUPPLEMENTARY) */
+  /** Retained for older clients. Only false is accepted. */
   applyDeReservation?: boolean;
 }
 
@@ -172,13 +175,13 @@ export class SeatVacancyService {
     private readonly seatVacancyRepo: Repository<SeatVacancy>,
     @InjectRepository(AllotmentRound)
     private readonly roundRepo: Repository<AllotmentRound>,
-  ) { }
+  ) {}
 
   /**
    * Entry point called before running ANY allotment round.
    * - Trial / Round 1: initializes vacancies from PUBLISHED SeatMatrix rows.
    * - Round 2+: rolls over vacancies from the previous round (after reporting reconciliation)
-   *   and optionally runs prospectus de-reservation for Supplementary rounds.
+   *   without converting reserved seats.
    */
 
   async prepareVacanciesForRound(
@@ -191,6 +194,12 @@ export class SeatVacancyService {
     roundNumber: number;
     coursesPrepared: number;
   }> {
+    if (options.applyDeReservation) {
+      throw new BadRequestException(
+        'Reserved seats cannot be converted directly to open merit during vacancy preparation.',
+      );
+    }
+
     return this.dataSource.transaction(async (manager) => {
       // 1. Lock the target round to prevent concurrent preparation
       const round = await manager.findOne(AllotmentRound, {
@@ -224,7 +233,8 @@ export class SeatVacancyService {
       let coursesPrepared = 0;
 
       if (
-        (round.roundType === RoundType.FIRST_ALLOTMENT)
+        round.roundType === RoundType.TRIAL ||
+        round.roundType === RoundType.FIRST_ALLOTMENT
       ) {
         coursesPrepared = await this.initializeFromBaseMatrices(
           manager,
@@ -233,16 +243,11 @@ export class SeatVacancyService {
           userId,
         );
       } else {
-        const shouldDeReserve =
-          options.applyDeReservation ??
-          round.roundType === RoundType.SUPPLEMENTARY;
-
         coursesPrepared = await this.rolloverFromPreviousRound(
           manager,
           round,
           academicYear,
           userId,
-          shouldDeReserve,
         );
       }
       round.status = RoundStatus.VACANCY_PREPARED;
@@ -290,16 +295,23 @@ export class SeatVacancyService {
         initializedBy: userId,
         lastUpdatedBy: userId,
         conversionLog: null,
-        totalCapAvailable: matrix.totalCapSeats,
-        totalPhysicalAvailable: matrix.totalPhysicalSeats,
       });
 
       for (const pair of QUOTA_COLUMN_PAIRS) {
-        const total = Number((matrix as any)[pair.matrixCol] ?? 0);
-        (vacancy as any)[pair.availCol] = total;
-        (vacancy as any)[pair.allotCol] = 0;
+        const total = matrix[pair.matrixCol];
+        vacancy[pair.availCol] = total;
+        vacancy[pair.allotCol] = 0;
       }
 
+      this.recomputeTotals(vacancy);
+      if (
+        vacancy.totalCapAvailable !== matrix.totalCapSeats ||
+        vacancy.totalPhysicalAvailable !== matrix.totalPhysicalSeats
+      ) {
+        throw new BadRequestException(
+          `Invalid seat totals for matrix ${matrix.id}.`,
+        );
+      }
       buffer.push(vacancy);
 
       if (buffer.length >= this.BATCH_SIZE) {
@@ -321,11 +333,11 @@ export class SeatVacancyService {
     round: AllotmentRound,
     academicYear: string,
     userId: string,
-    applyDeReservation: boolean,
   ): Promise<number> {
     const prevRound = await manager.findOne(AllotmentRound, {
       where: {
         roundNumber: round.roundNumber - 1,
+        roundType: Not(RoundType.TRIAL),
       },
     });
 
@@ -368,20 +380,15 @@ export class SeatVacancyService {
         initializedBy: userId,
         lastUpdatedBy: userId,
         conversionLog: prev.conversionLog ? [...prev.conversionLog] : [],
-        totalCapAvailable: prev.totalCapAvailable,
-        totalPhysicalAvailable: prev.totalPhysicalAvailable,
       });
 
       // Carry forward remaining available & occupied (permanent/temporary held) counts
       for (const pair of QUOTA_COLUMN_PAIRS) {
-        (next as any)[pair.availCol] = (prev as any)[pair.availCol];
-        (next as any)[pair.allotCol] = (prev as any)[pair.allotCol];
+        next[pair.availCol] = prev[pair.availCol];
+        next[pair.allotCol] = prev[pair.allotCol];
       }
 
-      if (applyDeReservation) {
-        this.applySupplementaryDeReservation(next, round.roundNumber);
-      }
-
+      this.recomputeTotals(next);
       buffer.push(next);
 
       if (buffer.length >= this.BATCH_SIZE) {
@@ -397,50 +404,23 @@ export class SeatVacancyService {
     return prevVacancies.length;
   }
 
-  // ── Prospectus De-Reservation Cascade (Supplementary Rounds) ──────────────
-
-  private applySupplementaryDeReservation(
-    vacancy: SeatVacancy,
-    roundNumber: number,
-  ): void {
-    const logs: ConversionLogEntry[] = vacancy.conversionLog ?? [];
-    const now = new Date().toISOString();
-
-    const reservedCols: { key: keyof SeatVacancy; label: string }[] = [
-      { key: 'scAvailable', label: 'sc' },
-      { key: 'stAvailable', label: 'st' },
-      { key: 'sebcEtbAvailable', label: 'sebc_etb' },
-      { key: 'sebcMuAvailable', label: 'sebc_mu' },
-      { key: 'sebcObhAvailable', label: 'sebc_obh' },
-      { key: 'sebcLcAvailable', label: 'sebc_lc' },
-      { key: 'sebcObxAvailable', label: 'sebc_obx' },
-    ];
-
-    for (const col of reservedCols) {
-      const seats = Number(vacancy[col.key] ?? 0);
-      if (seats > 0) {
-        (vacancy[col.key] as number) = 0;
-        vacancy.generalAvailable += seats;
-        logs.push({
-          round: roundNumber,
-          fromQuota: col.label,
-          toQuota: 'open',
-          seatsConverted: seats,
-          reason: `Unavailed ${col.label.toUpperCase()} seats converted to Open Merit for Round #${roundNumber}`,
-          convertedAt: now,
-        });
-      }
-    }
-
-    vacancy.conversionLog = logs.length > 0 ? logs : null;
-  }
-
   private recomputeTotals(vacancy: SeatVacancy): void {
     let capAvailable = 0;
     let physicalAvailable = 0;
 
     for (const pair of QUOTA_COLUMN_PAIRS) {
-      const avail = Number((vacancy as any)[pair.availCol] ?? 0);
+      const avail = vacancy[pair.availCol];
+      const allotted = vacancy[pair.allotCol];
+      if (
+        !Number.isInteger(avail) ||
+        avail < 0 ||
+        !Number.isInteger(allotted) ||
+        allotted < 0
+      ) {
+        throw new BadRequestException(
+          `Invalid seat count for ${pair.matrixCol}.`,
+        );
+      }
       physicalAvailable += avail;
       if (pair.isCap) {
         capAvailable += avail;

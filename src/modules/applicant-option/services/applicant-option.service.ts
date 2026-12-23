@@ -1,3 +1,25 @@
+import { calculateCurrentOptionIndices } from '@/modules/applicant-option/services/application-option-indices';
+import { isDeepStrictEqual } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import {
+  isEditableDraft,
+  lockDraft,
+  lockApplication,
+  requireWindow,
+  validateApplicantOptions,
+} from '@/modules/applications/services/application-state';
+import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
+import { OptionChangeRequest } from '@/modules/correction/entities/option-correction-request.entity';
+import { OptionRequestStatus } from '@/modules/correction/enums/option-correction-request.enum';
+import {
+  ApplicantAcademic,
+  AcademicLevel,
+} from '@/modules/academics/entities/applicant-academic.entity';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
+import {
+  ApplicantProfile,
+  SubmissionStatus,
+} from '@/modules/applicant/entities/applicant-profile.entity';
 import {
   BadRequestException,
   ForbiddenException,
@@ -9,25 +31,19 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, IsNull, FindOptionsWhere, DataSource } from 'typeorm';
-import * as jsonLogic from 'json-logic-js';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { Cache } from 'cache-manager';
+
 import { Course } from '@/modules/courses/entities/course.entity';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 import { FlatEligibleOptionsResponse } from '@/modules/applicant-option/interfaces/eligible-option-response.interfaces';
 import { FlatEligibleOptionsFilterDto } from '@/modules/applicant-option/interfaces/eligible-option-filter.interface';
-import { ContextEnricherService } from '@/modules/rules/services/context-enricher.service';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 import { Application } from '@/modules/applications/entities/application.entity';
 import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
-import { ApplicantService } from '@/modules/applicant/applicant.service';
-import { CollegeCourseRuleContext } from '@/modules/applicant-option/interfaces/college-course-rule.interface';
 import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
-import { MAX_OPTIONS_PER_APPLICATION } from '@/modules/applicant-option/constant/option.contant';
+import { getMaximumOptionsPerApplication } from '@/modules/applicant-option/constant/option.contant';
 import { EvaluationService } from '@/modules/applicant-option/services/evaluation.service';
-import { IndexCalculationService } from '@/modules/rules/services/index-calculation.service';
 import { IndexComputationStatus } from '@/modules/indexMarks/enums/index.enum';
 import { ApplicantIndexService } from '@/modules/applicant-option/services/applicant-index.service';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -38,9 +54,6 @@ import {
 import { IndexComputationMode } from '@/modules/indexMarks/types/index-mark.type';
 import { Queue } from 'bullmq';
 
-const ACTIVE_COURSES_CACHE_KEY = 'courses:active_eligible';
-const COURSES_TTL_MS = 10 * 60 * 1000; // 10 minutes
-
 @Injectable()
 export class ApplicantOptionService {
   private readonly logger = new Logger(ApplicantOptionService.name);
@@ -50,104 +63,61 @@ export class ApplicantOptionService {
     private readonly courseRepository: Repository<Course>,
     @InjectRepository(CollegeCourse)
     private readonly collegeCourseRepository: Repository<CollegeCourse>,
-    @InjectRepository(ApplicantOption)
-    private readonly applicantOptionRepo: Repository<ApplicantOption>,
-    @InjectRepository(Application)
-    private readonly applicationRepo: Repository<Application>,
-    @InjectRepository(ApplicantIndex)
-    private readonly applicantIndexRepo: Repository<ApplicantIndex>,
-
     private readonly evaluationService: EvaluationService,
-    private readonly IndexCalculationService: IndexCalculationService,
     private readonly applicantIndexService: ApplicantIndexService,
 
-    private readonly applicantService: ApplicantService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
 
-    // @Optional()
     @InjectQueue(INDEX_COMPUTATION_QUEUE)
     private readonly indexQueue: Queue | null,
 
     @Optional()
     @Inject(INDEX_COMPUTATION_MODE)
     private readonly computationMode: IndexComputationMode = 'queued',
-    private readonly contextEnricher: ContextEnricherService,
-
-    @Inject(CACHE_MANAGER)
-    private readonly cacheManager: Cache,
   ) {}
 
-  // ─────────────────────────────────────────────────────────────────────────
-  //  Course cache
-  // ─────────────────────────────────────────────────────────────────────────
+  async getApplicantOptionLimit() {
+    return {
+      maxOptions: await getMaximumOptionsPerApplication(
+        this.dataSource.manager,
+      ),
+    };
+  }
+  async requireActiveOffering(courseId: string, collegeId: string) {
+    if (
+      !(await this.collegeCourseRepository.existsBy({
+        courseId,
+        collegeId,
+        isActive: true,
+      }))
+    )
+      throw new BadRequestException(
+        'This college does not offer the selected programme',
+      );
+  }
 
   private async getActiveCourses(): Promise<Course[]> {
-    const cached = await this.cacheManager.get<Course[]>(
-      ACTIVE_COURSES_CACHE_KEY,
-    );
-    if (cached) {
-      this.logger.debug('Course list served from cache');
-      return cached;
-    }
-
     const courses = await this.courseRepository.find({
-      where: { isActive: true, isAdmissionOpen: true, deletedAt: IsNull() },
+      where: {
+        isActive: true,
+        isAdmissionOpen: true,
+        isInCap: true,
+        deletedAt: IsNull(),
+      },
       select: {
         id: true,
         courseCode: true,
         courseName: true,
         eligibilityRule: true,
+        metadata: true,
         eligibilityDescription: true,
       },
     });
 
-    await this.cacheManager.set(
-      ACTIVE_COURSES_CACHE_KEY,
-      courses,
-      COURSES_TTL_MS,
-    );
-    this.logger.log(`Cached ${courses.length} active courses`);
     return courses;
   }
 
-  /** Call from CourseService whenever a course is created, updated, or deleted. */
-  async invalidateCoursesCache(): Promise<void> {
-    await this.cacheManager.del(ACTIVE_COURSES_CACHE_KEY);
-    this.logger.log('Active courses cache invalidated');
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  //  Eligibility rule evaluator
-  // ─────────────────────────────────────────────────────────────────────────
-
-  private evaluateRule(
-    rule: Record<string, any> | null | boolean,
-    context: StudentEvaluationContext,
-  ): boolean {
-    if (rule === null || rule === false) return false; // explicitly closed
-    if (rule === true) return true; // open to all
-    try {
-      return Boolean(jsonLogic.apply(rule as object, context));
-    } catch {
-      return false;
-    }
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  //  Main method
-  // ─────────────────────────────────────────────────────────────────────────
-
-  /**
-   * Returns courses the student is eligible for, together with the colleges
-   * that offer them.
-   *
-   * Flow:
-   *  1. Load active courses (cache) + enrich context (relaxations) — parallel
-   *  2. Evaluate each course's eligibilityRule against the ENRICHED context
-   *  3. Fetch college-course mappings for eligible course IDs only
-   *  4. Build flat response
-   */
   async getFlatEligibleOptions(
     context: StudentEvaluationContext,
     filters?: FlatEligibleOptionsFilterDto,
@@ -158,17 +128,16 @@ export class ApplicantOptionService {
       collegeCourseMappings: [],
     };
 
-    // ── Step 1: parallel — load courses from cache + enrich context via global rules ──
-    const [allCourses, enrichedContext] = await Promise.all([
+    const [allCourses, eligibilityContext] = await Promise.all([
       this.getActiveCourses(),
-      this.contextEnricher.enrichForEligibility(context),
+      this.evaluationService.prepareCourseEligibilityContext(context),
     ]);
-
-    if (!allCourses.length) return empty;
-
-    // ── Step 2: evaluate eligibility in-memory (no DB, rules already cached) ──
     let eligibleCourses = allCourses.filter((course) =>
-      this.evaluateRule(course.eligibilityRule, enrichedContext),
+      this.evaluationService.evaluateCourseEligibility(
+        course,
+        context,
+        eligibilityContext,
+      ),
     );
 
     // Optional: narrow to a specific course (used when a student pre-selects)
@@ -258,179 +227,6 @@ export class ApplicantOptionService {
     };
   }
 
-  // async saveApplicantOptions(
-  //   application: Application,
-  //   dto: UploadApplicantOptionsDto,
-  // ): Promise<ApplicantOption[]> {
-  //   const { options } = dto;
-
-  //   const applicationId = application.id;
-
-  //   // 1. Double-check option limit constraint
-  //   if (options.length > 20) {
-  //     throw new BadRequestException('You cannot select more than 20 options.');
-  //   }
-
-  //   const courseId = options.map((opt) => opt.collegeCourseId);
-  //   if (new Set(courseId).size !== courseId.length) {
-  //     throw new BadRequestException(
-  //       'Duplicate college courses cannot be selected.',
-  //     );
-  //   }
-
-  //   const priorities = options.map((opt) => opt.priorityNumber);
-  //   if (new Set(priorities).size !== priorities.length) {
-  //     throw new BadRequestException(
-  //       'Each option must have a unique priority number.',
-  //     );
-  //   }
-
-  //   return await this.dataSource.transaction(async (entityManager) => {
-  //     await entityManager.delete(ApplicantOption, { applicationId });
-
-  //     const newOptionEntries = options.map((opt) =>
-  //       entityManager.create(ApplicantOption, {
-  //         applicationId,
-  //         collegeCourseId: opt.collegeCourseId,
-  //         priorityNumber: opt.priorityNumber,
-  //         isActive: true,
-  //       }),
-  //     );
-
-  //     return await entityManager.save(ApplicantOption, newOptionEntries);
-  //   });
-  // }
-
-  // async create(
-  //   application: Application,
-  //   uploadDto: UploadApplicantOptionsDto,
-  // ): Promise<{ options: ApplicantOption[]; indices: ApplicantIndex[] }> {
-  //   const applicationId = application.id;
-
-  //   if (uploadDto.options.length > MAX_OPTIONS_PER_APPLICATION) {
-  //     throw new BadRequestException(
-  //       'A maximum of 20 options can be submitted.',
-  //     );
-  //   }
-
-  //   this.assertApplicationEditable(application);
-
-  //   const priorities = new Set<number>();
-  //   const courses = new Set<string>();
-
-  //   for (const opt of uploadDto.options) {
-  //     if (priorities.has(opt.priorityNumber)) {
-  //       throw new BadRequestException(
-  //         `Duplicate priority number: ${opt.priorityNumber}`,
-  //       );
-  //     }
-  //     if (courses.has(opt.collegeCourseId)) {
-  //       throw new BadRequestException(
-  //         `Duplicate course choice ID: ${opt.collegeCourseId}`,
-  //       );
-  //     }
-
-  //     priorities.add(opt.priorityNumber);
-  //     courses.add(opt.collegeCourseId);
-  //   }
-  //   const context =
-  //     await this.applicantService.getApplicantEligibilityAndIndexingData(
-  //       applicationId,
-  //     );
-
-  //   if (!context) {
-  //     throw new NotFoundException('Applicant profile details not found.');
-  //   }
-
-  //   // Extract universal tie-breaker values
-  //   const englishMark =
-  //     context.subjectMarks['ENGLISH'] ?? context.subjectMarks['English'] ?? 0;
-  //   const dateOfBirth = context.dob ?? null;
-
-  //   // 3. Process each selected course option
-  //   const optionsToSave: ApplicantOption[] = [];
-  //   const indicesToSave: ApplicantIndex[] = [];
-
-  //   for (const opt of uploadDto.options) {
-  //     const collegeCourse = await this.collegeCourseRepository.findOne({
-  //       where: { id: opt.collegeCourseId },
-  //       relations: ['courses'],
-  //     });
-
-  //     if (!collegeCourse) {
-  //       throw new BadRequestException(
-  //         `College Course with ID ${opt.collegeCourseId} does not exist.`,
-  //       );
-  //     }
-
-  //     // Check course eligibility rules
-  //     const eligibility = await this.evaluationService.checkCourseEligibility(
-  //       collegeCourse.courseId,
-  //       context,
-  //     );
-
-  //     if (!eligibility.isEligible) {
-  //       throw new BadRequestException(
-  //         `Applicant is not eligible for choice #${opt.priorityNumber} (${collegeCourse.course.courseName}): ${eligibility.reason}`,
-  //       );
-  //     }
-
-  //     const calculatedResult =
-  //       await this.IndexCalculationService.calculateOptionIndexMark(
-  //         collegeCourse.collegeId,
-  //         collegeCourse.courseId,
-  //         context,
-  //       );
-
-  //     const { collegeId, courseId, ...indexMarkData } = calculatedResult;
-
-  //     if (indexMarkData.finalIndexMark !== opt.indexMark) {
-  //       throw new BadRequestException(
-  //         `Invalid index mark for choice #${opt.priorityNumber} (${collegeCourse.course.courseName}). ` +
-  //         `Submitted index mark: ${opt.indexMark}, calculated index mark: ${calculatedResult.finalIndexMark}.`,
-  //       );
-  //     }
-
-  //     const requiredSubject = collegeCourse.course.tieBreakerSubjectName;
-  //     let optedSubjectMark = 0;
-  //     if (
-  //       requiredSubject &&
-  //       context.subjectMarks[requiredSubject] !== undefined
-  //     ) {
-  //       optedSubjectMark = context.subjectMarks[requiredSubject];
-  //     }
-
-  //     // Build Option Entity
-  //     const optionEntity = new ApplicantOption();
-  //     optionEntity.applicationId = applicationId;
-  //     optionEntity.collegeCourseId = opt.collegeCourseId;
-  //     optionEntity.priorityNumber = opt.priorityNumber;
-  //     optionEntity.isActive = true;
-  //     optionsToSave.push(optionEntity);
-
-  //     // const indexEntity = new ApplicantIndex();
-  //     // indexEntity.applicationId = applicationId;
-  //     // indexEntity.collegeCourseId = opt.collegeCourseId;
-  //     // indexEntity.totalIndex = calculatedResult.finalIndexMark;
-  //     // indexEntity.indexBreakdown = indexMarkData;
-  //     // indexEntity.englishMark = englishMark;
-  //     // indexEntity.dateOfBirth = dateOfBirth ? new Date(dateOfBirth) : null;
-  //     // indexEntity.isEligible = true;
-  //     // indexEntity.ineligibilityReason = null;
-  //     // indicesToSave.push(indexEntity);
-  //   }
-
-  //   return this.dataSource.transaction(async (manager) => {
-  //     await manager.delete(ApplicantOption, { applicationId });
-  //     await manager.delete(ApplicantIndex, { applicationId });
-
-  //     const savedOptions = await manager.save(ApplicantOption, optionsToSave);
-  //     const savedIndices = await manager.save(ApplicantIndex, indicesToSave);
-
-  //     return { options: savedOptions, indices: savedIndices };
-  //   });
-  // }
-
   /**
    * Upserts the student's desired ACTIVE option set. Existing rows are
    * matched by (applicationId, collegeCourseId):
@@ -443,6 +239,7 @@ export class ApplicantOptionService {
     application: Application,
     userId: string,
     dto: UploadApplicantOptionsDto,
+    correction = false,
   ): Promise<ApplicantOption[]> {
     const applicationId = application.id;
     if (application.userId !== userId) {
@@ -451,43 +248,48 @@ export class ApplicantOptionService {
       );
     }
 
-    this.assertApplicationEditable(application);
-
-    const collegeCourseIds = dto.options.map(
-      (option) => option.collegeCourseId,
-    );
-    
-    const collegeCourse = await this.collegeCourseRepository.findBy({
-      id: In(collegeCourseIds),
-    });
-
-    if (collegeCourse.length !== new Set(collegeCourseIds).size) {
-      const found = new Set(collegeCourse.map((c) => c.id));
-      const missing = collegeCourseIds.filter((id) => !found.has(id));
-      throw new BadRequestException(
-        `Unknown or unavailable college course(s): ${missing.join(', ')}`,
-      );
-    }
-
-    const priorities = dto.options.map(({ priorityNumber }) => priorityNumber);
-
-    if (new Set(priorities).size !== priorities.length) {
-      throw new BadRequestException(
-        'Each option must have a unique priority number.',
-      );
-    }
-
-    const newlyActivatedCourseIds: string[] = [];
-
+    const computationRequestId = randomUUID();
     const savedOptions = await this.dataSource.transaction(async (manager) => {
-      await manager
-        .createQueryBuilder()
-        .select('id')
-        .from(Application, 'application')
-        .where('application.id = :applicationId', { applicationId })
-        .setLock('pessimistic_write')
-        .getRawOne();
-
+      const current = correction
+        ? await lockApplication(manager, { id: applicationId })
+        : await lockDraft(manager, applicationId);
+      if (current.userId !== userId) throw new ForbiddenException();
+      if (correction) {
+        await requireWindow(manager, WindowType.OPTION_EDIT);
+        const ticket = await manager.findOne(OptionChangeRequest, {
+          where: {
+            applicationId,
+            status: OptionRequestStatus.UNLOCKED_FOR_EDIT,
+          },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (
+          !ticket?.approvedBy ||
+          !ticket.approvedAt ||
+          current.isFrozen ||
+          !current.isLocked ||
+          !current.submittedAt ||
+          current.status !== ApplicationStatus.SUBMITTED
+        )
+          throw new ForbiddenException('No approved option edit session');
+      } else {
+        const profile = await manager.findOneBy(ApplicantProfile, {
+          applicationId,
+        });
+        const academic = await manager.findOneBy(ApplicantAcademic, {
+          applicationId,
+          levelType: AcademicLevel.HIGHER_SECONDARY,
+        });
+        if (
+          profile?.submissionStatus !== SubmissionStatus.SUBMITTED ||
+          !academic?.totalMaxMark ||
+          !(await manager.existsBy(ApplicantReservation, { applicationId }))
+        )
+          throw new BadRequestException(
+            'Complete personal, reservation and academic details first',
+          );
+      }
+      await validateApplicantOptions(manager, dto.options);
       const existing = await manager.find(ApplicantOption, {
         where: { applicationId },
       });
@@ -535,8 +337,6 @@ export class ApplicantOptionService {
               updatedBy: userId,
             },
           );
-
-          if (!row.isActive) newlyActivatedCourseIds.push(collegeCourseId);
         } else {
           await manager.insert(ApplicantOption, {
             applicationId,
@@ -546,8 +346,6 @@ export class ApplicantOptionService {
             createdBy: userId,
             updatedBy: userId,
           });
-
-          newlyActivatedCourseIds.push(collegeCourseId);
         }
       }
 
@@ -562,23 +360,36 @@ export class ApplicantOptionService {
         }
       }
 
+      const activeOptions = await manager.find(ApplicantOption, {
+        where: { applicationId, isActive: true },
+      });
+      if (activeOptions.length) {
+        await manager.update(
+          ApplicantIndex,
+          { applicantOptionId: In(activeOptions.map((option) => option.id)) },
+          {
+            status: IndexComputationStatus.PENDING,
+            isEligible: false,
+            totalIndex: null,
+            subjectMark: null,
+            breakdown: null,
+            computedAt: null,
+            errorMessage: null,
+            ineligibilityReason: null,
+          },
+        );
+      }
       return manager.find(ApplicantOption, {
         where: { applicationId },
         order: { priorityNumber: 'ASC' },
       });
     });
 
-    // Index computation happens OUTSIDE the DB transaction: it's either
-    // fire-and-forget onto the queue, or (in inline mode) awaited directly
-    // — neither should hold the option-submission transaction open.
-    const optionNeedingComputation = savedOptions.filter(
-      (option) =>
-        option.isActive &&
-        newlyActivatedCourseIds.includes(option.collegeCourseId),
+    // Retry missing computations even when the submitted choices did not change.
+    await this.triggerIndexComputation(
+      savedOptions.filter((option) => option.isActive),
+      computationRequestId,
     );
-
-    console.log(optionNeedingComputation);
-    await this.triggerIndexComputation(optionNeedingComputation);
 
     return savedOptions.filter((option) => option.isActive);
   }
@@ -590,37 +401,74 @@ export class ApplicantOptionService {
       );
     }
 
-    const options = await this.applicantOptionRepo.find({
-      where: { applicationId: application.id, isActive: true },
-      order: { priorityNumber: 'ASC' },
-    });
-
-    const optionIds = options.map((option) => option.id);
-
-    const indices = optionIds.length
-      ? await this.applicantIndexRepo.findBy(
-          optionIds.map((applicantOptionId) => ({ applicantOptionId })),
+    return this.dataSource.transaction(async (manager) => {
+      const currentApplication = await lockApplication(manager, {
+        id: application.id,
+      });
+      const editable = isEditableDraft(currentApplication);
+      const options = await manager.find(ApplicantOption, {
+        where: { applicationId: application.id, isActive: true },
+        order: { priorityNumber: 'ASC' },
+        relations: {
+          applicantIndex: true,
+          ...(editable
+            ? { collegeCourse: { course: true, college: { district: true } } }
+            : {}),
+        },
+      });
+      // Polling a pending job must not start another calculation or rewrite locked results.
+      if (
+        editable &&
+        options.length &&
+        options.every(
+          (option) =>
+            option.applicantIndex?.status === IndexComputationStatus.COMPUTED,
         )
-      : [];
-
-    // const indices = await this.applicantIndexRepo.find({
-    //   where: { applicationId: application.id },
-    // });
-
-    const indexByOption = new Map(
-      indices.map((item) => [item.applicantOptionId, item]),
-    );
-
-    return options.map((option) => ({
-      ...option,
-      index: indexByOption.get(option.id) ?? null,
-    }));
+      ) {
+        await validateApplicantOptions(manager, options);
+        const currentIndices = await calculateCurrentOptionIndices(
+          manager,
+          application.id,
+          options,
+        );
+        const changedIndices = currentIndices.filter(
+          (currentIndex, position) => {
+            const previousIndex = options[position].applicantIndex;
+            return (
+              previousIndex.isEligible !== currentIndex.isEligible ||
+              previousIndex.totalIndex !== currentIndex.totalIndex ||
+              previousIndex.subjectMark !== currentIndex.subjectMark ||
+              !isDeepStrictEqual(
+                previousIndex.breakdown,
+                currentIndex.breakdown,
+              )
+            );
+          },
+        );
+        if (changedIndices.length) {
+          await manager.upsert(ApplicantIndex, changedIndices, [
+            'applicantOptionId',
+          ]);
+          for (const option of options) {
+            const refreshed = changedIndices.find(
+              (index) => index.applicantOptionId === option.id,
+            );
+            if (refreshed) Object.assign(option.applicantIndex, refreshed);
+          }
+        }
+      }
+      return options.map(({ collegeCourse, applicantIndex, ...option }) => ({
+        ...option,
+        index: applicantIndex ?? null,
+      }));
+    });
   }
 
   private async triggerIndexComputation(
     // applicationId: string,
     // collegeCourseIds: string[],
     options: ApplicantOption[],
+    computationRequestId: string,
   ): Promise<void> {
     this.logger.log(
       `Queue: ${this.indexQueue ? 'connected' : 'NULL — falling back to inline'}`,
@@ -629,24 +477,7 @@ export class ApplicantOptionService {
 
     if (options.length === 0) return;
 
-    // Only compute for pairs that don't already have a fresh COMPUTED result
-    // (e.g. reactivating a previously-active course shouldn't recompute).
-
-    const existing = await this.applicantIndexRepo.findBy(
-      options.map((option) => ({ applicantOptionId: option.id })),
-    );
-
-    console.log(existing);
-
-    const alreadyComputed = new Set(
-      existing
-        .filter((index) => index.status === IndexComputationStatus.COMPUTED)
-        .map((item) => item.applicantOptionId),
-    );
-
-    const pending = options.filter((item) => !alreadyComputed.has(item.id));
-
-    if (pending.length === 0) return;
+    const pending = options;
 
     if (this.computationMode === 'inline' || !this.indexQueue) {
       await Promise.all(
@@ -655,6 +486,7 @@ export class ApplicantOptionService {
             option.id,
             option.applicationId,
             option.collegeCourseId,
+            computationRequestId,
           ),
         ),
       );
@@ -666,11 +498,18 @@ export class ApplicantOptionService {
       pending.map((option) => ({
         name: 'compute-index',
         data: {
+          computationRequestId,
           applicantOptionId: option.id,
           applicationId: option.applicationId,
           collegeCourseId: option.collegeCourseId,
         },
-        opts: { jobId: `${option.id}` }, // idempotent — dedupes if the student resubmits before the job runs
+        opts: {
+          jobId: option.id + '-' + computationRequestId,
+          attempts: 5,
+          backoff: { type: 'exponential', delay: 1000 },
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
       })),
     );
     this.logger.log('Index computation jobs added successfully');
@@ -688,48 +527,5 @@ export class ApplicantOptionService {
         'collegeCourse.course',
       ],
     });
-  }
-
-  private async loadCollegeCourseRuleContext(
-    collegeCourseId: string,
-  ): Promise<CollegeCourseRuleContext> {
-    const cc = await this.collegeCourseRepository.findOne({
-      where: { id: collegeCourseId },
-      relations: ['course'], // ADJUST if eligibilityRule/indexRule are elsewhere
-    });
-    if (!cc)
-      throw new NotFoundException(
-        `College course ${collegeCourseId} not found`,
-      );
-    return this.toRuleContext(cc);
-  }
-
-  private toRuleContext(cc: CollegeCourse): CollegeCourseRuleContext {
-    // ADJUST: field names to match your real CollegeCourse/Course relation.
-    // If eligibilityRule/indexRule live on the related Course entity rather
-    // than CollegeCourse directly, pull them from `cc.course` instead.
-    const anyCC = cc as any;
-    return {
-      id: cc.id,
-      collegeId: anyCC.collegeId,
-      courseId: anyCC.courseId,
-      eligibilityRule: anyCC.eligibilityRule ?? anyCC.course?.eligibilityRule,
-      indexRule: anyCC.indexRule ?? anyCC.course?.indexRule,
-      courseSubject: anyCC.course.tieBreakerSubjectName,
-      ruleSetVersion:
-        anyCC.ruleSetVersion ?? anyCC.course?.ruleSetVersion ?? null,
-    };
-  }
-
-  private assertApplicationEditable(application: Application): void {
-    // ADJUST: replace with your real status/window check, e.g.:
-    // if (application.status !== ApplicationStatus.REGISTRATION_OPEN) { ... }
-    // if (new Date() > registrationWindow.closesAt) { ... }
-    const status = application.status;
-    if (status && status === ApplicationStatus.LOCKED) {
-      throw new ForbiddenException(
-        'Options can no longer be edited — registration is closed',
-      );
-    }
   }
 }

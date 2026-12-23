@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -164,11 +165,14 @@ export class CollegeService {
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
-      void this.mailService.sendActivationEmail(
-        savedUser.email,
-        savedUser.name,
-        password,
-      );
+      await this.mailService.sendMail({
+        to: savedUser.email,
+        subject: 'Admission portal college account',
+        text:
+          'Your temporary password is ' +
+          password +
+          '. Request an email verification code before signing in and change your password.',
+      });
       return { success: true, message: 'College created successfully.' };
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -638,7 +642,6 @@ export class CollegeService {
     id: string,
     dto: UpdateCollegeCourseDto,
   ): Promise<CollegeCourse> {
-    
     const existingCollegeCourse = await this.collegeCourseRepository.findOne({
       where: { id },
     });
@@ -767,7 +770,7 @@ export class CollegeService {
       'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
     let password = '';
     for (let i = 0; i < 12; i++) {
-      password += chars.charAt(Math.floor(Math.random() * chars.length));
+      password += chars.charAt(randomInt(chars.length));
     }
     return password;
   }

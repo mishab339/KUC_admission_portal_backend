@@ -1,3 +1,4 @@
+import { PermissionGuard } from '@/modules/auth/guards/permission.guard';
 import { AppController } from '@/app.controller';
 import { Module } from '@nestjs/common';
 import { AppService } from '@/app.service';
@@ -8,7 +9,13 @@ import { CollegesModule } from '@/modules/colleges/colleges.module';
 import { CourseModule } from '@/modules/courses/courses.module';
 import { AnnouncementModule } from '@/modules/announcements/announcements.module';
 import { SectionStaffModule } from '@/modules/section-staffs/section-staffs.module';
-import { aiConfig, appConfig, bullmqConfig, databaseConfig, swaggerConfig } from '@/config';
+import {
+  aiConfig,
+  appConfig,
+  bullmqConfig,
+  databaseConfig,
+  swaggerConfig,
+} from '@/config';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { UserModule } from '@/modules/users/users.module';
 import { NotificationModule } from '@/modules/notifications/notification.module';
@@ -26,11 +33,12 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/modules/auth/guards/roles.guard';
 import { CorrectionModule } from '@/modules/correction/correction.module';
 import { ApplicantOptionModule } from '@/modules/applicant-option/applicant-option.module';
-import { RankListModule } from '@/modules/rank-lists/rankLIst.module';
+import { RankListModule } from '@/modules/rank-lists/rank-list.module';
 import { SystemSettingsModule } from '@/modules/system-settings/system-settings.module';
 import { SeatMatrixModule } from '@/modules/seat-matrix/seat-matrix.module';
 import { AllotmentModule } from '@/modules/allotment/allotment.module';
 import { NomineeModule } from '@/modules/nominee/nominee.module';
+import { AdmissionModule } from '@/modules/admission/admission.module';
 import { OfficialDocumentsModule } from '@/modules/official-documents/official-documents.module';
 import { QueueModule } from '@/infrastructure/queue/queue.module';
 import { RedisModule } from '@/infrastructure/redis/redis.module';
@@ -43,7 +51,7 @@ const ENV = process.env.NODE_ENV;
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
-      load: [appConfig, databaseConfig, swaggerConfig, aiConfig,bullmqConfig],
+      load: [appConfig, databaseConfig, swaggerConfig, aiConfig, bullmqConfig],
       validationSchema: envValidation,
     }),
 
@@ -56,7 +64,7 @@ const ENV = process.env.NODE_ENV;
     CacheModule.register({ ttl: 300000, isGlobal: true }),
     RedisModule,
     QueueModule,
-    
+
     AIModule,
     NotificationModule,
     UserModule,
@@ -78,6 +86,7 @@ const ENV = process.env.NODE_ENV;
     AllotmentModule,
     NomineeModule,
     OfficialDocumentsModule,
+    AdmissionModule,
   ],
   controllers: [AppController],
   providers: [
@@ -97,6 +106,10 @@ const ENV = process.env.NODE_ENV;
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionGuard,
     },
   ],
 })

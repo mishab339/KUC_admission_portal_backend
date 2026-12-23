@@ -1,3 +1,4 @@
+import { validateConversionSettings } from './reservation-conversion.service';
 import {
   CreateAllotmentRoundDto,
   UpdateAllotmentRoundDto,
@@ -24,6 +25,7 @@ export class AllotmentRoundService {
   ) {}
 
   async create(dto: CreateAllotmentRoundDto): Promise<AllotmentRound> {
+    validateConversionSettings(dto);
     if (dto.reportingStartDate && dto.reportingEndDate) {
       const startDate = new Date(dto.reportingStartDate);
       const endDate = new Date(dto.reportingEndDate);
@@ -69,7 +71,7 @@ export class AllotmentRoundService {
       );
     }
   }
-  
+
   async update(
     id: string,
     dto: UpdateAllotmentRoundDto,
@@ -84,9 +86,26 @@ export class AllotmentRoundService {
     }
 
     // 2. Prevent updates on finalized/completed rounds
-    if (existingRound.status === RoundStatus.COMPLETED) {
+    if (
+      ![
+        RoundStatus.UPCOMING,
+        RoundStatus.VACANCY_PREPARED,
+        RoundStatus.ALLOTMENT_PUBLISHED,
+      ].includes(existingRound.status)
+    ) {
       throw new BadRequestException(
-        'Cannot modify an allotment round that is already COMPLETED',
+        'Reporting dates cannot change after reporting opens',
+      );
+    }
+    if (
+      existingRound.status !== RoundStatus.UPCOMING &&
+      ((dto.roundType !== undefined &&
+        dto.roundType !== existingRound.roundType) ||
+        (dto.roundNumber !== undefined &&
+          dto.roundNumber !== existingRound.roundNumber))
+    ) {
+      throw new BadRequestException(
+        'Round type and number cannot change after preparation',
       );
     }
 
@@ -112,7 +131,22 @@ export class AllotmentRoundService {
     }
 
     // 4. Merge changes onto existing entity
+    const changesConversionSettings = [
+      dto.enableScStInterchange,
+      dto.enableSebcRedistribution,
+      dto.enableReservationConversion,
+      dto.notificationReference,
+    ].some((value) => value !== undefined);
+    if (
+      existingRound.status === RoundStatus.ALLOTMENT_PUBLISHED &&
+      changesConversionSettings
+    ) {
+      throw new BadRequestException(
+        'Conversion settings cannot change after publication',
+      );
+    }
     const updatedRound = this.allotmentRoundRepo.merge(existingRound, dto);
+    validateConversionSettings(updatedRound);
 
     try {
       return await this.allotmentRoundRepo.save(updatedRound);
@@ -281,10 +315,12 @@ export class AllotmentRoundService {
     }
 
     // Business Rule Guard: Prevent soft deletion of finalized/active rounds
-    if (allotmentRound.status === RoundStatus.COMPLETED) {
-      throw new BadRequestException(
-        'Cannot soft delete an allotment round that is already COMPLETED',
-      );
+    if (
+      ![RoundStatus.UPCOMING, RoundStatus.VACANCY_PREPARED].includes(
+        allotmentRound.status,
+      )
+    ) {
+      throw new BadRequestException('Cannot delete a published round');
     }
 
     try {

@@ -33,6 +33,8 @@ export enum AllotmentQuotaType {
   SEBC_LC = 'SEBC_LC',
   SEBC_OBX = 'SEBC_OBX',
   EWS = 'EWS',
+  OEC = 'OEC',
+  MANAGING_COMMUNITY = 'MANAGING_COMMUNITY',
   COMMUNITY = 'COMMUNITY',
   MANAGEMENT = 'MANAGEMENT',
   PWBD = 'PWBD',
@@ -47,6 +49,18 @@ export enum AllotmentQuotaType {
 @Index('IDX_allotment_course_round', ['collegeCourseId', 'roundId'])
 @Index('IDX_allotment_status', ['status'])
 export class Allotment {
+  @Column({ name: 'cancelled_option_ids', type: 'json', nullable: true })
+  cancelledOptionIds!: string[] | null;
+
+  @Column({ name: 'reconsideration_requested_at', type: 'datetime', nullable: true })
+  reconsiderationRequestedAt!: Date | null;
+
+  @Column({ name: 'college_verified_by', type: 'uuid', nullable: true })
+  collegeVerifiedBy!: string | null;
+
+  @Column({ name: 'recognition_review', type:'json',nullable:true })
+recognitionReview!: {decision:string;boardId:number;academicRecordId:string;reviewedBy:string;reviewedAt:string}|null;
+
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -91,6 +105,14 @@ export class Allotment {
     length: 50,
   })
   allottedQuota!: AllotmentQuotaType;
+
+  @Column({
+    name: 'converted_from_quota',
+    type: 'varchar',
+    length: 50,
+    nullable: true,
+  })
+  convertedFromQuota!: AllotmentQuotaType | null;
 
   /** Snapshot of the candidate's normalized index marks for this course */
   @Column({ name: 'index_mark', type: 'decimal', precision: 7, scale: 2 })
@@ -139,4 +161,14 @@ export class Allotment {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+}
+
+// Open transfers permanently change the vacancy pool. Other converted
+// admissions occupy the source quota until the seat is released.
+export function getSeatQuota(
+  allotment: Pick<Allotment, 'allottedQuota' | 'convertedFromQuota'>,
+) {
+  return allotment.allottedQuota === AllotmentQuotaType.OPEN_MERIT
+    ? allotment.allottedQuota
+    : (allotment.convertedFromQuota ?? allotment.allottedQuota);
 }

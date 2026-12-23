@@ -21,6 +21,7 @@ export default class CourseSeeder implements Seeder {
     for (const item of coursesData) {
       const coursePayload = {
         ...item,
+        courseType: String(item.courseType).toLowerCase(),
         admissionStartDate: item.admissionStartDate
           ? new Date(item.admissionStartDate)
           : null,

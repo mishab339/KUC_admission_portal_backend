@@ -63,7 +63,7 @@ export class SectionStaffPermission {
   @Column({ type: 'datetime', nullable: true })
   expiresAt!: Date; // Temporary permissions
 
-  @Column({nullable:true})
+  @Column({ nullable: true })
   grantedBy!: string; // Admin who granted this permission
 
   @Column({ nullable: true })
@@ -82,7 +82,20 @@ export class SectionStaffPermission {
   isValid(): boolean {
     if (!this.isGranted) return false;
     if (this.revokedAt) return false;
-    if (this.expiresAt && this.expiresAt < new Date()) return false;
+    const now = Date.now();
+    if (this.expiresAt && !(this.expiresAt.getTime() > now)) return false;
+    const constraints = this.constraints ?? {};
+    // Global endpoints cannot prove a resource belongs to a narrower scope.
+    if (Object.keys(constraints).some((key) => key !== 'dateRange'))
+      return false;
+    if ('dateRange' in constraints) {
+      const range = constraints.dateRange;
+      if (
+        !range ||
+        !(Date.parse(range.from) <= now && now < Date.parse(range.to))
+      )
+        return false;
+    }
     return true;
   }
 }

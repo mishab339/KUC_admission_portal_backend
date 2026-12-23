@@ -34,8 +34,9 @@ export enum NccCertificateType {
 // src/modules/academic/interfaces/student-evaluation-context.interface.ts
 export interface StudentEvaluationContext {
   applicationId: string;
-  dob:string;
+  dob: string;
   board: BoardType;
+  hasCostumeDesignSpecialization?: boolean;
   stream: StreamType;
   category: CategoryType;
   districtId: number | null;
@@ -45,9 +46,20 @@ export interface StudentEvaluationContext {
   totalMarksObtained: number;
   totalMaxMarks: number;
   aggregatePercent: number; // (totalMarksObtained / totalMaxMarks) * 100
+  relaxedAggregatePercent: number;
   numberOfAppearance: number;
+  electiveCombinations?: ElectiveCombinationInputs[];
+  selection?: ElectiveSelection;
   subjectsStudied: string[];
   subjectMarks: Record<string, number>;
+  additionalLanguageMarks: Record<string, number>;
+  commerceSubjectCount: number;
+  isPwbd: boolean;
+  certificates: {
+    NCC_B: boolean;
+    NCC_C: boolean;
+    RajyamudraOrNanmamudra: boolean;
+  };
   subjectMaxMarks: Record<string, number>;
   optionalSubject: string[] | null;
 
@@ -61,3 +73,26 @@ export interface StudentEvaluationContext {
   // nssOrNccOrSpc: boolean;
   prefPrivate: boolean;
 }
+
+export interface ElectiveSelection {
+  selectedSubjectMarkIds: string[];
+  excludedSubjectMarkIds: string[];
+  electiveCodes: string[];
+  qualifyingMaxMark: number;
+  qualifyingObtainedMark: number;
+  normalizedTotal: number;
+  aggregatePercent: number;
+}
+
+export type ElectiveCombinationInputs = Pick<
+  StudentEvaluationContext,
+  | 'subjectMarks'
+  | 'subjectMaxMarks'
+  | 'subjectsStudied'
+  | 'optionalSubject'
+  | 'commerceSubjectCount'
+  | 'additionalLanguageMarks'
+  | 'totalMarksObtained'
+  | 'totalMaxMarks'
+  | 'aggregatePercent'
+> & { selection: ElectiveSelection };

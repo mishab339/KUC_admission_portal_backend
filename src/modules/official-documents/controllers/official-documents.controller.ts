@@ -1,3 +1,11 @@
+import {Permissions} from '@/modules/auth/decorator/permissions.decorator';
+import {PermissionModule as GrantModule} from '@/modules/section-staffs/enum/permission-module.enum';
+import {PermissionAction as GrantAction} from '@/modules/section-staffs/enum/permission-action.enum';
+import {
+  RecognitionReviewDto,
+  RecognitionDefectMemoDto,
+} from '../dto/recognition-review.dto';
+import { RecognitionCertificateService } from '@/modules/official-documents/services/recognition-certificate.service';
 import {
   Body,
   Controller,
@@ -40,17 +48,43 @@ export class OfficialDocumentsController {
     private readonly allotmentMemoService: AllotmentMemoService,
     private readonly defectMemoService: DefectMemoService,
     private readonly tcService: TransferCertificateService,
+    private readonly recognitionService: RecognitionCertificateService,
     private readonly verificationService: DocumentVerificationService,
   ) {}
+
+  @Post('allotments/:allotmentId/recognition-review')
+  @Roles(UserRole.COLLEGE)
+  reviewRecognitionCertificate(
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+    @Body() dto: RecognitionReviewDto,
+    @CurrentUser() actor: AuthActor,
+  ) {
+    return this.recognitionService.reviewCertificate(
+      allotmentId,
+      dto.decision,
+      actor,
+    );
+  }
+
+  @Post('allotments/:allotmentId/recognition-defect-memo')
+  @Roles(UserRole.COLLEGE)
+  issueRecognitionDefectMemo(
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+    @Body() dto: RecognitionDefectMemoDto,
+    @CurrentUser() actor: AuthActor,
+  ) {
+    return this.defectMemoService.issueRecognitionDefectMemo(
+      allotmentId,
+      dto.dueDate,
+      actor,
+    );
+  }
 
   // ==================== PUBLIC QR VERIFICATION ====================
 
   @Public()
   @Get('verify')
-  verifyDocument(
-    @Query('serial') serial: string,
-    @Query('sig') sig: string,
-  ) {
+  verifyDocument(@Query('serial') serial: string, @Query('sig') sig: string) {
     return this.verificationService.verify(serial, sig);
   }
 
@@ -134,6 +168,21 @@ export class OfficialDocumentsController {
   }
 
   @Roles(UserRole.SECTION, UserRole.COLLEGE, UserRole.ADMIN)
+  @Post('defect-memos/:memoId/reopen')
+  reopenForReconsideration(
+    @Param('memoId', ParseUUIDPipe) memoId: string,
+    @Body() dto: RecognitionDefectMemoDto,
+    @CurrentUser() actor: AuthActor,
+  ) {
+    return this.defectMemoService.reopenForReconsideration(
+      memoId,
+      dto.dueDate,
+      actor,
+    );
+  }
+
+  @Permissions(GrantModule.DOCUMENTS, GrantAction.APPROVE)
+  @Roles(UserRole.SECTION, UserRole.ADMIN)
   @Post('defect-memos/:memoId/review')
   reviewDefectMemo(
     @Param('memoId', new ParseUUIDPipe()) memoId: string,
@@ -147,10 +196,7 @@ export class OfficialDocumentsController {
 
   @Roles(UserRole.APPLICANT, UserRole.COLLEGE, UserRole.ADMIN)
   @Post('transfer-certificates/request')
-  requestTc(
-    @Body() dto: RequestTcDto,
-    @CurrentUser() actor: AuthActor,
-  ) {
+  requestTc(@Body() dto: RequestTcDto, @CurrentUser() actor: AuthActor) {
     return this.tcService.requestTc(dto, actor);
   }
 

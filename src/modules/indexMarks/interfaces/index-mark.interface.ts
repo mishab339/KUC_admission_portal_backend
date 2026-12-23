@@ -1,10 +1,5 @@
-export interface AppliedRuleDetail {
-  ruleName?: string;
-  description?: string;
-  marks: number;
-  [key: string]: any; // Allows flexible metadata from JSONLogic execution
-}
-
+import type {AppliedRule} from '@/modules/rules/interfaces/option-index-mark.interface';
+export type AppliedRuleDetail=AppliedRule;
 export interface IndexMarkBreakdown {
   baseMark: number;
   totalBonus: number;
@@ -18,6 +13,7 @@ export interface IndexMarkBreakdown {
 }
 
 export interface IndexComputationJobData {
+  computationRequestId: string;
   applicantOptionId: string;
   applicationId: string;
   collegeCourseId: string;

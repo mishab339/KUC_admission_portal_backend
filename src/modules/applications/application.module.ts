@@ -1,3 +1,5 @@
+import { SubmissionService } from './services/submission.service';
+import { MailModule } from '@/modules/mail/mail.module';
 import { Module } from '@nestjs/common';
 import { ApplicationController } from '@/modules/applications/application.controller';
 import { ApplicationService } from '@/modules/applications/services/application.service';
@@ -24,6 +26,7 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
 
 @Module({
   imports: [
+    MailModule,
     TypeOrmModule.forFeature([
       Application,
       ApplicantAcademic,
@@ -31,7 +34,7 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
       ApplicantReservation,
       ApplicantProfile,
       ApplicantDocument,
-      CollegeCourse
+      CollegeCourse,
     ]),
     AuthModule,
     UserModule,
@@ -43,7 +46,12 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     DocumentModule,
   ],
   controllers: [ApplicationController],
-  providers: [ApplicationService, ApplicationNumberService, EligibilityService],
+  providers: [
+    SubmissionService,
+    ApplicationService,
+    ApplicationNumberService,
+    EligibilityService,
+  ],
   exports: [ApplicationService, ApplicationNumberService, EligibilityService],
 })
 export class ApplicationModule {}

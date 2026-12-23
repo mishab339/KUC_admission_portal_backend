@@ -1,4 +1,8 @@
 import {
+  SubmissionService,
+  SubmitApplicationDto,
+} from './services/submission.service';
+import {
   Body,
   Controller,
   Get,
@@ -31,7 +35,6 @@ import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { RolesGuard } from '@/modules/auth/guards/roles.guard';
 import { Public } from '@/modules/auth/decorator/public.decorator';
-import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 import { multerOptions } from '@/modules/correction/config/correction-attatchement-multer.config';
 // import { Applicant } from '@/modules/applications/entities/applicant.entity';
 
@@ -39,6 +42,7 @@ import { multerOptions } from '@/modules/correction/config/correction-attatcheme
 @Controller('application')
 export class ApplicationController {
   constructor(
+    private readonly submissions: SubmissionService,
     private readonly applicationService: ApplicationService,
     private readonly eligibilityService: EligibilityService,
   ) {}
@@ -94,6 +98,7 @@ export class ApplicationController {
     };
   }
 
+  @Roles(UserRole.APPLICANT)
   @Post('/submit/reservation')
   @HttpCode(HttpStatus.OK)
   async submitReservation(
@@ -113,6 +118,7 @@ export class ApplicationController {
     };
   }
 
+  @Roles(UserRole.APPLICANT)
   @Post('initialize/academics')
   @HttpCode(HttpStatus.OK)
   async initializeAcademicSummary(
@@ -146,7 +152,7 @@ export class ApplicationController {
     console.log(userId);
     const application =
       await this.applicationService.getApplicationByUserId(userId);
-    console.log(application);
+
     const academics = await this.applicationService.submitUgAcademic(
       application.id,
       dto,
@@ -179,8 +185,7 @@ export class ApplicationController {
     },
     @CurrentUser('id') userId: string,
   ): Promise<UploadPhotoSignatureResponseDto> {
-
-    console.log(files)
+    console.log(files);
     const application =
       await this.applicationService.getApplicationByUserId(userId);
     return this.applicationService.uploadPhotoAndSignature(
@@ -204,35 +209,19 @@ export class ApplicationController {
   //   );
   // }
 
-  @Post('applicant/options')
-  @HttpCode(HttpStatus.OK)
-  async saveOptions(
-    @Body() dto: UploadApplicantOptionsDto,
-    @CurrentUser('id') userId: string,
-  ) {
-    const application =
-      await this.applicationService.getApplicationByUserId(userId);
-    const savedOptions = await this.applicationService.saveApplicantOptions(
-      application.id,
-      dto,
-    );
-    return {
-      statusCode: HttpStatus.OK,
-      message: 'Course preferences saved successfully.',
-      totalSelected: savedOptions.length,
-      data: savedOptions,
-    };
+  @Get('readiness')
+  @Roles(UserRole.APPLICANT)
+  readiness(@CurrentUser('id') userId: string) {
+    return this.submissions.readiness(userId);
   }
 
-  // @Get('applicant-options/:applicationId')
-  // async getOptions(
-  //   @Param('applicationId', ParseUUIDPipe) applicationId: string,
-  // ) {
-  //   const options =
-  //     await this.applicationService.getApplicantOptions(applicationId);
-  //   return {
-  //     statusCode: HttpStatus.OK,
-  //     data: options,
-  //   };
-  // }
+  @Post('submit')
+  @Roles(UserRole.APPLICANT)
+  @HttpCode(HttpStatus.OK)
+  submitApplication(
+    @CurrentUser('id') userId: string,
+    @Body() dto: SubmitApplicationDto,
+  ) {
+    return this.submissions.submit(userId, dto);
+  }
 }

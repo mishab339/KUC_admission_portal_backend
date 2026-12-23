@@ -1,3 +1,4 @@
+import { MailModule } from '@/modules/mail/mail.module';
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
@@ -16,6 +17,7 @@ import { JwtApplicantStrategy } from '@/modules/auth/strategies/applicant-local.
 
 @Module({
   imports: [
+    MailModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],

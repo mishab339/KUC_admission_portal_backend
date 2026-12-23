@@ -11,57 +11,51 @@ export class RankListQueueProducer {
   constructor(
     @InjectQueue(QUEUE_NAMES.GENERAL_RANK_LIST_GENERATION_QUEUE)
     private readonly generalRankListQueue: Queue,
-    @InjectQueue(QUEUE_NAMES.CATEGORY_RANK_LIST_GENERATION_QUEUE)
-    private readonly categoryRankListQueue: Queue,
   ) {}
 
-  /**
-   * Enqueues one ranklist-generation job per active college_course for a
-   * round. Runs concurrently via the worker's concurrency setting rather
-   * than sequentially — this is the piece that actually matters at
-   * ~250 college_courses × thousands of candidates each.
-   */
+  async getGenerationProgress(collegeCourseId: string) {
+    const job = await this.generalRankListQueue.getJob(
+      'paired-' + collegeCourseId,
+    );
+    return job
+      ? {
+          state: await job.getState(),
+          progress: job.progress,
+          attempts: job.attemptsMade,
+        }
+      : null;
+  }
 
   async addToGeneralRankListQueue(
     targetIds: string[],
     triggeredBy: string | null,
-    batchKey = Date.now(),
   ): Promise<number> {
-    if (targetIds.length === 0) return 0;
+    const uniqueIds = [...new Set(targetIds)];
+    if (!uniqueIds.length) return 0;
     await this.generalRankListQueue.addBulk(
-      targetIds.map((collegeCourseId) => ({
+      uniqueIds.map((collegeCourseId) => ({
         name: 'generate-rank-list',
         data: { collegeCourseId, triggeredBy } as RankListGenerationJobData,
-        opts: { jobId: `${collegeCourseId}${batchKey}` }, // idempotent — resubmitting the same round dedupes
+        opts: {
+          jobId: 'paired-' + collegeCourseId,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 1000 },
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
       })),
     );
 
     this.logger.log(
       `Queued rank list generation for ${targetIds.length} college courses`,
     );
-    return targetIds.length;
+    return uniqueIds.length;
   }
 
   async addToCategoryRankListQueue(
     triggeredBy: string | null,
     targetIds: string[],
-    batchKey = Date.now(),
   ) {
-    if (targetIds.length === 0) return 0;
-    await this.categoryRankListQueue.addBulk(
-      targetIds.map((collegeCourseId) => ({
-        name: 'generate-category-rank-list',
-        data: {
-          collegeCourseId,
-          triggeredBy,
-        } as RankListGenerationJobData,
-        opts: { jobId: `category-${collegeCourseId}${batchKey}` }, // idempotent — resubmitting the same round dedupes
-      })),
-    );
-
-    this.logger.log(
-      `Queued category rank list generation for ${targetIds.length} college courses`,
-    );
-    return targetIds.length;
+    return this.addToGeneralRankListQueue(targetIds, triggeredBy);
   }
 }

@@ -22,7 +22,7 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
-  @Column({type:'varchar', unique: true, nullable: true })
+  @Column({ type: 'varchar', unique: true, nullable: true })
   applicationNumber!: string | null;
 
   @OneToOne(() => Application, (application) => application.user)
@@ -148,6 +148,17 @@ export class User {
 
   @Column({ type: 'timestamp', nullable: true })
   deletedAt!: Date | null;
+
+  toJSON() {
+    const {
+      password,
+      refreshToken,
+      emailVerificationToken,
+      resetPasswordToken,
+      ...safe
+    } = this;
+    return safe;
+  }
 
   @BeforeInsert()
   // @BeforeUpdate()

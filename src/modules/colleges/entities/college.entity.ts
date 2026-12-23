@@ -67,6 +67,13 @@ export class College {
   @Column({ type: 'enum', enum: CollegeCommunityCategory })
   communityCategory!: CollegeCommunityCategory;
 
+  @Column({
+    name: 'managing_community_caste_ids',
+    type: 'json',
+    nullable: true,
+  })
+  managingCommunityCasteIds!: number[] | null;
+
   @Column({ length: 20, nullable: true })
   contactNumber!: string;
 

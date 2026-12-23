@@ -5,10 +5,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -19,7 +31,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         }
       ]
     },
@@ -54,7 +66,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Physics",
+        "PHY",
         {
           "var": "subjectsStudied"
         }
@@ -67,7 +79,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Physics", 0]
+          "var": ["subjectMarks.PHY", 0]
         }
       ]
     },
@@ -102,7 +114,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Chemistry",
+        "CHEM",
         {
           "var": "subjectsStudied"
         }
@@ -115,7 +127,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Chemistry", 0]
+          "var": ["subjectMarks.CHEM", 0]
         }
       ]
     },
@@ -150,7 +162,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -163,7 +175,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -198,7 +210,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -211,7 +223,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -248,7 +260,7 @@
       "or": [
         {
           "in": [
-            "Physics",
+            "PHY",
             {
               "var": "subjectsStudied"
             }
@@ -256,7 +268,7 @@
         },
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
             }
@@ -264,7 +276,7 @@
         },
         {
           "in": [
-            "Mathematics",
+            "MATH",
             {
               "var": "subjectsStudied"
             }
@@ -272,7 +284,7 @@
         },
         {
           "in": [
-            "Geology",
+            "GEOL",
             {
               "var": "subjectsStudied"
             }
@@ -280,7 +292,7 @@
         },
         {
           "in": [
-            "Statistics",
+            "STAT",
             {
               "var": "subjectsStudied"
             }
@@ -298,7 +310,7 @@
           "if": [
             {
               "in": [
-                "Geology",
+                "GEOL",
                 {
                   "var": "subjectsStudied"
                 }
@@ -308,7 +320,7 @@
               "*": [
                 0.15,
                 {
-                  "var": "subjectMarks.Geology"
+                  "var": "subjectMarks.GEOL"
                 }
               ]
             },
@@ -361,7 +373,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Geography", 0]
+          "var": ["subjectMarks.GEO", 0]
         }
       ]
     },
@@ -398,7 +410,7 @@
       "and": [
         {
           "in": [
-            "Biology",
+            "BIO",
             {
               "var": "subjectsStudied"
             }
@@ -406,7 +418,7 @@
         },
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
             }
@@ -424,7 +436,7 @@
           "*": [
             0.2,
             {
-              "var": ["subjectMarks.Home Science", 0]
+              "var": ["subjectMarks.HOME_SCI", 0]
             }
           ]
         }
@@ -460,10 +472,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -474,7 +498,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         }
       ]
     },
@@ -509,7 +533,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Chemistry",
+        "CHEM",
         {
           "var": "subjectsStudied"
         }
@@ -522,7 +546,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Chemistry", 0]
+          "var": ["subjectMarks.CHEM", 0]
         }
       ]
     },
@@ -559,7 +583,7 @@
       "and": [
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
             }
@@ -567,7 +591,7 @@
         },
         {
           "in": [
-            "Biology",
+            "BIO",
             {
               "var": "subjectsStudied"
             }
@@ -582,10 +606,10 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Chemistry", 0]
+          "var": ["subjectMarks.CHEM", 0]
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -626,7 +650,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Psychology", 0]
+          "var": ["subjectMarks.PSY", 0]
         }
       ]
     },
@@ -661,7 +685,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -674,7 +698,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -709,7 +733,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -722,7 +746,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -757,7 +781,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -770,7 +794,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -804,10 +828,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Biology",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "BIO",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -818,7 +854,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -853,7 +889,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -866,7 +902,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -900,11 +936,11 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "SCIENCE",
+      "==": [
         {
           "var": "stream"
-        }
+        },
+        "SCIENCE"
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary under science stream.",
@@ -914,7 +950,7 @@
           "var": ["totalMarksObtained", 0]
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -922,10 +958,10 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.ComputerScience", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -965,42 +1001,29 @@
     "eligibilityRule": {
       "and": [
         {
-          "in": [
-            "Mathematics",
-            {
-              "var": "subjectsStudied"
-            }
-          ]
+          "==": [{ "var": "stream" }, "SCIENCE"]
         },
         {
-          ">=": [
+          "in": ["MATH", { "var": "subjectsStudied" }]
+        },
+        {
+          "if": [
             {
-              "var": "aggregatePercent"
+              "==": [{ "var": "category" }, "SC"]
+            },
+            {
+              ">=": [{ "var": "aggregatePercent" }, 60]
             },
             {
               "if": [
                 {
-                  "==": [
-                    {
-                      "var": "category"
-                    },
-                    "SC"
-                  ]
+                  "==": [{ "var": "category" }, "ST"]
                 },
-                60,
                 {
-                  "if": [
-                    {
-                      "==": [
-                        {
-                          "var": "category"
-                        },
-                        "ST"
-                      ]
-                    },
-                    55,
-                    70
-                  ]
+                  ">=": [{ "var": "aggregatePercent" }, 55]
+                },
+                {
+                  ">=": [{ "var": "relaxedAggregatePercent" }, 70]
                 }
               ]
             }
@@ -1015,7 +1038,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         }
       ]
     },
@@ -1050,7 +1073,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -1063,7 +1086,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Biology", 0]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -1141,7 +1164,7 @@
       "and": [
         {
           "in": [
-            "Physics",
+            "PHY",
             {
               "var": "subjectsStudied"
             }
@@ -1149,9 +1172,29 @@
         },
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "in": [
+                "BIO",
+                {
+                  "var": "subjectsStudied"
+                }
+              ]
+            },
+            {
+              "in": [
+                "MATH",
+                {
+                  "var": "subjectsStudied"
+                }
+              ]
             }
           ]
         }
@@ -1164,10 +1207,10 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Physics", 0]
+          "var": ["subjectMarks.PHY", 0]
         },
         {
-          "var": ["subjectMarks.Chemistry", 0]
+          "var": ["subjectMarks.CHEM", 0]
         }
       ]
     },
@@ -1209,7 +1252,6 @@
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary with minimum 50% marks in aggregate.",
-
     "indexRule": {
       "+": [
         {
@@ -1219,7 +1261,7 @@
           "if": [
             {
               "in": [
-                "Psychology",
+                "PSY",
                 {
                   "var": "subjectsStudied"
                 }
@@ -1229,7 +1271,7 @@
               "*": [
                 0.15,
                 {
-                  "var": ["subjectMarks.Psychology", 0]
+                  "var": ["subjectMarks.PSY", 0]
                 }
               ]
             },
@@ -1237,7 +1279,7 @@
               "if": [
                 {
                   "in": [
-                    "Biology",
+                    "BIO",
                     {
                       "var": "subjectsStudied"
                     }
@@ -1247,7 +1289,7 @@
                   "*": [
                     0.1,
                     {
-                      "var": ["subjectMarks.Biology", 0]
+                      "var": ["subjectMarks.BIO", 0]
                     }
                   ]
                 },
@@ -1300,22 +1342,22 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.Geography", 0]
+                  "var": ["subjectMarks.GEO", 0]
                 },
                 {
-                  "var": ["subjectMarks.Geology", 0]
+                  "var": ["subjectMarks.GEOL", 0]
                 },
                 {
-                  "var": ["subjectMarks.Mathematics", 0]
+                  "var": ["subjectMarks.MATH", 0]
                 },
                 {
-                  "var": ["subjectMarks.Statistics", 0]
+                  "var": ["subjectMarks.STAT", 0]
                 },
                 {
-                  "var": ["subjectMarks.Computer Science", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Computer Applications", 0]
+                  "var": ["subjectMarks.CA", 0]
                 }
               ]
             }
@@ -1360,10 +1402,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1374,7 +1428,7 @@
           "var": ["totalMarksObtained", 0]
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1382,10 +1436,10 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.ComputerScience", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1423,10 +1477,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1437,7 +1503,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1445,10 +1511,10 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.ComputerScience", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1486,10 +1552,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1500,7 +1578,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1508,10 +1586,10 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.ComputerScience", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1523,7 +1601,7 @@
     "duration": 5,
     "totalSeats": 60,
     "courseFee": 15000.0,
-    "courseDescription": "Integrated master\u0027s program providing advanced theoretical and practical training in artificial intelligence, deep learning, machine learning algorithms, and intelligent software systems.",
+    "courseDescription": "Integrated master's program providing advanced theoretical and practical training in artificial intelligence, deep learning, machine learning algorithms, and intelligent software systems.",
     "subjects": ["Mathematics", "Computer Science"],
     "departmentId": null,
     "isActive": true,
@@ -1552,7 +1630,7 @@
       "or": [
         {
           "in": [
-            "Computer Science",
+            "CS",
             {
               "var": "subjectsStudied"
             }
@@ -1560,7 +1638,7 @@
         },
         {
           "in": [
-            "Mathematics",
+            "MATH",
             {
               "var": "subjectsStudied"
             }
@@ -1568,7 +1646,7 @@
         },
         {
           "in": [
-            "Computer Application",
+            "CA",
             {
               "var": "subjectsStudied"
             }
@@ -1576,7 +1654,7 @@
         },
         {
           "in": [
-            "Informatics Practice",
+            "IP",
             {
               "var": "subjectsStudied"
             }
@@ -1591,7 +1669,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1599,10 +1677,10 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.ComputerScience", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1654,11 +1732,18 @@
         {
           "if": [
             {
-              "==": [
+              "and": [
                 {
-                  "var": "board"
+                  "==": [
+                    {
+                      "var": "board"
+                    },
+                    "VHSE"
+                  ]
                 },
-                "VHSE"
+                {
+                  "var": ["hasCostumeDesignSpecialization", false]
+                }
               ]
             },
             50,
@@ -1699,7 +1784,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Mathematics",
+        "MATH",
         {
           "var": "subjectsStudied"
         }
@@ -1712,7 +1797,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1720,10 +1805,10 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.ComputerScience", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1761,10 +1846,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1775,7 +1872,7 @@
           "var": ["totalMarksObtained", 0]
         },
         {
-          "var": ["subjectMarks.Mathematics", 0]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1783,19 +1880,19 @@
             {
               "max": [
                 {
-                  "var": ["subjectMarks.Computer Science", 0]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": ["subjectMarks.Electronics", 0]
+                  "var": ["subjectMarks.ELEC", 0]
                 },
                 {
-                  "var": ["subjectMarks.Informatics Practices", 0]
+                  "var": ["subjectMarks.IP", 0]
                 },
                 {
-                  "var": ["subjectMarks.Computer Applications", 0]
+                  "var": ["subjectMarks.CA", 0]
                 },
                 {
-                  "var": ["subjectMarks.Information Technology", 0]
+                  "var": ["subjectMarks.IT", 0]
                 }
               ]
             }
@@ -1843,7 +1940,7 @@
           "*": [
             0.25,
             {
-              "var": ["subjectMarks.Economics", 0]
+              "var": ["subjectMarks.ECO", 0]
             }
           ]
         }
@@ -1889,7 +1986,7 @@
           "*": [
             0.25,
             {
-              "var": ["subjectMarks.Economics", 0]
+              "var": ["subjectMarks.ECO", 0]
             }
           ]
         }
@@ -1937,7 +2034,7 @@
               "or": [
                 {
                   "in": [
-                    "Arabic",
+                    "ARA",
                     {
                       "var": "subjectsStudied"
                     }
@@ -1945,7 +2042,7 @@
                 },
                 {
                   "in": [
-                    "Islamic History",
+                    "ISLAM_HIST",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2001,7 +2098,7 @@
               "or": [
                 {
                   "in": [
-                    "Urdu",
+                    "URD",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2009,7 +2106,7 @@
                 },
                 {
                   "in": [
-                    "Islamic History",
+                    "ISLAM_HIST",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2063,7 +2160,7 @@
           "if": [
             {
               "in": [
-                "History",
+                "HIST",
                 {
                   "var": "subjectsStudied"
                 }
@@ -2117,7 +2214,7 @@
               "or": [
                 {
                   "in": [
-                    "Logic",
+                    "LOGIC",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2125,7 +2222,7 @@
                 },
                 {
                   "in": [
-                    "Psychology",
+                    "PSY",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2222,7 +2319,7 @@
               "or": [
                 {
                   "in": [
-                    "Political Science",
+                    "POL_SCI",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2230,7 +2327,7 @@
                 },
                 {
                   "in": [
-                    "Civics",
+                    "CIV",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2284,7 +2381,7 @@
           "if": [
             {
               "in": [
-                "History",
+                "HIST",
                 {
                   "var": "subjectsStudied"
                 }
@@ -2336,7 +2433,7 @@
           "if": [
             {
               "in": [
-                "Economics",
+                "ECO",
                 {
                   "var": "subjectsStudied"
                 }
@@ -2388,7 +2485,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.Malayalam", 0]
+              "var": ["additionalLanguageMarks.MAL", 0]
             }
           ]
         },
@@ -2396,7 +2493,7 @@
           "if": [
             {
               "in": [
-                "Malayalam",
+                "MAL",
                 {
                   "var": "optionalSubject"
                 }
@@ -2448,7 +2545,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.Hindi", 0]
+              "var": ["additionalLanguageMarks.HIN", 0]
             }
           ]
         },
@@ -2456,7 +2553,7 @@
           "if": [
             {
               "in": [
-                "Hindi",
+                "HIN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2508,7 +2605,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.Sanskrit", 0]
+              "var": ["additionalLanguageMarks.SAN", 0]
             }
           ]
         },
@@ -2516,7 +2613,7 @@
           "if": [
             {
               "in": [
-                "Sanskrit",
+                "SAN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2568,7 +2665,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.Kannada", 0]
+              "var": ["additionalLanguageMarks.KAN", 0]
             }
           ]
         },
@@ -2576,7 +2673,7 @@
           "if": [
             {
               "in": [
-                "Kannada",
+                "KAN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2628,7 +2725,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.Arabic", 0]
+              "var": ["additionalLanguageMarks.ARA", 0]
             }
           ]
         },
@@ -2636,7 +2733,7 @@
           "if": [
             {
               "in": [
-                "Arabic",
+                "ARA",
                 {
                   "var": "optionalSubject"
                 }
@@ -2689,9 +2786,7 @@
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary (or equivalent), OR holders of the Afsal-Ul-Ulama (Preliminary) certificate.",
-    "indexRule": {
-      "var": "totalMarks"
-    },
+    "indexRule": null,
     "indexCalculationDescription": "Index calculation formula not distinctly tabulated in the prospectus for this programme (falls back to total qualifying-exam marks); verify with the University before use.",
     "duration": 3,
     "totalSeats": 60,
@@ -2700,7 +2795,7 @@
     "subjects": [],
     "departmentId": null,
     "isActive": true,
-    "isAdmissionOpen": true,
+    "isAdmissionOpen": false,
     "admissionStartDate": "2025-05-15T00:00:00.000Z",
     "admissionEndDate": "2025-06-30T00:00:00.000Z",
     "metadata": {
@@ -2712,7 +2807,7 @@
         "4_YEAR_HONOURS",
         "4_YEAR_HONOURS_WITH_RESEARCH"
       ],
-      "note": "PDF table formatting is ambiguous here — this row shares layout with \u0027Functional Hindi\u0027. Defaulted indexRule to total marks only rather than guessing a language-style weightage. Confirm actual index formula with the University before relying on this value."
+      "note": "PDF table formatting is ambiguous here — this row shares layout with 'Functional Hindi'. Defaulted indexRule to total marks only rather than guessing a language-style weightage. Confirm actual index formula with the University before relying on this value."
     },
     "createdBy": "SYSTEM_SEEDER",
     "updatedBy": "SYSTEM_SEEDER"
@@ -2733,7 +2828,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.Hindi", 0]
+              "var": ["additionalLanguageMarks.HIN", 0]
             }
           ]
         },
@@ -2741,7 +2836,7 @@
           "if": [
             {
               "in": [
-                "Hindi",
+                "HIN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2793,7 +2888,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.English", 0]
+              "var": ["subjectMarks.ENG", 0]
             }
           ]
         },
@@ -2801,7 +2896,7 @@
           "if": [
             {
               "in": [
-                "English",
+                "ENG",
                 {
                   "var": "optionalSubject"
                 }
@@ -2853,7 +2948,7 @@
           "*": [
             2,
             {
-              "var": ["subjectMarks.English", 0]
+              "var": ["subjectMarks.ENG", 0]
             }
           ]
         },
@@ -2862,19 +2957,44 @@
             {
               "or": [
                 {
-                  "in": ["Communicative English", { "var": "optionalSubject" }]
+                  "in": [
+                    "COMM_ENG",
+                    {
+                      "var": "subjectsStudied"
+                    }
+                  ]
                 },
                 {
-                  "in": ["Functional English", { "var": "optionalSubject" }]
+                  "in": [
+                    "FUNC_ENG",
+                    {
+                      "var": "subjectsStudied"
+                    }
+                  ]
                 },
                 {
-                  "in": ["Journalism", { "var": "optionalSubject" }]
+                  "in": [
+                    "JOUR",
+                    {
+                      "var": "subjectsStudied"
+                    }
+                  ]
                 },
                 {
-                  "in": ["Media Studies", { "var": "optionalSubject" }]
+                  "in": [
+                    "MEDIA",
+                    {
+                      "var": "subjectsStudied"
+                    }
+                  ]
                 },
                 {
-                  "in": ["English Literature", { "var": "optionalSubject" }]
+                  "in": [
+                    "ENG_LIT",
+                    {
+                      "var": "subjectsStudied"
+                    }
+                  ]
                 }
               ]
             },
@@ -3098,33 +3218,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3194,33 +3297,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3290,33 +3376,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3377,7 +3446,7 @@
           "if": [
             {
               "in": [
-                "Tourism",
+                "TOUR",
                 {
                   "var": "subjectsStudied"
                 }
@@ -3498,33 +3567,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3594,33 +3646,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3673,20 +3708,32 @@
         {
           "if": [
             {
-              "or": [
+              "and": [
                 {
                   "in": [
-                    "Travel and Tourism",
                     {
-                      "var": "subjectsStudied"
-                    }
+                      "var": "board"
+                    },
+                    ["VHSE", "CBSE"]
                   ]
                 },
                 {
-                  "in": [
-                    "Catering and Hospitality Management",
+                  "or": [
                     {
-                      "var": "subjectsStudied"
+                      "in": [
+                        "TRAVEL",
+                        {
+                          "var": "subjectsStudied"
+                        }
+                      ]
+                    },
+                    {
+                      "in": [
+                        "CATER",
+                        {
+                          "var": "subjectsStudied"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -3885,9 +3932,9 @@
           "if": [
             {
               "in": [
-                "Journalism",
+                "JOUR",
                 {
-                  "var": "subjectsStudied"
+                  "var": "optionalSubject"
                 }
               ]
             },
@@ -4040,7 +4087,7 @@
     },
     "courseCode": "BA-ECO-A",
     "courseType": "UG",
-    "courseName": "B.A. Economics \u0027A\u0027",
+    "courseName": "B.A. Economics 'A'",
     "indexRule": {
       "+": [
         {
@@ -4050,7 +4097,7 @@
           "*": [
             0.25,
             {
-              "var": ["subjectMarks.Economics", 0]
+              "var": ["subjectMarks.ECO", 0]
             }
           ]
         }
@@ -4086,7 +4133,7 @@
     },
     "courseCode": "BA-ECO-B",
     "courseType": "UG",
-    "courseName": "B.A. Economics \u0027B\u0027",
+    "courseName": "B.A. Economics 'B'",
     "indexRule": {
       "+": [
         {
@@ -4096,7 +4143,7 @@
           "*": [
             0.25,
             {
-              "var": ["subjectMarks.Economics", 0]
+              "var": ["subjectMarks.ECO", 0]
             }
           ]
         }
@@ -4142,7 +4189,7 @@
     "isActive": true,
     "indexCalculationDescription": "Total marks of the qualifying examination.",
     "isInCap": true,
-    "isAdmissionOpen": true,
+    "isAdmissionOpen": false,
     "courseDescription": "Undergraduate program covering interior spatial planning, architectural drafting, materials, furnishing, and design aesthetics.",
     "departmentId": null,
     "totalSeats": 25,
@@ -4178,7 +4225,7 @@
               "or": [
                 {
                   "in": [
-                    "History",
+                    "HIST",
                     {
                       "var": "subjectsStudied"
                     }
@@ -4186,7 +4233,7 @@
                 },
                 {
                   "in": [
-                    "Geography",
+                    "GEO",
                     {
                       "var": "subjectsStudied"
                     }
@@ -4194,7 +4241,7 @@
                 },
                 {
                   "in": [
-                    "Political Science",
+                    "POL_SCI",
                     {
                       "var": "subjectsStudied"
                     }
@@ -4202,7 +4249,7 @@
                 },
                 {
                   "in": [
-                    "Sociology",
+                    "SOC",
                     {
                       "var": "subjectsStudied"
                     }
@@ -4222,7 +4269,7 @@
     "isActive": true,
     "indexCalculationDescription": "Total marks + 50 bonus for Social Science stream students who studied History, Geography, Political Science or Sociology.",
     "isInCap": true,
-    "isAdmissionOpen": true,
+    "isAdmissionOpen": false,
     "courseDescription": "Interdisciplinary undergraduate social science program covering history, economics, sociology, and political studies.",
     "departmentId": null,
     "totalSeats": 40,

@@ -32,7 +32,7 @@ export class Course {
     length: 100,
     nullable: true,
   })
-  tieBreakerSubjectName!: string | null; // e.g., "MATHEMATICS", "ACCOUNTANCY", "ENGLISH"
+  tieBreakerSubjectName!: string | null; // Legacy column name. Stores a canonical subject code (MATH, ACC, ENG).
 
   @Column({ type: 'enum', enum: CourseType })
   courseType!: CourseType;

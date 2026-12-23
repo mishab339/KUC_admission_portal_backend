@@ -4,10 +4,15 @@ import { BoardStream } from '@/modules/academics/entities/plusTwo/board-stream.e
 
 @Entity('education_board')
 export class EducationBoard {
+@Column({name:'requires_recognition_certificate',type:'boolean',default:true})
+requiresRecognitionCertificate!:boolean;
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
-  @Column({ type: 'varchar', length: 150, unique: true })
+  @Column({ type: 'varchar', length: 50, unique: true, update: false })
+  code!: string;
+
+  @Column({ type: 'varchar', length: 150 })
   name!: string;
 
   @Column({ name: 'total_subjects', type: 'int' })

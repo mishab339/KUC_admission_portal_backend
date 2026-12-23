@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  Matches,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -9,6 +10,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsObject,
+  ValidateIf,
   IsOptional,
   IsString,
   Min,
@@ -16,6 +18,15 @@ import {
 import { CourseType } from '@/modules/courses/enum/course-type.enum';
 
 export class CreateCourseDto {
+  @ApiPropertyOptional({
+    example: 'MATH',
+    nullable: true,
+    description: 'Canonical subject code for section 7.3 ties',
+  })
+  @IsOptional()
+  @Matches(/^[A-Z][A-Z0-9_]{0,19}$/)
+  tieBreakerSubjectName?: string | null;
+
   @ApiProperty({ example: 'BSC001', description: 'Unique Course Code' })
   @IsString()
   @IsNotEmpty()
@@ -51,7 +62,7 @@ export class CreateCourseDto {
     description: 'Eligibility rule in dynamic JSON format',
     example: {
       in: [
-        'Mathematics',
+        'MATH',
         {
           var: 'subjectsStudied',
         },
@@ -59,6 +70,7 @@ export class CreateCourseDto {
     },
   })
   @IsOptional()
+  @ValidateIf((_, value) => typeof value !== 'boolean')
   @IsObject()
   eligibilityRule?: Record<string, any>;
 
@@ -127,7 +139,7 @@ export class CreateCourseDto {
   courseDescription?: string;
 
   @ApiPropertyOptional({
-    example: ['Mathematics', 'Physics', 'Chemistry'],
+    example: ['MATH', 'Physics', 'Chemistry'],
     type: [String],
   })
   @IsOptional()

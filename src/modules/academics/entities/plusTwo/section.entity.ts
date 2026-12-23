@@ -1,9 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
 
 @Entity('section')
@@ -20,12 +15,13 @@ export class Section {
   sectionName!: string;
 
   @Column({
-    name: 'section_code',
+    name: 'code',
+    update: false,
     type: 'varchar',
     length: 50,
     unique: true,
   })
-  sectionCode!: string;
+  code!: string;
 
   @Column({
     name: 'display_order',
@@ -41,9 +37,6 @@ export class Section {
   })
   isActive!: boolean;
 
-  @OneToMany(
-    () => BoardSection,
-    (boardSection) => boardSection.section,
-  )
+  @OneToMany(() => BoardSection, (boardSection) => boardSection.section)
   boardSections!: BoardSection[];
 }

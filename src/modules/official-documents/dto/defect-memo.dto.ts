@@ -1,3 +1,4 @@
+import { AdmissionClaim } from '@/modules/admission/dto/create-admission.dto';
 import { DocumentType } from '@/modules/files/enums/file-category.enum';
 import {
   DefectCategory,
@@ -7,6 +8,8 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
+  IsIn,
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsOptional,
@@ -29,6 +32,10 @@ export class CreateDefectItemDto {
 }
 
 export class CreateDefectMemoDto {
+  @IsOptional()
+  @IsEnum(AdmissionClaim)
+  claim?: AdmissionClaim;
+
   @IsUUID()
   applicationId!: string;
 
@@ -62,7 +69,7 @@ export class ReviewDefectItemDto {
   @IsUUID()
   itemId!: string;
 
-  @IsEnum(DefectItemStatus)
+  @IsIn([DefectItemStatus.APPROVED, DefectItemStatus.REJECTED])
   decision!: DefectItemStatus.APPROVED | DefectItemStatus.REJECTED;
 
   @IsOptional()
@@ -79,5 +86,6 @@ export class ReviewDefectMemoDto {
   items!: ReviewDefectItemDto[];
 
   @IsOptional()
+  @IsBoolean()
   escalateToRejected?: boolean;
 }

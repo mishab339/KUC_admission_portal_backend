@@ -33,6 +33,9 @@ export interface ReservedSeatPool {
 export interface CourseSeatConfiguration {
   collegeCourseId: Id;
   meritSeatCapacity: number;
+  selectConversionSeats?: (
+    proposals: readonly RankedApplicant[],
+  ) => CourseSelection;
   /** Reserved pools in precedence order. */
   reservedSeatPools: readonly ReservedSeatPool[];
 }
@@ -45,6 +48,10 @@ export interface AllotmentApplicant {
   preferredCollegeCourseIds: readonly Id[];
   /** Course held from the previous round, if any. */
   previouslyAllottedCourseId: Id | null;
+  previouslyAllottedQuota?: string;
+  holdsConvertedSeat?: boolean;
+  communityCasteId?: number;
+  isOec?: boolean;
 }
 
 export interface RankEntry {
@@ -68,6 +75,7 @@ export interface ApplicantAllotment {
   collegeCourseId: Id;
   /** MERIT or the quota of the pool that was used. */
   allottedQuota: string;
+  convertedToQuota?: string;
   generalRank: number | null;
   categoryRank: number | null;
 }
@@ -99,15 +107,16 @@ interface ApplicantProposalState {
   availableCourseOptions: ApplicantOption[];
   nextOptionIndex: number;
 }
-interface RankedApplicant {
+export interface RankedApplicant {
   applicantState: ApplicantProposalState;
   generalRank: number | null;
   categoryRank: number | null;
   isPreviouslyAllottedApplicant: boolean;
 }
-interface SeatSelection {
+export interface SeatSelection {
   selectedApplicant: RankedApplicant;
   allottedQuota: string;
+  convertedToQuota?: string;
 }
 
 const compareIds = (first: Id, second: Id) =>
@@ -115,16 +124,25 @@ const compareIds = (first: Id, second: Id) =>
 
 function sortApplicantByRank(
   applicants: RankedApplicant[],
+  quota: string,
   getRank: (applicant: RankedApplicant) => number,
   protectPreviouslyAllottedApplicants: boolean,
 ): RankedApplicant[] {
+  // A held reserved seat gives no priority in open merit.
+  const holdsThisPool = (candidate: RankedApplicant) => {
+    const heldQuota =
+      candidate.applicantState.applicant.previouslyAllottedQuota;
+    return (
+      candidate.isPreviouslyAllottedApplicant &&
+      (heldQuota === undefined || heldQuota === quota)
+    );
+  };
   return applicants.sort((firstApplicant, secondApplicant) => {
     if (
       protectPreviouslyAllottedApplicants &&
-      firstApplicant.isPreviouslyAllottedApplicant !==
-        secondApplicant.isPreviouslyAllottedApplicant
+      holdsThisPool(firstApplicant) !== holdsThisPool(secondApplicant)
     ) {
-      return firstApplicant.isPreviouslyAllottedApplicant ? -1 : 1;
+      return holdsThisPool(firstApplicant) ? -1 : 1;
     }
 
     // Compare applicants by their respective ranks.
@@ -150,6 +168,11 @@ function sortApplicantByRank(
  * 2. Reserved seat pools in their configured order
  */
 
+export interface CourseSelection {
+  acceptedApplicants: SeatSelection[];
+  rejectedApplicants: RankedApplicant[];
+}
+
 export function selectApplicantsForCourse(
   courseSeatConfiguration: CourseSeatConfiguration,
   proposingApplicants: readonly RankedApplicant[],
@@ -158,8 +181,44 @@ export function selectApplicantsForCourse(
   acceptedApplicants: SeatSelection[];
   rejectedApplicants: RankedApplicant[];
 } {
+  if (courseSeatConfiguration.selectConversionSeats) {
+    return courseSeatConfiguration.selectConversionSeats(proposingApplicants);
+  }
+  return selectStandardSeats(
+    courseSeatConfiguration,
+    proposingApplicants,
+    protectPreviouslyAllottedApplicants,
+  );
+}
+
+export function selectStandardSeats(
+  courseSeatConfiguration: CourseSeatConfiguration,
+  proposingApplicants: readonly RankedApplicant[],
+  protectPreviouslyAllottedApplicants: boolean,
+): CourseSelection {
   const acceptedApplicants: SeatSelection[] = [];
   let remainingApplicants = [...proposingApplicants];
+  // A retained converted seat occupies its source pool even when the holder
+  // belongs to a different community.
+  const protectedCounts = new Map<string, number>();
+  if (protectPreviouslyAllottedApplicants) {
+    remainingApplicants = remainingApplicants.filter((candidate) => {
+      const applicant = candidate.applicantState.applicant;
+      const quota = applicant.previouslyAllottedQuota;
+      if (
+        !candidate.isPreviouslyAllottedApplicant ||
+        !applicant.holdsConvertedSeat ||
+        !quota
+      )
+        return true;
+      acceptedApplicants.push({
+        selectedApplicant: candidate,
+        allottedQuota: quota,
+      });
+      protectedCounts.set(quota, (protectedCounts.get(quota) ?? 0) + 1);
+      return false;
+    });
+  }
 
   const allocateSeatsFromPool = (
     eligibleApplicants: RankedApplicant[],
@@ -169,9 +228,10 @@ export function selectApplicantsForCourse(
   ): void => {
     const selectedApplicants = sortApplicantByRank(
       eligibleApplicants,
+      quota,
       getRank,
       protectPreviouslyAllottedApplicants,
-    ).slice(0, Math.max(seatCapacity, 0));
+    ).slice(0, Math.max(seatCapacity - (protectedCounts.get(quota) ?? 0), 0));
 
     const selectedApplicantSet = new Set(selectedApplicants);
 
@@ -232,7 +292,6 @@ export function selectApplicantsForCourse(
 function buildApplicantProposalStates(
   allotmentEngineInput: AllotmentEngineInput,
 ): ApplicantProposalState[] {
-
   const availableCourseIds = new Set<Id>(
     allotmentEngineInput.courses.map((course) => course.collegeCourseId),
   );
@@ -289,7 +348,6 @@ function createRankedApplicant(
   applicantProposalState: ApplicantProposalState,
   allotmentEngineInput: AllotmentEngineInput,
 ): RankedApplicant {
-  
   const proposedCollegeCourseId =
     applicantProposalState.availableCourseOptions[
       applicantProposalState.nextOptionIndex
@@ -312,7 +370,6 @@ function createRankedApplicant(
 export function runAllotment(
   allotmentEngineInput: AllotmentEngineInput,
 ): AllotmentEngineOutput {
-
   const protectPreviouslyAllottedApplicants =
     allotmentEngineInput.protectPreviouslyAllottedApplicants ?? true;
 
@@ -489,6 +546,9 @@ export function runAllotment(
         applicationId: selectedApplicant.applicantState.applicant.applicationId,
         collegeCourseId: courseSeatConfiguration.collegeCourseId,
         allottedQuota: selection.allottedQuota,
+        ...(selection.convertedToQuota && {
+          convertedToQuota: selection.convertedToQuota,
+        }),
         generalRank: selectedApplicant.generalRank,
         categoryRank: selectedApplicant.categoryRank,
       });

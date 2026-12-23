@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   Body,
   Controller,
@@ -37,6 +39,11 @@ export class ApplicantOptionController {
     private readonly indexService: IndexCalculationService,
   ) {}
 
+  @Get('option-limit')
+  getApplicantOptionLimit() {
+    return this.applicantOptionService.getApplicantOptionLimit();
+  }
+
   @Get('eligible-options')
   async getFlatEligibleOptions(@CurrentUser('id') userId: string) {
     const application =
@@ -74,6 +81,10 @@ export class ApplicantOptionController {
         application.id,
       );
 
+    await this.applicantOptionService.requireActiveOffering(
+      courseId,
+      collegeId,
+    );
     return this.indexService.calculateOptionIndexMark(
       courseId,
       collegeId,
@@ -116,7 +127,7 @@ export class ApplicantOptionController {
   @ApiOperation({
     summary: 'Retrieve submitted options for an application',
     description:
-      'Fetches all saved options ordered sequentially by priority rank (1 to 20).',
+      'Fetches all saved options ordered sequentially by priority rank (starting at 1).',
   })
   @ApiOkResponse({
     description: 'List of applicant options sorted by priority number.',
@@ -140,6 +151,7 @@ export class ApplicantOptionController {
    * Upserts the student's active option list; triggers async (or inline,
    * per config) index computation for any newly-added college courses.
    */
+  @Roles(UserRole.APPLICANT)
   @Post('/submit-option')
   async submitOptions(
     // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,

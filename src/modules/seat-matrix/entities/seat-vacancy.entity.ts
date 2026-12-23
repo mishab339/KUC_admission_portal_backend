@@ -17,23 +17,10 @@ import { boolean } from 'joi';
 /**
  * Live vacancy tracker for a published SeatMatrix.
  *
- * One row per SeatMatrix. Created automatically when a SeatMatrix is
- * published — initialized by copying all seat counts from the matrix.
- *
- * During allotment:
- *   - The allotment engine decrements the relevant *_available columns
- *     as candidates are allotted seats.
- *   - Row-level pessimistic locking (SELECT ... FOR UPDATE) is used on
- *     this row during each allotment operation to prevent race conditions.
- *
- * Post-round seat conversion cascade:
- *   After each allotment round the conversion engine runs the prospectus
- *   cascade (SC ↔ ST swap, SEBC → Open etc.) and records each conversion
- *   in the conversion_log JSON column for full auditability.
- *
- * Invariant:
- *   For every quota X:
- *     x_available + x_allotted = x_total  (from SeatMatrix)
+ * One row per college course, round and academic year.
+ * Trial and first rounds use published matrices. Later rounds carry
+ * forward available and allotted counts after reporting closes.
+ * Vacancy preparation preserves reserved seats.
  *
  * NOTE: community_available and management_available are tracked here
  * for completeness but are NOT decremented by the CAP allotment engine —

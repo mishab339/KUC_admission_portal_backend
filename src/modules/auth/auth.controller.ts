@@ -74,8 +74,7 @@ export class AuthController {
       const result = await this.authService.register(registerDto, ipAddress);
       return {
         statusCode: HttpStatus.CREATED,
-        message:
-          'Registration successful. Please check your email to verify your account.',
+        message: result.message,
         data: result,
       };
     } catch (error) {
@@ -102,7 +101,6 @@ export class AuthController {
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
-    console.log(req.user);
     const result = await this.authService.login(req.user);
 
     // Log login activity
@@ -338,7 +336,8 @@ export class AuthController {
     await this.authService.resendVerificationEmail(resendVerificationDto.email);
     return {
       statusCode: HttpStatus.OK,
-      message: 'If the email exists, a verification link has been sent',
+      message:
+        'Check your email for a verification code if your account is pending.',
     };
   }
 

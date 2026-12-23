@@ -1,3 +1,15 @@
+import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
+import { AcademicLevel, ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
+import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
+import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
+import { windowOpen } from '@/modules/applications/services/application-state';
+import {
+  hasConversionSettings,
+  validateConversionSettings,
+  prepareConversion,
+  recordConversions,
+} from './reservation-conversion.service';
+import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import {
   AllotmentApplicant,
   AllotmentEngineInput,
@@ -17,6 +29,7 @@ import {
 import {
   Allotment,
   AllotmentQuotaType,
+  getSeatQuota,
   AllotmentStatus,
 } from '@/modules/allotment/entities/allotment.gemini.entity';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
@@ -136,7 +149,7 @@ const RESERVED_QUOTA_POOL_DEFINITIONS: readonly QuotaPoolDefinition[] = [
     seatMatrixField: 'ewsSeats',
     availableSeatsField: 'ewsAvailable',
     allottedSeatsField: 'ewsAllotted',
-    rankingMethod: 'category',
+    rankingMethod: 'general',
   },
 ];
 
@@ -163,6 +176,7 @@ const RESERVATION_CATEGORY_TO_QUOTA_MAP: Readonly<
 
   // Muslim
   MU: AllotmentQuotaType.SEBC_MU,
+  SEBC_MU: AllotmentQuotaType.SEBC_MU,
   MUSLIM: AllotmentQuotaType.SEBC_MU,
   SEBC_MUSLIM: AllotmentQuotaType.SEBC_MU,
 
@@ -187,6 +201,7 @@ const RESERVATION_CATEGORY_TO_QUOTA_MAP: Readonly<
  */
 const NON_RESERVED_CATEGORY_CODES: ReadonlySet<string> = new Set([
   'GEN',
+  'OTHERS',
   'GENERAL',
   'OC',
   'OPEN',
@@ -219,10 +234,17 @@ const EXCLUDED_ALLOTMENT_STATUSES: readonly AllotmentStatus[] = [
 interface HeldAllotment {
   applicationId: string;
   allotmentId: string;
+  cancelledOptionIds: string[];
+  collegeVerifiedAt: Date | null;
+  collegeVerifiedBy: string | null;
+  recognitionReview: Allotment['recognitionReview'];
+  verificationRemarks: string | null;
+  decisionSubmittedAt: Date | null;
   collegeCourseId: string;
   applicantOptionId: string;
   preferenceNumber: number;
   allottedQuota: AllotmentQuotaType;
+  convertedFromQuota: AllotmentQuotaType | null;
   indexMark: string;
   generalRank: number;
 }
@@ -249,6 +271,7 @@ interface ApplicantRankRow {
 interface GeneralRankRow extends ApplicantRankRow {
   rankGeneral: number;
   pwdStatus: boolean;
+  ewsStatus: boolean;
 }
 
 interface CategoryRankRow extends ApplicantRankRow {
@@ -318,17 +341,25 @@ export class AllotmentClaudeEngineService {
         throw new NotFoundException('Allotment round not found');
       }
 
-      if (
-        allotmentRound.status === RoundStatus.ALLOTMENT_PUBLISHED ||
-        allotmentRound.status === RoundStatus.COMPLETED
-      ) {
-        throw new BadRequestException(
-          'This allotment round has already been published/completed',
-        );
-      }
-
+      validateConversionSettings(allotmentRound);
       const isTrialRound = allotmentRound.roundType === RoundType.TRIAL;
-
+      const readyForTrial =
+        isTrialRound && allotmentRound.status === RoundStatus.UPCOMING;
+      if (
+        !readyForTrial &&
+        allotmentRound.status !== RoundStatus.VACANCY_PREPARED
+      ) {
+        throw new BadRequestException('Round is not ready for allotment.');
+      }
+      if (allotmentRound.roundType === RoundType.SUPPLEMENTARY) {
+        const registration = await manager.findOne(SystemWindow,{
+          where:{key:WindowType.SUPPLEMENTARY_REGISTRATION},
+          lock:{mode:'pessimistic_read'},
+        });
+        if (windowOpen(registration))
+          throw new BadRequestException('Close supplementary registration before running allotment');
+      }
+      await requireApprovedRankings(manager);
       const startTime = Date.now();
 
       this.logger.log(
@@ -338,12 +369,19 @@ export class AllotmentClaudeEngineService {
 
       // ── Load excluded applicants and held allotments ──────────
 
-      const excludedApplicationIds =
-        await this.loadExcludedApplicationIds(manager);
+      const excludedApplicationIds = await this.loadExcludedApplicationIds(
+        manager,
+        allotmentRound.roundType,
+      );
 
       const heldAllotments = isTrialRound
         ? new Map<string, HeldAllotment>()
         : await this.loadHeldAllotments(manager, allotmentRound);
+
+      const restrictedApplications = await this.loadRestrictedSayApplications(manager,allotmentRound.roundType,academicYear);
+      for (const applicationId of restrictedApplications) {
+        if (!heldAllotments.has(applicationId)) excludedApplicationIds.add(applicationId);
+      }
 
       const seatSource = isTrialRound
         ? await this.loadSeatsFromSeatMatrix(manager, academicYear)
@@ -366,8 +404,33 @@ export class AllotmentClaudeEngineService {
         heldAllotments,
       );
 
-      console.log(applicants)
-      
+      // A later non-supplementary round must preserve an existing seat without offering an upgrade.
+      for(const applicant of applicants){
+        if(restrictedApplications.has(String(applicant.applicationId)) && applicant.previouslyAllottedCourseId!==null){
+          applicant.preferredCollegeCourseIds=[applicant.previouslyAllottedCourseId];
+        }
+      }
+
+      const configuredCourses = new Set(
+        seatSource.courses.map((course) => course.collegeCourseId),
+      );
+      for (const courseId of applicantRanks.keys()) {
+        if (!configuredCourses.has(courseId)) {
+          throw new BadRequestException(
+            'Missing published seat configuration for ' + courseId,
+          );
+        }
+      }
+
+      const conversionPolicies = hasConversionSettings(allotmentRound)
+        ? await prepareConversion(
+            manager,
+            allotmentRound,
+            seatSource.courses,
+            applicants,
+            academicYear,
+          )
+        : null;
       const allotmentEngineInput: AllotmentEngineInput = {
         courses: seatSource.courses,
         applicants,
@@ -411,7 +474,8 @@ export class AllotmentClaudeEngineService {
         const collegeCourseId = String(applicantAllotment.collegeCourseId);
 
         const allottedQuota = toAllotmentQuotaType(
-          applicantAllotment.allottedQuota,
+          applicantAllotment.convertedToQuota ??
+            applicantAllotment.allottedQuota,
         );
 
         const heldAllotment = heldAllotments.get(applicationId);
@@ -427,9 +491,18 @@ export class AllotmentClaudeEngineService {
             collegeCourseId,
             applicantOptionId: heldAllotment.applicantOptionId,
             allottedPreferenceNumber: heldAllotment.preferenceNumber,
-            allottedQuota,
+            allottedQuota: heldAllotment.convertedFromQuota
+              ? heldAllotment.allottedQuota
+              : allottedQuota,
+            convertedFromQuota: heldAllotment.convertedFromQuota,
             indexMark: heldAllotment.indexMark,
             generalRank: heldAllotment.generalRank,
+            cancelledOptionIds: heldAllotment.cancelledOptionIds,
+            collegeVerifiedAt: heldAllotment.collegeVerifiedAt,
+            collegeVerifiedBy: heldAllotment.collegeVerifiedBy,
+            recognitionReview: heldAllotment.recognitionReview,
+            verificationRemarks: heldAllotment.verificationRemarks,
+            decisionSubmittedAt: heldAllotment.decisionSubmittedAt,
             status: AllotmentStatus.TEMPORARY_ADMITTED,
             isTrial: false,
           });
@@ -460,8 +533,12 @@ export class AllotmentClaudeEngineService {
           applicationId,
           collegeCourseId,
           applicantOptionId: optionMetadata.applicantOptionId,
+          cancelledOptionIds: heldAllotment?.cancelledOptionIds ?? [],
           allottedPreferenceNumber: optionMetadata.preferenceNumber,
           allottedQuota,
+          convertedFromQuota: applicantAllotment.convertedToQuota
+            ? toAllotmentQuotaType(applicantAllotment.allottedQuota)
+            : null,
           indexMark: optionMetadata.indexMark,
           generalRank: (applicantAllotment.generalRank ??
             applicantAllotment.categoryRank) as number,
@@ -512,6 +589,13 @@ export class AllotmentClaudeEngineService {
           allotmentEngineOutput.courseSummaries,
         );
 
+        if (conversionPolicies)
+          recordConversions(
+            allotmentRound,
+            seatSource.vacancies,
+            allotmentRecords,
+            conversionPolicies,
+          );
         await manager.save(SeatVacancy, seatSource.vacancies, {
           chunk: 200,
         });
@@ -543,6 +627,17 @@ export class AllotmentClaudeEngineService {
     });
   }
 
+  private async loadRestrictedSayApplications(manager:EntityManager,roundType:RoundType,academicYear:string){
+    const records = await manager.find(ApplicantAcademic,{
+      where:{levelType:AcademicLevel.HIGHER_SECONDARY,isSayExamination:true},
+      select:{applicationId:true,passingMonthYear:true}
+    });
+    const admissionYear=academicYear.slice(0,4);
+    return new Set(records.filter(record=>
+      roundType!==RoundType.SUPPLEMENTARY || !record.passingMonthYear.endsWith('/'+admissionYear)
+    ).map(record=>record.applicationId));
+  }
+
   /**
    * Loads the application IDs of applicants who are excluded
    * from participating in subsequent allotment rounds.
@@ -550,13 +645,29 @@ export class AllotmentClaudeEngineService {
    */
   private async loadExcludedApplicationIds(
     manager: EntityManager,
+    roundType: RoundType,
   ): Promise<Set<string>> {
+    const statuses = [...EXCLUDED_ALLOTMENT_STATUSES];
+    if (
+      roundType === RoundType.SECOND_ALLOTMENT ||
+      roundType === RoundType.THIRD_ALLOTMENT ||
+      roundType === RoundType.SPECIAL_SC_ST
+    ) {
+      statuses.push(AllotmentStatus.CANCELLED_NON_REPORTING);
+    }
     const excludedApplicants = await manager
       .createQueryBuilder(Allotment, 'allotment')
       .select('DISTINCT allotment.application_id', 'applicationId')
-      .where('allotment.status IN (:...statuses)', {
-        statuses: EXCLUDED_ALLOTMENT_STATUSES,
-      })
+      .where(
+        `(allotment.status IN (:...statuses)
+        OR (allotment.status = :rejected AND allotment.reconsideration_requested_at IS NULL)
+        OR EXISTS (SELECT 1 FROM defect_memos memo
+          WHERE memo.application_id = allotment.application_id AND memo.status <> 'VERIFIED_CLEARED'))`,
+        {
+          statuses,
+          rejected: AllotmentStatus.REJECTED_VERIFICATION,
+        },
+      )
       .andWhere('allotment.is_trial = false')
       .getRawMany<{ applicationId: string }>();
 
@@ -577,10 +688,7 @@ export class AllotmentClaudeEngineService {
   ): Promise<Map<string, HeldAllotment>> {
     const heldAllotments = new Map<string, HeldAllotment>();
 
-    if (
-      allotmentRound.roundType === RoundType.FIRST_ALLOTMENT ||
-      allotmentRound.roundNumber <= 1
-    ) {
+    if (allotmentRound.roundType === RoundType.FIRST_ALLOTMENT) {
       return heldAllotments;
     }
 
@@ -590,8 +698,16 @@ export class AllotmentClaudeEngineService {
       },
     });
 
-    if (!previousAllotmentRound) {
-      return heldAllotments;
+    if (
+      !previousAllotmentRound ||
+      previousAllotmentRound.roundType === RoundType.TRIAL ||
+      ![RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED].includes(
+        previousAllotmentRound.status,
+      )
+    ) {
+      throw new BadRequestException(
+        'Previous regular round reporting must be closed.',
+      );
     }
 
     const temporarilyAdmittedAllotments = await manager.find(Allotment, {
@@ -608,10 +724,17 @@ export class AllotmentClaudeEngineService {
       heldAllotments.set(applicationId, {
         applicationId,
         allotmentId: allotment.id,
+        cancelledOptionIds: allotment.cancelledOptionIds ?? [],
+        collegeVerifiedAt: allotment.collegeVerifiedAt,
+        collegeVerifiedBy: allotment.collegeVerifiedBy,
+        recognitionReview: allotment.recognitionReview,
+        verificationRemarks: allotment.verificationRemarks,
+        decisionSubmittedAt: allotment.decisionSubmittedAt,
         collegeCourseId: String(allotment.collegeCourseId),
         applicantOptionId: allotment.applicantOptionId,
         preferenceNumber: allotment.allottedPreferenceNumber,
         allottedQuota: allotment.allottedQuota,
+        convertedFromQuota: allotment.convertedFromQuota,
         indexMark: allotment.indexMark,
         generalRank: allotment.generalRank,
       });
@@ -632,7 +755,7 @@ export class AllotmentClaudeEngineService {
     academicYear: string,
   ): Promise<AllotmentSeatSource> {
     const seatMatrices = await manager.find(SeatMatrix, {
-      where: { academicYear },
+      where: { academicYear, status: SeatMatrixStatus.PUBLISHED },
     });
 
     if (seatMatrices.length === 0) {
@@ -703,7 +826,7 @@ export class AllotmentClaudeEngineService {
     for (const heldAllotment of heldAllotments.values()) {
       const courseQuotaKey = createCompositeKey(
         heldAllotment.collegeCourseId,
-        toEngineQuota(heldAllotment.allottedQuota),
+        toEngineQuota(getSeatQuota(heldAllotment)),
       );
 
       const existingHeldSeatCount =
@@ -767,11 +890,10 @@ export class AllotmentClaudeEngineService {
     excludedApplicationIds: Set<string>,
     heldAllotments: Map<string, HeldAllotment>,
   ): Promise<AllotmentApplicantData> {
-    
     const buildActiveOptionJoinCondition = (rankListAlias: string) =>
       `ao.application_id = ${rankListAlias}.application_id
      AND ao.college_course_id = ${rankListAlias}.college_course_id
-     AND ao.is_active = true`;
+     AND ao.is_active = true AND ao.deleted_at IS NULL`;
 
     // ── Load general rank list entries ─────────────────────────
 
@@ -789,6 +911,7 @@ export class AllotmentClaudeEngineService {
         'grl.rank_general as rankGeneral',
         'grl.index_total as indexTotal',
         'grl.pwd_status as pwdStatus',
+        'grl.ews_status as ewsStatus',
         `${RESERVATION_CATEGORY_CODE_COLUMN} as categoryCode`,
         'ao.id as optionId',
         'ao.priority_number as priorityNumber',
@@ -853,6 +976,7 @@ export class AllotmentClaudeEngineService {
           categoryRank: null,
         });
       }
+
       return courseApplicantRanks.get(applicationId)!;
     };
 
@@ -933,7 +1057,13 @@ export class AllotmentClaudeEngineService {
         generalRankRow,
       );
 
-      if (generalRankRow.pwdStatus) {
+      if (
+        Number(generalRankRow.ewsStatus) === 1 &&
+        !reservationInfo.reservationQuota
+      ) {
+        reservationInfo.reservationQuota = AllotmentQuotaType.EWS;
+      }
+      if (Number(generalRankRow.pwdStatus) === 1) {
         reservationInfo.isPwbd = true;
       }
 
@@ -999,10 +1129,23 @@ export class AllotmentClaudeEngineService {
       applicationId,
       coursePreferences,
     ] of coursePreferencesByApplicationId) {
-      const previouslyAllottedCourseId =
-        heldAllotments.get(applicationId)?.collegeCourseId ?? null;
-
+      const held = heldAllotments.get(applicationId);
+      const previouslyAllottedCourseId = held?.collegeCourseId ?? null;
+      if (held && !coursePreferences.has(held.collegeCourseId)) {
+        throw new BadRequestException(
+          'Held option missing from approved rankings for ' + applicationId,
+        );
+      }
       const preferredCollegeCourseIds = [...coursePreferences.entries()]
+        .filter(([courseId]) => {
+          const option = applicantOptionMetadata.get(
+            createCompositeKey(applicationId, courseId),
+          );
+          return (
+            option &&
+            !held?.cancelledOptionIds?.includes(option.applicantOptionId)
+          );
+        })
         .sort(
           (firstPreference, secondPreference) =>
             firstPreference[1] - secondPreference[1],
@@ -1010,19 +1153,6 @@ export class AllotmentClaudeEngineService {
         .map(([collegeCourseId]) => collegeCourseId);
 
       // Preserve the previously held course in the preference list.
-      if (
-        previouslyAllottedCourseId &&
-        !preferredCollegeCourseIds.includes(previouslyAllottedCourseId)
-      ) {
-        this.logger.warn(
-          `Held course ${previouslyAllottedCourseId} is missing ` +
-            `from active options of application ${applicationId}. ` +
-            `Appending the held course.`,
-        );
-
-        preferredCollegeCourseIds.push(previouslyAllottedCourseId);
-      }
-
       const reservationInfo =
         reservationInfoByApplicationId.get(applicationId)!;
 
@@ -1041,6 +1171,10 @@ export class AllotmentClaudeEngineService {
         eligibleQuotas,
         preferredCollegeCourseIds,
         previouslyAllottedCourseId,
+        holdsConvertedSeat: !!held?.convertedFromQuota,
+        previouslyAllottedQuota: held
+          ? toEngineQuota(getSeatQuota(held))
+          : undefined,
       });
     }
 
@@ -1050,9 +1184,7 @@ export class AllotmentClaudeEngineService {
     );
 
     const missingHeldApplicationIds = [...heldAllotments.keys()].filter(
-      (applicationId) =>
-        !participatingApplicationIds.has(applicationId) &&
-        !excludedApplicationIds.has(applicationId),
+      (applicationId) => !participatingApplicationIds.has(applicationId),
     );
 
     if (missingHeldApplicationIds.length > 0) {
@@ -1088,97 +1220,6 @@ export class AllotmentClaudeEngineService {
     heldSeatCountsByCourseAndQuota: Map<string, number>,
     courseSummaries: CourseAllotmentSummary[],
   ): void {
-    const filledSeatCountsByCourseAndQuota = new Map<string, number>();
-
-    for (const courseSummary of courseSummaries) {
-      const courseQuotaKey = createCompositeKey(
-        String(courseSummary.collegeCourseId),
-        courseSummary.quota,
-      );
-
-      filledSeatCountsByCourseAndQuota.set(
-        courseQuotaKey,
-        courseSummary.filledSeats,
-      );
-
-      const quotaPoolDefinitions = [
-        {
-          quota: MERIT_QUOTA,
-          availableSeatsField: MERIT_POOL_DEFINITION.availableSeatsField,
-          allottedSeatsField: MERIT_POOL_DEFINITION.allottedSeatsField,
-        },
-        ...RESERVED_QUOTA_POOL_DEFINITIONS,
-      ];
-
-      for (const seatVacancy of seatVacancies) {
-        const seatVacancyFields = seatVacancy as unknown as NumericFields;
-
-        const collegeCourseId = String(seatVacancy.collegeCourseId);
-
-        let totalPreviouslyHeldSeats = 0;
-        let totalFilledSeats = 0;
-
-        for (const poolDefinition of quotaPoolDefinitions) {
-          const courseQuotaKey = createCompositeKey(
-            collegeCourseId,
-            poolDefinition.quota,
-          );
-
-          const previouslyHeldSeats =
-            heldSeatCountsByCourseAndQuota.get(courseQuotaKey) ?? 0;
-
-          const filledSeats =
-            filledSeatCountsByCourseAndQuota.get(courseQuotaKey) ?? 0;
-
-          const initialAvailableSeats =
-            seatVacancyFields[poolDefinition.availableSeatsField] ?? 0;
-
-          const initialAllottedSeats =
-            seatVacancyFields[poolDefinition.allottedSeatsField] ?? 0;
-
-          seatVacancyFields[poolDefinition.availableSeatsField] =
-            initialAvailableSeats + previouslyHeldSeats - filledSeats;
-
-          seatVacancyFields[poolDefinition.allottedSeatsField] =
-            initialAllottedSeats - previouslyHeldSeats + filledSeats;
-
-          totalPreviouslyHeldSeats += previouslyHeldSeats;
-          totalFilledSeats += filledSeats;
-        }
-
-        seatVacancy.totalCapAvailable = Math.max(
-          0,
-          seatVacancy.totalCapAvailable +
-            totalPreviouslyHeldSeats -
-            totalFilledSeats,
-        );
-      }
-    }
-  }
-
-  // Replace your updateSeatVacanciesFromAllotment with this method.
-  // Also needed in your file:  import { QUOTA_COLUMN_PAIRS } from '@/modules/seat-matrix/services/seat-vacancy.service';
-  // (add `export` to that constant in seat-vacancy.service.ts)
-
-  /**
-   * Writes the new seat counters after the engine ran.
-   *
-   *   available = available at start + seats held at start - seats filled now
-   *   allotted  = allotted at start  - seats held at start + seats filled now
-   *
-   * "Filled" includes both kept holds and new allotments. Totals use the same rule as
-   * SeatVacancyService.recomputeTotals: the CAP total sums only CAP quotas, the physical
-   * total sums every quota (PWBD, sports, management... are not CAP).
-   *
-   * Step 1 indexes ALL course summaries. Step 2 then updates each vacancy exactly once.
-   * (The submitted version ran the vacancy loop inside the summaries loop, so every vacancy was
-   * updated once per summary row, with a partly filled index.)
-   */
-  private updateSeatVacanciesFromAllotmentNew(
-    seatVacancies: SeatVacancy[],
-    heldSeatCountsByCourseAndQuota: Map<string, number>,
-    courseSummaries: CourseAllotmentSummary[],
-  ): void {
     const poolDefinitions = [
       {
         quota: MERIT_QUOTA as string,
@@ -1210,7 +1251,7 @@ export class AllotmentClaudeEngineService {
     for (const courseQuotaKey of heldSeatCountsByCourseAndQuota.keys()) {
       const quota = courseQuotaKey.split('|')[1];
       if (
-        handledQuotas.has(quota) &&
+        !handledQuotas.has(quota) ||
         !filledSeatCountsByCourseAndQuota.has(courseQuotaKey)
       ) {
         throw new Error(
@@ -1231,6 +1272,11 @@ export class AllotmentClaudeEngineService {
         const filledSeats =
           filledSeatCountsByCourseAndQuota.get(courseQuotaKey) ?? 0;
 
+        if (heldSeats > seatVacancyFields[pool.allottedSeatsField]) {
+          throw new BadRequestException(
+            'Held seats exceed recorded allotments for ' + courseQuotaKey,
+          );
+        }
         const available =
           (seatVacancyFields[pool.availableSeatsField] ?? 0) +
           heldSeats -

@@ -1,3 +1,5 @@
+import { UnauthorizedException } from '@nestjs/common';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import {
   BadRequestException,
   ConflictException,
@@ -52,7 +54,6 @@ export class SectionStaffServices {
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
-      console.log(createDto.email);
       // const existing = await queryRunner.manager.exists(SectionStaff, {
       //   where: { email: createDto.email },
       // });
@@ -96,9 +97,8 @@ export class SectionStaffServices {
         // sectionName: createDto.sectionName,
         password,
         role: UserRole.SECTION,
+        status: UserStatus.ACTIVE,
       });
-
-      console.log(user);
 
       const savedUser = await queryRunner.manager.save(user);
       const sectionStaff = await queryRunner.manager.create(SectionStaff, {
@@ -217,6 +217,19 @@ export class SectionStaffServices {
 
   // ==================== CHECK PERMISSION ====================
 
+  async requireActiveStaff(userId: string) {
+    if (!userId) throw new UnauthorizedException();
+    const staff = await this.staffRepository.findOne({
+      where: {
+        user: { id: userId },
+        deletedAt: IsNull(),
+        status: SectionStaffStatus.ACTIVE,
+      },
+    });
+    if (!staff) throw new UnauthorizedException('Staff account is not active');
+    return staff;
+  }
+
   async hasPermission(
     staffId: string,
     module: PermissionModule,
@@ -227,11 +240,11 @@ export class SectionStaffServices {
       return false;
     }
 
-    const permission = await this.permissionRepository.findOne({
+    const permissions = await this.permissionRepository.find({
       where: { staffId, module, action, isGranted: true },
     });
 
-    return permission ? permission.isValid() : false;
+    return permissions.some((permission) => permission.isValid());
   }
   async getStaffPermissions(
     staffId: string,
@@ -381,6 +394,7 @@ export class SectionStaffServices {
     const staff = await this.findOne(id);
     Object.assign(staff, {
       ...updateDto,
+      updatedBy: adminId,
       updatedAt: new Date(),
     });
 
@@ -457,7 +471,7 @@ export class SectionStaffServices {
       'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
     let password = '';
     for (let i = 0; i < 12; i++) {
-      password += chars.charAt(Math.floor(Math.random() * chars.length));
+      password += chars.charAt(crypto.randomInt(chars.length));
     }
     return password;
   }

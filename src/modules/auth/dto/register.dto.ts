@@ -5,12 +5,9 @@ import {
   MinLength,
   MaxLength,
   Matches,
-  IsEnum,
   IsOptional,
-  IsUUID,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 export class RegisterDto {
   @ApiProperty({
@@ -60,46 +57,4 @@ export class RegisterDto {
   @IsString()
   @Matches(/^[0-9]{10}$/, { message: 'Phone number must be 10 digits' })
   phoneNumber?: string;
-
-  @ApiPropertyOptional({
-    enum: UserRole,
-    example: UserRole.APPLICANT,
-    description: 'User role',
-    default: UserRole.APPLICANT,
-  })
-  @IsOptional()
-  @IsEnum(UserRole)
-  role?: UserRole = UserRole.APPLICANT;
-
-  @ApiPropertyOptional({
-    example: 'uuid-of-college',
-    description: 'College ID (required for college role)',
-  })
-  @IsOptional()
-  @IsUUID()
-  collegeId?: string;
-
-  // @ApiPropertyOptional({
-  //   example: 'Government College',
-  //   description: 'College name (required for college role)',
-  // })
-  // @IsOptional()
-  // @IsString()
-  // collegeName?: string;
-
-  @ApiPropertyOptional({
-    example: 'Admissions',
-    description: 'Section name (required for section role)',
-  })
-  @IsOptional()
-  @IsString()
-  sectionName?: string;
-
-  @ApiPropertyOptional({
-    example: 'Admission Officer',
-    description: 'Designation',
-  })
-  @IsOptional()
-  @IsString()
-  designation?: string;
 }

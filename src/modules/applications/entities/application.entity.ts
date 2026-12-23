@@ -27,7 +27,6 @@ export class Application {
   @Column({
     name: 'user_id',
     type: 'varchar',
-    unique: true,
   })
   userId!: string;
 
@@ -37,6 +36,13 @@ export class Application {
 
   @Column({
     name: 'app_type',
+    transformer: {
+      to: (value: number) => String(value),
+      from: (value: string) =>
+        /^\d+$/.test(value)
+          ? Number(value)
+          : ApplicationType[value as keyof typeof ApplicationType],
+    },
     type: 'varchar',
     length: 50,
   })
@@ -53,6 +59,16 @@ export class Application {
     type: 'varchar',
     length: 50,
     default: ApplicationStatus.DRAFT,
+    transformer: {
+      to: (value: ApplicationStatus | string | null | undefined) =>
+        value == null ? value : String(value),
+      from: (value: string | null | undefined) => {
+        if (value == null) return value;
+        return /^\d+$/.test(value)
+          ? Number(value)
+          : ApplicationStatus[value as keyof typeof ApplicationStatus];
+      },
+    },
   })
   status!: ApplicationStatus;
 
@@ -69,6 +85,13 @@ export class Application {
     type: 'varchar',
     length: 50,
     default: ApplicationSteps.STEP_1_PERSONAL,
+    transformer: {
+      to: (value: number) => String(value),
+      from: (value: string) =>
+        /^\d+$/.test(value)
+          ? Number(value)
+          : ApplicationSteps[value as keyof typeof ApplicationSteps],
+    },
   })
   currentStep!: ApplicationSteps;
 

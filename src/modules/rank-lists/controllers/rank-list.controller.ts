@@ -1,3 +1,4 @@
+import { RankListGenerationService } from '../services/rank-list-generation.service';
 import {
   Body,
   Controller,
@@ -5,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
@@ -23,26 +23,44 @@ import { CategoryRankListService } from '@/modules/rank-lists/services/category-
 import {
   GenerateCategoryRankListDto,
   GenerateRankListDto,
-} from '@/modules/rank-lists/dto/generat-category-rank-list.dto';
+} from '@/modules/rank-lists/dto/generate-rank-list.dto';
 import { GeneralRankListService } from '@/modules/rank-lists/services/general-rank-list.service';
 
 @ApiTags('Rank Lists - Admin')
 @ApiBearerAuth()
 @Roles(UserRole.ADMIN)
 @Controller('admin/rank-lists')
-export class RanListController {
+export class RankListController {
   constructor(
-    private readonly rankListService: GeneralRankListService,
+    private readonly generation: RankListGenerationService,
+    private readonly generalRankListService: GeneralRankListService,
     private readonly categoryRankListService: CategoryRankListService,
   ) {}
 
-  /**
-   * Generate general rank list for a specific college course.
-   * POST /admin/rank-lists/college-courses/:collegeCourseId/generate
-   */
+  @Get('college-courses/:collegeCourseId/status')
+  status(@Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string) {
+    return this.generation.getGenerationStatus(collegeCourseId);
+  }
+
+  @Get('runs/:runId/review')
+  review(@Param('runId', ParseUUIDPipe) runId: string) {
+    return this.generation.review(runId);
+  }
+
+  @Post('college-courses/:collegeCourseId/runs/:runId/approve')
+  @HttpCode(HttpStatus.OK)
+  approve(
+    @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.generation.approve(collegeCourseId, runId, userId);
+  }
+
   @Post('/generate/college-courses/:collegeCourseId/general')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Generate general rank list for a college course',
+    summary: 'Generate paired general and category rank lists for review',
     description:
       'Generates the general rank list for a single college course based on applicant merit scores.',
   })
@@ -66,10 +84,7 @@ export class RanListController {
     @Param('collegeCourseId', new ParseUUIDPipe()) collegeCourseId: string,
     @CurrentUser('id') userId: string,
   ) {
-    return this.rankListService.generateGeneralRankListForCollegeCourse(
-      collegeCourseId,
-      userId,
-    );
+    return this.generation.generateForCollegeCourse(collegeCourseId, userId);
   }
 
   /**
@@ -79,7 +94,7 @@ export class RanListController {
   @Post('generate/collegeCourse/:collegeCourseId/category')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Generate category rank list for a college course',
+    summary: 'Generate paired general and category rank lists for review',
     description:
       'Generates category-wise rank list for a single college course. ' +
       'Separates applicants by their category (SC, ST, EWS, SEBC, etc.).',
@@ -105,7 +120,7 @@ export class RanListController {
     @Body() dto: GenerateCategoryRankListDto,
     @CurrentUser('id') userId: string,
   ) {
-    return this.categoryRankListService.generateCategoryRankListForCollegeCourse(
+    return this.generation.generateForCollegeCourse(
       collegeCourseId,
       userId,
       dto.reason ?? 'initial',
@@ -118,7 +133,7 @@ export class RanListController {
    */
   @Post('/generate/general')
   @ApiOperation({
-    summary: 'Generate general rank lists in batch',
+    summary: 'Generate paired general and category rank lists for review',
     description:
       'Generates general rank lists for multiple college courses simultaneously.',
   })
@@ -134,7 +149,10 @@ export class RanListController {
     @CurrentUser('id') userId: string,
     @Body() dto: GenerateRankListDto,
   ) {
-    return this.rankListService.generateGeneralRankList(userId, dto);
+    return this.generation.queueForCollegeCourses(
+      userId,
+      dto?.collegeCourseIds,
+    );
   }
 
   /**
@@ -143,7 +161,7 @@ export class RanListController {
    */
   @Post('/generate/category')
   @ApiOperation({
-    summary: 'Generate category rank lists in batch',
+    summary: 'Generate paired general and category rank lists for review',
     description:
       'Generates category-wise rank lists (SC, ST, EWS, SEBC, etc.) for multiple college courses simultaneously. ' +
       'If collegeCourseIds is not provided, generates for all college courses.',
@@ -160,9 +178,9 @@ export class RanListController {
     @CurrentUser('id') userId: string,
     @Body() dto: GenerateRankListDto,
   ) {
-    return this.categoryRankListService.generateCategoryRankList(
+    return this.generation.queueForCollegeCourses(
       userId,
-      dto.collegeCourseIds,
+      dto?.collegeCourseIds,
     );
   }
 
@@ -192,8 +210,8 @@ export class RanListController {
     @Param('collegeCourseId', new ParseUUIDPipe()) collegeCourseId: string,
   ) {
     const run =
-      await this.rankListService.getLatestCompletedRun(collegeCourseId);
-    return this.rankListService.getGeneralRankListForRun(run.id);
+      await this.generalRankListService.getLatestCompletedRun(collegeCourseId);
+    return this.generalRankListService.getGeneralRankListForRun(run.id);
   }
 
   /**

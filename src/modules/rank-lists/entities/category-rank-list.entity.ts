@@ -43,13 +43,13 @@ export class CategoryRankList {
   @Column({ type: 'int' })
   preferenceNo!: number;
 
-  @Column({ type: 'decimal', precision: 7, scale: 2 })
+  @Column({ type: 'decimal', precision: 16, scale: 10 })
   indexTotal!: string;
 
-  @Column({ type: 'decimal', precision: 6, scale: 2 })
+  @Column({ type: 'decimal', precision: 16, scale: 10 })
   subjectMark!: string;
 
-  @Column({ type: 'decimal', precision: 6, scale: 2 })
+  @Column({ type: 'decimal', precision: 16, scale: 10 })
   englishMark!: string;
 
   @Column({ type: 'date' })
@@ -77,6 +77,6 @@ export class CategoryRankList {
   createdAt!: Date;
 
   @ManyToOne(() => CategoryRankListRun, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'categoryRankListRunId', referencedColumnName: 'id' })
+  @JoinColumn({ name: 'category_rank_list_run_id', referencedColumnName: 'id' })
   categoryRankListRun!: CategoryRankListRun;
 }

@@ -1,12 +1,12 @@
 import {
-  CourseSeats,
-  EngineApplicant,
-  EngineInput,
-  MERIT,
+  CourseSeatConfiguration,
+  AllotmentApplicant,
+  AllotmentEngineInput,
+  MERIT_QUOTA,
   RankEntry,
   runAllotment,
-  verifyOutcome,
-} from '@/modules/allotment/engine/allotment.claude.engine';
+  verifyAllotmentOutcome,
+} from './allotment.claude.engine';
 
 type RankMap = Map<number, Map<number, RankEntry>>;
 
@@ -16,7 +16,10 @@ function ranksFrom(
   const m: RankMap = new Map();
   for (const [cc, app, general, community] of rows) {
     if (!m.has(cc)) m.set(cc, new Map());
-    m.get(cc)!.set(app, { general, community: community ?? null });
+    m.get(cc)!.set(app, {
+      generalRank: general,
+      categoryRank: community ?? null,
+    });
   }
   return m;
 }
@@ -26,29 +29,35 @@ const app = (
   options: number[],
   community: string | null = null,
   held: number | null = null,
-): EngineApplicant => ({
+): AllotmentApplicant => ({
   applicationId,
-  options,
-  community,
-  heldCollegeCourseId: held,
+  preferredCollegeCourseIds: options,
+  eligibleQuotas: community ? [community] : [],
+  previouslyAllottedCourseId: held,
 });
 
 const course = (
   id: number,
   meritSeats: number,
   communitySeats: Record<string, number> = {},
-): CourseSeats => ({
+): CourseSeatConfiguration => ({
   collegeCourseId: id,
-  meritSeats,
-  communitySeats,
+  meritSeatCapacity: meritSeats,
+  reservedSeatPools: Object.entries(communitySeats).map(
+    ([quota, seatCapacity]) => ({
+      quota,
+      seatCapacity,
+      rankingMethod: 'category',
+    }),
+  ),
 });
 
 describe('allotment engine', () => {
   it('allots by merit and cascades rejected applicants to the next option', () => {
-    const input: EngineInput = {
+    const input: AllotmentEngineInput = {
       courses: [course(1, 1), course(2, 2)],
       applicants: [app(10, [1, 2]), app(11, [1, 2]), app(12, [1, 2])],
-      ranks: ranksFrom([
+      applicantRanks: ranksFrom([
         [1, 10, 1],
         [1, 11, 2],
         [1, 12, 3],
@@ -62,14 +71,14 @@ describe('allotment engine', () => {
       out.allotments.map((a) => [a.applicationId, a.collegeCourseId]),
     );
     expect(byApp).toEqual({ 10: 1, 11: 2, 12: 2 });
-    expect(verifyOutcome(input, out)).toEqual([]);
+    expect(verifyAllotmentOutcome(input, out)).toEqual([]);
   });
 
   it('reserved candidate who makes merit does not consume a reserved seat', () => {
-    const input: EngineInput = {
+    const input: AllotmentEngineInput = {
       courses: [course(1, 1, { SC: 1 })],
       applicants: [app(1, [1], 'SC'), app(2, [1], 'SC'), app(3, [1], null)],
-      ranks: ranksFrom([
+      applicantRanks: ranksFrom([
         [1, 1, 1, 1],
         [1, 2, 2, 2],
         [1, 3, 3],
@@ -77,20 +86,20 @@ describe('allotment engine', () => {
     };
     const out = runAllotment(input);
     const byApp = Object.fromEntries(
-      out.allotments.map((a) => [a.applicationId, a.quota]),
+      out.allotments.map((a) => [a.applicationId, a.allottedQuota]),
     );
-    expect(byApp).toEqual({ 1: MERIT, 2: 'SC' });
-    expect(out.unAllotted).toEqual([3]);
-    expect(verifyOutcome(input, out)).toEqual([]);
+    expect(byApp).toEqual({ 1: MERIT_QUOTA, 2: 'SC' });
+    expect(out.unAllottedApplicationIds).toEqual([3]);
+    expect(verifyAllotmentOutcome(input, out)).toEqual([]);
   });
 
   it('hold: upgrade frees the held seat for someone else within the same run', () => {
     // A (rank 1 at course 2, rank 5 at course 1) holds course 2 and wants course 1,
     // where one seat was freed. B wants course 2 and has no seat yet.
-    const input: EngineInput = {
+    const input: AllotmentEngineInput = {
       courses: [course(1, 1), course(2, 1)],
       applicants: [app(1, [1, 2], null, 2), app(2, [2], null, null)],
-      ranks: ranksFrom([
+      applicantRanks: ranksFrom([
         [1, 1, 5],
         [2, 1, 1],
         [2, 2, 2],
@@ -101,14 +110,14 @@ describe('allotment engine', () => {
       out.allotments.map((a) => [a.applicationId, a.collegeCourseId]),
     );
     expect(byApp).toEqual({ 1: 1, 2: 2 });
-    expect(verifyOutcome(input, out)).toEqual([]);
+    expect(verifyAllotmentOutcome(input, out)).toEqual([]);
   });
 
   it('hold: a held seat is kept when nothing better is available and cannot be taken', () => {
-    const input: EngineInput = {
+    const input: AllotmentEngineInput = {
       courses: [course(1, 0), course(2, 1)],
       applicants: [app(1, [1, 2], null, 2), app(2, [2], null, null)],
-      ranks: ranksFrom([
+      applicantRanks: ranksFrom([
         [1, 1, 1],
         [2, 1, 9],
         [2, 2, 1],
@@ -119,7 +128,7 @@ describe('allotment engine', () => {
       out.allotments.map((a) => [a.applicationId, a.collegeCourseId]),
     );
     expect(byApp).toEqual({ 1: 2 });
-    expect(out.unAllotted).toEqual([2]);
+    expect(out.unAllottedApplicationIds).toEqual([2]);
   });
 
   it('is deterministic regardless of input order', () => {
@@ -136,7 +145,7 @@ describe('allotment engine', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const input = randomInstance(seed);
       const out = runAllotment(input);
-      expect(verifyOutcome(input, out)).toEqual([]);
+      expect(verifyAllotmentOutcome(input, out)).toEqual([]);
     }
   });
 });
@@ -150,14 +159,14 @@ function prng(seed: number) {
   };
 }
 
-function randomInstance(seed: number): EngineInput {
+function randomInstance(seed: number): AllotmentEngineInput {
   const rnd = prng(seed);
   const int = (n: number) => Math.floor(rnd() * n);
   const communities = ['SC', 'ST', 'EZ'];
   const nCourses = 2 + int(4);
   const nApps = 5 + int(40);
 
-  const courses: CourseSeats[] = [];
+  const courses: CourseSeatConfiguration[] = [];
   for (let c = 1; c <= nCourses; c++) {
     const communitySeats: Record<string, number> = {};
     for (const k of communities) if (rnd() < 0.6) communitySeats[k] = int(3);
@@ -165,7 +174,7 @@ function randomInstance(seed: number): EngineInput {
   }
 
   const ranks: RankMap = new Map();
-  const applicants: EngineApplicant[] = [];
+  const applicants: AllotmentApplicant[] = [];
   for (let c = 1; c <= nCourses; c++) ranks.set(c, new Map());
   const perCourseOrder = new Map<number, number[]>();
   for (let c = 1; c <= nCourses; c++) {
@@ -181,15 +190,15 @@ function randomInstance(seed: number): EngineInput {
   for (let a = 1; a <= nApps; a++) {
     const community = rnd() < 0.7 ? communities[int(3)] : null;
     const options = shuffle(
-      courses.map((c) => c.collegeCourseId),
+      courses.map((c) => Number(c.collegeCourseId)),
       rnd,
     ).slice(0, 1 + int(nCourses));
     const held = rnd() < 0.25 ? options[int(options.length)] : null;
     applicants.push({
       applicationId: a,
-      community,
-      options,
-      heldCollegeCourseId: held,
+      preferredCollegeCourseIds: options,
+      eligibleQuotas: community ? [community] : [],
+      previouslyAllottedCourseId: held,
     });
   }
 
@@ -199,13 +208,15 @@ function randomInstance(seed: number): EngineInput {
     order.forEach((appId, i) => {
       const applicant = applicants[appId - 1];
       let community: number | null = null;
-      if (applicant.community) {
-        commCounters[applicant.community] =
-          (commCounters[applicant.community] ?? 0) + 1;
-        community = commCounters[applicant.community];
+      if (applicant.eligibleQuotas[0]) {
+        commCounters[applicant.eligibleQuotas[0]] =
+          (commCounters[applicant.eligibleQuotas[0]] ?? 0) + 1;
+        community = commCounters[applicant.eligibleQuotas[0]];
       }
-      if (rnd() < 0.9 || applicant.heldCollegeCourseId === c) {
-        ranks.get(c)!.set(appId, { general: i + 1, community });
+      if (rnd() < 0.9 || applicant.previouslyAllottedCourseId === c) {
+        ranks
+          .get(c)!
+          .set(appId, { generalRank: i + 1, categoryRank: community });
       }
     });
   }
@@ -213,11 +224,11 @@ function randomInstance(seed: number): EngineInput {
   // A held course must be capacity-feasible: guarantee seats for holders.
   for (const c of courses) {
     const holders = applicants.filter(
-      (a) => a.heldCollegeCourseId === c.collegeCourseId,
+      (a) => a.previouslyAllottedCourseId === c.collegeCourseId,
     );
-    c.meritSeats = Math.max(c.meritSeats, holders.length);
+    c.meritSeatCapacity = Math.max(c.meritSeatCapacity, holders.length);
   }
-  return { courses, applicants, ranks };
+  return { courses, applicants, applicantRanks: ranks };
 }
 
 function shuffle<T>(arr: T[], rnd: () => number): T[] {

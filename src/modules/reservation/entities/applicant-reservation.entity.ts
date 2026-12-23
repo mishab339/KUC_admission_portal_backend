@@ -15,6 +15,14 @@ import { ReservationCategory } from '@/modules/reservation/entities/reservation-
 import { Caste } from '@/modules/reservation/entities/caste.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
 
+export function getEligibleCategoryCode(
+  reservation: ApplicantReservation,
+): string {
+  return reservation.isCategoryClaimRejected
+    ? 'GENERAL'
+    : reservation.category.code;
+}
+
 export enum NccCertificateType {
   A = 'A',
   B = 'B',
@@ -37,6 +45,9 @@ export class ApplicantReservation {
 
   @Column({ name: 'category_id' })
   categoryId!: number;
+
+  @Column({ name: 'is_category_claim_rejected', default: false })
+  isCategoryClaimRejected!: boolean;
 
   @Column({ name: 'caste_id' })
   casteId!: number;
@@ -74,6 +85,9 @@ export class ApplicantReservation {
 
   @Column({ name: 'has_scouts', default: false })
   hasScouts!: boolean;
+
+  @Column({ name: 'has_rajyamudra_or_nanmamudra', default: false })
+  hasRajyamudraOrNanmamudra!: boolean;
 
   @Column({ name: 'is_ex_service_dependent', default: false })
   isExServiceDependent!: boolean;

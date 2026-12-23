@@ -1,3 +1,9 @@
+import { ClaimRemovalService } from '@/modules/admission/services/claim-removal.service';
+import { AdmissionClaim } from '@/modules/admission/dto/create-admission.dto';
+import {
+  lockReportingRound,
+  requireReportingWindow,
+} from '@/modules/admission/services/reporting-window';
 import {
   BadRequestException,
   ForbiddenException,
@@ -20,6 +26,7 @@ import {
   FileCategory,
 } from '@/modules/files/enums/file-category.enum';
 import {
+  DefectCategory,
   DefectItemStatus,
   DefectMemo,
   DefectMemoItem,
@@ -61,11 +68,71 @@ export class DefectMemoService {
     private readonly pdfGenerator: PdfGeneratorService,
     private readonly storageHelper: DocumentStorageHelper,
     private readonly auditService: OfficialDocumentAuditService,
+    private readonly claims: ClaimRemovalService,
   ) {}
+
+  async issueRecognitionDefectMemo(
+    allotmentId: string,
+    dueDate: string,
+    actor: AuthActor,
+  ) {
+    if (actor.role !== UserRole.COLLEGE || !actor.id) {
+      throw new ForbiddenException();
+    }
+    const allotment = await this.allotmentRepo.findOne({
+      where: { id: allotmentId },
+      relations: { collegeCourse: { college: true } },
+    });
+    if (!allotment || allotment.collegeCourse.college.userId !== actor.id) {
+      throw new ForbiddenException('Allotment does not belong to this college');
+    }
+    const decision = allotment.recognitionReview?.decision;
+    if (decision !== 'MISSING' && decision !== 'INVALID') {
+      throw new BadRequestException(
+        'No recognition certificate defect recorded',
+      );
+    }
+    return this.createMemo(
+      {
+        applicationId: allotment.applicationId,
+        allotmentId,
+        dueDate,
+        items: [
+          {
+            documentType: DocumentType.OTHER,
+            defectCategory:
+              decision === 'MISSING'
+                ? DefectCategory.MISSING
+                : DefectCategory.MISMATCH,
+            staffNote:
+              'Kannur University recognition certificate is ' +
+              decision.toLowerCase() +
+              '. Please provide a valid certificate.',
+          },
+        ],
+      },
+      actor,
+    );
+  }
 
   async issueDefectMemo(
     dto: CreateDefectMemoDto,
     actor: AuthActor,
+  ): Promise<DefectMemo> {
+    if (actor.role === UserRole.COLLEGE) throw new ForbiddenException();
+    return this.createMemo(dto, actor);
+  }
+
+  issueCollegeMemo(dto: CreateDefectMemoDto, actor: AuthActor) {
+    if (actor.role !== UserRole.COLLEGE || !actor.id || !dto.allotmentId)
+      throw new ForbiddenException();
+    return this.createMemo(dto, actor, true);
+  }
+
+  private async createMemo(
+    dto: CreateDefectMemoDto,
+    actor: AuthActor,
+    collegeDocumentReview = false,
   ): Promise<DefectMemo> {
     const dueDate = new Date(dto.dueDate);
     if (Number.isNaN(dueDate.getTime()) || dueDate <= new Date()) {
@@ -84,7 +151,11 @@ export class DefectMemoService {
     if (dto.allotmentId) {
       allotment = await this.allotmentRepo.findOne({
         where: { id: dto.allotmentId, applicationId: dto.applicationId },
-        relations: ['collegeCourse', 'collegeCourse.college', 'collegeCourse.course'],
+        relations: [
+          'collegeCourse',
+          'collegeCourse.college',
+          'collegeCourse.course',
+        ],
       });
       if (!allotment) {
         throw new NotFoundException('Allotment not found for this application');
@@ -97,12 +168,56 @@ export class DefectMemoService {
     const issuedByStaffName = staff?.staffName ?? 'Verification Officer';
 
     return this.dataSource.transaction(async (manager) => {
+      if (dto.claim && (!allotment || dto.items.length !== 1)) {
+        throw new BadRequestException(
+          'Use a separate allotment memo for each disputed claim',
+        );
+      }
+      if (allotment) {
+        requireReportingWindow(
+          await lockReportingRound(manager, allotment.roundId),
+        );
+        const current = await manager.findOne(Allotment, {
+          where: {
+            id: allotment.id,
+            applicationId: application.id,
+            isTrial: false,
+          },
+          relations: { collegeCourse: { college: true } },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (!current || current.status !== AllotmentStatus.ALLOTTED)
+          throw new BadRequestException('Allotment is not awaiting reporting');
+        if (actor.role === UserRole.COLLEGE) {
+          if (current.collegeCourse.college.userId !== actor.id)
+            throw new ForbiddenException();
+          if (
+            !collegeDocumentReview &&
+            (!current.recognitionReview ||
+              !['MISSING', 'INVALID'].includes(
+                current.recognitionReview.decision,
+              ) ||
+              current.recognitionReview.decision !==
+                allotment.recognitionReview?.decision)
+          ) {
+            throw new BadRequestException(
+              'Check the current recognition decision',
+            );
+          }
+        }
+        await manager.update(Allotment, current.id, {
+          collegeVerifiedAt: null,
+          collegeVerifiedBy: null,
+        });
+      } else if (actor.role === UserRole.COLLEGE)
+        throw new ForbiddenException();
       const now = new Date();
       const year = now.getFullYear();
       const seq = await this.sequenceService.nextValue(`DM:${year}`, manager);
       const memoNumber = this.sequenceService.formatSerial('DM', year, seq);
 
       const snapshot: Record<string, unknown> = {
+        claim: dto.claim ?? null,
         memoNumber,
         applicationId: application.id,
         applicationNumber: application.applicationNumber,
@@ -206,7 +321,9 @@ export class DefectMemoService {
         throw new NotFoundException('Defect memo not found');
       }
       if (memo.application.userId !== actor.id) {
-        throw new ForbiddenException('You can only rectify your own defect memo');
+        throw new ForbiddenException(
+          'You can only rectify your own defect memo',
+        );
       }
       if (
         memo.status !== DefectMemoStatus.OPEN &&
@@ -219,7 +336,9 @@ export class DefectMemoService {
       if (new Date() > memo.dueDate) {
         memo.status = DefectMemoStatus.EXPIRED;
         await memoRepo.save(memo);
-        throw new BadRequestException('Defect memo rectification deadline has passed');
+        throw new BadRequestException(
+          'Defect memo rectification deadline has passed',
+        );
       }
 
       const item = memo.items.find((i) => i.id === itemId);
@@ -271,6 +390,73 @@ export class DefectMemoService {
     });
   }
 
+  async reopenForReconsideration(
+    memoId: string,
+    deadline: string,
+    actor: AuthActor,
+  ) {
+    const dueDate = new Date(deadline);
+    if (!Number.isFinite(dueDate.getTime()) || dueDate <= new Date())
+      throw new BadRequestException('Set a future deadline');
+    return this.dataSource.transaction(async (manager) => {
+      const memo = await manager.findOneOrFail(DefectMemo, {
+        where: { id: memoId },
+        relations: { items: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const removedCategoryClaim =
+        memo.status === DefectMemoStatus.VERIFIED_CLEARED &&
+        memo.snapshotData?.claim === AdmissionClaim.CATEGORY &&
+        memo.items?.length === 1 &&
+        memo.items[0].itemStatus === DefectItemStatus.REJECTED;
+      if (
+        !memo.allotmentId ||
+        (!removedCategoryClaim &&
+          ![
+            DefectMemoStatus.EXPIRED,
+            DefectMemoStatus.ESCALATED_REJECTED,
+          ].includes(memo.status))
+      ) {
+        throw new BadRequestException(
+          'Only an expired or rejected memo can be reopened',
+        );
+      }
+      const allotment = await manager.findOneOrFail(Allotment, {
+        where: {
+          id: memo.allotmentId,
+          applicationId: memo.applicationId,
+          isTrial: false,
+        },
+      });
+      if (
+        allotment.status !== AllotmentStatus.REJECTED_VERIFICATION ||
+        !allotment.reconsiderationRequestedAt
+      )
+        throw new BadRequestException(
+          'Student reconsideration request required',
+        );
+      await manager.update(DefectMemo, memo.id, {
+        status: DefectMemoStatus.OPEN,
+        dueDate,
+      });
+      await this.auditService.log(
+        {
+          documentType: OfficialDocumentType.DEFECT_MEMO,
+          documentId: memo.id,
+          serialNumber: memo.memoNumber,
+          action: DocumentAuditAction.RECTIFIED,
+          actorId: actor.id,
+          metadata: {
+            reason: 'REOPEN_FOR_RECONSIDERATION',
+            dueDate: dueDate.toISOString(),
+          },
+        },
+        manager,
+      );
+      return { status: DefectMemoStatus.OPEN, dueDate };
+    });
+  }
+
   async reviewDefectMemo(
     memoId: string,
     dto: ReviewDefectMemoDto,
@@ -302,6 +488,15 @@ export class DefectMemoService {
         if (!item) {
           throw new NotFoundException(`Defect item ${review.itemId} not found`);
         }
+        if (
+          review.decision === DefectItemStatus.APPROVED &&
+          (!item.resolutionFileId ||
+            item.itemStatus !== DefectItemStatus.RESUBMITTED)
+        ) {
+          throw new BadRequestException(
+            'Review the replacement certificate before clearing a defect',
+          );
+        }
         item.itemStatus = review.decision;
         item.reviewNote = review.reviewNote ?? null;
         await itemRepo.save(item);
@@ -311,6 +506,10 @@ export class DefectMemoService {
         (i) => i.itemStatus === DefectItemStatus.APPROVED,
       );
 
+      const categoryRestored =
+        allApproved &&
+        memo.snapshotData?.claim === AdmissionClaim.CATEGORY &&
+        (await this.claims.restoreCategoryClaim(manager, memo.applicationId));
       if (allApproved) {
         memo.status = DefectMemoStatus.VERIFIED_CLEARED;
         memo.clearedAt = new Date();
@@ -319,7 +518,11 @@ export class DefectMemoService {
         if (memo.allotmentId) {
           await manager.update(
             Allotment,
-            { id: memo.allotmentId },
+            {
+              id: memo.allotmentId,
+              isTrial: false,
+              status: AllotmentStatus.ALLOTTED,
+            },
             { status: AllotmentStatus.REJECTED_VERIFICATION },
           );
         }
@@ -340,7 +543,7 @@ export class DefectMemoService {
               ? DocumentAuditAction.ESCALATED
               : DocumentAuditAction.RECTIFIED,
           actorId: actor.id,
-          metadata: { status: saved.status },
+          metadata: { status: saved.status, categoryRestored },
         },
         manager,
       );
@@ -416,8 +619,15 @@ export class DefectMemoService {
     if (overdue.length === 0) return;
 
     for (const memo of overdue) {
-      memo.status = DefectMemoStatus.EXPIRED;
-      await this.memoRepo.save(memo);
+      const expired = await this.memoRepo.update(
+        {
+          id: memo.id,
+          status: DefectMemoStatus.OPEN,
+          dueDate: LessThan(new Date()),
+        },
+        { status: DefectMemoStatus.EXPIRED },
+      );
+      if (!expired.affected) continue;
       await this.auditService.log({
         documentType: OfficialDocumentType.DEFECT_MEMO,
         documentId: memo.id,

@@ -5,7 +5,7 @@ import * as nodemailer from 'nodemailer';
 import * as fs from 'fs';
 import path from 'path';
 import { MailOptions } from '@/modules/mail/interfaces/mail-options.interface';
-import * as Handlebars from 'handlebars'
+import * as Handlebars from 'handlebars';
 
 @Injectable()
 export class MailServices {
@@ -28,7 +28,7 @@ export class MailServices {
         pass: this.configService.get<string>('MAIL_PASSWORD'),
       },
       tls: {
-        rejectUnauthorized: false, // For development, set to true in production
+        rejectUnauthorized: true,
       },
     };
 
@@ -112,6 +112,16 @@ export class MailServices {
       throw new Error(`Template ${templateName} not found`);
     }
   }
+  sendVerificationCode(email: string, token: string) {
+    return this.sendMail({
+      to: email,
+      subject: 'Verify your admission portal account',
+      text:
+        'Enter this verification code in the admission portal within 24 hours: ' +
+        token,
+    });
+  }
+
   async sendMail(options: MailOptions): Promise<boolean> {
     try {
       let html = options.html;
@@ -131,14 +141,13 @@ export class MailServices {
         bcc: options.bcc,
         replyTo: options.replyTo,
       };
-    
+
       const info = await this.transporter.sendMail(mailOptions);
-  
+
       this.logger.log(
         `Email sent successfully to ${options.to}: ${info.messageId}`,
       );
       return true;
-      
     } catch (error) {
       if (error instanceof Error) {
         this.logger.error(`Failed to send email: ${error.message}`);
@@ -436,10 +445,10 @@ export class MailServices {
     severity: 'low' | 'medium' | 'high' | 'critical',
   ): Promise<boolean> {
     const adminEmail = this.configService.get<string>('ADMIN_EMAIL');
-   if(!adminEmail){
-    this.logger.warn('ADMIN EMAIL not set');
-    return false
-   }
+    if (!adminEmail) {
+      this.logger.warn('ADMIN EMAIL not set');
+      return false;
+    }
     return await this.sendMail({
       to: adminEmail,
       subject: `[${severity.toUpperCase}] ${subject}`,

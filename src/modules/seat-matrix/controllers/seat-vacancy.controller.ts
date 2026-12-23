@@ -3,13 +3,7 @@ import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { PrepareVacancyDto } from '@/modules/seat-matrix/dto/prepare-vacancy.dto';
 import { SeatVacancyService } from '@/modules/seat-matrix/services/seat-vacancy.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
-import {
-  Body,
-  Controller,
-  Param,
-  ParseUUIDPipe,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -40,7 +34,7 @@ export class SeatVacancyController {
   @ApiOperation({
     summary: 'Prepare seat vacancies for an allotment round',
     description:
-      'Initializes or regenerates the seat vacancy matrix for a given allotment round prior to executing seat allotment, with optional de-reservation.',
+      'Initializes or regenerates the seat vacancy matrix for a given allotment round prior to executing seat allotment, preserving reserved seats.',
   })
   @ApiParam({
     name: 'roundId',
@@ -52,7 +46,7 @@ export class SeatVacancyController {
   @ApiBody({
     type: PrepareVacancyDto,
     required: false,
-    description: 'Optional flags controlling regeneration and de-reservation behavior',
+    description: 'Academic year and optional draft regeneration settings',
   })
   @ApiCreatedResponse({
     description: 'Seat vacancies successfully prepared for the allotment round',
@@ -73,9 +67,14 @@ export class SeatVacancyController {
     @CurrentUser('id') userId: string,
     @Body() dto: PrepareVacancyDto,
   ) {
-    return this.seatVacancyService.prepareVacanciesForRound(roundId, userId,dto.academicYear, {
-      forceRegenerate: dto.forceRegenerate,
-      applyDeReservation: dto.applyDeReservation,
-    });
+    return this.seatVacancyService.prepareVacanciesForRound(
+      roundId,
+      userId,
+      dto.academicYear,
+      {
+        forceRegenerate: dto.forceRegenerate,
+        applyDeReservation: dto.applyDeReservation,
+      },
+    );
   }
 }

@@ -1,3 +1,4 @@
+import { parseMaximumOptionsPerApplication } from '@/modules/applicant-option/constant/option.contant';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { SystemSetting } from '@/modules/system-settings/entities/system-settings.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -91,11 +92,13 @@ export class SystemSettingsService implements OnModuleInit {
   //   return this.getNumber(SettingKey.OPTION_CORRECTION_FEE_AMOUNT, 500); // Default 500
   // }
 
-  async setSetting(
-    dto: UpdateSettingDto,
-    adminId: string,
-  ): Promise<void> {
-
+  async setSetting(dto: UpdateSettingDto, adminId: string): Promise<void> {
+    if (
+      dto.key.trim().toUpperCase() === SettingKey.MAX_OPTIONS_PER_APPLICATION
+    ) {
+      dto.key = SettingKey.MAX_OPTIONS_PER_APPLICATION;
+      parseMaximumOptionsPerApplication(dto.value, dto.dataType);
+    }
     let setting = await this.settingRepo.findOneBy({ key: dto.key });
 
     if (!setting) {

@@ -49,7 +49,11 @@ export class ReservationService {
         ...dto,
       });
     } else {
-      Object.assign(reservation, dto);
+      Object.assign(reservation, dto, {
+        hasRajyamudraOrNanmamudra: Boolean(
+          dto.hasScouts && dto.hasRajyamudraOrNanmamudra,
+        ),
+      });
     }
 
     // reservation.lastSavedAt = new Date();
@@ -60,7 +64,6 @@ export class ReservationService {
   async getApplicantReservation(
     applicationId: string,
   ): Promise<ApplicantReservation> {
-    
     const profile = await this.reservationRepo.findOne({
       where: { applicationId },
       relations: ['religion', 'category', 'caste'],

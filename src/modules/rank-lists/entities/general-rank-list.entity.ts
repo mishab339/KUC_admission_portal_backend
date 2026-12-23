@@ -44,13 +44,13 @@ export class GeneralRankList {
   @Column({ type: 'int' })
   preferenceNo!: number; // which slot this college_course held in the candidate's own option list at generation time
 
-  @Column({ type: 'decimal', precision: 7, scale: 2 })
+  @Column({ type: 'decimal', precision: 16, scale: 10 })
   indexTotal!: string;
 
-  @Column({ type: 'decimal', precision: 6, scale: 2 })
+  @Column({ type: 'decimal', precision: 16, scale: 10 })
   subjectMark!: string;
 
-  @Column({ type: 'decimal', precision: 6, scale: 2 })
+  @Column({ type: 'decimal', precision: 16, scale: 10 })
   englishMark!: string;
 
   @Column({ type: 'date' })
@@ -101,6 +101,6 @@ export class GeneralRankList {
   updatedAt!: Date;
 
   @ManyToOne(() => GeneralRankListRun, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'rankListRunId', referencedColumnName: 'id' })
+  @JoinColumn({ name: 'rank_list_run_id', referencedColumnName: 'id' })
   rankListRun!: GeneralRankListRun;
 }

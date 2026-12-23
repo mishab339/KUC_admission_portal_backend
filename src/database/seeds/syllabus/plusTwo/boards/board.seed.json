@@ -1,38 +1,50 @@
 [
   {
+    "code": "KERALA_HSE",
     "name": "HSE",
     "totalSubjects": 6,
     "maxMarks": 1200,
-    "isActive": true
+    "isActive": true,
+    "requiresRecognitionCertificate": false
   },
   {
+    "code": "VHSE",
     "name": "VHSE - kerala / HSE NSQF",
     "totalSubjects": 6,
     "maxMarks": 1200,
-    "isActive": true
+    "isActive": true,
+    "requiresRecognitionCertificate": false
   },
   {
+    "code": "CBSE",
     "name": "CBSE",
     "totalSubjects": 5,
     "maxMarks": 500,
-    "isActive": true
+    "isActive": true,
+    "requiresRecognitionCertificate": false
   },
   {
+    "code": "CISCE",
     "name": "ISC",
     "totalSubjects": 5,
     "maxMarks": 500,
-    "isActive": true
+    "isActive": true,
+    "requiresRecognitionCertificate": false
   },
   {
+    "code": "THSE",
     "name": "THSE",
     "totalSubjects": 6,
     "maxMarks": 1200,
-    "isActive": true
+    "isActive": true,
+    "requiresRecognitionCertificate": false
   },
   {
+    "code": "OTHERS",
     "name": "Others",
     "totalSubjects": 5,
     "maxMarks": 500,
-    "isActive": true
+    "isActive": true,
+    "requiresRecognitionCertificate": true
   }
 ]

@@ -1,3 +1,4 @@
+import { ApplicationOptionsController } from './controllers/application-options.controller';
 import { Inject, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
@@ -27,9 +28,9 @@ import { IndexComputationProcessor } from '@/modules/applicant-option/processors
       CollegeCourse,
       ApplicantOption,
       Application,
-      ApplicantIndex
+      ApplicantIndex,
     ]),
-    
+
     BullModule.registerQueue({
       name: INDEX_COMPUTATION_QUEUE,
       defaultJobOptions: {
@@ -43,7 +44,7 @@ import { IndexComputationProcessor } from '@/modules/applicant-option/processors
     ApplicantModule,
     RuleModule, // provides ContextEnricherService
   ],
-  controllers: [ApplicantOptionController],
+  controllers: [ApplicantOptionController, ApplicationOptionsController],
   providers: [
     ApplicantOptionService,
     EvaluationService,

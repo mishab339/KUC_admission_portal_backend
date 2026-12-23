@@ -1,3 +1,6 @@
+import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
+import { MailServices } from '@/modules/mail/mail.service';
+import { randomBytes, createHash } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -23,6 +26,8 @@ import { JwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   constructor(
+    private readonly staff: SectionStaffServices,
+    private readonly verificationMail: MailServices,
     private userService: UsersService,
     private jwtService: JwtService,
     private configService: ConfigService,
@@ -45,10 +50,16 @@ export class AuthService {
 
       //Create user
       const user = await this.userService.create({
-        ...registerDto,
+        email: registerDto.email,
+        name: registerDto.name,
+        password: registerDto.password,
+        mobileNumber: registerDto.phoneNumber,
+        role: UserRole.APPLICANT,
         // name:`${registerDto.firstName} + ${registerDto.lastName}`,
         // name: registerDto.name,
-        emailVerificationToken: verificationToken,
+        emailVerificationToken: createHash('sha256')
+          .update(verificationToken)
+          .digest('hex'),
         emailVerificationExpires: verificationExpires,
         status: UserStatus.PENDING_VERIFICATION,
       });
@@ -62,7 +73,12 @@ export class AuthService {
         // lastName: user.lastName,
         name: user.name,
         role: user.role,
-        message: 'Please check you email to verify your account',
+        verificationSent: await this.verificationMail.sendVerificationCode(
+          user.email,
+          verificationToken,
+        ),
+        message:
+          'Verify your email before signing in. Request a new code if needed.',
       };
     } catch (error) {
       if (error instanceof ConflictException) {
@@ -98,7 +114,7 @@ export class AuthService {
       throw new UnauthorizedException('Account has been suspended');
     }
 
-    if (user.status === UserStatus.INACTIVE) {
+    if (user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException('Account is inactive');
     }
 
@@ -132,13 +148,15 @@ export class AuthService {
       );
     }
 
-    console.log(applicant);
     // Check account status
     if (applicant.status === UserStatus.SUSPENDED) {
       throw new UnauthorizedException('Account has been suspended');
     }
 
-    if (applicant.status === UserStatus.INACTIVE) {
+    if (
+      applicant.status !== UserStatus.ACTIVE ||
+      applicant.role !== UserRole.APPLICANT
+    ) {
       throw new UnauthorizedException('Account is inactive');
     }
 
@@ -158,33 +176,11 @@ export class AuthService {
   }
 
   async login(user: User) {
-    let accessPayload: JwtPayload;
-
-    accessPayload = {
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    };
-
-    const refreshPayload = {
-      sub: user.id,
-    };
-    console.log(accessPayload);
-    const accessToken = this.jwtService.sign(accessPayload);
-    console.log(accessToken);
-    const refreshToken = this.jwtService.sign(refreshPayload, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
-        '7d') as StringValue,
-    });
-
-    await this.userService.reactivateSession(user.id);
-    // Hash and store refresh token
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
-    await this.userService.updateRefreshToken(user.id, hashedRefreshToken);
-
-    this.logger.log(`User logged in: ${user.email}`);
-
+    if (user.status !== UserStatus.ACTIVE) throw new UnauthorizedException();
+    if (user.role === UserRole.SECTION)
+      await this.staff.requireActiveStaff(user.id);
+    const { accessToken, refreshToken, digest } = this.issueTokens(user);
+    await this.userService.startSession(user.id, digest);
     return {
       accessToken,
       refreshToken,
@@ -192,47 +188,36 @@ export class AuthService {
         id: user.id,
         email: user.email,
         role: user.role,
-        status: user.status
+        status: user.status,
       },
     };
   }
 
-  // async applicantLogin(user: any) {
-  //   const accessPayload = {
-  //     sub: user.id,
-  //     applicationNumber: user.applicationNumber,
-  //     email: user.email,
-  //     role: user.role,
-  //   };
+  private issueTokens(user: User) {
+    const refreshToken = this.jwtService.sign(
+      {
+        sub: user.id,
+        jti: crypto.randomUUID(),
+        kind: 'refresh',
+      },
+      {
+        secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
+        expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
+          '7d') as StringValue,
+      },
+    );
 
-  //   const refreshPayload = {
-  //     sub: user.id,
-  //   };
+    const digest = createHash('sha256').update(refreshToken).digest('hex');
+    const accessToken = this.jwtService.sign({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      kind: 'access',
+      sid: createHash('sha256').update(digest).digest('hex'),
+    });
+    return { accessToken, refreshToken, digest };
+  }
 
-  //   const accessToken = await this.jwtService.sign(accessPayload);
-  //   const refreshToken = await this.jwtService.sign(refreshPayload, {
-  //     secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-  //     expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
-  //       '7d') as StringValue,
-  //   });
-
-  //   await this.userService.reactivateSession(user.id);
-  //   // Hash and store refresh token
-  //   const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
-  //   await this.userService.updateRefreshToken(user.id, hashedRefreshToken);
-  //   return {
-  //     accessToken,
-  //     refreshToken,
-  //     user: {
-  //       id: user.id,
-  //       email: user.email,
-  //       role: user.role,
-  //       firstName: user.firstName,
-  //       lastName: user.lastName,
-  //       status: user.status,
-  //     },
-  //   };
-  // }
   // ==================== LOGOUT ====================
 
   async logout(userId: string) {
@@ -244,47 +229,28 @@ export class AuthService {
   // ==================== REFRESH TOKENS ====================
   async refreshTokens(userId: string, refreshToken: string) {
     const user = await this.userService.findById(userId);
-    if (!user || !user.refreshToken) {
+    if (
+      !user ||
+      user.isRevoked ||
+      user.status !== UserStatus.ACTIVE ||
+      !user.refreshToken
+    ) {
       throw new UnauthorizedException('Access Denied');
     }
 
-    const refreshTokenMatches = await bcrypt.compare(
-      refreshToken,
-      user.refreshToken,
-    );
-
-    if (!refreshTokenMatches) {
-      throw new UnauthorizedException('Invalid refresh token');
-    }
-    const accessPayload = {
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    };
-
-    const refreshPayload = {
-      sub: user.id,
-    };
-    const accessToken = this.jwtService.sign(accessPayload);
-    const newRefreshToken = this.jwtService.sign(refreshPayload, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
-        '7d') as StringValue,
-    });
-
-    const hashedRefreshToken = await bcrypt.hash(newRefreshToken, 10);
-    await this.userService.updateRefreshToken(userId, hashedRefreshToken);
-    return {
-      accessToken,
-      refreshToken: newRefreshToken,
-    };
+    if (user.role === UserRole.SECTION)
+      await this.staff.requireActiveStaff(user.id);
+    const previous = createHash('sha256').update(refreshToken).digest('hex');
+    if (previous !== user.refreshToken) throw new UnauthorizedException();
+    const next = this.issueTokens(user);
+    await this.userService.rotateSession(user.id, previous, next.digest);
+    return { accessToken: next.accessToken, refreshToken: next.refreshToken };
   }
 
   // ==================== CHANGE PASSWORD ====================
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
     const user = await this.userService.findById(userId);
 
-    console.log(changePasswordDto);
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -296,7 +262,6 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new BadRequestException('Current password is incorrect');
     }
-    console.log(isPasswordValid);
     // Update password
     await this.userService.updatePassword(
       userId,
@@ -332,13 +297,17 @@ export class AuthService {
 
     await this.userService.setPasswordResetToken(
       user.id,
-      resetToken,
+      createHash('sha256').update(resetToken).digest('hex'),
       resetExpires,
     );
 
     this.logger.log(`Password reset token generated for: ${user.email}`);
     // TODO: Send reset email
-    // await this.emailService.sendPasswordResetEmail(user.email, resetToken);
+    await this.verificationMail.sendMail({
+      to: user.email,
+      subject: 'Reset your admission portal password',
+      text: 'Enter this password reset code in the portal: ' + resetToken,
+    });
 
     return { message: 'Password reset email sent' };
   }
@@ -346,34 +315,16 @@ export class AuthService {
   // ==================== RESET PASSWORD ====================
 
   async resetPassword(token: string, newPassword: string) {
-    const user = await this.userService.findByResetToken(token);
-
-    if (!user) {
-      throw new BadRequestException('Invalid or expired reset token');
-    }
-
-    if (user.resetPasswordExpires && user.resetPasswordExpires < new Date()) {
-      throw new BadRequestException('Reset token has expired');
-    }
-
-    // Update password and clear reset token
-    await this.userService.updatePassword(user.id, newPassword);
-    await this.userService.clearPasswordResetToken(user.id);
-
-    // Invalidate all refresh tokens
-    await this.userService.updateRefreshToken(user.id, null);
-
-    this.logger.log(`Password reset successful for: ${user.email}`);
-
-    // TODO: Send password reset confirmation email
-    // await this.emailService.sendPasswordResetConfirmation(user.email);
-
+    const digest = createHash('sha256').update(token).digest('hex');
+    await this.userService.consumePasswordReset(digest, newPassword);
     return { message: 'Password reset successful' };
   }
 
   // ==================== EMAIL VERIFICATION ====================
   async verifyEmail(token: string) {
-    const user = await this.userService.findByVerificationToken(token);
+    const user = await this.userService.findByVerificationToken(
+      createHash('sha256').update(token).digest('hex'),
+    );
 
     if (!user) {
       throw new BadRequestException('Invalid or expired verification token');
@@ -387,7 +338,7 @@ export class AuthService {
     }
 
     // Mark email as verified
-    await this.userService.verifyEmail(user.id);
+    await this.userService.verifyEmail(user.id, user.emailVerificationToken!);
 
     this.logger.log(`Email verified for: ${user.email}`);
 
@@ -407,8 +358,11 @@ export class AuthService {
       return;
     }
 
-    if (user.isEmailVerified) {
-      throw new BadRequestException('Email is already verified');
+    if (
+      user.status !== UserStatus.PENDING_VERIFICATION ||
+      user.isEmailVerified
+    ) {
+      return;
     }
 
     // Generate new verification token
@@ -417,16 +371,18 @@ export class AuthService {
 
     await this.userService.updateVerificationToken(
       user.id,
-      verificationToken,
+      createHash('sha256').update(verificationToken).digest('hex'),
       verificationExpires,
     );
 
     this.logger.log(`Verification email resent to: ${user.email}`);
 
-    // TODO: Send verification email
-    // await this.emailService.sendVerificationEmail(user.email, verificationToken);
-
-    return { message: 'Verification email sent' };
+    return {
+      verificationSent: await this.verificationMail.sendVerificationCode(
+        user.email,
+        verificationToken,
+      ),
+    };
   }
 
   // ==================== CHECK EMAIL AVAILABILITY ====================

@@ -16,7 +16,7 @@
   {
     "name": "Aided Forward Community College Seat Matrix",
     "collegeCategory": "AIDED",
-    "communityCategory": "FORWARD_COMMUNITY",
+    "communityCategory": "forward_community",
     "generalQuotaPercent": 50,
     "scPercent": 15,
     "stPercent": 5,
@@ -28,7 +28,7 @@
   {
     "name": "Aided Forward Minority Community College Seat Matrix",
     "collegeCategory": "AIDED",
-    "communityCategory": "FORWARD_MINORITY",
+    "communityCategory": "forward_minority",
     "generalQuotaPercent": 50,
     "scPercent": 15,
     "stPercent": 5,
@@ -40,7 +40,7 @@
   {
     "name": "Aided Backward Community College Seat Matrix",
     "collegeCategory": "AIDED",
-    "communityCategory": "BACKWARD_COMMUNITY",
+    "communityCategory": "backward_community",
     "generalQuotaPercent": 40,
     "scPercent": 15,
     "stPercent": 5,
@@ -52,7 +52,7 @@
   {
     "name": "Aided Backward Minority Community College Seat Matrix",
     "collegeCategory": "AIDED",
-    "communityCategory": "BACKWARD_MINORITY",
+    "communityCategory": "backward_minority",
     "generalQuotaPercent": 40,
     "scPercent": 15,
     "stPercent": 5,
@@ -64,7 +64,7 @@
   {
     "name": "Educational Society (Others) Seat Matrix",
     "collegeCategory": "AIDED",
-    "communityCategory": "OTHERS",
+    "communityCategory": "others",
     "generalQuotaPercent": 60,
     "scPercent": 15,
     "stPercent": 5,

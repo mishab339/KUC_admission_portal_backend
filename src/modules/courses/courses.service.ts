@@ -1,3 +1,4 @@
+import { validateCourseRules } from '@/modules/rules/validation/course-logic';
 import {
   BadRequestException,
   ConflictException,
@@ -8,7 +9,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Course } from '@/modules/courses/entities/course.entity';
-import { IsNull, Not, Repository } from 'typeorm';
+import { Subject } from '../academics/entities/plusTwo/academic-subject.entity';
+import { In, IsNull, Not, Repository } from 'typeorm';
 import { CreateCourseDto } from '@/modules/courses/dto/create-course.dto';
 import { FilterCourseDto } from '@/modules/courses/dto/filter-course.dto';
 import { CourseType } from '@/modules/courses/enum/course-type.enum';
@@ -19,7 +21,7 @@ import { createIndexPrompt } from '@/common/ai/prompts/index-rule.prompt';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 
-const ACTIVE_COURSES_CACHE_KEY = 'courses:active_eligible';
+const ACTIVE_COURSES_CACHE_KEY = 'courses:active_eligible:electives';
 
 @Injectable()
 export class CourseService {
@@ -32,10 +34,31 @@ export class CourseService {
     private readonly cacheManager: Cache,
   ) {}
 
+  private async checkRules(course: Course) {
+    if (course.metadata && 'requiredElectiveRule' in course.metadata) {
+      throw new BadRequestException(
+        'Put elective requirements in eligibilityRule instead of metadata.requiredElectiveRule',
+      );
+    }
+    const codes = validateCourseRules(course);
+    if (!codes.size) return;
+    const subjects = await this.courseRepository.manager.findBy(Subject, {
+      subjectCode: In([...codes]),
+      isActive: true,
+      equivalentCode: IsNull(),
+    });
+    for (const subject of subjects) codes.delete(subject.subjectCode);
+    if (codes.size)
+      throw new BadRequestException(
+        'Unknown canonical subject codes ' + [...codes].join(', '),
+      );
+  }
+
   private async invalidateCoursesCache(): Promise<void> {
     await this.cacheManager.del(ACTIVE_COURSES_CACHE_KEY);
     this.logger.debug('Active courses cache invalidated');
   }
+
   async create(
     createCourseDto: CreateCourseDto,
     userId?: string,
@@ -50,42 +73,14 @@ export class CourseService {
           `Course with code ${createCourseDto.courseCode} Already exist`,
         );
       }
-      // const eligibilityValidation =
-      //   this.ruleEngineService.validateEligibilityRuleStructure(
-      //     createCourseDto.eligibilityRule,
-      //   );
-      // console.log(eligibilityValidation);
-      // if (!eligibilityValidation.isValid) {
-      //   throw new BadRequestException(
-      //     `Invalid eligibility rule: ${eligibilityValidation.errors?.join(', ')}`,
-      //   );
-      // }
-      // const indexValidation = this.ruleEngineService.validateIndexRuleStructure(
-      //   createCourseDto.indexRule,
-      // );
-      // if (!indexValidation.isValid) {
-      //   throw new BadRequestException(
-      //     `Invalid Index calculation rule: ${indexValidation.errors.join(', ')}`,
-      //   );
-      // }
-      // if (!createCourseDto.eligibilityDescription) {
-      //   createCourseDto.eligibilityDescription =
-      //     this.ruleEngineService.generateEligibilityDescription(
-      //       createCourseDto.eligibilityRule,
-      //     );
-      // }
-      // if (!createCourseDto.indexCalculationDescription) {
-      //   createCourseDto.indexCalculationDescription =
-      //     this.ruleEngineService.generateIndexDescription(
-      //       createCourseDto.indexRule,
-      //     );
-      // }
+
       const course = this.courseRepository.create({
         metadata: {},
         ...createCourseDto,
         createdBy: userId,
       });
 
+      await this.checkRules(course);
       const savedCourse = await this.courseRepository.save(course);
       this.logger.log(`Course created : ${createCourseDto.courseCode}`);
       await this.invalidateCoursesCache();
@@ -99,7 +94,9 @@ export class CourseService {
       }
       if (error instanceof Error) {
         this.logger.error(`Error creating course: ${error.message}`);
-        throw new BadRequestException(`Failed to Create Course: ${error.message}`);
+        throw new BadRequestException(
+          `Failed to Create Course: ${error.message}`,
+        );
       }
       throw new BadRequestException('Failed to Create Course');
     }
@@ -107,22 +104,18 @@ export class CourseService {
 
   async createWithAI(createDto: any, userId?: string): Promise<Course> {
     try {
-      if (createDto.eligibilityDescription && !createDto.eligibilityRule) {
-        this.logger.log('Generating eligibility rule using AI...');
-        createDto.eligibilityRule =
-          // await this.aiRuleGeneratorService.generateEligibilityRule(
-          //   createDto.eligibilityDescription,
-          // );
-          await this.aiService.generateJson(
-            createEligibilityPrompt(createDto.eligibilityDescription),
-          );
-      }
       if (
-        createDto.indexCalculationDescription &&
-        !createDto.indexCalculationRule
+        createDto.eligibilityDescription &&
+        createDto.eligibilityRule == null
       ) {
+        this.logger.log('Generating eligibility rule using AI...');
+        createDto.eligibilityRule = await this.aiService.generateJson(
+          createEligibilityPrompt(createDto.eligibilityDescription),
+        );
+      }
+      if (createDto.indexCalculationDescription && !createDto.indexRule) {
         this.logger.log('Generating index calculation rule using AI...');
-        createDto.indexCalculationRule =
+        createDto.indexRule =
           // await this.aiRuleGeneratorService.generateIndexRule(
           //   createDto.indexCalculationDescription,
           // );
@@ -278,6 +271,7 @@ export class CourseService {
         ...updateCourseDto,
         updatedBy: userId,
       });
+      await this.checkRules(course);
       const updateCourse = await this.courseRepository.save(course);
       this.logger.log(`Course updated: ${id}`);
       await this.invalidateCoursesCache();

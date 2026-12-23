@@ -1,45 +1,35 @@
-import {
-  InjectQueue,
-  OnWorkerEvent,
-  Processor,
-  WorkerHost,
-} from '@nestjs/bullmq';
+import { RankListGenerationService } from '../services/rank-list-generation.service';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import {
   ConflictException,
-  Injectable,
+  BadRequestException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
-import { Repository } from 'typeorm';
-import { Job, Queue, UnrecoverableError } from 'bullmq';
-import { GeneralRankListService } from '@/modules/rank-lists/services/general-rank-list.service';
-import { CategoryRankListService } from '@/modules/rank-lists/services/category-rank-list.service';
+import { Job, UnrecoverableError } from 'bullmq';
 import { QUEUE_NAMES } from '@/infrastructure/queue/queue.constants';
 import { RankListGenerationJobData } from '@/modules/rank-lists/interfaces/rank-list.interface';
 
+abstract class RankListProcessor extends WorkerHost {
+  private readonly logger = new Logger(this.constructor.name);
 
-@Processor(QUEUE_NAMES.GENERAL_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 }) // lower than index-computation — each job is now heavier (full window-function pass)
-export class GeneralRankListGenerationProcessor extends WorkerHost {
-  private readonly logger = new Logger(GeneralRankListGenerationProcessor.name);
-
-  constructor(private readonly rankListService: GeneralRankListService) {
+  constructor(private readonly rankListService: RankListGenerationService) {
     super();
   }
-  async process(
-    job: Job<RankListGenerationJobData>,
-    token?: string,
-  ): Promise<void> {
+  async process(job: Job<RankListGenerationJobData>) {
     const { collegeCourseId, triggeredBy } = job.data;
     this.logger.log(`Generating rank list: collegeCourse=${collegeCourseId}`);
     try {
-      await this.rankListService.generateGeneralRankListForCollegeCourse(
+      await job.updateProgress(10);
+      const result = await this.rankListService.generateForCollegeCourse(
         collegeCourseId,
         triggeredBy,
       );
-    } catch (error: any) {
+      await job.updateProgress(100).catch(() => undefined);
+      return result;
+    } catch (error) {
       if (
+        error instanceof BadRequestException ||
         error instanceof NotFoundException ||
         error instanceof ConflictException
       ) {
@@ -52,58 +42,28 @@ export class GeneralRankListGenerationProcessor extends WorkerHost {
   @OnWorkerEvent('failed')
   onFailed(job: Job | undefined, error: Error) {
     this.logger.error(
-      `General rank list job failed [id=${job?.id}, attempt=${job?.attemptsMade}]: ${error.message}`,
+      `Rank list job failed [id=${job?.id}, attempt=${job?.attemptsMade}]: ${error.message}`,
       error.stack,
     );
   }
 
   @OnWorkerEvent('stalled')
   onStalled(jobId: string) {
-    this.logger.warn(`General rank list job stalled [id=${jobId}]`);
+    this.logger.warn(`Rank list job stalled [id=${jobId}]`);
   }
 }
 
+@Processor(QUEUE_NAMES.GENERAL_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 })
+export class GeneralRankListGenerationProcessor extends RankListProcessor {
+  constructor(generation: RankListGenerationService) {
+    super(generation);
+  }
+}
+
+// Drain jobs already waiting on the original category queue.
 @Processor(QUEUE_NAMES.CATEGORY_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 })
-export class CategoryRankListGenerationProcessor extends WorkerHost {
-  private readonly logger = new Logger(
-    CategoryRankListGenerationProcessor.name,
-  );
-  constructor(
-    private readonly categoryRankListService: CategoryRankListService,
-  ) {
-    super();
-  }
-  async process(job: Job<RankListGenerationJobData>): Promise<any> {
-    const { collegeCourseId, triggeredBy } = job.data;
-    this.logger.log(
-      `Generating category rank list: collegeCourse=${collegeCourseId}`,
-    );
-    try {
-      await this.categoryRankListService.generateCategoryRankListForCollegeCourse(
-        collegeCourseId,
-        triggeredBy,
-      );
-    } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof ConflictException
-      ) {
-        throw new UnrecoverableError(error.message); // Skip retries immediately
-      }
-      throw error; // Retry transient DB/network errors
-    }
-  }
-
-  @OnWorkerEvent('failed')
-  onFailed(job: Job | undefined, error: Error) {
-    this.logger.error(
-      `Category rank list job failed [id=${job?.id}, attempt=${job?.attemptsMade}]: ${error.message}`,
-      error.stack,
-    );
-  }
-
-  @OnWorkerEvent('stalled')
-  onStalled(jobId: string) {
-    this.logger.warn(`Category rank list job stalled [id=${jobId}]`);
+export class CategoryRankListGenerationProcessor extends RankListProcessor {
+  constructor(generation: RankListGenerationService) {
+    super(generation);
   }
 }

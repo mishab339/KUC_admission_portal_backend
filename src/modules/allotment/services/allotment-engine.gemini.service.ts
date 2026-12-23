@@ -1,3 +1,4 @@
+import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
 import {
   AllotmentRound,
   RoundStatus,
@@ -204,7 +205,8 @@ export class AllotmentEngineService {
     roundId: string,
     academicYear: string,
   ): Promise<AllotmentEngineResult> {
-    return this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      await requireApprovedRankings(manager);
       // Set round to RUNNING
       const round = await manager.findOne(AllotmentRound, {
         where: { id: roundId },
@@ -341,6 +343,16 @@ export class AllotmentEngineService {
     // Load general rank list with reservation category info
     const generalRankEntries = await manager
       .createQueryBuilder(GeneralRankList, 'grl')
+      .innerJoin(
+        'general_rank_list_runs',
+        'approvedGeneral',
+        "approvedGeneral.id = grl.rank_list_run_id AND approvedGeneral.college_course_id = grl.college_course_id AND approvedGeneral.status = 'completed' AND approvedGeneral.approved_by IS NOT NULL",
+      )
+      .innerJoin(
+        'category_rank_list_runs',
+        'approvedCategory',
+        "approvedCategory.id = approvedGeneral.id AND approvedCategory.college_course_id = approvedGeneral.college_course_id AND approvedCategory.status = 'completed' AND approvedCategory.approved_by = approvedGeneral.approved_by",
+      )
       .leftJoinAndSelect(
         ReservationCategory,
         'rc',
@@ -454,7 +466,21 @@ export class AllotmentEngineService {
     // Load category rank list
     const categoryRankEntries = await manager
       .createQueryBuilder(CategoryRankList, 'crl')
-      .leftJoinAndSelect(ReservationCategory, 'rc', 'rc.id = crl.category_id')
+      .innerJoin(
+        'general_rank_list_runs',
+        'approvedGeneral',
+        "approvedGeneral.id = crl.category_rank_list_run_id AND approvedGeneral.college_course_id = crl.college_course_id AND approvedGeneral.status = 'completed' AND approvedGeneral.approved_by IS NOT NULL",
+      )
+      .innerJoin(
+        'category_rank_list_runs',
+        'approvedCategory',
+        "approvedCategory.id = approvedGeneral.id AND approvedCategory.college_course_id = approvedGeneral.college_course_id AND approvedCategory.status = 'completed' AND approvedCategory.approved_by = approvedGeneral.approved_by",
+      )
+      .leftJoinAndSelect(
+        ReservationCategory,
+        'rc',
+        'rc.id = crl.reservation_category_id',
+      )
       .innerJoinAndSelect(
         ApplicantOption,
         'ao',
@@ -570,7 +596,8 @@ export class AllotmentEngineService {
     roundId: string,
     academicYear: string,
   ): Promise<{ totalAllotted: number }> {
-    return this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      await requireApprovedRankings(manager);
       const round = await manager.findOne(AllotmentRound, {
         where: { id: roundId },
       });
@@ -708,7 +735,7 @@ export class AllotmentEngineService {
    *
    * @private
    */
-  private async   executeGeneralPhaseProductionAllotment(
+  private async executeGeneralPhaseProductionAllotment(
     manager: any,
     round: AllotmentRound,
     academicYear: string,
@@ -719,6 +746,16 @@ export class AllotmentEngineService {
   ): Promise<number> {
     const generalRankEntries = await manager
       .createQueryBuilder(GeneralRankList, 'grl')
+      .innerJoin(
+        'general_rank_list_runs',
+        'approvedGeneral',
+        "approvedGeneral.id = grl.rank_list_run_id AND approvedGeneral.college_course_id = grl.college_course_id AND approvedGeneral.status = 'completed' AND approvedGeneral.approved_by IS NOT NULL",
+      )
+      .innerJoin(
+        'category_rank_list_runs',
+        'approvedCategory',
+        "approvedCategory.id = approvedGeneral.id AND approvedCategory.college_course_id = approvedGeneral.college_course_id AND approvedCategory.status = 'completed' AND approvedCategory.approved_by = approvedGeneral.approved_by",
+      )
       .leftJoinAndSelect(
         ReservationCategory,
         'rc',
@@ -734,7 +771,7 @@ export class AllotmentEngineService {
         'grl.college_course_id as collegeCourseId',
         'grl.rank_general as rankGeneral',
         'grl.index_total as indexTotal',
-        'rc.category_code as reservationCategoryCode',
+        'rc.code as reservationCategoryCode',
         'grl.pwd_status as pwdStatus',
         'ao.id as optionId',
         'ao.priority_number as priorityNumber',
@@ -861,6 +898,16 @@ export class AllotmentEngineService {
   ): Promise<number> {
     const categoryRankEntries = await manager
       .createQueryBuilder(CategoryRankList, 'crl')
+      .innerJoin(
+        'general_rank_list_runs',
+        'approvedGeneral',
+        "approvedGeneral.id = crl.category_rank_list_run_id AND approvedGeneral.college_course_id = crl.college_course_id AND approvedGeneral.status = 'completed' AND approvedGeneral.approved_by IS NOT NULL",
+      )
+      .innerJoin(
+        'category_rank_list_runs',
+        'approvedCategory',
+        "approvedCategory.id = approvedGeneral.id AND approvedCategory.college_course_id = approvedGeneral.college_course_id AND approvedCategory.status = 'completed' AND approvedCategory.approved_by = approvedGeneral.approved_by",
+      )
       .leftJoinAndSelect(
         ReservationCategory,
         'rc',
@@ -876,12 +923,12 @@ export class AllotmentEngineService {
         'crl.college_course_id as collegeCourseId',
         'crl.category_rank as categoryRank',
         'crl.index_total as indexTotal',
-        'rc.category_code as reservationCategoryCode',
+        'rc.code as reservationCategoryCode',
         // 'crl.pwd_status as pwdStatus',
         'ao.id as optionId',
         'ao.priority_number as priorityNumber',
       ])
-      .orderBy('rc.category_code', 'ASC')
+      .orderBy('rc.code', 'ASC')
       .addOrderBy('crl.category_rank', 'ASC')
       .addOrderBy('ao.priority_number', 'ASC')
       .getRawMany();

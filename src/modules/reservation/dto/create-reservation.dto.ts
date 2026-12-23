@@ -52,6 +52,10 @@ export class CreateApplicantReservationDto {
   @IsBoolean()
   hasScouts!: boolean;
 
+  @IsOptional()
+  @IsBoolean()
+  hasRajyamudraOrNanmamudra?: boolean;
+
   @IsBoolean()
   isExServiceDependent!: boolean;
 

@@ -105,6 +105,7 @@ export class AllotmentController {
   async executeRound(
     @Param('roundId') roundId: string,
     @Body() dto: ExecuteAllotmentDto,
+    @CurrentUser('id') userId: string,
   ) {
     if (!dto.academicYear) {
       throw new BadRequestException('roundId and academicYear are required');
@@ -112,8 +113,8 @@ export class AllotmentController {
     return this.allotmentClaudeService.executeAllotment(
       roundId,
       dto.academicYear,
+      userId,
     );
-    // return this.allotmentEngine.executeAllotment(roundId, dto.academicYear);
   }
 
   /**

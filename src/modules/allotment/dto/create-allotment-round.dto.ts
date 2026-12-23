@@ -2,11 +2,14 @@ import { RoundType } from '@/modules/allotment/entities/allotment-round.entity';
 import { PartialType } from '@nestjs/mapped-types';
 import {
   IsEnum,
+  IsBoolean,
+  ValidateIf,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsDateString,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -19,6 +22,23 @@ export class CreateAllotmentRoundDto {
   @IsEnum(RoundType)
   @IsNotEmpty()
   roundType!: RoundType;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  enableScStInterchange?: boolean;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  enableSebcRedistribution?: boolean;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  enableReservationConversion?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  notificationReference?: string;
 
   @IsString()
   @IsOptional()
