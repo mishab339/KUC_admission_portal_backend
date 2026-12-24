@@ -8,7 +8,6 @@ import { DataSource, EntityManager, In, Not } from 'typeorm';
 import {
   Allotment,
   AllotmentStatus,
-  getSeatQuota,
 } from '@/modules/allotment/entities/allotment.gemini.entity';
 import {
   AllotmentRound,
@@ -21,58 +20,126 @@ import {
 } from '@/modules/official-documents/entities/defect-memo.entity';
 import { requireRecognitionCertificate } from '@/modules/official-documents/services/recognition-certificate.service';
 import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
-import { QUOTA_COLUMN_PAIRS } from '@/modules/seat-matrix/services/seat-vacancy.service';
-import { AdmissionDecisionType } from '../dto/create-admission.dto';
+
+import {
+  AdmissionDecisionType,
+  ReviewWithdrawalDto,
+} from '../dto/create-admission.dto';
 import { lockReportingRound, requireReportingWindow } from './reporting-window';
 
-const quotaColumns: Record<string, string> = {
-  OPEN_MERIT: 'generalSeats',
-  SC: 'scSeats',
-  ST: 'stSeats',
-  SEBC_ETB: 'sebcEtbSeats',
-  SEBC_MU: 'sebcMuSeats',
-  SEBC_LC: 'sebcLcSeats',
-  SEBC_OBX: 'sebcObxSeats',
-  SEBC_OBH: 'sebcObhSeats',
-  EWS: 'ewsSeats',
-  PWBD: 'pwbdSeats',
-  COMMUNITY: 'communitySeats',
-  MANAGEMENT: 'managementSeats',
-  SPORTS: 'sportsSeats',
-  TRANSGENDER: 'transgenderSeats',
-  CHILDRENS_HOME: 'childrensHomeSeats',
-};
+import { releaseSeat } from './seat-release';
+export { releaseSeat } from './seat-release';
 
-export function releaseSeat(vacancy: SeatVacancy, allotment: Allotment) {
-  const pair = QUOTA_COLUMN_PAIRS.find(
-    (entry) => entry.matrixCol === quotaColumns[getSeatQuota(allotment)],
-  );
-  if (
-    !pair ||
-    vacancy.roundId !== allotment.roundId ||
-    vacancy.collegeCourseId !== allotment.collegeCourseId ||
-    !Number.isInteger(vacancy[pair.allotCol]) ||
-    vacancy[pair.allotCol] < 1
-  )
-    throw new BadRequestException(
-      'Cannot release seat. Check the round, quota and allotted count.',
-    );
-  vacancy[pair.allotCol]--;
-  vacancy[pair.availCol]++;
-  vacancy.totalCapAvailable = 0;
-  vacancy.totalPhysicalAvailable = 0;
-  for (const column of QUOTA_COLUMN_PAIRS) {
-    const count = vacancy[column.availCol];
-    if (!Number.isInteger(count) || count < 0)
-      throw new BadRequestException('Invalid vacancy count');
-    vacancy.totalPhysicalAvailable += count;
-    if (column.isCap) vacancy.totalCapAvailable += count;
-  }
-}
+import { endAdmission, type ExitSource } from './admission-exit';
 
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import {
+  TransferCertificate,
+  TcStatus,
+} from '@/modules/official-documents/entities/transfer-certificate.entity';
+
+import {CourseConductCertificate,ConductCertificateStatus} from '@/modules/official-documents/entities/course-conduct-certificate.entity';
 @Injectable()
 export class AdmissionDecisionService {
   constructor(private readonly dataSource: DataSource) {}
+
+  endAdmission(
+    allotmentId: string,
+    userId: string,
+    source: ExitSource,
+    reason: string,
+  ) {
+    return this.dataSource.transaction((manager) =>
+      endAdmission(manager, allotmentId, userId, source, reason),
+    );
+  }
+
+  async withdrawalStatus(allotmentId: string, userId: string, role: UserRole) {
+    if (!userId) throw new ForbiddenException();
+    const admission = await this.dataSource.manager.findOne(Allotment, {
+      where: { id: allotmentId, isTrial: false },
+      relations: { application: true, collegeCourse: { college: true } },
+    });
+    if (!admission) throw new NotFoundException('Admission not found');
+    if (
+      role !== UserRole.ADMIN &&
+      !(
+        role === UserRole.APPLICANT && admission.application.userId === userId
+      ) &&
+      !(
+        role === UserRole.COLLEGE &&
+        admission.collegeCourse.college.userId === userId
+      )
+    )
+      throw new ForbiddenException();
+    const certificate = await this.dataSource.manager.findOne(
+      TransferCertificate,
+      {
+        where: {
+          allotmentId,
+          isDuplicate: false,
+          status: Not(TcStatus.REVOKED),
+        },
+        select: { id: true, status: true, issuedAt: true },
+      },
+    );
+    const request = admission.withdrawalRequest;
+    return {
+      allotmentId,
+      admissionStatus: admission.status,
+      request: request
+        ? {
+            id: request.id,
+            status: request.status,
+            reason: request.reason,
+            requestedAt: request.requestedAt,
+            reviewedAt: request.reviewedAt,
+            remarks: request.remarks,
+          }
+        : null,
+      certificate,
+      courseConductCertificate:await this.dataSource.manager.findOne(CourseConductCertificate,{where:{allotmentId,status:Not(ConductCertificateStatus.REVOKED)},select:{id:true,status:true,certificateNumber:true,issuedAt:true}}),
+    };
+  }
+
+  pendingWithdrawals(userId: string) {
+    if (!userId) throw new ForbiddenException();
+    return this.dataSource
+      .getRepository(Allotment)
+      .createQueryBuilder('seat')
+      .innerJoin('seat.collegeCourse', 'offering')
+      .innerJoin('offering.college', 'college')
+      .where('college.userId = :userId', { userId })
+      .andWhere(
+        "JSON_UNQUOTE(JSON_EXTRACT(seat.withdrawal_request, '$.status')) = 'WITHDRAWAL_REQUESTED'",
+      )
+      .andWhere('seat.isTrial = false')
+      .select([
+        'seat.id',
+        'seat.applicationId',
+        'seat.collegeCourseId',
+        'seat.status',
+        'seat.withdrawalRequest',
+      ])
+      .getMany();
+  }
+
+  reviewWithdrawal(
+    allotmentId: string,
+    userId: string,
+    review: ReviewWithdrawalDto,
+  ) {
+    return this.dataSource.transaction((manager) =>
+      endAdmission(
+        manager,
+        allotmentId,
+        userId,
+        'COLLEGE_APPROVAL',
+        '',
+        review,
+      ),
+    );
+  }
 
   openReporting(roundId: string) {
     return this.dataSource.transaction(async (manager) => {

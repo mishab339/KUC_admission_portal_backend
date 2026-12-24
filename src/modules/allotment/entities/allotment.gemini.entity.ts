@@ -15,6 +15,8 @@ import {
 } from 'typeorm';
 
 export enum AllotmentStatus {
+  WITHDRAWN = 'WITHDRAWN',
+  ADMISSION_CANCELLED = 'ADMISSION_CANCELLED',
   ALLOTTED = 'ALLOTTED', // Allotted, waiting for student reporting
   TEMPORARY_ADMITTED = 'TEMPORARY_ADMITTED', // Retained seat, higher options floating
   PERMANENT_ADMITTED = 'PERMANENT_ADMITTED', // Admitted permanently, excluded from future rounds
@@ -49,6 +51,29 @@ export enum AllotmentQuotaType {
 @Index('IDX_allotment_course_round', ['collegeCourseId', 'roundId'])
 @Index('IDX_allotment_status', ['status'])
 export class Allotment {
+  @Column({name:'withdrawal_request',type:'json',nullable:true})
+  withdrawalRequest!: {
+    id:string;
+    status:'WITHDRAWAL_REQUESTED'|'APPROVED'|'REJECTED'|'CANCELLED';
+    requestedBy:string;
+    requestedAt:string;
+    reason:string;
+    reviewedBy?:string;
+    reviewedAt?:string;
+    remarks?:string;
+    duesCleared?:boolean;
+  } | null;
+
+  @Column({name:'admission_exit',type:'json',nullable:true})
+  admissionExit!: {
+    previousStatus: AllotmentStatus;
+    reason:string;
+    actorId:string;
+    source:'APPLICANT'|'COLLEGE'|'ADMIN'|'TRANSFER_CERTIFICATE'|'COLLEGE_APPROVAL';
+    recordedAt:string;
+    releasedRoundIds:string[];
+  } | null;
+
   @Column({ name: 'cancelled_option_ids', type: 'json', nullable: true })
   cancelledOptionIds!: string[] | null;
 

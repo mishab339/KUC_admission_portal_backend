@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   HttpCode,
+  Get,
   Param,
   ParseUUIDPipe,
   Post,
@@ -13,6 +14,8 @@ import { PermissionModule } from '@/modules/section-staffs/enum/permission-modul
 import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
+  EndAdmissionDto,
+  ReviewWithdrawalDto,
   SubmitDecisionDto,
   VerifyDocumentsDto,
   CancelHigherOptionsDto,
@@ -27,6 +30,62 @@ export class AdmissionDecisionController {
     private readonly reporting: AdmissionDecisionService,
     private readonly claims: ClaimRemovalService,
   ) {}
+
+  @Roles(UserRole.APPLICANT)
+  @HttpCode(200)
+  @Post('allotments/:allotmentId/withdraw')
+  withdraw(
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: EndAdmissionDto,
+  ) {
+    return this.reporting.endAdmission(
+      allotmentId,
+      userId,
+      'APPLICANT',
+      dto.reason,
+    );
+  }
+
+  @Roles(UserRole.COLLEGE, UserRole.ADMIN)
+  @HttpCode(200)
+  @Post('allotments/:allotmentId/cancel')
+  cancelAdmission(
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+    @CurrentUser('id') userId: string,
+    @CurrentUser('role') role: UserRole,
+    @Body() dto: EndAdmissionDto,
+  ) {
+    const source = role === UserRole.ADMIN ? 'ADMIN' : 'COLLEGE';
+    return this.reporting.endAdmission(allotmentId, userId, source, dto.reason);
+  }
+
+  @Roles(UserRole.COLLEGE)
+  @Get('withdrawal-requests')
+  pendingWithdrawals(@CurrentUser('id') userId: string) {
+    return this.reporting.pendingWithdrawals(userId);
+  }
+
+  @Roles(UserRole.COLLEGE)
+  @Post('allotments/:allotmentId/withdrawal-review')
+  @HttpCode(200)
+  reviewWithdrawal(
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: ReviewWithdrawalDto,
+  ) {
+    return this.reporting.reviewWithdrawal(allotmentId, userId, dto);
+  }
+
+  @Roles(UserRole.APPLICANT, UserRole.COLLEGE, UserRole.ADMIN)
+  @Get('allotments/:allotmentId/withdrawal')
+  withdrawalStatus(
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+    @CurrentUser('id') userId: string,
+    @CurrentUser('role') role: UserRole,
+  ) {
+    return this.reporting.withdrawalStatus(allotmentId, userId, role);
+  }
 
   @Roles(UserRole.ADMIN)
   @HttpCode(200)

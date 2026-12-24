@@ -3,6 +3,7 @@ import {
   ArrayUnique,
   IsArray,
   IsEnum,
+  IsBoolean,
   IsOptional,
   IsString,
   IsUUID,
@@ -51,4 +52,18 @@ export class RemoveClaimDto {
   @Matches(/\S/)
   @MaxLength(500)
   reason!: string;
+}
+
+export class EndAdmissionDto {
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(1000)
+  reason!: string;
+}
+
+export class ReviewWithdrawalDto {
+  @IsUUID() requestId!: string;
+  @IsBoolean() approve!: boolean;
+  @IsOptional() @IsBoolean() duesCleared?: boolean;
+  @IsOptional() @IsString() @Matches(/\S/) @MaxLength(1000) remarks?: string;
 }

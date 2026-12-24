@@ -33,7 +33,7 @@ import {
 import { DocumentType } from '@/modules/files/enums/file-category.enum';
 import { AuthActor } from '@/modules/official-documents/services/allotment-memo.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
-import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
+import { ensureTransferCertificate } from './ensure-transfer-certificate';
 
 const ADMITTED_STATUSES = new Set<AllotmentStatus>([
   AllotmentStatus.PERMANENT_ADMITTED,
@@ -46,8 +46,7 @@ export class TransferCertificateService {
     @InjectDataSource() private readonly dataSource: DataSource,
     @InjectRepository(TransferCertificate)
     private readonly tcRepo: Repository<TransferCertificate>,
-    @InjectRepository(Allotment)
-    private readonly allotmentRepo: Repository<Allotment>,
+
     private readonly sequenceService: DocumentSequenceService,
     private readonly cryptoService: DocumentCryptoService,
     private readonly pdfGenerator: PdfGeneratorService,
@@ -59,62 +58,71 @@ export class TransferCertificateService {
     dto: RequestTcDto,
     actor: AuthActor,
   ): Promise<TransferCertificate> {
-    const allotment = await this.allotmentRepo.findOne({
-      where: { id: dto.allotmentId },
-      relations: ['application', 'collegeCourse', 'collegeCourse.college'],
-    });
+    return this.dataSource.transaction(async (manager) => {
+      const allotment = await manager.findOne(Allotment, {
+        lock: { mode: 'pessimistic_write' },
+        where: { id: dto.allotmentId, isTrial: false },
+        relations: ['application', 'collegeCourse', 'collegeCourse.college'],
+      });
 
-    if (!allotment) {
-      throw new NotFoundException('Allotment not found');
-    }
+      if (!allotment) {
+        throw new NotFoundException('Allotment not found');
+      }
 
-    if (
-      actor.role === UserRole.APPLICANT &&
-      allotment.application.userId !== actor.id
-    ) {
-      throw new ForbiddenException('You can only request TC for your own admission');
-    }
-    if (
-      actor.role === UserRole.COLLEGE &&
-      allotment.collegeCourse.college.userId !== actor.id
-    ) {
-      throw new ForbiddenException('Allotment belongs to another college');
-    }
+      if (
+        actor.role === UserRole.APPLICANT &&
+        allotment.application.userId !== actor.id
+      ) {
+        throw new ForbiddenException(
+          'You can only request TC for your own admission',
+        );
+      }
+      if (
+        actor.role === UserRole.COLLEGE &&
+        allotment.collegeCourse.college.userId !== actor.id
+      ) {
+        throw new ForbiddenException('Allotment belongs to another college');
+      }
 
-    if (!ADMITTED_STATUSES.has(allotment.status)) {
-      throw new BadRequestException(
-        `TC can only be requested for admitted students (current status: ${allotment.status})`,
+      const ended = [
+        AllotmentStatus.WITHDRAWN,
+        AllotmentStatus.ADMISSION_CANCELLED,
+        AllotmentStatus.UPGRADED_RELIEVED,
+      ].includes(allotment.status);
+      if (!ended && !ADMITTED_STATUSES.has(allotment.status))
+        throw new BadRequestException('An admission is required for a TC');
+      if (!ended && dto.reason === TcReason.WITHDRAWAL)
+        throw new BadRequestException(
+          'Request withdrawal and obtain college approval first',
+        );
+      if (!ended) {
+        const latest = await manager
+          .createQueryBuilder(Allotment, 'seat')
+          .innerJoin('seat.round', 'admissionRound')
+          .where(
+            'seat.applicationId = :applicationId AND seat.isTrial = false',
+            { applicationId: allotment.applicationId },
+          )
+          .orderBy('admissionRound.roundNumber', 'DESC')
+          .getOne();
+        if (latest?.id !== allotment.id)
+          throw new ConflictException(
+            'Use the current admission for a TC request',
+          );
+      }
+      const reason = ended
+        ? allotment.status === AllotmentStatus.UPGRADED_RELIEVED
+          ? TcReason.TRANSFER
+          : TcReason.WITHDRAWAL
+        : dto.reason;
+      const certificate = await ensureTransferCertificate(
+        manager,
+        allotment,
+        reason,
+        dto.reasonDetails,
       );
-    }
-
-    const existingActive = await this.tcRepo.findOne({
-      where: [
-        { allotmentId: allotment.id, status: TcStatus.REQUESTED },
-        { allotmentId: allotment.id, status: TcStatus.CLEARANCE_PENDING },
-        { allotmentId: allotment.id, status: TcStatus.APPROVED },
-        { allotmentId: allotment.id, status: TcStatus.ISSUED },
-      ],
+      return certificate;
     });
-    if (existingActive) {
-      throw new ConflictException(
-        `An active TC (${existingActive.status}) already exists for this admission`,
-      );
-    }
-
-    const tc = this.tcRepo.create({
-      applicationId: allotment.applicationId,
-      allotmentId: allotment.id,
-      collegeId: allotment.collegeCourse.collegeId,
-      courseId: allotment.collegeCourse.courseId,
-      status: TcStatus.REQUESTED,
-      reason: dto.reason,
-      reasonDetails: dto.reasonDetails ?? null,
-      dateOfAdmission: allotment.updatedAt ?? allotment.createdAt,
-      duesCleared: false,
-      isDuplicate: false,
-    });
-
-    return this.tcRepo.save(tc);
   }
 
   async issueTc(
@@ -122,7 +130,7 @@ export class TransferCertificateService {
     dto: IssueTcDto,
     actor: AuthActor,
   ): Promise<TransferCertificate> {
-    if (!dto.duesCleared) {
+    if (dto.duesCleared !== true) {
       throw new BadRequestException(
         'Cannot issue Transfer Certificate until all fee and library dues are cleared',
       );
@@ -145,11 +153,10 @@ export class TransferCertificateService {
       if (!tc) {
         throw new NotFoundException('Transfer Certificate request not found');
       }
-      if (
-        actor.role === UserRole.COLLEGE &&
-        tc.college.userId !== actor.id
-      ) {
-        throw new ForbiddenException('You can only issue TCs for your own college');
+      if (actor.role === UserRole.COLLEGE && tc.college.userId !== actor.id) {
+        throw new ForbiddenException(
+          'You can only issue TCs for your own college',
+        );
       }
       if (tc.status === TcStatus.ISSUED) {
         throw new ConflictException('Transfer Certificate is already issued');
@@ -158,6 +165,21 @@ export class TransferCertificateService {
         throw new BadRequestException('Cannot issue a revoked TC request');
       }
 
+      const ended = [
+        AllotmentStatus.WITHDRAWN,
+        AllotmentStatus.ADMISSION_CANCELLED,
+        AllotmentStatus.UPGRADED_RELIEVED,
+      ].includes(tc.allotment.status);
+      if (
+        !ended &&
+        (dto.releaseSeat ||
+          tc.reason === TcReason.TRANSFER ||
+          tc.reason === TcReason.WITHDRAWAL ||
+          tc.allotment.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED')
+      )
+        throw new ConflictException(
+          'Complete the withdrawal review before issuing a leaving certificate',
+        );
       const now = new Date();
       const year = now.getFullYear();
       const seq = await this.sequenceService.nextValue(
@@ -174,7 +196,6 @@ export class TransferCertificateService {
       const dateOfLeaving = dto.dateOfLeaving
         ? new Date(dto.dateOfLeaving)
         : now;
-      const conduct = dto.conductAndCharacter ?? 'Good';
 
       const snapshot: Record<string, unknown> = {
         tcNumber,
@@ -189,10 +210,11 @@ export class TransferCertificateService {
         collegeName: tc.college.collegeName,
         courseCode: tc.course.courseCode,
         courseName: tc.course.courseName,
-        dateOfAdmission: new Date(tc.dateOfAdmission).toISOString().slice(0, 10),
+        dateOfAdmission: new Date(tc.dateOfAdmission)
+          .toISOString()
+          .slice(0, 10),
         dateOfLeaving: dateOfLeaving.toISOString().slice(0, 10),
         reason: tc.reason,
-        conductAndCharacter: conduct,
         duesCleared: true,
         issuedByStaffName: 'Principal / Authorized Signatory',
       };
@@ -218,7 +240,6 @@ export class TransferCertificateService {
       tc.tcNumber = tcNumber;
       tc.status = TcStatus.ISSUED;
       tc.duesCleared = true;
-      tc.conductAndCharacter = conduct;
       tc.dateOfLeaving = dateOfLeaving;
       tc.issuedByUserId = actor.id;
       tc.issuedAt = now;
@@ -228,22 +249,6 @@ export class TransferCertificateService {
 
       const saved = await txTcRepo.save(tc);
 
-      // Release seat vacancy if withdrawing/transferring during admission cycle
-      if (
-        dto.releaseSeat &&
-        tc.reason !== TcReason.COURSE_COMPLETED &&
-        ADMITTED_STATUSES.has(tc.allotment.status)
-      ) {
-        tc.allotment.status = AllotmentStatus.CANCELLED_NON_REPORTING;
-        await manager.save(Allotment, tc.allotment);
-        await manager.increment(
-          SeatVacancy,
-          { collegeCourseId: tc.allotment.collegeCourseId },
-          'totalCapAvailable',
-          1,
-        );
-      }
-
       await this.auditService.log(
         {
           documentType: OfficialDocumentType.TRANSFER_CERTIFICATE,
@@ -251,7 +256,7 @@ export class TransferCertificateService {
           serialNumber: tcNumber,
           action: DocumentAuditAction.ISSUED,
           actorId: actor.id,
-          metadata: { reason: tc.reason, releaseSeat: Boolean(dto.releaseSeat) },
+          metadata: { reason: tc.reason, releaseSeat: false },
         },
         manager,
       );
@@ -270,7 +275,11 @@ export class TransferCertificateService {
         where: { id: originalTcId },
         relations: ['college'],
       });
-      if (!original || original.status !== TcStatus.ISSUED || !original.snapshotData) {
+      if (
+        !original ||
+        original.status !== TcStatus.ISSUED ||
+        !original.snapshotData
+      ) {
         throw new BadRequestException(
           'Duplicate can only be issued for an already ISSUED Transfer Certificate',
         );
@@ -279,7 +288,9 @@ export class TransferCertificateService {
         actor.role === UserRole.COLLEGE &&
         original.college.userId !== actor.id
       ) {
-        throw new ForbiddenException('You can only issue duplicate TCs for your college');
+        throw new ForbiddenException(
+          'You can only issue duplicate TCs for your college',
+        );
       }
 
       const duplicateSerial = `${original.tcNumber}-DUP-${Date.now().toString().slice(-4)}`;
@@ -319,7 +330,6 @@ export class TransferCertificateService {
         reason: original.reason,
         dateOfAdmission: original.dateOfAdmission,
         dateOfLeaving: original.dateOfLeaving,
-        conductAndCharacter: original.conductAndCharacter,
         duesCleared: original.duesCleared,
         isDuplicate: true,
         parentTcId: original.id,
@@ -338,7 +348,10 @@ export class TransferCertificateService {
           serialNumber: duplicateSerial,
           action: DocumentAuditAction.DUPLICATE_ISSUED,
           actorId: actor.id,
-          metadata: { parentTcId: original.id, originalTcNumber: original.tcNumber },
+          metadata: {
+            parentTcId: original.id,
+            originalTcNumber: original.tcNumber,
+          },
         },
         manager,
       );

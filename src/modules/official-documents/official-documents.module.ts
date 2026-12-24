@@ -27,6 +27,8 @@ import { OfficialDocumentsController } from '@/modules/official-documents/contro
 
 import { AdmissionModule } from '@/modules/admission/admission.module';
 
+import {CourseConductCertificate} from './entities/course-conduct-certificate.entity';
+import {CourseConductCertificateService} from './services/course-conduct-certificate.service';
 @Module({
   imports: [
     AdmissionModule,
@@ -39,6 +41,7 @@ import { AdmissionModule } from '@/modules/admission/admission.module';
       DefectMemo,
       DefectMemoItem,
       TransferCertificate,
+      CourseConductCertificate,
       Allotment,
       Application,
       SectionStaff,
@@ -55,6 +58,7 @@ import { AdmissionModule } from '@/modules/admission/admission.module';
     AllotmentMemoService,
     DefectMemoService,
     TransferCertificateService,
+    CourseConductCertificateService,
     DocumentVerificationService,
   ],
   exports: [

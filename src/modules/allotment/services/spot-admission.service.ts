@@ -57,7 +57,7 @@ function eligibleSpotCandidates(manager: EntityManager) {
       'prior',
       'prior.applicationId = ranking.applicationId AND prior.isTrial = false AND (prior.status IN (:...blocked) OR (prior.status = :rejected AND prior.reconsiderationRequestedAt IS NULL))',
       {
-        blocked: [AllotmentStatus.PERMANENT_ADMITTED, AllotmentStatus.ALLOTTED],
+        blocked: [AllotmentStatus.PERMANENT_ADMITTED, AllotmentStatus.ALLOTTED, AllotmentStatus.WITHDRAWN, AllotmentStatus.ADMISSION_CANCELLED],
         rejected: AllotmentStatus.REJECTED_VERIFICATION,
       },
     )

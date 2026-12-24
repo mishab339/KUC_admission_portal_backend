@@ -1,0 +1,339 @@
+import {
+  Injectable,
+  ForbiddenException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import { DataSource, EntityManager, Not } from 'typeorm';
+import {
+  Allotment,
+  AllotmentStatus,
+} from '@/modules/allotment/entities/allotment.gemini.entity';
+import {
+  AllotmentRound,
+  RoundStatus,
+  RoundType,
+} from '@/modules/allotment/entities/allotment-round.entity';
+import { Application } from '@/modules/applications/entities/application.entity';
+import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
+import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
+import { QUOTA_COLUMN_PAIRS } from '@/modules/seat-matrix/services/seat-vacancy.service';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import {
+  AllotmentReportDto,
+  ReportScopeDto,
+  ReportPageDto,
+} from '../dto/admission-report.dto';
+
+export type ReportViewer = { id: string; role: UserRole };
+
+@Injectable()
+export class AdmissionReportService {
+  constructor(private readonly dataSource: DataSource) {}
+
+  private offerings(
+    manager: EntityManager,
+    viewer: ReportViewer,
+    scope: ReportScopeDto,
+  ) {
+    if (
+      !viewer?.id ||
+      ![UserRole.COLLEGE, UserRole.ADMIN, UserRole.SECTION].includes(
+        viewer.role,
+      )
+    )
+      throw new ForbiddenException();
+    const query = manager
+      .createQueryBuilder(CollegeCourse, 'offering')
+      .innerJoin('offering.college', 'college')
+      .innerJoin('offering.course', 'course');
+    if (viewer.role === UserRole.COLLEGE)
+      query.andWhere('college.userId = :owner', { owner: viewer.id });
+    if (scope.collegeId)
+      query.andWhere('college.id = :collegeId', { collegeId: scope.collegeId });
+    if (scope.courseId)
+      query.andWhere('course.id = :courseId', { courseId: scope.courseId });
+    return query;
+  }
+
+  private currentSeats(
+    manager: EntityManager,
+    viewer: ReportViewer,
+    scope: ReportScopeDto,
+  ) {
+    // Determine the latest seat across ALL colleges before applying the caller's scope.
+    const latest = manager
+      .createQueryBuilder(Allotment, 'history')
+      .innerJoin('history.round', 'previousRound')
+      .select('history.applicationId', 'applicationId')
+      .addSelect('MAX(previousRound.roundNumber)', 'roundNumber')
+      .where('history.isTrial = false AND previousRound.roundType <> :trial', {
+        trial: RoundType.TRIAL,
+      })
+      .groupBy('history.applicationId');
+    return this.offerings(manager, viewer, scope)
+      .innerJoin(
+        Allotment,
+        'seat',
+        'seat.collegeCourseId = offering.id AND seat.isTrial = false',
+      )
+      .innerJoin('seat.round', 'allocationRound')
+      .innerJoin(
+        '(' + latest.getQuery() + ')',
+        'latestSeat',
+        'latestSeat.applicationId = seat.applicationId AND latestSeat.roundNumber = allocationRound.roundNumber',
+      )
+      .setParameters(latest.getParameters())
+      .innerJoin('seat.application', 'application')
+      .andWhere("application.applicationType IN ('0','UG')");
+  }
+
+  overview(viewer: ReportViewer, scope: ReportScopeDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const rows = await this.currentSeats(manager, viewer, scope)
+        .select('seat.status', 'status')
+        .addSelect('COUNT(*)', 'total')
+        .addSelect(
+          "SUM(CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(seat.withdrawal_request, '$.status')) = 'WITHDRAWAL_REQUESTED' THEN 1 ELSE 0 END)",
+          'pending',
+        )
+        .groupBy('seat.status')
+        .getRawMany<{
+          status: AllotmentStatus;
+          total: string;
+          pending: string;
+        }>();
+      const byStatus = Object.fromEntries(
+        Object.values(AllotmentStatus).map((status) => [status, 0]),
+      );
+      let pendingWithdrawals = 0;
+      for (const row of rows) {
+        byStatus[row.status] = Number(row.total);
+        pendingWithdrawals += Number(row.pending);
+      }
+      const admitted =
+        byStatus[AllotmentStatus.PERMANENT_ADMITTED] +
+        byStatus[AllotmentStatus.TEMPORARY_ADMITTED];
+      return { admitted, pendingWithdrawals, byStatus };
+    });
+  }
+
+  async rounds(viewer: ReportViewer, scope: ReportScopeDto) {
+    const rows = await this.offerings(this.dataSource.manager, viewer, scope)
+      .innerJoin(
+        Allotment,
+        'seat',
+        'seat.collegeCourseId = offering.id AND seat.isTrial = false',
+      )
+      .innerJoin('seat.round', 'allocationRound')
+      .innerJoin('seat.application', 'application')
+      .andWhere('allocationRound.roundType <> :trial', {
+        trial: RoundType.TRIAL,
+      })
+      .andWhere("application.applicationType IN ('0','UG')")
+      .select('allocationRound.id', 'roundId')
+      .addSelect('allocationRound.roundNumber', 'roundNumber')
+      .addSelect('allocationRound.roundType', 'roundType')
+      .addSelect('allocationRound.status', 'roundStatus')
+      .addSelect('seat.allottedQuota', 'quota')
+      .addSelect('seat.status', 'status')
+      .addSelect('COUNT(*)', 'total')
+      .groupBy('allocationRound.id')
+      .addGroupBy('allocationRound.roundNumber')
+      .addGroupBy('allocationRound.roundType')
+      .addGroupBy('allocationRound.status')
+      .addGroupBy('seat.allottedQuota')
+      .addGroupBy('seat.status')
+      .orderBy('allocationRound.roundNumber', 'DESC')
+      .addOrderBy('seat.allottedQuota', 'ASC')
+      .addOrderBy('seat.status', 'ASC')
+      .getRawMany();
+    return rows.map((row) => ({ ...row, total: Number(row.total) }));
+  }
+
+  async applications() {
+    const rows = await this.dataSource
+      .createQueryBuilder(Application, 'application')
+      .select('application.status', 'status')
+      .addSelect('COUNT(*)', 'total')
+      .addSelect(
+        'SUM(CASE WHEN application.isApplicationFeePaid = true THEN 1 ELSE 0 END)',
+        'paid',
+      )
+      .where("application.applicationType IN ('0','UG')")
+      .groupBy('application.status')
+      .getRawMany<{ status: string; total: string; paid: string }>();
+    const byStatus: Record<string, number> = {};
+    let total = 0,
+      paid = 0;
+    for (const row of rows) {
+      const status = ApplicationStatus[Number(row.status)] ?? row.status;
+      byStatus[status] = (byStatus[status] ?? 0) + Number(row.total);
+      total += Number(row.total);
+      paid += Number(row.paid);
+    }
+    return { total, paid, unpaid: total - paid, byStatus };
+  }
+
+  private studentRows(
+    manager: EntityManager,
+    viewer: ReportViewer,
+    scope: ReportScopeDto,
+    status?: AllotmentStatus,
+  ) {
+    const query = this.currentSeats(manager, viewer, scope)
+      .leftJoin('application.applicantProfile', 'profile')
+      .select('seat.id', 'allotmentId')
+      .addSelect('application.applicationNumber', 'applicationNumber')
+      .addSelect('profile.fullName', 'studentName')
+      .addSelect('college.collegeName', 'college')
+      .addSelect('course.courseName', 'course')
+      .addSelect('offering.id', 'collegeCourseId')
+      .addSelect('allocationRound.roundNumber', 'roundNumber')
+      .addSelect('seat.status', 'status')
+      .addSelect('seat.allottedQuota', 'quota')
+      .addSelect('seat.generalRank', 'generalRank')
+      .addSelect('seat.indexMark', 'indexMark')
+      .addSelect('seat.decisionSubmittedAt', 'decisionAt')
+      .orderBy('offering.id', 'ASC')
+      .addOrderBy('seat.generalRank', 'ASC')
+      .addOrderBy('seat.id', 'ASC');
+    if (status) query.andWhere('seat.status = :status', { status });
+    return query;
+  }
+
+  students(viewer: ReportViewer, filters: AllotmentReportDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const query = this.studentRows(manager, viewer, filters, filters.status);
+      const { page, pageSize } = filters;
+      const count = await query
+        .clone()
+        .orderBy()
+        .select('COUNT(*)', 'total')
+        .getRawOne();
+      const items = await query
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .getRawMany();
+      return { page, pageSize, total: Number(count.total), items };
+    });
+  }
+
+  vacancies(viewer: ReportViewer, roundId: string, filters: ReportPageDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const round = await manager.findOneBy(AllotmentRound, {
+        id: roundId,
+        roundType: Not(RoundType.TRIAL),
+      });
+      if (!round) throw new NotFoundException('Non-trial round not found');
+      const query = this.offerings(manager, viewer, filters).innerJoin(
+        SeatVacancy,
+        'vacancy',
+        'vacancy.collegeCourseId = offering.id AND vacancy.roundId = :roundId',
+        { roundId },
+      );
+      const totals = await query
+        .clone()
+        .select('COUNT(*)', 'total')
+        .addSelect('SUM(vacancy.totalCapAvailable)', 'capAvailable')
+        .addSelect('SUM(vacancy.totalPhysicalAvailable)', 'physicalAvailable')
+        .getRawOne();
+      query
+        .select('offering.id', 'collegeCourseId')
+        .addSelect('college.collegeName', 'college')
+        .addSelect('course.courseName', 'course')
+        .addSelect('vacancy.totalCapAvailable', 'capAvailable')
+        .addSelect('vacancy.totalPhysicalAvailable', 'physicalAvailable');
+      for (const quota of QUOTA_COLUMN_PAIRS) {
+        query
+          .addSelect('vacancy.' + quota.availCol, quota.availCol)
+          .addSelect('vacancy.' + quota.allotCol, quota.allotCol);
+      }
+      const { page, pageSize } = filters;
+      const items = await query
+        .orderBy('offering.id', 'ASC')
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .getRawMany();
+      return {
+        roundId,
+        roundNumber: round.roundNumber,
+        status: round.status,
+        page,
+        pageSize,
+        total: Number(totals.total),
+        capAvailable: Number(totals.capAvailable),
+        physicalAvailable: Number(totals.physicalAvailable),
+        items,
+      };
+    });
+  }
+
+  async finalList(viewer: ReportViewer, scope: ReportScopeDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const latest = await manager.findOne(AllotmentRound, {
+        where: { roundType: Not(RoundType.TRIAL) },
+        order: { roundNumber: 'DESC' },
+      });
+      if (
+        !latest ||
+        ![RoundStatus.COMPLETED, RoundStatus.REPORTING_CLOSED].includes(
+          latest.status,
+        )
+      )
+        throw new ConflictException(
+          'Close reporting for the latest round first',
+        );
+      const pending = await this.currentSeats(manager, viewer, scope)
+        .andWhere(
+          "(seat.status IN (:...unfinished) OR JSON_UNQUOTE(JSON_EXTRACT(seat.withdrawal_request, '$.status')) = 'WITHDRAWAL_REQUESTED')",
+          {
+            unfinished: [
+              AllotmentStatus.ALLOTTED,
+              AllotmentStatus.TEMPORARY_ADMITTED,
+            ],
+          },
+        )
+        .select('seat.id', 'id')
+        .limit(1)
+        .getRawOne();
+      if (pending)
+        throw new ConflictException(
+          'Resolve pending offers, temporary admissions and withdrawal requests before final export',
+        );
+      const columns = [
+        'applicationNumber',
+        'studentName',
+        'college',
+        'course',
+        'collegeCourseId',
+        'roundNumber',
+        'quota',
+        'generalRank',
+        'indexMark',
+        'status',
+      ];
+      const lines = [columns.join(',')];
+      const query = this.studentRows(
+        manager,
+        viewer,
+        scope,
+        AllotmentStatus.PERMANENT_ADMITTED,
+      );
+      for (let offset = 0; ; offset += 1000) {
+        const rows = await query.offset(offset).limit(1000).getRawMany();
+        for (const row of rows)
+          lines.push(columns.map((column) => csvValue(row[column])).join(','));
+        if (rows.length < 1000) break;
+      }
+      return Buffer.from('\uFEFF' + lines.join('\r\n') + '\r\n', 'utf8');
+    });
+  }
+}
+
+function csvValue(value: unknown) {
+  const text = String(value ?? '');
+  const safe = /^[\s\u0000-\u001f]*[=+@-]/.test(text) ? "'" + text : text;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}

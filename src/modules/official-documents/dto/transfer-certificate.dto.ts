@@ -26,17 +26,14 @@ export class IssueTcDto {
   @IsBoolean()
   duesCleared!: boolean;
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  conductAndCharacter?: string;
+
 
   @IsOptional()
   @IsDateString()
   dateOfLeaving?: string;
 
   /**
-   * When true, releases the seat vacancy if the student is leaving mid-admission.
+   * Deprecated. Seat release requires approved withdrawal or cancellation.
    */
   @IsOptional()
   @IsBoolean()

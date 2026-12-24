@@ -83,13 +83,9 @@ export class TransferCertificate {
   @Column({ name: 'date_of_leaving', type: 'date', nullable: true })
   dateOfLeaving!: Date | null;
 
-  @Column({
-    name: 'conduct_and_character',
-    type: 'varchar',
-    length: 100,
-    default: 'Good',
-  })
-  conductAndCharacter!: string;
+  // Historical TCs only. New assessments belong to the CC.
+  @Column({name:'conduct_and_character',type:'varchar',length:100,nullable:true,select:false})
+  legacyConduct!:string|null;
 
   @Column({ name: 'dues_cleared', type: 'boolean', default: false })
   duesCleared!: boolean;

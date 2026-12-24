@@ -1,6 +1,12 @@
-import {Permissions} from '@/modules/auth/decorator/permissions.decorator';
-import {PermissionModule as GrantModule} from '@/modules/section-staffs/enum/permission-module.enum';
-import {PermissionAction as GrantAction} from '@/modules/section-staffs/enum/permission-action.enum';
+import { CourseConductCertificateService } from '../services/course-conduct-certificate.service';
+import {
+  RequestConductCertificateDto,
+  IssueConductCertificateDto,
+  RevokeConductCertificateDto,
+} from '../dto/course-conduct-certificate.dto';
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   RecognitionReviewDto,
   RecognitionDefectMemoDto,
@@ -47,6 +53,7 @@ export class OfficialDocumentsController {
   constructor(
     private readonly allotmentMemoService: AllotmentMemoService,
     private readonly defectMemoService: DefectMemoService,
+    private readonly conductCertificates: CourseConductCertificateService,
     private readonly tcService: TransferCertificateService,
     private readonly recognitionService: RecognitionCertificateService,
     private readonly verificationService: DocumentVerificationService,
@@ -237,6 +244,46 @@ export class OfficialDocumentsController {
     @Res() res: Response,
   ) {
     const { buffer, fileName } = await this.tcService.getTcPdf(tcId, actor);
+    this.sendPdf(res, buffer, fileName);
+  }
+
+  @Roles(UserRole.APPLICANT, UserRole.COLLEGE, UserRole.ADMIN)
+  @Post('course-conduct-certificates/request')
+  requestConductCertificate(
+    @Body() dto: RequestConductCertificateDto,
+    @CurrentUser() actor: AuthActor,
+  ) {
+    return this.conductCertificates.request(dto.allotmentId, actor);
+  }
+  @Roles(UserRole.COLLEGE, UserRole.ADMIN)
+  @Post('course-conduct-certificates/:id/issue')
+  issueConductCertificate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: IssueConductCertificateDto,
+    @CurrentUser() actor: AuthActor,
+  ) {
+    return this.conductCertificates.issue(id, dto, actor);
+  }
+  @Roles(UserRole.ADMIN)
+  @Post('course-conduct-certificates/:id/revoke')
+  revokeConductCertificate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RevokeConductCertificateDto,
+    @CurrentUser() actor: AuthActor,
+  ) {
+    return this.conductCertificates.revoke(id, dto.revokedReason, actor);
+  }
+  @Roles(UserRole.APPLICANT, UserRole.COLLEGE, UserRole.ADMIN)
+  @Get('course-conduct-certificates/:id/pdf')
+  async downloadConductCertificate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() actor: AuthActor,
+    @Res() res: Response,
+  ) {
+    const { buffer, fileName } = await this.conductCertificates.download(
+      id,
+      actor,
+    );
     this.sendPdf(res, buffer, fileName);
   }
 

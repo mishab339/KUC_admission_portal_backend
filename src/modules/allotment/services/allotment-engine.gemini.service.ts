@@ -264,11 +264,11 @@ export class AllotmentEngineService {
       const permanentlyAdmitted = await manager
         .createQueryBuilder(Allotment, 'a')
         .select('DISTINCT a.application_id', 'applicationId')
-        .where('a.status = :status', {
-          status: AllotmentStatus.PERMANENT_ADMITTED,
+        .where('a.status IN (:...statuses)', {
+          statuses: [AllotmentStatus.PERMANENT_ADMITTED, AllotmentStatus.WITHDRAWN, AllotmentStatus.ADMISSION_CANCELLED],
         })
         .andWhere('a.is_trial = false')
-        .getMany();
+        .getRawMany<{ applicationId: string }>();
 
       const excludedAppIds = new Set<string>(
         permanentlyAdmitted.map((p) => p.applicationId),
@@ -648,8 +648,8 @@ export class AllotmentEngineService {
       const permanentlyAdmitted = await manager
         .createQueryBuilder(Allotment, 'a')
         .select('DISTINCT a.application_id', 'applicationId')
-        .where('a.status = :status', {
-          status: AllotmentStatus.PERMANENT_ADMITTED,
+        .where('a.status IN (:...statuses)', {
+          statuses: [AllotmentStatus.PERMANENT_ADMITTED, AllotmentStatus.WITHDRAWN, AllotmentStatus.ADMISSION_CANCELLED],
         })
         .andWhere('a.is_trial = false')
         .getRawMany();

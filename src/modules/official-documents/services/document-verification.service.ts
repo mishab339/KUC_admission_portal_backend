@@ -1,4 +1,12 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  CourseConductCertificate,
+  ConductCertificateStatus,
+} from '../entities/course-conduct-certificate.entity';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AllotmentMemo } from '@/modules/official-documents/entities/allotment-memo.entity';
@@ -27,6 +35,8 @@ export class DocumentVerificationService {
     private readonly allotmentMemoRepo: Repository<AllotmentMemo>,
     @InjectRepository(DefectMemo)
     private readonly defectMemoRepo: Repository<DefectMemo>,
+    @InjectRepository(CourseConductCertificate)
+    private readonly conductCertificates: Repository<CourseConductCertificate>,
     @InjectRepository(TransferCertificate)
     private readonly tcRepo: Repository<TransferCertificate>,
     private readonly cryptoService: DocumentCryptoService,
@@ -35,7 +45,9 @@ export class DocumentVerificationService {
 
   async verify(serial: string, sig: string): Promise<VerificationResult> {
     if (!serial || !sig) {
-      throw new BadRequestException('serial and sig query parameters are required');
+      throw new BadRequestException(
+        'serial and sig query parameters are required',
+      );
     }
 
     if (serial.startsWith('AM/')) {
@@ -108,6 +120,48 @@ export class DocumentVerificationService {
       };
     }
 
+    if (serial.startsWith('CC/')) {
+      const certificate = await this.conductCertificates.findOneBy({
+        certificateNumber: serial,
+      });
+      if (!certificate?.documentHash)
+        throw new NotFoundException('Course and Conduct Certificate not found');
+      const valid =
+        certificate.status === ConductCertificateStatus.ISSUED &&
+        this.cryptoService.verifySignature(
+          serial,
+          certificate.documentHash,
+          sig,
+        );
+      const documentType = OfficialDocumentType.COURSE_CONDUCT_CERTIFICATE;
+      await this.auditService.log({
+        documentType,
+        documentId: certificate.id,
+        serialNumber: serial,
+        action: DocumentAuditAction.VERIFIED,
+        actorId: null,
+        metadata: { valid },
+      });
+      const snapshot = certificate.snapshotData;
+      return {
+        valid,
+        documentType,
+        serialNumber: serial,
+        status: certificate.status,
+        issuedAt: certificate.issuedAt,
+        summary: valid
+          ? {
+              studentName: snapshot?.studentName,
+              collegeName: snapshot?.collegeName,
+              courseName: snapshot?.courseName,
+              dateOfAdmission: snapshot?.dateOfAdmission,
+              dateOfLeaving: snapshot?.dateOfLeaving,
+              conductAndCharacter: snapshot?.conductAndCharacter,
+            }
+          : {},
+      };
+    }
+
     if (serial.startsWith('TC/')) {
       const tc = await this.tcRepo.findOne({ where: { tcNumber: serial } });
       if (!tc || !tc.documentHash) {
@@ -116,11 +170,9 @@ export class DocumentVerificationService {
       const lookupSerial = tc.isDuplicate
         ? String(tc.snapshotData?.originalTcNumber ?? serial)
         : serial;
-      const valid = this.cryptoService.verifySignature(
-        lookupSerial,
-        tc.documentHash,
-        sig,
-      );
+      const valid =
+        tc.status === 'ISSUED' &&
+        this.cryptoService.verifySignature(lookupSerial, tc.documentHash, sig);
       await this.auditService.log({
         documentType: OfficialDocumentType.TRANSFER_CERTIFICATE,
         documentId: tc.id,

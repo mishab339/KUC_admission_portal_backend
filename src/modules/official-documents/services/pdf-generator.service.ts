@@ -58,7 +58,6 @@ export interface TransferCertificatePdfPayload {
   dateOfAdmission: string;
   dateOfLeaving: string;
   reason: string;
-  conductAndCharacter: string;
   duesCleared: boolean;
   issuedByStaffName: string;
   documentHash: string;
@@ -92,13 +91,24 @@ export class PdfGeneratorService {
         ['Application Number', payload.applicationNumber],
         ['Candidate Name', payload.applicantName],
         ['Date of Birth', payload.dateOfBirth],
-        ['Allotment Round', `Round ${payload.roundNumber} (${payload.roundType})`],
+        [
+          'Allotment Round',
+          `Round ${payload.roundNumber} (${payload.roundType})`,
+        ],
         ['Allotted College', `${payload.collegeName} (${payload.collegeCode})`],
         ['College Address', payload.collegeAddress],
-        ['Allotted Course', `${payload.courseName} (${payload.courseCode}) - ${payload.courseCategory}`],
+        [
+          'Allotted Course',
+          `${payload.courseName} (${payload.courseCode}) - ${payload.courseCategory}`,
+        ],
         ['Allotted Quota', payload.allottedQuota],
         ['Option Preference', `#${payload.preferenceNumber}`],
-        ['Tuition / College Fee', payload.collegeFee ? `INR ${payload.collegeFee}` : 'As per University norms'],
+        [
+          'Tuition / College Fee',
+          payload.collegeFee
+            ? `INR ${payload.collegeFee}`
+            : 'As per University norms',
+        ],
         [
           'Reporting Window',
           payload.reportingStartDate && payload.reportingEndDate
@@ -119,7 +129,12 @@ export class PdfGeneratorService {
           { lineGap: 3 },
         );
 
-      this.drawFooterWithQr(doc, qrBuffer, payload.memoNumber, payload.documentHash);
+      this.drawFooterWithQr(
+        doc,
+        qrBuffer,
+        payload.memoNumber,
+        payload.documentHash,
+      );
     });
   }
 
@@ -142,11 +157,18 @@ export class PdfGeneratorService {
       this.drawKeyValueTable(doc, [
         ['Application Number', payload.applicationNumber],
         ['Candidate Name', payload.applicantName],
-        ...(payload.collegeName ? [['College', payload.collegeName] as [string, string]] : []),
-        ...(payload.courseName ? [['Course', payload.courseName] as [string, string]] : []),
+        ...(payload.collegeName
+          ? [['College', payload.collegeName] as [string, string]]
+          : []),
+        ...(payload.courseName
+          ? [['Course', payload.courseName] as [string, string]]
+          : []),
         ['Verified By (Section Staff)', payload.issuedByStaffName],
         ['Rectification Deadline', payload.dueDate],
-        ['Overall Remarks', payload.overallRemarks || 'Please rectify the defects listed below.'],
+        [
+          'Overall Remarks',
+          payload.overallRemarks || 'Please rectify the defects listed below.',
+        ],
       ]);
 
       this.drawSectionTitle(doc, 'Identified Defects');
@@ -173,7 +195,57 @@ export class PdfGeneratorService {
           `IMPORTANT: Upload rectified documents through the portal before ${payload.dueDate}. Failure to rectify within the deadline may lead to rejection of verification.`,
         );
 
-      this.drawFooterWithQr(doc, qrBuffer, payload.memoNumber, payload.documentHash);
+      this.drawFooterWithQr(
+        doc,
+        qrBuffer,
+        payload.memoNumber,
+        payload.documentHash,
+      );
+    });
+  }
+
+  async renderCourseConductCertificate(payload: {
+    certificateNumber: string;
+    issuedAt: string;
+    documentHash: string;
+    applicationNumber: string;
+    studentName: string;
+    collegeName: string;
+    courseName: string;
+    dateOfAdmission: string;
+    dateOfLeaving: string;
+    conductAndCharacter: string;
+  }) {
+    const verificationUrl = this.cryptoService.buildVerificationUrl(
+      payload.certificateNumber,
+      payload.documentHash,
+    );
+    const qrBuffer =
+      await this.cryptoService.generateQrPngBuffer(verificationUrl);
+    return this.buildPdf((doc) => {
+      this.drawHeader(
+        doc,
+        'COURSE AND CONDUCT CERTIFICATE',
+        'CC No: ' + payload.certificateNumber,
+        'Issued: ' + payload.issuedAt,
+      );
+      this.drawSectionTitle(doc, 'Course, period of study and conduct');
+      this.drawKeyValueTable(doc, [
+        ['Application / Reg. No.', payload.applicationNumber],
+        ['Name of Student', payload.studentName],
+        ['Institution', payload.collegeName],
+        ['Course / Programme', payload.courseName],
+        ['Date of Admission', payload.dateOfAdmission],
+        ['Date of Leaving', payload.dateOfLeaving],
+        ['Conduct & Character', payload.conductAndCharacter],
+        ['Authorized By', 'Principal / Authorized Signatory'],
+      ]);
+      this.drawFooterWithQr(
+        doc,
+        qrBuffer,
+        payload.certificateNumber,
+        payload.documentHash,
+      );
     });
   }
 
@@ -189,7 +261,9 @@ export class PdfGeneratorService {
     return this.buildPdf((doc) => {
       this.drawHeader(
         doc,
-        payload.isDuplicate ? 'TRANSFER CERTIFICATE (DUPLICATE)' : 'TRANSFER CERTIFICATE',
+        payload.isDuplicate
+          ? 'TRANSFER CERTIFICATE (DUPLICATE)'
+          : 'TRANSFER CERTIFICATE',
         `TC No: ${payload.tcNumber}`,
         `Issued: ${payload.issuedAt}`,
       );
@@ -211,12 +285,19 @@ export class PdfGeneratorService {
         ['Date of Admission', payload.dateOfAdmission],
         ['Date of Leaving', payload.dateOfLeaving],
         ['Reason for Leaving', payload.reason],
-        ['Conduct & Character', payload.conductAndCharacter],
-        ['Fee & Library Dues Cleared', payload.duesCleared ? 'YES (No Dues)' : 'PENDING'],
+        [
+          'Fee & Library Dues Cleared',
+          payload.duesCleared ? 'YES (No Dues)' : 'PENDING',
+        ],
         ['Authorized By', payload.issuedByStaffName],
       ]);
 
-      this.drawFooterWithQr(doc, qrBuffer, payload.tcNumber, payload.documentHash);
+      this.drawFooterWithQr(
+        doc,
+        qrBuffer,
+        payload.tcNumber,
+        payload.documentHash,
+      );
     });
   }
 
@@ -263,11 +344,7 @@ export class PdfGeneratorService {
   }
 
   private drawSectionTitle(doc: PDFKit.PDFDocument, title: string): void {
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(11)
-      .fillColor('#0f172a')
-      .text(title);
+    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(title);
     doc.moveDown(0.4);
   }
 

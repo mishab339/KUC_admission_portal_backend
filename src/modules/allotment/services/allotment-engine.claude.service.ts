@@ -224,6 +224,8 @@ const CATEGORY_RANK_LIST_CATEGORY_FK_COLUMN = 'crl.reservation_category_id';
  */
 const EXCLUDED_ALLOTMENT_STATUSES: readonly AllotmentStatus[] = [
   AllotmentStatus.PERMANENT_ADMITTED,
+  AllotmentStatus.WITHDRAWN,
+  AllotmentStatus.ADMISSION_CANCELLED,
 ];
 
 // ── Internal data structures ───────────────────────────────────────
@@ -233,6 +235,7 @@ const EXCLUDED_ALLOTMENT_STATUSES: readonly AllotmentStatus[] = [
  * a previous allotment round.
  */
 interface HeldAllotment {
+  withdrawalRequest: Allotment['withdrawalRequest'];
   applicationId: string;
   allotmentId: string;
   cancelledOptionIds: string[];
@@ -387,6 +390,9 @@ export class AllotmentClaudeEngineService {
         ? await confirmedSpotChoices(manager,roundId,academicYear)
         : undefined;
       const restrictedApplications = spotChoices ? new Set<string>() : await this.loadRestrictedSayApplications(manager,allotmentRound.roundType,academicYear);
+      for(const [applicationId,held] of heldAllotments){
+        if(held.withdrawalRequest?.status==='WITHDRAWAL_REQUESTED')restrictedApplications.add(applicationId);
+      }
       for (const applicationId of restrictedApplications) {
         if (!heldAllotments.has(applicationId)) excludedApplicationIds.add(applicationId);
       }
@@ -506,6 +512,7 @@ export class AllotmentClaudeEngineService {
             convertedFromQuota: heldAllotment.convertedFromQuota,
             indexMark: heldAllotment.indexMark,
             generalRank: heldAllotment.generalRank,
+            withdrawalRequest: heldAllotment.withdrawalRequest,
             cancelledOptionIds: heldAllotment.cancelledOptionIds,
             collegeVerifiedAt: heldAllotment.collegeVerifiedAt,
             collegeVerifiedBy: heldAllotment.collegeVerifiedBy,
@@ -569,6 +576,11 @@ export class AllotmentClaudeEngineService {
       await manager.save(Allotment, allotmentRecords, {
         chunk: 1000,
       });
+
+      const carriedRequests = [...heldAllotments.values()]
+        .filter(held=>held.withdrawalRequest?.status==='WITHDRAWAL_REQUESTED')
+        .map(held=>held.allotmentId);
+      if(carriedRequests.length)await manager.update(Allotment,{id:In(carriedRequests)},{withdrawalRequest:null});
 
       const updateBatchSize = 1000;
 
@@ -733,6 +745,7 @@ export class AllotmentClaudeEngineService {
       heldAllotments.set(applicationId, {
         applicationId,
         allotmentId: allotment.id,
+        withdrawalRequest: allotment.withdrawalRequest,
         cancelledOptionIds: allotment.cancelledOptionIds ?? [],
         collegeVerifiedAt: allotment.collegeVerifiedAt,
         collegeVerifiedBy: allotment.collegeVerifiedBy,
