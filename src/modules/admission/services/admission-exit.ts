@@ -1,3 +1,4 @@
+import { Admission, AdmissionStatus } from '../entities/admission.entity';
 import {
   BadRequestException,
   ConflictException,
@@ -22,7 +23,7 @@ import { ReviewWithdrawalDto } from '../dto/create-admission.dto';
 import { ensureTransferCertificate } from '@/modules/official-documents/services/ensure-transfer-certificate';
 import { TcReason } from '@/modules/official-documents/entities/transfer-certificate.entity';
 
-import {ensureConductCertificate} from '@/modules/official-documents/services/ensure-conduct-certificate';
+import { ensureConductCertificate } from '@/modules/official-documents/services/ensure-conduct-certificate';
 export type ExitSource = NonNullable<Allotment['admissionExit']>['source'];
 
 export async function endAdmission(
@@ -73,6 +74,26 @@ export async function endAdmission(
     ].includes(previousStatus)
   )
     throw new ConflictException('Only an active admission can be ended');
+  const awaitingReview =
+    admission.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED';
+  async function updatePermanentAdmission(status: AdmissionStatus) {
+    if (previousStatus !== AllotmentStatus.PERMANENT_ADMITTED) return;
+    const expectedStatus = awaitingReview
+      ? AdmissionStatus.WITHDRAWAL_REQUESTED
+      : AdmissionStatus.ACTIVE;
+    const ended =
+      status === AdmissionStatus.WITHDRAWN ||
+      status === AdmissionStatus.CANCELLED;
+    const result = await manager.update(
+      Admission,
+      { allotmentId, status: expectedStatus },
+      { status, endedAt: ended ? new Date() : null },
+    );
+    if (result.affected !== 1)
+      throw new ConflictException(
+        'Permanent admission missing or inconsistent',
+      );
+  }
   const latest = await manager
     .createQueryBuilder(Allotment, 'seat')
     .innerJoin('seat.round', 'admissionRound')
@@ -102,6 +123,7 @@ export async function endAdmission(
       requestedAt: new Date().toISOString(),
       requestedBy: actorId,
     };
+    await updatePermanentAdmission(AdmissionStatus.WITHDRAWAL_REQUESTED);
     await manager.update(Allotment, allotmentId, { withdrawalRequest });
     return { allotmentId, status: withdrawalRequest.status, withdrawalRequest };
   }
@@ -122,6 +144,7 @@ export async function endAdmission(
     pending.duesCleared = review.duesCleared === true;
     pending.status = review.approve ? 'APPROVED' : 'REJECTED';
     if (!review.approve) {
+      await updatePermanentAdmission(AdmissionStatus.ACTIVE);
       await manager.update(Allotment, allotmentId, {
         withdrawalRequest: pending,
       });
@@ -171,6 +194,11 @@ export async function endAdmission(
     source === 'COLLEGE' || source === 'ADMIN'
       ? AllotmentStatus.ADMISSION_CANCELLED
       : AllotmentStatus.WITHDRAWN;
+  await updatePermanentAdmission(
+    status === AllotmentStatus.WITHDRAWN
+      ? AdmissionStatus.WITHDRAWN
+      : AdmissionStatus.CANCELLED,
+  );
   const admissionExit = {
     previousStatus,
     source,
@@ -184,7 +212,10 @@ export async function endAdmission(
     admissionExit,
     withdrawalRequest: admission.withdrawalRequest,
   });
-  const conductCertificate=await ensureConductCertificate(manager,allotmentId);
+  const conductCertificate = await ensureConductCertificate(
+    manager,
+    allotmentId,
+  );
   const certificate = await ensureTransferCertificate(
     manager,
     admission,
@@ -195,8 +226,8 @@ export async function endAdmission(
     allotmentId,
     status,
     admissionExit,
-    courseConductCertificateId:conductCertificate.id,
-    courseConductCertificateStatus:conductCertificate.status,
+    courseConductCertificateId: conductCertificate.id,
+    courseConductCertificateStatus: conductCertificate.status,
     transferCertificateId: certificate.id,
     certificateStatus: certificate.status,
   };

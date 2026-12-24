@@ -1,3 +1,4 @@
+import { Admission, AdmissionStatus } from '../entities/admission.entity';
 import {
   BadRequestException,
   ForbiddenException,
@@ -38,7 +39,10 @@ import {
   TcStatus,
 } from '@/modules/official-documents/entities/transfer-certificate.entity';
 
-import {CourseConductCertificate,ConductCertificateStatus} from '@/modules/official-documents/entities/course-conduct-certificate.entity';
+import {
+  CourseConductCertificate,
+  ConductCertificateStatus,
+} from '@/modules/official-documents/entities/course-conduct-certificate.entity';
 @Injectable()
 export class AdmissionDecisionService {
   constructor(private readonly dataSource: DataSource) {}
@@ -98,7 +102,18 @@ export class AdmissionDecisionService {
           }
         : null,
       certificate,
-      courseConductCertificate:await this.dataSource.manager.findOne(CourseConductCertificate,{where:{allotmentId,status:Not(ConductCertificateStatus.REVOKED)},select:{id:true,status:true,certificateNumber:true,issuedAt:true}}),
+      courseConductCertificate: await this.dataSource.manager.findOne(
+        CourseConductCertificate,
+        {
+          where: { allotmentId, status: Not(ConductCertificateStatus.REVOKED) },
+          select: {
+            id: true,
+            status: true,
+            certificateNumber: true,
+            issuedAt: true,
+          },
+        },
+      ),
     };
   }
 
@@ -261,7 +276,31 @@ export class AdmissionDecisionService {
         status,
         decisionSubmittedAt,
       });
-      return { status, decisionSubmittedAt };
+      if (!permanent) return { status, decisionSubmittedAt };
+      if (allotment.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED')
+        throw new BadRequestException(
+          'Resolve the withdrawal request before confirming permanent admission',
+        );
+      const admissionNumber = 'UG-' + allotment.application.applicationNumber;
+      const admission = await manager.save(
+        Admission,
+        manager.create(Admission, {
+          applicationId: allotment.applicationId,
+          allotmentId: allotment.id,
+          collegeCourseId: allotment.collegeCourseId,
+          admittedQuota: allotment.allottedQuota,
+          verifiedBy: allotment.collegeVerifiedBy,
+          admissionDate: decisionSubmittedAt,
+          admissionNumber,
+          status: AdmissionStatus.ACTIVE,
+        }),
+      );
+      return {
+        status,
+        decisionSubmittedAt,
+        admissionId: admission.id,
+        admissionNumber,
+      };
     });
   }
 

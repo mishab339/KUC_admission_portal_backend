@@ -8,10 +8,17 @@ import { ClaimRemovalService } from './services/claim-removal.service';
 import { AdmissionReportController } from './controller/admission-report.controller';
 import { AdmissionReportService } from './services/admission-report.service';
 
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Admission } from './entities/admission.entity';
+
 @Module({
-  imports: [ApplicantModule, RuleModule],
+  imports: [TypeOrmModule.forFeature([Admission]), ApplicantModule, RuleModule],
   controllers: [AdmissionDecisionController, AdmissionReportController],
-  providers: [AdmissionDecisionService, ClaimRemovalService, AdmissionReportService],
+  providers: [
+    AdmissionDecisionService,
+    ClaimRemovalService,
+    AdmissionReportService,
+  ],
   exports: [ClaimRemovalService],
 })
 export class AdmissionModule {}

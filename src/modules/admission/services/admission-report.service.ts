@@ -1,3 +1,4 @@
+import { Admission, AdmissionStatus } from '../entities/admission.entity';
 import {
   Injectable,
   ForbiddenException,
@@ -183,8 +184,12 @@ export class AdmissionReportService {
     status?: AllotmentStatus,
   ) {
     const query = this.currentSeats(manager, viewer, scope)
+      .leftJoin(Admission, 'enrolment', 'enrolment.allotmentId = seat.id')
       .leftJoin('application.applicantProfile', 'profile')
       .select('seat.id', 'allotmentId')
+      .addSelect('enrolment.admissionNumber', 'admissionNumber')
+      .addSelect('enrolment.admissionDate', 'admissionDate')
+      .addSelect('enrolment.status', 'admissionStatus')
       .addSelect('application.applicationNumber', 'applicationNumber')
       .addSelect('profile.fullName', 'studentName')
       .addSelect('college.collegeName', 'college')
@@ -303,6 +308,7 @@ export class AdmissionReportService {
           'Resolve pending offers, temporary admissions and withdrawal requests before final export',
         );
       const columns = [
+        'admissionNumber',
         'applicationNumber',
         'studentName',
         'college',
@@ -315,12 +321,34 @@ export class AdmissionReportService {
         'status',
       ];
       const lines = [columns.join(',')];
-      const query = this.studentRows(
-        manager,
-        viewer,
-        scope,
-        AllotmentStatus.PERMANENT_ADMITTED,
-      );
+      const query = this.offerings(manager, viewer, scope)
+        .innerJoin(
+          Admission,
+          'enrolment',
+          'enrolment.collegeCourseId = offering.id',
+        )
+        .innerJoin('enrolment.application', 'application')
+        .innerJoin('enrolment.allotment', 'seat')
+        .innerJoin('seat.round', 'allocationRound')
+        .leftJoin('application.applicantProfile', 'profile')
+        .andWhere('enrolment.status = :active', {
+          active: AdmissionStatus.ACTIVE,
+        })
+        .andWhere("application.applicationType IN ('0','UG')")
+        .select('enrolment.admissionNumber', 'admissionNumber')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect('profile.fullName', 'studentName')
+        .addSelect('college.collegeName', 'college')
+        .addSelect('course.courseName', 'course')
+        .addSelect('offering.id', 'collegeCourseId')
+        .addSelect('allocationRound.roundNumber', 'roundNumber')
+        .addSelect('enrolment.admittedQuota', 'quota')
+        .addSelect('seat.generalRank', 'generalRank')
+        .addSelect('seat.indexMark', 'indexMark')
+        .addSelect('seat.status', 'status')
+        .orderBy('offering.id', 'ASC')
+        .addOrderBy('seat.generalRank', 'ASC')
+        .addOrderBy('enrolment.id', 'ASC');
       for (let offset = 0; ; offset += 1000) {
         const rows = await query.offset(offset).limit(1000).getRawMany();
         for (const row of rows)
