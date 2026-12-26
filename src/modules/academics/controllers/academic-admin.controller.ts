@@ -64,6 +64,7 @@ export class AcademicAdminController {
   //  EDUCATION BOARD  /academic/admin/boards
   // ─────────────────────────────────────────────────────────────────────────
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('boards')
   @ApiOperation({ summary: 'Create a new education board' })
   @ApiResponse({
@@ -83,6 +84,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('boards')
   @ApiOperation({ summary: 'Get all education boards' })
   @ApiResponse({
@@ -98,6 +100,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('boards/:id')
   @ApiOperation({ summary: 'Get a single education board by ID' })
   @ApiResponse({
@@ -114,6 +117,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.UPDATE)
   @Patch('boards/:id')
   @ApiOperation({ summary: 'Update an education board' })
   @ApiResponse({
@@ -133,6 +137,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('boards/:id')
   @ApiOperation({ summary: 'Delete an education board' })
   @ApiResponse({
@@ -152,6 +157,7 @@ export class AcademicAdminController {
   //  ACADEMIC STREAM  /academic/admin/streams
   // ─────────────────────────────────────────────────────────────────────────
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('streams')
   @ApiOperation({ summary: 'Create a new academic stream' })
   @ApiResponse({
@@ -171,6 +177,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('streams')
   @ApiOperation({ summary: 'Get all academic streams' })
   @ApiResponse({
@@ -186,6 +193,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('streams/:id')
   @ApiOperation({ summary: 'Get a single stream by ID' })
   @ApiResponse({
@@ -205,6 +213,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.UPDATE)
   @Patch('streams/:id')
   @ApiOperation({ summary: 'Update an academic stream' })
   @ApiResponse({
@@ -227,6 +236,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('streams/:id')
   @ApiOperation({ summary: 'Delete an academic stream' })
   @ApiResponse({
@@ -249,6 +259,7 @@ export class AcademicAdminController {
    * POST /academic/admin/streams/create-and-assign
    * Create a new stream and immediately link it to a board in one atomic operation.
    */
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('streams/create-and-assign')
   @ApiOperation({
     summary:
@@ -285,6 +296,7 @@ export class AcademicAdminController {
    * POST /academic/admin/boards/:boardId/streams
    * Assign one or more existing streams to an existing board.
    */
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('boards/:boardId/streams')
   @ApiOperation({
     summary: 'Assign existing streams to a board',
@@ -333,6 +345,7 @@ export class AcademicAdminController {
    *   ]
    * }
    */
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('boards/:boardId/sections')
   @ApiOperation({
     summary: 'Add sections to a board',
@@ -366,6 +379,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('boards/:boardId/sections')
   @ApiOperation({ summary: 'Get all sections configured for a board' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Sections retrieved' })
@@ -379,6 +393,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('board-sections/:boardSectionId')
   @ApiOperation({ summary: 'Remove a section from a board' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Board section removed' })
@@ -416,6 +431,7 @@ export class AcademicAdminController {
    *   ]
    * }
    */
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('board-sections/:boardSectionId/subjects')
   @ApiOperation({
     summary: 'Add subjects to a board section',
@@ -449,6 +465,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('board-sections/:boardSectionId/subjects')
   @ApiOperation({ summary: 'Get all subjects for a board section' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Subjects retrieved' })
@@ -468,6 +485,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('board-sections/:boardSectionId/subjects/:subjectId')
   @ApiOperation({ summary: 'Remove a subject from a board section' })
   @ApiResponse({
@@ -497,6 +515,7 @@ export class AcademicAdminController {
   //  SECTION  /academic/admin/sections
   // ─────────────────────────────────────────────────────────────────────────
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('sections')
   @ApiOperation({ summary: 'Create a new master section' })
   @ApiResponse({
@@ -516,6 +535,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('sections')
   @ApiOperation({ summary: 'Get all master sections' })
   @ApiQuery({ name: 'onlyActive', required: false, type: Boolean })
@@ -537,6 +557,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('sections/:id')
   @ApiOperation({ summary: 'Get a section by ID' })
   @ApiResponse({
@@ -556,6 +577,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.UPDATE)
   @Patch('sections/:id')
   @ApiOperation({ summary: 'Update a master section' })
   @ApiResponse({
@@ -578,6 +600,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('sections/:id')
   @ApiOperation({ summary: 'Delete a master section' })
   @ApiResponse({
@@ -600,6 +623,7 @@ export class AcademicAdminController {
   //  SUBJECT  /academic/admin/subjects
   // ─────────────────────────────────────────────────────────────────────────
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.CREATE)
   @Post('subjects')
   @ApiOperation({ summary: 'Create a new subject' })
   @ApiResponse({
@@ -619,6 +643,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('subjects')
   @ApiOperation({ summary: 'Get all subjects' })
   @ApiResponse({
@@ -634,6 +659,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.VIEW)
   @Get('subjects/:id')
   @ApiOperation({ summary: 'Get a subject by ID' })
   @ApiResponse({
@@ -653,6 +679,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.UPDATE)
   @Patch('subjects/:id')
   @ApiOperation({ summary: 'Update a subject' })
   @ApiResponse({
@@ -675,6 +702,7 @@ export class AcademicAdminController {
     };
   }
 
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('subjects/:id')
   @ApiOperation({ summary: 'Delete a subject' })
   @ApiResponse({

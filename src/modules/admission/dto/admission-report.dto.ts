@@ -1,15 +1,65 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { AllotmentStatus } from '@/modules/allotment/entities/allotment.gemini.entity';
 
 export class ReportScopeDto {
-  @IsOptional() @IsUUID() collegeId?: string;
-  @IsOptional() @IsUUID() courseId?: string;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Filter by college UUID within your access.',
+  })
+  @IsOptional()
+  @IsUUID()
+  collegeId?: string;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Filter by course UUID.',
+  })
+  @IsOptional()
+  @IsUUID()
+  courseId?: string;
 }
+export enum AdmissionGrouping {
+  COLLEGE = 'college',
+  COURSE = 'course',
+  COLLEGE_COURSE = 'collegeCourse',
+}
+
+export class AdmissionSummaryDto extends ReportScopeDto {
+  @ApiPropertyOptional({
+    enum: AdmissionGrouping,
+    default: AdmissionGrouping.COLLEGE_COURSE,
+  })
+  @IsOptional()
+  @IsEnum(AdmissionGrouping)
+  groupBy: AdmissionGrouping = AdmissionGrouping.COLLEGE_COURSE;
+}
+
 export class ReportPageDto extends ReportScopeDto {
-  @Type(() => Number) @IsInt() @Min(1) @Max(1000000) page = 1;
-  @Type(() => Number) @IsInt() @Min(1) @Max(200) pageSize = 50;
+  @ApiPropertyOptional({
+    type: Number,
+    minimum: 1,
+    maximum: 1000000,
+    default: 1,
+  })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000000)
+  page = 1;
+  @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 200, default: 50 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  pageSize = 50;
 }
 export class AllotmentReportDto extends ReportPageDto {
-  @IsOptional() @IsEnum(AllotmentStatus) status?: AllotmentStatus;
+  @ApiPropertyOptional({
+    enum: AllotmentStatus,
+    description: 'Latest non-trial allotment status.',
+  })
+  @IsOptional()
+  @IsEnum(AllotmentStatus)
+  status?: AllotmentStatus;
 }

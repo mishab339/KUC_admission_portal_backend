@@ -103,14 +103,18 @@ export class ContextEnricherService {
       }
     }
 
-    if (percentRelaxation === 0 && !passMinimumsRelaxed) {
-      // Nothing to enrich — return original reference (no allocation)
+    const eligibilityBonus = calculateEligibilityBonus(context, rules);
+    if (!eligibilityBonus && !percentRelaxation && !passMinimumsRelaxed) {
       return context;
     }
 
+    // Only eligibility uses this adjusted percentage. Ranking uses the original marks.
+    const percentageWithBonus = eligibilityBonus
+      ? ((context.totalMarksObtained + eligibilityBonus) * 100) / context.totalMaxMarks
+      : context.aggregatePercent;
     const enrichedAggregate = passMinimumsRelaxed
-      ? 100 // exempt from all minimum checks
-      : Math.min(context.aggregatePercent + percentRelaxation, 100);
+      ? 100
+      : Math.min(percentageWithBonus + percentRelaxation, 100);
 
     return {
       ...context,

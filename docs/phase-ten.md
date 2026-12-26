@@ -15,3 +15,7 @@ The prospectus lists TC and Course and Conduct Certificate on page 27. The revie
 8. Each certificate has its own QR verification link. Admin can revoke the CC using POST /official-documents/course-conduct-certificates/:id/revoke with revokedReason. Revocation preserves the original record and audit history. The TC remains independent.
 
 Withdrawn and cancelled applications are excluded from further allotments. Other applications under the same login remain independent. Frozen spot vacancies block final release until allocation finishes. Recheck concurrent approvals, carry-forward, quota totals, authorization and PDF issuance against a staging database before deployment.
+
+## Withdrawal history
+
+Stop the API and workers and back up the database before running npm run migration:run. Run migration 1799700000000 before starting the updated application. It imports the requests still stored on allotments. Earlier overwritten requests cannot be recovered. The withdrawal status response includes history, newest first. Each application can have one pending request. Rejection keeps the seat and allows a new request. A pending request follows a retained temporary seat to the next round.

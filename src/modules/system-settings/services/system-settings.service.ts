@@ -1,5 +1,6 @@
+import { admissionClosureKey } from '@/modules/admission/services/admission-closure';
 import { parseMaximumOptionsPerApplication } from '@/modules/applicant-option/constant/option.contant';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { SystemSetting } from '@/modules/system-settings/entities/system-settings.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -99,7 +100,11 @@ export class SystemSettingsService implements OnModuleInit {
       dto.key = SettingKey.MAX_OPTIONS_PER_APPLICATION;
       parseMaximumOptionsPerApplication(dto.value, dto.dataType);
     }
+    if (dto.key.trim().toUpperCase() === admissionClosureKey)
+      throw new BadRequestException('Use the admission close or reopen endpoint');
     let setting = await this.settingRepo.findOneBy({ key: dto.key });
+    if (setting?.key === admissionClosureKey)
+      throw new BadRequestException('Use the admission close or reopen endpoint');
 
     if (!setting) {
       setting = this.settingRepo.create({

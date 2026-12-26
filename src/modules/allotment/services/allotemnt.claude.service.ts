@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
   ConflictException,
@@ -473,6 +474,7 @@ export class AllotmentClaudeService {
    */
   async resetAllotment(roundId: string): Promise<AllotmentResetResult> {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await manager.findOne(AllotmentRound, {
         where: { id: roundId },
         lock: { mode: 'pessimistic_write' },

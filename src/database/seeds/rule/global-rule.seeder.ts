@@ -229,7 +229,12 @@ export const globalRulesDataset = [
     mutualExclusionGroup: null,
     priority: 0,
     marks: null,
-    condition: { '==': [{ var: 'category' }, 'SEBC'] },
+    condition: {
+      in: [
+        { var: 'category' },
+        ['SEBC', 'SEBC_MU', 'SEBC_OBH', 'SEBC_ETB', 'SEBC_LC', 'SEBC_OBX'],
+      ],
+    },
     formula: null,
     relaxationType: RelaxationType.PERCENT_RELAXATION,
     relaxationValue: 5.0,

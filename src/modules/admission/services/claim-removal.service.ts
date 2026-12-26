@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import {
@@ -27,6 +28,7 @@ export class ClaimRemovalService {
 
   removeClaim(memoId: string, userId: string, dto: RemoveClaimDto) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const memo = await manager.findOneOrFail(DefectMemo, {
         where: { id: memoId },
         relations: { items: true },

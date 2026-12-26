@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   AllotmentRound,
   RoundStatus,
@@ -201,6 +202,7 @@ export class SeatVacancyService {
     }
 
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       // 1. Lock the target round to prevent concurrent preparation
       const round = await manager.findOne(AllotmentRound, {
         where: { id: roundId },

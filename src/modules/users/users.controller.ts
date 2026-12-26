@@ -1,3 +1,6 @@
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   Body,
   Controller,
@@ -62,6 +65,7 @@ export class UserController {
 
   // ==================== READ ====================
   @Get()
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Get all users with filters' })
   @ApiResponse({
@@ -78,6 +82,7 @@ export class UserController {
   }
 
   @Get('statistics')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Get user statistics' })
   @ApiResponse({
@@ -94,6 +99,7 @@ export class UserController {
   }
 
   @Get('search')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Search users by query' })
   @ApiQuery({ name: 'q', required: true, description: 'Search query' })
@@ -111,6 +117,7 @@ export class UserController {
   }
 
   @Get('role/:role')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Get users by role' })
   @ApiResponse({
@@ -144,6 +151,7 @@ export class UserController {
   // }
 
   @Get(':id')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Get user by ID' })
   @ApiResponse({
@@ -188,6 +196,7 @@ export class UserController {
   }
 
   @Patch(':id/status')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Update user status' })
   @ApiResponse({
@@ -226,6 +235,7 @@ export class UserController {
   }
 
   @Post(':id/suspend')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Suspend user account' })
@@ -246,6 +256,7 @@ export class UserController {
   }
 
   @Post(':id/activate')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Activate user account' })
@@ -263,6 +274,7 @@ export class UserController {
   }
 
   @Post(':id/deactivate')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Deactivate user account' })
@@ -368,6 +380,7 @@ export class UserController {
 
   // ==================== VERIFICATION ====================
   @Get(':id/verify')
+  @Permissions(GrantModule.USER_MANAGEMENT, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Check if user exists' })
   @ApiResponse({

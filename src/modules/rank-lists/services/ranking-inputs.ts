@@ -181,6 +181,7 @@ export async function saveRankings(
     FROM (
       SELECT
         choice.application_id,
+        application.application_no AS application_number,
         choice.college_course_id,
         choice.priority_number AS preference_no,
         score.total_index AS index_total,
@@ -315,15 +316,16 @@ export async function checkStoredRankings(
         ews_status,
         keralite,
         RANK() OVER (
-          ORDER BY index_total DESC, subject_mark DESC, english_mark DESC, dob ASC
+          ORDER BY index_total DESC, subject_mark DESC, english_mark DESC, dob ASC, application_number ASC
         ) AS rank_general,
         RANK() OVER (
           PARTITION BY reservation_category_id
-          ORDER BY index_total DESC, subject_mark DESC, english_mark DESC, dob ASC
+          ORDER BY index_total DESC, subject_mark DESC, english_mark DESC, dob ASC, application_number ASC
         ) AS category_rank
       FROM (
         SELECT
           choice.application_id,
+          application.application_no AS application_number,
           choice.college_course_id,
           choice.priority_number AS preference_no,
           score.total_index AS index_total,

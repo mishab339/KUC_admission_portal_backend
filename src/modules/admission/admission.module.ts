@@ -11,8 +11,9 @@ import { AdmissionReportService } from './services/admission-report.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Admission } from './entities/admission.entity';
 
+import { WithdrawalRequest } from './entities/withdrawal-request.entity';
 @Module({
-  imports: [TypeOrmModule.forFeature([Admission]), ApplicantModule, RuleModule],
+  imports: [TypeOrmModule.forFeature([Admission,WithdrawalRequest]), ApplicantModule, RuleModule],
   controllers: [AdmissionDecisionController, AdmissionReportController],
   providers: [
     AdmissionDecisionService,

@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { validateConversionSettings } from './reservation-conversion.service';
 import {
   CreateAllotmentRoundDto,
@@ -24,6 +25,13 @@ export class AllotmentRoundService {
     private readonly allotmentRoundRepo: Repository<AllotmentRound>,
   ) {}
 
+  private whileAdmissionsOpen<T>(operation: (repository: Repository<AllotmentRound>) => Promise<T>) {
+    return this.allotmentRoundRepo.manager.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      return operation(manager.getRepository(AllotmentRound));
+    });
+  }
+
   async create(dto: CreateAllotmentRoundDto): Promise<AllotmentRound> {
     validateConversionSettings(dto);
     if (dto.reportingStartDate && dto.reportingEndDate) {
@@ -42,7 +50,7 @@ export class AllotmentRoundService {
         ...dto,
         status: RoundStatus.UPCOMING,
       });
-      return await this.allotmentRoundRepo.save(allotmentRound);
+      return await this.whileAdmissionsOpen(repository => repository.save(allotmentRound));
     } catch (error: any) {
       if (
         error instanceof BadRequestException ||
@@ -149,7 +157,7 @@ export class AllotmentRoundService {
     validateConversionSettings(updatedRound);
 
     try {
-      return await this.allotmentRoundRepo.save(updatedRound);
+      return await this.whileAdmissionsOpen(repository => repository.save(updatedRound));
     } catch (error: any) {
       // Preserve HttpExceptions thrown internally or by custom logic
       if (
@@ -265,7 +273,7 @@ export class AllotmentRoundService {
     }
 
     try {
-      const result = await this.allotmentRoundRepo.delete(id);
+      const result = await this.whileAdmissionsOpen(repository => repository.delete(id));
 
       if (result.affected === 0) {
         throw new NotFoundException(
@@ -273,6 +281,7 @@ export class AllotmentRoundService {
         );
       }
     } catch (error: any) {
+      if (error instanceof ConflictException) throw error;
       if (
         error instanceof NotFoundException ||
         error instanceof BadRequestException
@@ -325,8 +334,9 @@ export class AllotmentRoundService {
 
     try {
       // Sets deletedAt = NOW() in MySQL and returns updated entity instance
-      return await this.allotmentRoundRepo.softRemove(allotmentRound);
+      return await this.whileAdmissionsOpen(repository => repository.softRemove(allotmentRound));
     } catch (error: any) {
+      if (error instanceof ConflictException) throw error;
       this.logger.error(
         `Failed to soft remove allotment round [ID: ${id}]: ${error.message}`,
         error.stack,
@@ -353,10 +363,11 @@ export class AllotmentRoundService {
     }
 
     try {
-      await this.allotmentRoundRepo.restore(id);
+      await this.whileAdmissionsOpen(repository => repository.restore(id));
       softDeletedRound.deletedAt = null;
       return softDeletedRound;
     } catch (error: any) {
+      if (error instanceof ConflictException) throw error;
       this.logger.error(
         `Failed to restore allotment round [ID: ${id}]: ${error.message}`,
         error.stack,

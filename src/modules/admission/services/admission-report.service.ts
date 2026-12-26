@@ -1,3 +1,10 @@
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
+import { AdmissionGrouping } from '../dto/admission-report.dto';
+import {
+  admissionsAreClosed,
+  changeAdmissionClosure,
+} from './admission-closure';
+import { WithdrawalRequest } from '@/modules/admission/entities/withdrawal-request.entity';
 import { Admission, AdmissionStatus } from '../entities/admission.entity';
 import {
   Injectable,
@@ -22,6 +29,7 @@ import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity'
 import { QUOTA_COLUMN_PAIRS } from '@/modules/seat-matrix/services/seat-vacancy.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
+  AdmissionSummaryDto,
   AllotmentReportDto,
   ReportScopeDto,
   ReportPageDto,
@@ -87,7 +95,90 @@ export class AdmissionReportService {
       )
       .setParameters(latest.getParameters())
       .innerJoin('seat.application', 'application')
+      .leftJoin(
+        WithdrawalRequest,
+        'withdrawal',
+        "withdrawal.allotmentId = seat.id AND withdrawal.status = 'PENDING'",
+      )
       .andWhere("application.applicationType IN ('0','UG')");
+  }
+
+  async admissionSummary(viewer: ReportViewer, filters: AdmissionSummaryDto) {
+    const manager = this.dataSource.manager;
+    const seats = this.currentSeats(manager, viewer, filters)
+      .select('seat.collegeCourseId', 'offeringId')
+      .addSelect('seat.status', 'status')
+      .addSelect('withdrawal.id', 'withdrawalId');
+
+    const query = this.offerings(manager, viewer, filters)
+      .leftJoin(
+        '(' + seats.getQuery() + ')',
+        'currentSeat',
+        'currentSeat.offeringId = offering.id',
+      )
+      .setParameters(seats.getParameters())
+      .andWhere('course.courseType = :courseType', {
+        courseType: CourseType.UG,
+      })
+      .select('COUNT(currentSeat.withdrawalId)', 'pendingWithdrawals');
+
+    const columns: string[] = [];
+    if (filters.groupBy !== AdmissionGrouping.COURSE) {
+      columns.push('collegeId', 'college');
+      query
+        .addSelect('college.id', 'collegeId')
+        .addSelect('college.collegeName', 'college')
+        .addGroupBy('college.id')
+        .addGroupBy('college.collegeName')
+        .addOrderBy('college.collegeName', 'ASC')
+        .addOrderBy('college.id', 'ASC');
+    }
+    if (filters.groupBy !== AdmissionGrouping.COLLEGE) {
+      columns.push('courseId', 'course');
+      query
+        .addSelect('course.id', 'courseId')
+        .addSelect('course.courseName', 'course')
+        .addGroupBy('course.id')
+        .addGroupBy('course.courseName')
+        .addOrderBy('course.courseName', 'ASC')
+        .addOrderBy('course.id', 'ASC');
+    }
+    const statuses = {
+      permanent: AllotmentStatus.PERMANENT_ADMITTED,
+      temporary: AllotmentStatus.TEMPORARY_ADMITTED,
+      awaitingReporting: AllotmentStatus.ALLOTTED,
+      withdrawn: AllotmentStatus.WITHDRAWN,
+      cancelled: AllotmentStatus.ADMISSION_CANCELLED,
+      notReported: AllotmentStatus.CANCELLED_NON_REPORTING,
+      verificationRejected: AllotmentStatus.REJECTED_VERIFICATION,
+    };
+    for (const [name, status] of Object.entries(statuses)) {
+      query
+        .addSelect(
+          'COUNT(CASE WHEN currentSeat.status = :' + name + ' THEN 1 END)',
+          name,
+        )
+        .setParameter(name, status);
+    }
+    const counts = [...Object.keys(statuses), 'pendingWithdrawals'];
+    columns.push('admitted', ...counts);
+    const items = await query.getRawMany<Record<string, string | number>>();
+    for (const item of items) {
+      for (const name of counts) item[name] = Number(item[name]);
+      item.admitted = Number(item.permanent) + Number(item.temporary);
+    }
+    return { columns, items };
+  }
+
+  async admissionSummaryCsv(
+    viewer: ReportViewer,
+    filters: AdmissionSummaryDto,
+  ) {
+    const { columns, items } = await this.admissionSummary(viewer, filters);
+    const lines = [columns.join(',')];
+    for (const item of items)
+      lines.push(columns.map((column) => csvValue(item[column])).join(','));
+    return Buffer.from('\uFEFF' + lines.join('\r\n') + '\r\n', 'utf8');
   }
 
   overview(viewer: ReportViewer, scope: ReportScopeDto) {
@@ -96,7 +187,7 @@ export class AdmissionReportService {
         .select('seat.status', 'status')
         .addSelect('COUNT(*)', 'total')
         .addSelect(
-          "SUM(CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(seat.withdrawal_request, '$.status')) = 'WITHDRAWAL_REQUESTED' THEN 1 ELSE 0 END)",
+          'SUM(CASE WHEN withdrawal.id IS NOT NULL THEN 1 ELSE 0 END)',
           'pending',
         )
         .groupBy('seat.status')
@@ -238,6 +329,26 @@ export class AdmissionReportService {
         'vacancy.collegeCourseId = offering.id AND vacancy.roundId = :roundId',
         { roundId },
       );
+      const closed = await admissionsAreClosed(manager);
+      // These seats stay outside the round's available inventory.
+      const withdrawalsAfterClosure = await this.offerings(
+        manager,
+        viewer,
+        filters,
+      )
+        .innerJoin(
+          Allotment,
+          'withdrawn',
+          'withdrawn.collegeCourseId = offering.id',
+        )
+        .andWhere('withdrawn.status = :withdrawnStatus', {
+          withdrawnStatus: AllotmentStatus.WITHDRAWN,
+        })
+        .andWhere(
+          "JSON_LENGTH(withdrawn.admissionExit, '$.releasedRoundIds') = 0",
+        )
+        .select('COUNT(*)', 'total')
+        .getRawOne();
       const totals = await query
         .clone()
         .select('COUNT(*)', 'total')
@@ -268,6 +379,9 @@ export class AdmissionReportService {
         page,
         pageSize,
         total: Number(totals.total),
+        admissionsClosed: closed,
+        withdrawalsAfterClosure: Number(withdrawalsAfterClosure.total),
+        openForAllotment: closed ? 0 : Number(totals.capAvailable),
         capAvailable: Number(totals.capAvailable),
         physicalAvailable: Number(totals.physicalAvailable),
         items,
@@ -275,38 +389,70 @@ export class AdmissionReportService {
     });
   }
 
+  admissionStatus() {
+    return this.dataSource.transaction(async (manager) => ({
+      closed: await admissionsAreClosed(manager),
+    }));
+  }
+
+  setAdmissionsClosed(viewer: ReportViewer, closed: boolean) {
+    if (!viewer?.id || viewer.role !== UserRole.ADMIN)
+      throw new ForbiddenException();
+    return this.dataSource.transaction(async (manager) => {
+      await changeAdmissionClosure(manager, closed, viewer.id);
+      if (closed) {
+        await this.checkFinalAdmissions(manager, viewer, {});
+        const unfinishedRound = await manager
+          .createQueryBuilder(AllotmentRound, 'round')
+          .where('round.roundType <> :trial', { trial: RoundType.TRIAL })
+          .andWhere('round.status NOT IN (:...finished)', {
+            finished: [RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+          })
+          .getExists();
+        if (unfinishedRound)
+          throw new ConflictException(
+            'Finish all non-trial rounds before closing admissions',
+          );
+      }
+      return { closed };
+    });
+  }
+
+  private async checkFinalAdmissions(
+    manager: EntityManager,
+    viewer: ReportViewer,
+    scope: ReportScopeDto,
+  ) {
+    const latest = await manager.findOne(AllotmentRound, {
+      where: { roundType: Not(RoundType.TRIAL) },
+      order: { roundNumber: 'DESC' },
+    });
+    if (
+      !latest ||
+      ![RoundStatus.COMPLETED, RoundStatus.REPORTING_CLOSED].includes(
+        latest.status,
+      )
+    )
+      throw new ConflictException('Close reporting for the latest round first');
+    const pending = await this.currentSeats(manager, viewer, scope)
+      .andWhere('(seat.status IN (:...unfinished))', {
+        unfinished: [
+          AllotmentStatus.ALLOTTED,
+          AllotmentStatus.TEMPORARY_ADMITTED,
+        ],
+      })
+      .select('seat.id', 'id')
+      .limit(1)
+      .getRawOne();
+    if (pending)
+      throw new ConflictException(
+        'Resolve outstanding offers and temporary admissions first',
+      );
+  }
+
   async finalList(viewer: ReportViewer, scope: ReportScopeDto) {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      const latest = await manager.findOne(AllotmentRound, {
-        where: { roundType: Not(RoundType.TRIAL) },
-        order: { roundNumber: 'DESC' },
-      });
-      if (
-        !latest ||
-        ![RoundStatus.COMPLETED, RoundStatus.REPORTING_CLOSED].includes(
-          latest.status,
-        )
-      )
-        throw new ConflictException(
-          'Close reporting for the latest round first',
-        );
-      const pending = await this.currentSeats(manager, viewer, scope)
-        .andWhere(
-          "(seat.status IN (:...unfinished) OR JSON_UNQUOTE(JSON_EXTRACT(seat.withdrawal_request, '$.status')) = 'WITHDRAWAL_REQUESTED')",
-          {
-            unfinished: [
-              AllotmentStatus.ALLOTTED,
-              AllotmentStatus.TEMPORARY_ADMITTED,
-            ],
-          },
-        )
-        .select('seat.id', 'id')
-        .limit(1)
-        .getRawOne();
-      if (pending)
-        throw new ConflictException(
-          'Resolve pending offers, temporary admissions and withdrawal requests before final export',
-        );
+      await this.checkFinalAdmissions(manager, viewer, scope);
       const columns = [
         'admissionNumber',
         'applicationNumber',
@@ -331,8 +477,11 @@ export class AdmissionReportService {
         .innerJoin('enrolment.allotment', 'seat')
         .innerJoin('seat.round', 'allocationRound')
         .leftJoin('application.applicantProfile', 'profile')
-        .andWhere('enrolment.status = :active', {
-          active: AdmissionStatus.ACTIVE,
+        .andWhere('enrolment.status IN (:...active)', {
+          active: [
+            AdmissionStatus.ACTIVE,
+            AdmissionStatus.WITHDRAWAL_REQUESTED,
+          ],
         })
         .andWhere("application.applicationType IN ('0','UG')")
         .select('enrolment.admissionNumber', 'admissionNumber')

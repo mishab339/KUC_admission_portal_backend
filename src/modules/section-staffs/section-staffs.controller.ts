@@ -4,6 +4,7 @@ import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { ParseEnumPipe } from '@nestjs/common';
 import {
   Body,
+  Delete,
   Controller,
   Get,
   HttpCode,
@@ -27,6 +28,7 @@ import { PermissionAction } from '@/modules/section-staffs/enum/permission-actio
 import { ChangePasswordDto } from '@/modules/section-staffs/dto/change-password.dto';
 
 @ApiTags('Section Staff Managements')
+@RequireRoles(Role.ADMIN)
 @Controller('section-staff')
 export class SectionStaffController {
   constructor(private readonly sectionStaffServices: SectionStaffServices) {}
@@ -54,7 +56,7 @@ export class SectionStaffController {
   @ApiOperation({ summary: 'Get all section staff' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Staff list retrieved' })
   async findAll(@Query() filters?: any) {
-    console.log(filters);
+
     const staff = await this.sectionStaffServices.findAll(filters);
     return {
       statusCode: HttpStatus.OK,
@@ -168,6 +170,17 @@ export class SectionStaffController {
       message: 'Permission granted successfully',
       data: permission,
     };
+  }
+
+  @Delete(':id/permissions/:permissionId')
+  @ApiOperation({ summary: 'Revoke one staff permission (admin only)' })
+  @ApiResponse({ status: 200, description: 'Permission revoked' })
+  revokePermission(
+    @Param('id', ParseUUIDPipe) staffId: string,
+    @Param('permissionId', ParseUUIDPipe) permissionId: string,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.sectionStaffServices.revokePermission(staffId, permissionId, adminId);
   }
 
   @Get(':id/permissions')

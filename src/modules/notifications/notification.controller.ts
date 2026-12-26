@@ -1,3 +1,6 @@
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   Body,
   Controller,
@@ -36,6 +39,7 @@ export class NotificationController {
   // Only admin / staff should be allowed to create notifications.
   // ─────────────────────────────────────────────────────────────
   @Post()
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.CREATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Create notification' })
   @ApiResponse({
@@ -60,6 +64,7 @@ export class NotificationController {
   }
 
   @Put(':id')
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Update notification' })
   @ApiResponse({

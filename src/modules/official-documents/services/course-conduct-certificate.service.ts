@@ -1,3 +1,4 @@
+import { pendingWithdrawal } from '@/modules/admission/entities/withdrawal-request.entity';
 import {
   BadRequestException,
   ConflictException,
@@ -106,7 +107,7 @@ export class CourseConductCertificateService {
       this.checkAccess(admission, actor, true);
       if (certificate.status !== ConductCertificateStatus.REQUESTED)
         throw new ConflictException('Only a pending CC can be issued');
-      if (admission.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED')
+      if (await pendingWithdrawal(manager, admission.id))
         throw new ConflictException('Complete the withdrawal review first');
       const { college, course } = admission.collegeCourse;
       const studentName = admission.application.applicantProfile?.fullName;

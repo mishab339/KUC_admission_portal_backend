@@ -1,6 +1,7 @@
 [
   {
     "courseCode": "BSC-MATHS",
+    "tieBreakerSubjectName": "MATH",
     "courseName": "B.Sc. Mathematics",
     "courseType": "UG",
     "isInCap": true,
@@ -61,6 +62,7 @@
   },
   {
     "courseCode": "BSC-PHY",
+    "tieBreakerSubjectName": "PHY",
     "courseName": "B.Sc. Physics",
     "courseType": "UG",
     "isInCap": true,
@@ -109,6 +111,7 @@
   },
   {
     "courseCode": "BSC-CHEM",
+    "tieBreakerSubjectName": "CHEM",
     "courseName": "B.Sc. Chemistry",
     "courseType": "UG",
     "isInCap": true,
@@ -157,6 +160,7 @@
   },
   {
     "courseCode": "BSC-ZOO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Zoology",
     "courseType": "UG",
     "isInCap": true,
@@ -205,6 +209,7 @@
   },
   {
     "courseCode": "BSC-BOT",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Botany",
     "courseType": "UG",
     "isInCap": true,
@@ -253,6 +258,7 @@
   },
   {
     "courseCode": "BSC-GEOL",
+    "tieBreakerSubjectName": "GEOL",
     "courseName": "B.Sc. Geology",
     "courseType": "UG",
     "isInCap": true,
@@ -362,6 +368,7 @@
   },
   {
     "courseCode": "BSC-GEOG",
+    "tieBreakerSubjectName": "GEO",
     "courseName": "B.Sc. Geography",
     "courseType": "UG",
     "isInCap": true,
@@ -403,6 +410,7 @@
   },
   {
     "courseCode": "BSC-HSC",
+    "tieBreakerSubjectName": "HOME_SCI",
     "courseName": "B.Sc. Home Science",
     "courseType": "UG",
     "isInCap": true,
@@ -468,6 +476,7 @@
   },
   {
     "courseCode": "BSC-STAT",
+    "tieBreakerSubjectName": "MATH",
     "courseName": "B.Sc. Statistics",
     "courseType": "UG",
     "isInCap": true,
@@ -528,6 +537,7 @@
   },
   {
     "courseCode": "BSC-POLYCHEM",
+    "tieBreakerSubjectName": "CHEM",
     "courseName": "B.Sc. Polymer Chemistry",
     "courseType": "UG",
     "isInCap": true,
@@ -639,6 +649,7 @@
   },
   {
     "courseCode": "BSC-PSY",
+    "tieBreakerSubjectName": "PSY",
     "courseName": "B.Sc. Psychology",
     "courseType": "UG",
     "isInCap": true,
@@ -680,6 +691,7 @@
   },
   {
     "courseCode": "BSC-MICRO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Microbiology",
     "courseType": "UG",
     "isInCap": true,
@@ -728,6 +740,7 @@
   },
   {
     "courseCode": "BSC-PLANTSCI",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Plant Science",
     "courseType": "UG",
     "isInCap": true,
@@ -776,6 +789,7 @@
   },
   {
     "courseCode": "BSC-FORESTRY",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Forestry",
     "courseType": "UG",
     "isInCap": true,
@@ -824,6 +838,7 @@
   },
   {
     "courseCode": "BSC-BIOINFO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Bio Informatics",
     "courseType": "UG",
     "isInCap": true,
@@ -884,6 +899,7 @@
   },
   {
     "courseCode": "BSC-BIOTECH",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Biotechnology",
     "courseType": "UG",
     "isInCap": true,
@@ -995,6 +1011,7 @@
   },
   {
     "courseCode": "BSC-COMPMATHS",
+    "tieBreakerSubjectName": "MATH",
     "courseName": "B.Sc. Computational Mathematics",
     "courseType": "UG",
     "isInCap": true,
@@ -1068,6 +1085,7 @@
   },
   {
     "courseCode": "BSC-LIFESCI-COMPBIO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Life Science (Zoology) & Computational Biology",
     "courseType": "UG",
     "isInCap": true,
@@ -1122,7 +1140,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         50
       ]
@@ -1246,7 +1264,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         50
       ]
@@ -1926,6 +1944,7 @@
   },
   {
     "courseCode": "BA-ECO",
+    "tieBreakerSubjectName": "ECO",
     "courseName": "B.A. Economics",
     "courseType": "UG",
     "isInCap": true,
@@ -1972,6 +1991,7 @@
   },
   {
     "courseCode": "BA-DEVECO",
+    "tieBreakerSubjectName": "ECO",
     "courseName": "B.A. Development Economics",
     "courseType": "UG",
     "isInCap": true,
@@ -2146,6 +2166,7 @@
   },
   {
     "courseCode": "BA-HIST",
+    "tieBreakerSubjectName": "HIST",
     "courseName": "B.A. History",
     "courseType": "UG",
     "isInCap": true,
@@ -2268,7 +2289,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         45
       ]
@@ -2303,6 +2324,7 @@
   },
   {
     "courseCode": "BA-POLSCI",
+    "tieBreakerSubjectName": "POL_SCI",
     "courseName": "B.A. Political Science",
     "courseType": "UG",
     "isInCap": true,
@@ -2471,6 +2493,7 @@
   },
   {
     "courseCode": "BA-MAL",
+    "tieBreakerSubjectName": "MAL",
     "courseName": "B.A. Malayalam",
     "courseType": "UG",
     "isInCap": true,
@@ -2531,6 +2554,7 @@
   },
   {
     "courseCode": "BA-HIN",
+    "tieBreakerSubjectName": "HIN",
     "courseName": "B.A. Hindi",
     "courseType": "UG",
     "isInCap": true,
@@ -2591,6 +2615,7 @@
   },
   {
     "courseCode": "BA-SANS",
+    "tieBreakerSubjectName": "SAN",
     "courseName": "B.A. Sanskrit",
     "courseType": "UG",
     "isInCap": true,
@@ -2651,6 +2676,7 @@
   },
   {
     "courseCode": "BA-KAN",
+    "tieBreakerSubjectName": "KAN",
     "courseName": "B.A. Kannada",
     "courseType": "UG",
     "isInCap": true,
@@ -2711,6 +2737,7 @@
   },
   {
     "courseCode": "BA-ARABIC",
+    "tieBreakerSubjectName": "ARA",
     "courseName": "B.A. Arabic",
     "courseType": "UG",
     "isInCap": true,
@@ -2814,6 +2841,7 @@
   },
   {
     "courseCode": "BA-FUNC-HIN",
+    "tieBreakerSubjectName": "HIN",
     "courseName": "B.A. Functional Hindi",
     "courseType": "UG",
     "isInCap": true,
@@ -2874,6 +2902,7 @@
   },
   {
     "courseCode": "BA-ENG",
+    "tieBreakerSubjectName": "ENG",
     "courseName": "B.A. English",
     "courseType": "UG",
     "isInCap": true,
@@ -2934,6 +2963,7 @@
   },
   {
     "courseCode": "BA-FUNC-ENG",
+    "tieBreakerSubjectName": "ENG",
     "courseName": "B.A. Functional English",
     "courseType": "UG",
     "isInCap": true,
@@ -3046,7 +3076,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3125,7 +3155,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3204,7 +3234,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3283,7 +3313,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3362,7 +3392,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3431,7 +3461,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         50
       ]
@@ -3500,7 +3530,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3553,7 +3583,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3632,7 +3662,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3777,7 +3807,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         45
       ]
@@ -3828,7 +3858,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3881,7 +3911,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -4086,6 +4116,7 @@
       ]
     },
     "courseCode": "BA-ECO-A",
+    "tieBreakerSubjectName": "ECO",
     "courseType": "UG",
     "courseName": "B.A. Economics 'A'",
     "indexRule": {
@@ -4132,6 +4163,7 @@
       ]
     },
     "courseCode": "BA-ECO-B",
+    "tieBreakerSubjectName": "ECO",
     "courseType": "UG",
     "courseName": "B.A. Economics 'B'",
     "indexRule": {
@@ -4336,7 +4368,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -4415,7 +4447,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]

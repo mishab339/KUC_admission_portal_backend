@@ -1,3 +1,8 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import {
+  WithdrawalRequest,
+  pendingWithdrawal,
+} from '@/modules/admission/entities/withdrawal-request.entity';
 import { Admission, AdmissionStatus } from '../entities/admission.entity';
 import {
   BadRequestException,
@@ -87,10 +92,33 @@ export class AdmissionDecisionService {
         select: { id: true, status: true, issuedAt: true },
       },
     );
-    const request = admission.withdrawalRequest;
+    const history = (
+      await this.dataSource.manager.find(WithdrawalRequest, {
+        where: [{ allotmentId }, { originalAllotmentId: allotmentId }],
+        select: {
+          id: true,
+          allotmentId: true,
+          status: true,
+          requestedAt: true,
+          reason: true,
+          reviewedAt: true,
+          remarks: true,
+          duesCleared: true,
+        },
+        order: { requestedAt: 'DESC', id: 'DESC' },
+      })
+    ).map((request) => ({
+      ...request,
+      status:
+        request.status === 'PENDING' ? 'WITHDRAWAL_REQUESTED' : request.status,
+    }));
+    const request =
+      history.find((item) => item.status === 'WITHDRAWAL_REQUESTED') ??
+      history[0];
     return {
       allotmentId,
       admissionStatus: admission.status,
+      history,
       request: request
         ? {
             id: request.id,
@@ -117,26 +145,44 @@ export class AdmissionDecisionService {
     };
   }
 
-  pendingWithdrawals(userId: string) {
+  async pendingWithdrawals(userId: string) {
     if (!userId) throw new ForbiddenException();
-    return this.dataSource
+    const rows = await this.dataSource
       .getRepository(Allotment)
       .createQueryBuilder('seat')
       .innerJoin('seat.collegeCourse', 'offering')
       .innerJoin('offering.college', 'college')
-      .where('college.userId = :userId', { userId })
-      .andWhere(
-        "JSON_UNQUOTE(JSON_EXTRACT(seat.withdrawal_request, '$.status')) = 'WITHDRAWAL_REQUESTED'",
+      .innerJoin(
+        WithdrawalRequest,
+        'withdrawal',
+        "withdrawal.allotmentId = seat.id AND withdrawal.status = 'PENDING'",
       )
+      .where('college.userId = :userId', { userId })
       .andWhere('seat.isTrial = false')
       .select([
-        'seat.id',
-        'seat.applicationId',
-        'seat.collegeCourseId',
-        'seat.status',
-        'seat.withdrawalRequest',
+        'seat.id AS id',
+        'seat.applicationId AS applicationId',
+        'seat.collegeCourseId AS collegeCourseId',
+        'seat.status AS status',
+        'withdrawal.id AS requestId',
+        'withdrawal.requestedAt AS requestedAt',
+        'withdrawal.requestedBy AS requestedBy',
+        'withdrawal.reason AS reason',
       ])
-      .getMany();
+      .orderBy('withdrawal.requestedAt', 'ASC')
+      .getRawMany();
+    return rows.map(
+      ({ requestId, requestedAt, requestedBy, reason, ...seat }) => ({
+        ...seat,
+        withdrawalRequest: {
+          id: requestId,
+          status: 'WITHDRAWAL_REQUESTED',
+          requestedAt,
+          requestedBy,
+          reason,
+        },
+      }),
+    );
   }
 
   reviewWithdrawal(
@@ -158,6 +204,7 @@ export class AdmissionDecisionService {
 
   openReporting(roundId: string) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await lockReportingRound(manager, roundId);
       if (round.status !== RoundStatus.ALLOTMENT_PUBLISHED)
         throw new BadRequestException(
@@ -216,6 +263,7 @@ export class AdmissionDecisionService {
     remarks?: string,
   ) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       requireReportingWindow(await lockReportingRound(manager, roundId));
       const allotment = await this.loadAllotment(
         manager,
@@ -244,6 +292,7 @@ export class AdmissionDecisionService {
     decision: AdmissionDecisionType,
   ) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       requireReportingWindow(await lockReportingRound(manager, roundId));
       const allotment = await this.loadAllotment(
         manager,
@@ -277,7 +326,7 @@ export class AdmissionDecisionService {
         decisionSubmittedAt,
       });
       if (!permanent) return { status, decisionSubmittedAt };
-      if (allotment.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED')
+      if (await pendingWithdrawal(manager, allotment.id))
         throw new BadRequestException(
           'Resolve the withdrawal request before confirming permanent admission',
         );
@@ -311,6 +360,7 @@ export class AdmissionDecisionService {
     optionIds: string[],
   ) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       requireReportingWindow(await lockReportingRound(manager, roundId));
       const allotment = await this.loadAllotment(
         manager,
@@ -350,6 +400,7 @@ export class AdmissionDecisionService {
     userId: string,
   ) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await lockReportingRound(manager, roundId);
       if (
         round.status !== RoundStatus.REPORTING_CLOSED &&
@@ -377,6 +428,7 @@ export class AdmissionDecisionService {
 
   reconcileNonReportedCandidates(roundId: string) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await lockReportingRound(manager, roundId);
       if (
         round.status !== RoundStatus.REPORTING_OPEN ||

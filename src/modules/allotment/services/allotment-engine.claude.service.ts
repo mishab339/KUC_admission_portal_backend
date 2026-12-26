@@ -1,3 +1,5 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import { WithdrawalRequest } from '@/modules/admission/entities/withdrawal-request.entity';
 import { confirmedSpotChoices, requireClosedSpotWindow } from './spot-admission.service';
 import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
 import { AcademicLevel, ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
@@ -235,7 +237,6 @@ const EXCLUDED_ALLOTMENT_STATUSES: readonly AllotmentStatus[] = [
  * a previous allotment round.
  */
 interface HeldAllotment {
-  withdrawalRequest: Allotment['withdrawalRequest'];
   applicationId: string;
   allotmentId: string;
   cancelledOptionIds: string[];
@@ -334,6 +335,7 @@ export class AllotmentClaudeEngineService {
     academicYear: string,
   ): Promise<AllotmentEngineResult> {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       // ── Validate and lock allotment round ─────────────────────
 
       const allotmentRound = await manager.findOne(AllotmentRound, {
@@ -390,9 +392,14 @@ export class AllotmentClaudeEngineService {
         ? await confirmedSpotChoices(manager,roundId,academicYear)
         : undefined;
       const restrictedApplications = spotChoices ? new Set<string>() : await this.loadRestrictedSayApplications(manager,allotmentRound.roundType,academicYear);
-      for(const [applicationId,held] of heldAllotments){
-        if(held.withdrawalRequest?.status==='WITHDRAWAL_REQUESTED')restrictedApplications.add(applicationId);
-      }
+      const pendingRequests = heldAllotments.size ? await manager.find(WithdrawalRequest, {
+        where: { status: 'PENDING' },
+        select: { id: true, applicationId: true, allotmentId: true },
+      }) : [];
+      const carriedRequests = pendingRequests.filter(request =>
+        heldAllotments.get(request.applicationId)?.allotmentId === request.allotmentId
+      );
+      for (const request of carriedRequests) restrictedApplications.add(request.applicationId);
       for (const applicationId of restrictedApplications) {
         if (!heldAllotments.has(applicationId)) excludedApplicationIds.add(applicationId);
       }
@@ -512,7 +519,6 @@ export class AllotmentClaudeEngineService {
             convertedFromQuota: heldAllotment.convertedFromQuota,
             indexMark: heldAllotment.indexMark,
             generalRank: heldAllotment.generalRank,
-            withdrawalRequest: heldAllotment.withdrawalRequest,
             cancelledOptionIds: heldAllotment.cancelledOptionIds,
             collegeVerifiedAt: heldAllotment.collegeVerifiedAt,
             collegeVerifiedBy: heldAllotment.collegeVerifiedBy,
@@ -573,14 +579,22 @@ export class AllotmentClaudeEngineService {
 
       // ── Persist allotment records ────────────────────────────
 
-      await manager.save(Allotment, allotmentRecords, {
+      const savedSeats = await manager.save(Allotment, allotmentRecords, {
         chunk: 1000,
       });
 
-      const carriedRequests = [...heldAllotments.values()]
-        .filter(held=>held.withdrawalRequest?.status==='WITHDRAWAL_REQUESTED')
-        .map(held=>held.allotmentId);
-      if(carriedRequests.length)await manager.update(Allotment,{id:In(carriedRequests)},{withdrawalRequest:null});
+      if (carriedRequests.length) {
+        const retainedSeats = new Map(savedSeats.map(seat => [seat.applicationId, seat]));
+        for (const request of carriedRequests) {
+          const retained = retainedSeats.get(request.applicationId);
+          if (!retained?.id || retained.status !== AllotmentStatus.TEMPORARY_ADMITTED)
+            throw new BadRequestException('Cannot move a pending withdrawal to a different seat');
+          const result = await manager.update(WithdrawalRequest,
+            { id: request.id, status: 'PENDING', allotmentId: request.allotmentId },
+            { allotmentId: retained.id });
+          if (!result.affected) throw new BadRequestException('Withdrawal changed during allotment');
+        }
+      }
 
       const updateBatchSize = 1000;
 
@@ -745,7 +759,6 @@ export class AllotmentClaudeEngineService {
       heldAllotments.set(applicationId, {
         applicationId,
         allotmentId: allotment.id,
-        withdrawalRequest: allotment.withdrawalRequest,
         cancelledOptionIds: allotment.cancelledOptionIds ?? [],
         collegeVerifiedAt: allotment.collegeVerifiedAt,
         collegeVerifiedBy: allotment.collegeVerifiedBy,

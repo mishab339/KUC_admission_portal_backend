@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
-import { DataSource, IsNull, QueryResult, Repository } from 'typeorm';
+import { DataSource, EntityManager, IsNull, Repository } from 'typeorm';
 import { SectionStaffPermission } from '@/modules/section-staffs/entities/section-staff-permission.entity';
 import { LoginHistory } from '@/modules/section-staffs/entities/login-history.entity';
 import { ActivityLog } from '@/modules/section-staffs/entities/activity-log.entity';
@@ -122,6 +122,13 @@ export class SectionStaffServices {
 
       this.logger.log(`Section staff created: ${savedStaff.email}`);
 
+      await this.recordStaffChange(
+        queryRunner.manager,
+        adminId,
+        savedStaff.id,
+        ActivityType.CREATE,
+        'Created section staff',
+      );
       await queryRunner.commitTransaction();
       void this.mailService.sendActivationEmail(
         savedUser.email,
@@ -131,22 +138,10 @@ export class SectionStaffServices {
         sectionStaff.sectionName,
       );
 
-      await this.logActivity({
-        staffId: adminId,
-        staffName: 'Admin',
-        staffEmail: 'admin@system',
-        module: PermissionModule.USER_MANAGEMENT,
-        activityType: ActivityType.CREATE,
-        status: ActivityStatus.SUCCESS,
-        description: `create section staff: ${savedStaff.staffName}`,
-        entityType: 'SectionStaff',
-        entityId: savedStaff.id,
-        newValues: { email: savedStaff.email, section: savedStaff.sectionName },
-      });
-
       return savedStaff;
     } catch (error) {
-      await queryRunner.rollbackTransaction();
+      if (queryRunner.isTransactionActive)
+        await queryRunner.rollbackTransaction();
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -161,58 +156,135 @@ export class SectionStaffServices {
 
   // ==================== GRANT PERMISSIONS ====================
 
+  private async recordStaffChange(
+    manager: EntityManager,
+    adminId: string | undefined,
+    staffId: string,
+    activityType: ActivityType,
+    description: string,
+    metadata: Record<string, unknown> = {},
+  ) {
+    if (!adminId) throw new UnauthorizedException();
+    const admin = await manager.findOneOrFail(User, {
+      where: { id: adminId, role: UserRole.ADMIN },
+      select: { name: true, email: true },
+    });
+    await manager.save(
+      ActivityLog,
+      manager.create(ActivityLog, {
+        staffId: adminId,
+        staffName: admin.name,
+        staffEmail: admin.email,
+        entityType: 'SectionStaff',
+        entityId: staffId,
+        module: PermissionModule.USER_MANAGEMENT,
+        activityType,
+        status: ActivityStatus.SUCCESS,
+        description,
+        metadata,
+        performedAt: new Date(),
+      }),
+    );
+  }
+
+  private async lockStaff(manager: EntityManager, staffId: string) {
+    const staff = await manager.findOne(SectionStaff, {
+      where: { id: staffId, deletedAt: IsNull() },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!staff) throw new NotFoundException('Section staff not found');
+    return staff;
+  }
+
   async grantPermission(
     staffId: string,
     grantDto: GrantPermissionsDto,
-    adminId?: string,
-  ): Promise<SectionStaffPermission[]> {
-    try {
-      const staff = await this.findOne(staffId);
-
-      // Remove existing permission if replacing
-      if (grantDto.replaceExisting) {
-        await this.permissionRepository.delete({ staffId });
-      }
-
-      const permissions: SectionStaffPermission[] = [];
-      for (const perm of grantDto.permissions) {
-        for (const action of perm.actions) {
-          const permission = this.permissionRepository.create({
+    adminId: string,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      await this.lockStaff(manager, staffId);
+      const permissions = manager.getRepository(SectionStaffPermission);
+      const revoked = {
+        isGranted: false,
+        revokedBy: adminId,
+        revokedAt: new Date(),
+      };
+      if (grantDto.replaceExisting)
+        await permissions.update({ staffId, isGranted: true }, revoked);
+      const granted: SectionStaffPermission[] = [];
+      const requested = new Set<string>();
+      for (const permission of grantDto.permissions) {
+        for (const action of permission.actions) {
+          const module = permission.module;
+          const key = module + '.' + action;
+          if (requested.has(key))
+            throw new BadRequestException('Duplicate permission: ' + key);
+          requested.add(key);
+          if (!grantDto.replaceExisting)
+            await permissions.update(
+              { staffId, module, action, isGranted: true },
+              revoked,
+            );
+          const row = permissions.create({
             staffId,
-            module: perm.module,
+            module,
             action,
-            constraints: perm.constraints,
-            expiresAt: perm.expiresAt,
             grantedBy: adminId,
-            description: perm.description,
+            description: permission.description,
+            constraints: permission.constraints,
+            expiresAt: permission.expiresAt
+              ? new Date(permission.expiresAt)
+              : undefined,
           });
-          const saved = await this.permissionRepository.save(permission);
-          permissions.push(saved);
+          granted.push(await permissions.save(row));
         }
       }
-
-      this.logger.log(
-        `Granted ${permissions.length} permissions to staff: ${staffId}`,
+      await this.recordStaffChange(
+        manager,
+        adminId,
+        staffId,
+        ActivityType.PERMISSION_CHANGE,
+        'Granted permissions',
+        {
+          permissions: [...requested],
+          replaceExisting: !!grantDto.replaceExisting,
+        },
       );
-      await this.logActivity({
-        staffId: adminId,
-        staffName: 'Admin',
-        staffEmail: 'admin@system',
-        module: PermissionModule.USER_MANAGEMENT,
-        activityType: ActivityType.PERMISSION_CHANGE,
-        status: ActivityStatus.SUCCESS,
-        description: `Granted permission to ${staff.staffName}`,
-        entityType: 'SectionStaff',
-        entityId: staffId,
-        newValues: { permissionCount: permissions.length },
+      return granted;
+    });
+  }
+
+  async revokePermission(
+    staffId: string,
+    permissionId: string,
+    adminId: string,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      await this.lockStaff(manager, staffId);
+      const permission = await manager.findOneBy(SectionStaffPermission, {
+        id: permissionId,
+        staffId,
+        isGranted: true,
       });
-      return permissions;
-    } catch (error) {
-      if (error instanceof Error) {
-        this.logger.error(`Error granting permission: ${error.message}`);
-      }
-      throw new BadRequestException('Failed to grand permissions');
-    }
+      if (!permission)
+        throw new NotFoundException('Active permission not found');
+      const { module, action } = permission;
+      // Older grants can contain duplicates for the same action.
+      await manager.update(
+        SectionStaffPermission,
+        { staffId, module, action, isGranted: true },
+        { isGranted: false, revokedBy: adminId, revokedAt: new Date() },
+      );
+      await this.recordStaffChange(
+        manager,
+        adminId,
+        staffId,
+        ActivityType.PERMISSION_CHANGE,
+        'Revoked permission',
+        { permissionId, module, action },
+      );
+      return { staffId, module, action, isGranted: false };
+    });
   }
 
   // ==================== CHECK PERMISSION ====================
@@ -330,13 +402,13 @@ export class SectionStaffServices {
     }
 
     if (filters.fromDate) {
-      query.andWhere('log.fromDate >= :fromDate', {
+      query.andWhere('log.performedAt >= :fromDate', {
         fromDate: filters.fromDate,
       });
     }
 
     if (filters.toDate) {
-      query.andWhere('log.toDate <= :toDate', { toDate: filters.toDate });
+      query.andWhere('log.performedAt <= :toDate', { toDate: filters.toDate });
     }
 
     query.orderBy('log.performedAt', 'DESC').take(limit);
@@ -391,16 +463,23 @@ export class SectionStaffServices {
     updateDto: UpdateSectionStaffDto,
     adminId?: string,
   ): Promise<SectionStaff> {
-    const staff = await this.findOne(id);
-    Object.assign(staff, {
-      ...updateDto,
-      updatedBy: adminId,
-      updatedAt: new Date(),
+    return this.dataSource.transaction(async (manager) => {
+      const staff = await this.lockStaff(manager, id);
+      Object.assign(staff, updateDto, {
+        updatedBy: adminId,
+        updatedAt: new Date(),
+      });
+      const updated = await manager.save(staff);
+      await this.recordStaffChange(
+        manager,
+        adminId,
+        id,
+        ActivityType.UPDATE,
+        'Updated staff profile',
+        { fields: Object.keys(updateDto) },
+      );
+      return updated;
     });
-
-    const updated = await this.staffRepository.save(staff);
-    this.logger.log(`Section staff updated: ${id}`);
-    return updated;
   }
 
   async updateStatus(
@@ -408,15 +487,22 @@ export class SectionStaffServices {
     status: SectionStaffStatus,
     adminId?: string,
   ): Promise<SectionStaff> {
-    const staff = await this.findOne(id);
-    staff.status = status;
-    staff.updatedBy = adminId || '';
-
-    const updated = await this.staffRepository.save(staff);
-
-    this.logger.log(`Staff status updated: ${id} -> ${status}`);
-
-    return updated;
+    return this.dataSource.transaction(async (manager) => {
+      const staff = await this.lockStaff(manager, id);
+      const previousStatus = staff.status;
+      staff.status = status;
+      staff.updatedBy = adminId || '';
+      const updated = await manager.save(staff);
+      await this.recordStaffChange(
+        manager,
+        adminId,
+        id,
+        ActivityType.UPDATE,
+        'Changed staff status',
+        { previousStatus, status },
+      );
+      return updated;
+    });
   }
 
   // async changePassword(

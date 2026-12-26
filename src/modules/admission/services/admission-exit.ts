@@ -1,3 +1,8 @@
+import { admissionsAreClosed } from './admission-closure';
+import {
+  WithdrawalRequest,
+  pendingWithdrawal,
+} from '@/modules/admission/entities/withdrawal-request.entity';
 import { Admission, AdmissionStatus } from '../entities/admission.entity';
 import {
   BadRequestException,
@@ -42,6 +47,11 @@ export async function endAdmission(
   )
     throw new BadRequestException('Provide a reason of up to 1000 characters');
 
+  const closed = await admissionsAreClosed(manager);
+  if (closed && source !== 'APPLICANT' && source !== 'COLLEGE_APPROVAL')
+    throw new ConflictException(
+      'After closure, use the student withdrawal process',
+    );
   // Lock rounds before reading the current admission so vacancy rollover cannot race the release.
   const rounds = await manager
     .createQueryBuilder(AllotmentRound, 'round')
@@ -74,8 +84,8 @@ export async function endAdmission(
     ].includes(previousStatus)
   )
     throw new ConflictException('Only an active admission can be ended');
-  const awaitingReview =
-    admission.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED';
+  const pending = await pendingWithdrawal(manager, allotmentId);
+  const awaitingReview = !!pending;
   async function updatePermanentAdmission(status: AdmissionStatus) {
     if (previousStatus !== AllotmentStatus.PERMANENT_ADMITTED) return;
     const expectedStatus = awaitingReview
@@ -107,10 +117,7 @@ export async function endAdmission(
     throw new ConflictException(
       'Use the latest allotment for this application',
     );
-  const pending =
-    admission.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED'
-      ? admission.withdrawalRequest
-      : null;
+
   if (source === 'APPLICANT') {
     if (pending)
       throw new ConflictException(
@@ -124,7 +131,19 @@ export async function endAdmission(
       requestedBy: actorId,
     };
     await updatePermanentAdmission(AdmissionStatus.WITHDRAWAL_REQUESTED);
-    await manager.update(Allotment, allotmentId, { withdrawalRequest });
+    const permanentAdmission =
+      previousStatus === AllotmentStatus.PERMANENT_ADMITTED
+        ? await manager.findOneByOrFail(Admission, { allotmentId })
+        : null;
+    await manager.insert(WithdrawalRequest, {
+      ...withdrawalRequest,
+      requestedAt: new Date(withdrawalRequest.requestedAt),
+      applicationId: admission.applicationId,
+      allotmentId,
+      originalAllotmentId: allotmentId,
+      admissionId: permanentAdmission?.id ?? null,
+      status: 'PENDING',
+    });
     return { allotmentId, status: withdrawalRequest.status, withdrawalRequest };
   }
   if (source === 'COLLEGE_APPROVAL') {
@@ -139,15 +158,13 @@ export async function endAdmission(
         'Confirm clearance of dues before approval',
       );
     pending.reviewedBy = actorId;
-    pending.reviewedAt = new Date().toISOString();
-    pending.remarks = review.remarks?.trim();
+    pending.reviewedAt = new Date();
+    pending.remarks = review.remarks?.trim() ?? null;
     pending.duesCleared = review.duesCleared === true;
     pending.status = review.approve ? 'APPROVED' : 'REJECTED';
     if (!review.approve) {
       await updatePermanentAdmission(AdmissionStatus.ACTIVE);
-      await manager.update(Allotment, allotmentId, {
-        withdrawalRequest: pending,
-      });
+      await manager.save(WithdrawalRequest, pending);
       return {
         allotmentId,
         status: previousStatus,
@@ -158,7 +175,7 @@ export async function endAdmission(
   } else if (pending) {
     pending.status = 'CANCELLED';
     pending.reviewedBy = actorId;
-    pending.reviewedAt = new Date().toISOString();
+    pending.reviewedAt = new Date();
   }
   const current = rounds.find(
     (round) => round.status !== RoundStatus.VACANCY_PREPARED,
@@ -171,9 +188,9 @@ export async function endAdmission(
     current.status === RoundStatus.ALLOTMENT_RUNNING
   )
     throw new ConflictException('Cannot release a seat during allocation');
-  const affected = rounds.filter(
-    (round) => round.roundNumber >= current.roundNumber,
-  );
+  const affected = closed
+    ? []
+    : rounds.filter((round) => round.roundNumber >= current.roundNumber);
   const releasedRoundIds: string[] = [];
   for (const round of affected) {
     if (round.status === RoundStatus.VACANCY_PREPARED && round.spotStartsAt)
@@ -210,8 +227,8 @@ export async function endAdmission(
   await manager.update(Allotment, allotmentId, {
     status,
     admissionExit,
-    withdrawalRequest: admission.withdrawalRequest,
   });
+  if (pending) await manager.save(WithdrawalRequest, pending);
   const conductCertificate = await ensureConductCertificate(
     manager,
     allotmentId,

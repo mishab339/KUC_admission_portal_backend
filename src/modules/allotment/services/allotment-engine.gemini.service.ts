@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
 import {
   AllotmentRound,
@@ -209,6 +210,7 @@ export class AllotmentEngineService {
     academicYear: string,
   ): Promise<AllotmentEngineResult> {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      await requireOpenAdmissions(manager);
       await requireApprovedRankings(manager);
       // Set round to RUNNING
       const round = await manager.findOne(AllotmentRound, {
@@ -600,6 +602,7 @@ export class AllotmentEngineService {
     academicYear: string,
   ): Promise<{ totalAllotted: number }> {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      await requireOpenAdmissions(manager);
       await requireApprovedRankings(manager);
       const round = await manager.findOne(AllotmentRound, {
         where: { id: roundId },

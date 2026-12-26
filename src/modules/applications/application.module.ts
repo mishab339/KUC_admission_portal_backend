@@ -1,3 +1,6 @@
+import { ApplicationPaymentController } from './application-payment.controller';
+import { ApplicationPaymentService } from './services/application-payment.service';
+import { ApplicationPayment } from './entities/application-payment.entity';
 import { SubmissionService } from './services/submission.service';
 import { MailModule } from '@/modules/mail/mail.module';
 import { Module } from '@nestjs/common';
@@ -29,6 +32,7 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     MailModule,
     TypeOrmModule.forFeature([
       Application,
+      ApplicationPayment,
       ApplicantAcademic,
       ApplicationSequence,
       ApplicantReservation,
@@ -45,8 +49,9 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     AcademicModule,
     DocumentModule,
   ],
-  controllers: [ApplicationController],
+  controllers: [ApplicationController, ApplicationPaymentController],
   providers: [
+    ApplicationPaymentService,
     SubmissionService,
     ApplicationService,
     ApplicationNumberService,

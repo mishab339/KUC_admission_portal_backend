@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
   Injectable,
@@ -166,6 +167,7 @@ export class SpotAdmissionService {
     present: boolean,
   ) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await this.getPreparedRound(manager, roundId);
       await this.requireOwnCourse(manager, collegeCourseId, userId);
       if (
@@ -221,6 +223,7 @@ export class SpotAdmissionService {
     confirm: boolean,
   ) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await this.getPreparedRound(manager, roundId);
       await this.requireOwnCourse(manager, collegeCourseId, userId);
       const candidates = await attendanceList(manager, roundId)
@@ -258,6 +261,7 @@ export class SpotAdmissionService {
 
   async publishWindow(roundId: string, dates: SpotAdmissionWindowDto) {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const round = await this.getPreparedRound(manager, roundId);
       const startsAt = new Date(dates.startsAt);
       const endsAt = new Date(dates.endsAt);

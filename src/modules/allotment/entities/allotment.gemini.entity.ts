@@ -51,19 +51,6 @@ export enum AllotmentQuotaType {
 @Index('IDX_allotment_course_round', ['collegeCourseId', 'roundId'])
 @Index('IDX_allotment_status', ['status'])
 export class Allotment {
-  @Column({name:'withdrawal_request',type:'json',nullable:true})
-  withdrawalRequest!: {
-    id:string;
-    status:'WITHDRAWAL_REQUESTED'|'APPROVED'|'REJECTED'|'CANCELLED';
-    requestedBy:string;
-    requestedAt:string;
-    reason:string;
-    reviewedBy?:string;
-    reviewedAt?:string;
-    remarks?:string;
-    duesCleared?:boolean;
-  } | null;
-
   @Column({name:'admission_exit',type:'json',nullable:true})
   admissionExit!: {
     previousStatus: AllotmentStatus;

@@ -460,5 +460,11 @@
     "subjectCode": "TAX",
     "isLanguage": false,
     "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Costume Design",
+    "subjectCode": "COSTUME_DESIGN",
+    "isLanguage": false,
+    "groupCodes": ["COSTUME_DESIGN"]
   }
 ]

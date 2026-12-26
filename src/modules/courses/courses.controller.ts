@@ -1,3 +1,6 @@
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   Body,
   Controller,
@@ -41,6 +44,7 @@ export class CourseController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.CREATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create new Course' })
@@ -57,6 +61,7 @@ export class CourseController {
 
   @Post('ai-generate')
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.EXECUTE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({
     summary: 'Create course with AI-generated rules from descriptions',
@@ -98,6 +103,7 @@ export class CourseController {
 
   @Get('statistics')
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get course statistics' })
@@ -137,6 +143,7 @@ export class CourseController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.VIEW)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get course by ID' })
@@ -152,6 +159,7 @@ export class CourseController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update Course' })
@@ -174,6 +182,7 @@ export class CourseController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.DELETE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'soft delete course' })
@@ -188,6 +197,7 @@ export class CourseController {
 
   @Patch(':id/restore')
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Permissions(GrantModule.COURSES, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)

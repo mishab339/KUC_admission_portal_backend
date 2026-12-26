@@ -60,12 +60,18 @@ export function planSubjects(existing: Subject[], seed: Subject[]) {
           item.groupCodes?.includes('COMMERCE'))
     )
       throw Error('Review existing subject mapping for ' + item.subjectCode);
-    if (!row.subjectCode || row.groupCodes == null)
+    const groupCodes = row.groupCodes ?? item.groupCodes;
+    const addCostumeDesignGroup =
+      item.groupCodes?.includes('COSTUME_DESIGN') &&
+      !groupCodes?.includes('COSTUME_DESIGN');
+    if (!row.subjectCode || row.groupCodes == null || addCostumeDesignGroup)
       updates.push({
         id: row.id,
         patch: {
           subjectCode: item.subjectCode,
-          groupCodes: row.groupCodes ?? item.groupCodes,
+          groupCodes: addCostumeDesignGroup
+            ? [...(groupCodes ?? []), 'COSTUME_DESIGN']
+            : groupCodes,
         },
       });
   }

@@ -1,3 +1,4 @@
+import { pendingWithdrawal } from '@/modules/admission/entities/withdrawal-request.entity';
 import {
   BadRequestException,
   ConflictException,
@@ -175,7 +176,7 @@ export class TransferCertificateService {
         (dto.releaseSeat ||
           tc.reason === TcReason.TRANSFER ||
           tc.reason === TcReason.WITHDRAWAL ||
-          tc.allotment.withdrawalRequest?.status === 'WITHDRAWAL_REQUESTED')
+          await pendingWithdrawal(manager, tc.allotment.id))
       )
         throw new ConflictException(
           'Complete the withdrawal review before issuing a leaving certificate',

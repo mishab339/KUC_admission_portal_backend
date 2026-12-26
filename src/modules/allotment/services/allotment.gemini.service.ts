@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
   ConflictException,
@@ -67,6 +68,7 @@ export class AllotmentService {
     academicYear: string,
   ): Promise<AllotmentExecutionResult> {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       // 1. Validate round exists and is in correct state
       const round = await manager.findOne(AllotmentRound, {
         where: { id: roundId },
@@ -561,7 +563,10 @@ export class AllotmentService {
       );
     }
 
-    const result = await this.allotmentRepo.delete({ roundId });
+    const result = await this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      return manager.getRepository(this.allotmentRepo.target).delete({ roundId });
+    });
 
     this.logger.warn(
       `⚠️  Reset ${result.affected || 0} allotment records for Round ${round.roundNumber}`,
