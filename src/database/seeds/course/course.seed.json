@@ -2814,7 +2814,7 @@
     },
     "eligibilityDescription": "Pass in Higher Secondary (or equivalent), OR holders of the Afsal-Ul-Ulama (Preliminary) certificate.",
     "indexRule": null,
-    "indexCalculationDescription": "Index calculation formula not distinctly tabulated in the prospectus for this programme (falls back to total qualifying-exam marks); verify with the University before use.",
+    "indexCalculationDescription": "No confirmed index formula in the 2025-26 prospectus. Keep admission closed pending university instructions.",
     "duration": 3,
     "totalSeats": 60,
     "courseFee": 15000.0,
@@ -4212,14 +4212,8 @@
     "courseCode": "BSC-IDF",
     "courseType": "UG",
     "courseName": "B.Sc. Interior Designing and Furnishing",
-    "indexRule": {
-      "var": "totalMarksObtained"
-    },
-    "eligibilityRule": true,
-    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
-    "updatedBy": "SYSTEM_SEEDER",
-    "isActive": true,
-    "indexCalculationDescription": "Total marks of the qualifying examination.",
+    "indexRule": null,
+    "indexCalculationDescription": "No confirmed index formula in the 2025-26 prospectus. Keep admission closed pending university instructions.",
     "isInCap": true,
     "isAdmissionOpen": false,
     "courseDescription": "Undergraduate program covering interior spatial planning, architectural drafting, materials, furnishing, and design aesthetics.",
@@ -4246,60 +4240,8 @@
     "courseCode": "BA-SOCSCI",
     "courseType": "UG",
     "courseName": "B.A. Social Science",
-    "indexRule": {
-      "+": [
-        {
-          "var": "totalMarksObtained"
-        },
-        {
-          "if": [
-            {
-              "or": [
-                {
-                  "in": [
-                    "HIST",
-                    {
-                      "var": "subjectsStudied"
-                    }
-                  ]
-                },
-                {
-                  "in": [
-                    "GEO",
-                    {
-                      "var": "subjectsStudied"
-                    }
-                  ]
-                },
-                {
-                  "in": [
-                    "POL_SCI",
-                    {
-                      "var": "subjectsStudied"
-                    }
-                  ]
-                },
-                {
-                  "in": [
-                    "SOC",
-                    {
-                      "var": "subjectsStudied"
-                    }
-                  ]
-                }
-              ]
-            },
-            50,
-            0
-          ]
-        }
-      ]
-    },
-    "eligibilityRule": true,
-    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
-    "updatedBy": "SYSTEM_SEEDER",
-    "isActive": true,
-    "indexCalculationDescription": "Total marks + 50 bonus for Social Science stream students who studied History, Geography, Political Science or Sociology.",
+    "indexRule": null,
+    "indexCalculationDescription": "No confirmed index formula in the 2025-26 prospectus. Keep admission closed pending university instructions.",
     "isInCap": true,
     "isAdmissionOpen": false,
     "courseDescription": "Interdisciplinary undergraduate social science program covering history, economics, sociology, and political studies.",

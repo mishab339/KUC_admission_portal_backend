@@ -1,3 +1,4 @@
+import { isValidPassingMonth } from './say-examination';
 import { isElectiveSection } from './elective-policy';
 import {
   BadRequestException,
@@ -9,6 +10,7 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   AcademicLevel,
+  MarkGradeType,
   ApplicantAcademic,
 } from '@/modules/academics/entities/applicant-academic.entity';
 import { CreateApplicantAcademicDto } from '@/modules/academics/dto/create-academic.dto';
@@ -135,14 +137,14 @@ export class AcademicService {
     dto: UploadUgApplicantAcademicDto,
     manager: EntityManager,
   ): Promise<ApplicantAcademic> {
-    if (
-      !dto.registerNumber.trim() ||
-      !Number.isInteger(dto.numberOfAppearance)
-    ) {
+    const passed = dto.isSayExamination
+      ? dto.hasPassedSay
+      : dto.hasPassedQualifyingExam;
+    if (passed !== true)
       throw new BadRequestException(
-        'Provide a register number and whole number of appearances',
+        'Confirm that you passed the qualifying examination',
       );
-    }
+    this.validateQualifyingExamination(dto);
     if (!dto.subjectMarks || dto.subjectMarks.length === 0) {
       throw new BadRequestException('At least one subject mark is required.');
     }
@@ -199,8 +201,42 @@ export class AcademicService {
     return savedAcademic;
   }
 
-  private async validateAndCalculateAcademicMarks(
-    dto: UploadUgApplicantAcademicDto,
+  validateQualifyingExamination(
+    record: Pick<
+      UploadUgApplicantAcademicDto,
+      | 'registerNumber'
+      | 'passingMonthYear'
+      | 'numberOfAppearance'
+      | 'isSayExamination'
+      | 'markOrGrade'
+    >,
+  ) {
+    if (!record.registerNumber?.trim() || record.registerNumber.length > 50)
+      throw new BadRequestException('Enter a valid register number');
+    if (!isValidPassingMonth(record.passingMonthYear))
+      throw new BadRequestException(
+        'Enter a passing month in MM/YYYY format, no later than this month',
+      );
+    if (
+      !Number.isInteger(record.numberOfAppearance) ||
+      record.numberOfAppearance < (record.isSayExamination ? 2 : 1)
+    )
+      throw new BadRequestException(
+        'Enter the number of attempts taken to pass',
+      );
+    if (record.markOrGrade !== MarkGradeType.MARK)
+      throw new BadRequestException('Convert grades to marks and select MARK');
+  }
+
+  async validateAndCalculateAcademicMarks(
+    dto: Pick<
+      UploadUgApplicantAcademicDto,
+      | 'boardId'
+      | 'streamId'
+      | 'subjectMarks'
+      | 'totalMaxMark'
+      | 'totalObtainedMark'
+    >,
   ): Promise<{
     totalMaxMark: number;
     totalObtainedMark: number;
@@ -212,6 +248,13 @@ export class AcademicService {
       maxMarks: number;
     }>;
   }> {
+    if (
+      !Number.isInteger(dto.boardId) ||
+      dto.boardId < 1 ||
+      !Number.isInteger(dto.streamId) ||
+      dto.streamId < 1
+    )
+      throw new BadRequestException('Select a valid board and stream');
     // 1. Verify board exists
     const board = await this.academicLookUpService.findBoardById(dto.boardId);
     if (!board) {
@@ -243,10 +286,6 @@ export class AcademicService {
       );
     }
 
-    if (!Number.isInteger(dto.streamId) || dto.streamId < 1) {
-      throw new BadRequestException('Stream required');
-    }
-
     const dbSectionSubjects = boardSections
       .flatMap((s) => s.sectionSubjects)
       .filter((x) => uniqueIds.has(x.id));
@@ -266,7 +305,12 @@ export class AcademicService {
         uniqueIds.has(x.id),
       );
 
-      if (!selected.length && !section.isRequired) continue;
+      if (
+        !selected.length &&
+        !section.isRequired &&
+        !section.sectionSubjects.some((slot) => slot.isCompulsory)
+      )
+        continue;
 
       if (
         selected.length < Math.max(1, section.minSubject) ||
@@ -349,13 +393,7 @@ export class AcademicService {
       });
     }
 
-    if (
-      derivedTotalMaxMark <= 0 ||
-      (board.maxMarks && derivedTotalMaxMark > board.maxMarks) ||
-      (board.totalSubjects &&
-        board.maxMarks &&
-        derivedTotalMaxMark !== board.maxMarks)
-    )
+    if (derivedTotalMaxMark <= 0 || derivedTotalMaxMark !== board.maxMarks)
       throw new BadRequestException(
         'Invalid qualifying maximum for ' + board.name,
       );
@@ -363,16 +401,52 @@ export class AcademicService {
     const qualifyingSubjects = dbSectionSubjects.filter(
       (subject) => subject.includeInQualifyingTotal,
     );
-    if (
-      board.totalSubjects &&
-      qualifyingSubjects.length !== board.totalSubjects
-    )
+    if (qualifyingSubjects.length !== board.totalSubjects)
       throw new BadRequestException(
         'Expected ' +
           board.totalSubjects +
           ' qualifying subjects for ' +
           board.name,
       );
+
+    if (board.code === 'CISCE' || board.code === 'VHSE') {
+      const qualifyingSections = boardSections.flatMap((section) =>
+        section.sectionSubjects
+          .filter(
+            (slot) => uniqueIds.has(slot.id) && slot.includeInQualifyingTotal,
+          )
+          .map((slot) => ({
+            code: section.section.code,
+            subject: slot.subject.equivalentCode ?? slot.subject.subjectCode,
+            maximum: slot.totalMark,
+          })),
+      );
+      const electives = qualifyingSections.filter((section) =>
+        isElectiveSection(section.code),
+      );
+      if (electives.length !== 3)
+        throw new BadRequestException('Select three electives per application');
+
+      if (
+        board.code === 'VHSE' &&
+        (qualifyingSections.length !== 6 ||
+          !qualifyingSections.some(
+            (section) =>
+              section.subject === 'ENG' &&
+              ['PART_1', 'ENGLISH'].includes(section.code),
+          ) ||
+          !qualifyingSections.some(
+            (section) => section.code === 'ENTREPRENEURSHIP',
+          ) ||
+          !qualifyingSections.some(
+            (section) =>
+              section.code === 'VOCATIONAL_THEORY' && section.maximum === 200,
+          ))
+      )
+        throw new BadRequestException(
+          'VHSE requires English, Entrepreneurship, Vocational Theory out of 200 and three optionals',
+        );
+    }
 
     // 7. Cross-validate frontend totalObtainedMark against sum of individual marks
     const derivedObtainedMark = enrichedMarks.reduce(
@@ -384,20 +458,24 @@ export class AcademicService {
       0,
     );
 
-    if (Math.abs(dto.totalObtainedMark - derivedObtainedMark) > 0.01) {
+    if (dto.totalObtainedMark !== Number(derivedObtainedMark.toFixed(2))) {
       throw new BadRequestException(
         `Total obtained marks (${dto.totalObtainedMark}) does not match the sum of ` +
           `individual subject marks (${derivedObtainedMark}). Please re-check your entries.`,
       );
     }
 
-    if (Math.abs(dto.totalMaxMark - derivedTotalMaxMark) > 0.01) {
+    if (dto.totalMaxMark !== derivedTotalMaxMark) {
       throw new BadRequestException(
         `Total Max marks (${dto.totalMaxMark}) does not match the sum of ` +
           `individual subject marks (${derivedTotalMaxMark}). Please re-check your entries.`,
       );
     }
 
+    if (derivedObtainedMark <= 0)
+      throw new BadRequestException(
+        'A passing result cannot have zero total marks',
+      );
     if (derivedObtainedMark > derivedTotalMaxMark) {
       throw new BadRequestException(
         `Total obtained marks (${derivedObtainedMark}) cannot exceed total maximum marks (${derivedTotalMaxMark}).`,

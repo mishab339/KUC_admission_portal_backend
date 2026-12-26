@@ -101,6 +101,7 @@ export class AuthController {
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
+    console.log(req.user)
     const result = await this.authService.login(req.user);
 
     // Log login activity

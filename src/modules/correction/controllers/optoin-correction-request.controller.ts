@@ -1,3 +1,6 @@
+import { ApiApplicationSelection } from '@/modules/applications/selected-application';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   Controller,
   Post,
@@ -9,6 +12,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { OptionCorrectionWindowGuard } from '@/modules/correction/guards/option-correction-window.guard';
 import { OptionCorrectionRequestService } from '@/modules/correction/services/option-correction-request.service';
@@ -19,11 +23,13 @@ import {
 import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 import { SkipGuard } from '@/common/decorators/skip-guard.decorator';
 
+@Roles(UserRole.APPLICANT)
 @Controller('correction/option-edit-requests')
 @UseGuards(OptionCorrectionWindowGuard) // Both Auth & Window constraints
 export class OptionCorrectionRequestController {
   constructor(private readonly optionCorrectionService: OptionCorrectionRequestService) {}
 
+  @ApiApplicationSelection()
   @Post()
   @HttpCode(HttpStatus.OK)
   async create(@Req() req: any, @Body() dto: CreateOptionEditRequestDto) {
@@ -34,12 +40,14 @@ export class OptionCorrectionRequestController {
     );
   }
 
+  @ApiApplicationSelection()
   @Get()
   async findByApplication(@Req() req: any) {
     const applicationId = req.application.id;
     return await this.optionCorrectionService.getRequestStatus(applicationId);
   }
 
+  @ApiApplicationSelection()
   @Put('update-options')
   @HttpCode(HttpStatus.OK)
   async updateOptions(@Req() req: any, @Body() dto: UploadApplicantOptionsDto) {
@@ -49,6 +57,7 @@ export class OptionCorrectionRequestController {
     return { message: 'Options updated successfully.' };
   }
 
+  @ApiApplicationSelection()
   @Post('submit-lock')
   @HttpCode(HttpStatus.OK)
   async submitAndLock(@Req() req: any) {
@@ -61,10 +70,11 @@ export class OptionCorrectionRequestController {
     };
   }
 
+  @Roles(UserRole.ADMIN)
   @SkipGuard()
   @Put('requests/:ticketId/review')
   async reviewOptionRequest(
-    @Param('ticketId') ticketId: string,
+    @Param('ticketId', ParseUUIDPipe) ticketId: string,
     @Body() dto: AdminReviewDto,
     @Req() req: any,
   ) {

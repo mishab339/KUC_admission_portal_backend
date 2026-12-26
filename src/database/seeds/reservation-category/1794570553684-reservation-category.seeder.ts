@@ -18,7 +18,7 @@ export class ReservationCategorySeeder1794570553684 implements Seeder {
     const categoryData: Record<string, any>[] = JSON.parse(rawData);
 
     for (const data of categoryData) {
-      await categoryRepo.upsert(categoryRepo.create(data), ['code']);
+      await categoryRepo.upsert(categoryRepo.create({ ...data, religionId: data.religion_id, isActive: data.is_active }), ['code']);
     }
 
     console.log(`Seeded ${categoryData.length} categories.`);

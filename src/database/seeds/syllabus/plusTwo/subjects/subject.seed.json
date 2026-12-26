@@ -466,5 +466,17 @@
     "subjectCode": "COSTUME_DESIGN",
     "isLanguage": false,
     "groupCodes": ["COSTUME_DESIGN"]
+  },
+  {
+    "subjectName": "Entrepreneurship Development",
+    "subjectCode": "ENTREPRENEURSHIP",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Vocational Theory",
+    "subjectCode": "VOCATIONAL_THEORY",
+    "isLanguage": false,
+    "groupCodes": []
   }
 ]

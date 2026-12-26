@@ -15,12 +15,20 @@ import { ReservationCategory } from '@/modules/reservation/entities/reservation-
 import { Caste } from '@/modules/reservation/entities/caste.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
 
+export function normalizedCreamyLayer(value: string) {
+  return value?.trim().toLowerCase().replace(/[ -]/g, '_').replace(/_layer$/, '');
+}
+
 export function getEligibleCategoryCode(
   reservation: ApplicantReservation,
+  isKeralite: boolean | undefined,
 ): string {
-  return reservation.isCategoryClaimRejected
-    ? 'GENERAL'
-    : reservation.category.code;
+  if (isKeralite !== true || reservation.isCategoryClaimRejected) return 'GENERAL';
+  const code = reservation.category.code;
+  if ((code === 'SEBC' || code.startsWith('SEBC_')) &&
+      normalizedCreamyLayer(reservation.creamyLayerCategory) !== 'non_creamy')
+    return 'GENERAL';
+  return code;
 }
 
 export enum NccCertificateType {

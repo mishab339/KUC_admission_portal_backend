@@ -53,6 +53,9 @@ export class CollegeResponseDto {
   communityCategory!: CollegeCommunityCategory;
 
   @Expose()
+  isActive!: boolean;
+
+  @Expose()
   isAdmissionOpen!: boolean;
 
   @Expose()

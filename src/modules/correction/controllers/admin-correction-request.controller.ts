@@ -1,3 +1,4 @@
+import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -76,6 +77,7 @@ export class AdminCorrectionRequestController {
     );
   }
 
+  @ApiOperation({summary:'Review a correction or apply corrected values and mark it fixed',description:'For fixed status, provide corrected marks, profile fields or a document attachment from the same request. Changes are recorded in the request history.'})
   @Patch(':requestId/status')
   changeStatus(
     @Param('requestId', new ParseUUIDPipe()) requestId: string,

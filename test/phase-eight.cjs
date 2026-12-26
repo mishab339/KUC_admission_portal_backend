@@ -49,7 +49,10 @@ function fixture() {
   const rows = {
     AllotmentRound: round,
     Allotment: seat,
+    ApplicantProfile: { isKeralite: true },
+    ApplicantReservation: { category: { code: 'GENERAL' } },
     ApplicantAcademic: {
+      subjectMarks: [{ obtainedMarks: 90 }],
       educationBoard: { requiresRecognitionCertificate: false },
     },
     SeatVacancy: vacancy(),
@@ -68,6 +71,9 @@ function fixture() {
       return rows[type.name];
     },
     find: async (type) =>
+      type.name === 'ApplicantDocument'
+        ? ['photo', 'signature'].map(documentType => ({documentType, mediaFile: {id:documentType}, status: 'PENDING'}))
+        :
       type.name === 'Allotment'
         ? [seat]
         : [{ id: 'option', priorityNumber: 1 }],
@@ -76,6 +82,7 @@ function fixture() {
       return { affected: 1 };
     },
     existsBy: async (type) => !!rows[type.name],
+    create: (type, data) => data,
     save: async (type, data) => data,
   };
   const source = { transaction: (run) => run(manager) };
@@ -108,7 +115,9 @@ test('only assigned college verifies, student decides, no payment is recorded', 
     service.submitAdmissionDecision('r', 'a', user, decision);
   await assert.rejects(service.verifyDocuments('r', 'a', 'other'), /Forbidden/);
   await assert.rejects(decide('student', 'TEMPORARY'), /verification/);
-  await service.verifyDocuments('r', 'a', 'college');
+  const { checklist } = await service.documentChecklist('r', 'a', 'college');
+  await assert.rejects(service.verifyDocuments('r', 'a', 'college', ['APPLICATION']), /Verify every/);
+  await service.verifyDocuments('r', 'a', 'college', checklist.map(item => item.code));
   await assert.rejects(decide('other', 'PERMANENT'), /Forbidden/);
   await decide('student', 'TEMPORARY');
   assert.equal(seat.status, 'TEMPORARY_ADMITTED');
@@ -122,7 +131,9 @@ test('only assigned college verifies, student decides, no payment is recorded', 
 test('first preference cannot float, unresolved memo prevents admission', async () => {
   const { service, seat, rows } = fixture();
   seat.allottedPreferenceNumber = 1;
-  await service.verifyDocuments('r', 'a', 'college');
+  const { checklist } = await service.documentChecklist('r', 'a', 'college');
+  await assert.rejects(service.verifyDocuments('r', 'a', 'college', ['APPLICATION']), /Verify every/);
+  await service.verifyDocuments('r', 'a', 'college', checklist.map(item => item.code));
   await assert.rejects(
     service.submitAdmissionDecision('r', 'a', 'student', 'TEMPORARY'),
     /First preference/,

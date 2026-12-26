@@ -5,6 +5,7 @@ import { AppService } from '@/app.service';
 import { ConfigModule } from '@nestjs/config';
 import envValidation from '@/config/env.validation';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { MasterDataModule } from '@/modules/location/location.module';
 import { CollegesModule } from '@/modules/colleges/colleges.module';
 import { CourseModule } from '@/modules/courses/courses.module';
 import { AnnouncementModule } from '@/modules/announcements/announcements.module';
@@ -69,6 +70,7 @@ const ENV = process.env.NODE_ENV;
     NotificationModule,
     UserModule,
     AuthModule,
+    MasterDataModule,
     CollegesModule,
     CourseModule,
     AnnouncementModule,

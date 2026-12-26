@@ -1,3 +1,6 @@
+import { AcademicService } from '@/modules/academics/services/academic.service';
+import { selectedApplicationCriteria } from './application-state';
+import { validateReservation } from '@/modules/reservation/services/reservation-eligibility';
 import {GlobalRuleSet} from '@/modules/rules/entities/global-rule-set.entity';
 import {buildStudentEvaluationContext} from '@/modules/rules/context/student-evaluation-context';
 import {IndexCalculationService} from '@/modules/rules/services/index-calculation.service';
@@ -6,6 +9,7 @@ import { calculateCurrentOptionIndices } from '@/modules/applicant-option/servic
 import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 import {
   BadRequestException,
+  NotFoundException,
   ConflictException,
   Injectable,
 } from '@nestjs/common';
@@ -36,9 +40,9 @@ import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 import {
   isEditableDraft,
   lockApplication,
-  requireWindow,
+  requireApplicationWindow,
   validateApplicantOptions,
-  findOpenRegistrationWindow,
+  findApplicationWindow,
 } from './application-state';
 
 export class SubmitApplicationDto {
@@ -160,7 +164,7 @@ export async function checkOptions(
 
 @Injectable()
 export class SubmissionService {
-  constructor(private readonly db: DataSource) {}
+  constructor(private readonly db: DataSource, private readonly academics: AcademicService) {}
 
   private receipt(app: Application) {
     return {
@@ -193,6 +197,14 @@ export class SubmissionService {
       where: { applicationId },
       relations: { category: true },
     });
+    if (reservation && profile) {
+      try {
+        await validateReservation(manager, applicationId, reservation);
+      } catch (error) {
+        if (!(error instanceof BadRequestException)) throw error;
+        blockers.push(error.message);
+      }
+    }
     const feeCategory = reservation?.category?.isActive
       ? registrationCategory(reservation)
       : null;
@@ -208,7 +220,21 @@ export class SubmissionService {
       !(records[0].totalMaxMark > 0) ||
       records[0].totalObtainedMark == null
     )
+    {
       blockers.push('Complete one qualifying academic record');
+    } else {
+      const academic = records[0];
+      try {
+        this.academics.validateQualifyingExamination(academic);
+        await this.academics.validateAndCalculateAcademicMarks({
+          ...academic,
+          streamId: academic.streamId ?? 0,
+        });
+      } catch (error) {
+        if (!(error instanceof BadRequestException || error instanceof NotFoundException)) throw error;
+        blockers.push(error.message);
+      }
+    }
     if (window && records.length === 1 && records[0].isSayExamination) {
       if (window.key !== WindowType.SUPPLEMENTARY_REGISTRATION) {
         blockers.push('SAY candidates can submit only during supplementary registration');
@@ -234,7 +260,7 @@ export class SubmissionService {
         blockers.push('Upload a valid ' + type);
     }
     try {
-      await checkOptions(manager, applicationId);
+      if (app.status !== ApplicationStatus.MANAGEMENT_DRAFT && app.status !== ApplicationStatus.MANAGEMENT_SUBMITTED) await checkOptions(manager, applicationId);
     } catch (error) {
       if (!(error instanceof BadRequestException)) throw error;
       blockers.push(error.message);
@@ -246,10 +272,11 @@ export class SubmissionService {
     return { blockers, feeCategory };
   }
 
-  readiness(userId: string) {
+  readiness(userId: string, applicationId?: string) {
     return this.db.transaction(async (manager) => {
-      const app = await lockApplication(manager, { userId });
-      const window = await findOpenRegistrationWindow(manager);
+      const criteria = await selectedApplicationCriteria(manager, userId, applicationId);
+      const app = await lockApplication(manager, criteria);
+      const window = await findApplicationWindow(manager, app.status);
       const open = !!window;
       const { blockers, feeCategory } = await this.inspect(manager, app, window);
       if (!open) blockers.push('Registration is closed');
@@ -268,35 +295,37 @@ export class SubmissionService {
     });
   }
 
-  async submit(userId: string, dto: SubmitApplicationDto) {
+  async submit(userId: string, dto: SubmitApplicationDto, applicationId?: string) {
     if (dto?.declarationAccepted !== true)
       throw new BadRequestException('Accept the declaration');
     return this.db.transaction(async (manager) => {
-      const app = await lockApplication(manager, { userId });
+      const criteria = await selectedApplicationCriteria(manager, userId, applicationId);
+      const app = await lockApplication(manager, criteria);
       if (
-        app.status === ApplicationStatus.SUBMITTED &&
+        (app.status === ApplicationStatus.SUBMITTED || app.status === ApplicationStatus.MANAGEMENT_SUBMITTED) &&
         app.submittedAt &&
         app.isLocked
       )
         return this.receipt(app);
       if (!isEditableDraft(app))
         throw new ConflictException('Application cannot be submitted');
-      const window = await requireWindow(manager);
+      const window = await requireApplicationWindow(manager, app.status);
       const { blockers } = await this.inspect(manager, app, window);
       if (blockers.length)
         throw new ConflictException({
           message: 'Application incomplete',
           blockers,
         });
-      await checkOptions(manager, app.id, true);
+      const managementOnly = app.status === ApplicationStatus.MANAGEMENT_DRAFT;
+      if (!managementOnly) await checkOptions(manager, app.id, true);
       await manager.update(
         ApplicantProfile,
         { applicationId: app.id },
         { submissionStatus: SubmissionStatus.LOCKED },
       );
-      if ((await requireWindow(manager)).key !== window.key)
+      if ((await requireApplicationWindow(manager, app.status)).key !== window.key)
         throw new ConflictException('Registration window changed. Check submission readiness again.');
-      app.status = ApplicationStatus.SUBMITTED;
+      app.status = managementOnly ? ApplicationStatus.MANAGEMENT_SUBMITTED : ApplicationStatus.SUBMITTED;
       app.currentStep = ApplicationSteps.COMPLETED;
       app.isLocked = true;
       app.submittedAt = new Date(Math.floor(Date.now() / 1000) * 1000);

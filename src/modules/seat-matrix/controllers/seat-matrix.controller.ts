@@ -25,6 +25,7 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 
+@Roles(UserRole.ADMIN)
 @Controller('seat-matrix')
 export class SeatMatrixController {
   constructor(private readonly seatMatrixService: SeatMatrixService) {}

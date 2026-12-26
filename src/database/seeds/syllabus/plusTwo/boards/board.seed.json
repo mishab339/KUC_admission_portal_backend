@@ -26,8 +26,8 @@
   {
     "code": "CISCE",
     "name": "ISC",
-    "totalSubjects": 5,
-    "maxMarks": 500,
+    "totalSubjects": 4,
+    "maxMarks": 400,
     "isActive": true,
     "requiresRecognitionCertificate": false
   },

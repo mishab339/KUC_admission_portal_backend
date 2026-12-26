@@ -89,6 +89,7 @@ export class ApplicantOptionService {
       !(await this.collegeCourseRepository.existsBy({
         courseId,
         collegeId,
+        college: { isActive: true, isInCap: true },
         isActive: true,
       }))
     )
@@ -154,6 +155,7 @@ export class ApplicantOptionService {
 
     const ccWhere: FindOptionsWhere<CollegeCourse> = {
       courseId: In(eligibleCourseIds),
+      college: { isActive: true, isInCap: true },
       isActive: true,
     };
     if (filters?.collegeId) {
@@ -253,6 +255,8 @@ export class ApplicantOptionService {
       const current = correction
         ? await lockApplication(manager, { id: applicationId })
         : await lockDraft(manager, applicationId);
+      if ([ApplicationStatus.MANAGEMENT_DRAFT, ApplicationStatus.MANAGEMENT_SUBMITTED].includes(current.status))
+        throw new ForbiddenException('Management-only applications cannot enter CAP preferences');
       if (current.userId !== userId) throw new ForbiddenException();
       if (correction) {
         await requireWindow(manager, WindowType.OPTION_EDIT);

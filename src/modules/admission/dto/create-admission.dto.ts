@@ -28,6 +28,13 @@ export class SubmitDecisionDto {
   decision!: AdmissionDecisionType;
 }
 export class VerifyDocumentsDto {
+  @ApiProperty({type:[String], description: 'Codes actually verified from the college document checklist'})
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayUnique()
+  @IsString({ each: true })
+  verifiedDocumentCodes!: string[];
+
   @IsOptional()
   @IsString()
   @MaxLength(1000)

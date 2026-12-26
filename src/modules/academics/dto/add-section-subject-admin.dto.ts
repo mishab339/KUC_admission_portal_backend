@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -49,4 +50,27 @@ export class AddSectionSubjectAdminDto {
   @ValidateNested({ each: true })
   @Type(() => SectionSubjectEntryDto)
   subjects!: SectionSubjectEntryDto[];
+}
+
+export class UpdateSectionSubjectDto {
+  @ApiPropertyOptional({ minimum: 1 })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt()
+  @Min(1)
+  totalMark?: number;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isOptional?: boolean;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isCompulsory?: boolean;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  includeInQualifyingTotal?: boolean;
 }

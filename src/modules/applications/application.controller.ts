@@ -1,3 +1,5 @@
+import { ApplicationPrintService } from './services/application-print.service';
+import { ApiApplicationSelection, SelectedApplicationId } from '@/modules/applications/selected-application';
 import {
   SubmissionService,
   SubmitApplicationDto,
@@ -6,6 +8,8 @@ import {
   Body,
   Controller,
   Get,
+  Header,
+  StreamableFile,
   HttpCode,
   HttpStatus,
   Param,
@@ -42,10 +46,18 @@ import { multerOptions } from '@/modules/correction/config/correction-attatcheme
 @Controller('application')
 export class ApplicationController {
   constructor(
+    private readonly applicationPrint: ApplicationPrintService,
     private readonly submissions: SubmissionService,
     private readonly applicationService: ApplicationService,
     private readonly eligibilityService: EligibilityService,
   ) {}
+
+  @Post('register/management')
+  @Public()
+  @ApiOperation({ summary: 'Late management-only registration after CAP registration closes. Existing CAP applicants use their original printout.' })
+  async registerManagementApplicant(@Body() dto: RegisterApplicantDto) {
+    return { success: true, ...(await this.applicationService.register(dto, true)) };
+  }
 
   @Post('/register')
   @Public()
@@ -59,6 +71,51 @@ export class ApplicationController {
     return { success: true, ...result };
   }
 
+  @Get('document-checklist')
+  @Roles(UserRole.APPLICANT)
+  @ApiApplicationSelection()
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Check upload status and documents needed at the college' })
+  documentChecklist(
+    @CurrentUser('id') userId: string,
+    @SelectedApplicationId() applicationId?: string,
+  ) {
+    return this.applicationPrint.checklist(userId, applicationId);
+  }
+
+  @Get('print')
+  @Roles(UserRole.APPLICANT)
+  @ApiApplicationSelection()
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Download the selected completed UG application and checklist' })
+  @ApiResponse({ status: 200, content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } } })
+  @ApiResponse({ status: 409, description: 'Application is not ready to print' })
+  async printApplication(
+    @CurrentUser('id') userId: string,
+    @SelectedApplicationId() applicationId?: string,
+  ) {
+    const pdf = await this.applicationPrint.print(userId, applicationId);
+    return new StreamableFile(pdf, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="ug-application.pdf"',
+    });
+  }
+
+  @Get('mine')
+  @Roles(UserRole.APPLICANT)
+  @ApiOperation({ summary: 'List my UG applications and individual payment statuses' })
+  listMyApplications(@CurrentUser('id') userId: string) {
+    return this.applicationService.listMyApplications(userId);
+  }
+
+  @Post('additional')
+  @Roles(UserRole.APPLICANT)
+  @ApiOperation({ summary: 'Start another separately paid UG application under this login' })
+  createAdditionalApplication(@CurrentUser('id') userId: string) {
+    return this.applicationService.createAdditionalApplication(userId);
+  }
+
+  @ApiApplicationSelection()
   @Get()
   @ApiOperation({
     summary: 'Get personal details',
@@ -69,12 +126,15 @@ export class ApplicationController {
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Record not found' })
-  async getMyDetails(@CurrentUser('id') userId: string) {
+  @Roles(UserRole.APPLICANT)
+  async getMyDetails(@CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined) {
     const details =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return { success: true, data: details };
   }
 
+  @ApiApplicationSelection()
   @Post('/submit/profile-details')
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
@@ -82,10 +142,11 @@ export class ApplicationController {
   @ApiBody({ type: SubmitApplicantProfileDto })
   async submit(
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
     @Body() dto: SubmitApplicantProfileDto,
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
 
     const data = await this.applicationService.submitApplicantProfile(
       application.id,
@@ -99,14 +160,16 @@ export class ApplicationController {
   }
 
   @Roles(UserRole.APPLICANT)
+  @ApiApplicationSelection()
   @Post('/submit/reservation')
   @HttpCode(HttpStatus.OK)
   async submitReservation(
     @Body() dto: CreateApplicantReservationDto,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     const result = await this.applicationService.submitReservation(
       application.id,
       dto,
@@ -119,15 +182,17 @@ export class ApplicationController {
   }
 
   @Roles(UserRole.APPLICANT)
+  @ApiApplicationSelection()
   @Post('initialize/academics')
   @HttpCode(HttpStatus.OK)
   async initializeAcademicSummary(
     // Option A: Extract userId from Auth Guard / Request context
     @Body() dto: InitializeAcademicDto,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     // Or use @CurrentUser('id') userId: string
 
     const summary = await this.applicationService.initializeAcademic(
@@ -142,16 +207,18 @@ export class ApplicationController {
     };
   }
 
+  @ApiApplicationSelection()
   @Post('/submit/academics')
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   async uploadUg12thMark(
     @Body() dto: UploadUgApplicantAcademicDto,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ) {
     console.log(userId);
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
 
     const academics = await this.applicationService.submitUgAcademic(
       application.id,
@@ -164,6 +231,7 @@ export class ApplicationController {
     };
   }
 
+  @ApiApplicationSelection()
   @Post('/submit/photo/signature')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.APPLICANT)
@@ -184,10 +252,11 @@ export class ApplicationController {
       signature?: Express.Multer.File[];
     },
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ): Promise<UploadPhotoSignatureResponseDto> {
     console.log(files);
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return this.applicationService.uploadPhotoAndSignature(
       application.id,
       files,
@@ -209,19 +278,23 @@ export class ApplicationController {
   //   );
   // }
 
+  @ApiApplicationSelection()
   @Get('readiness')
   @Roles(UserRole.APPLICANT)
-  readiness(@CurrentUser('id') userId: string) {
-    return this.submissions.readiness(userId);
+  readiness(@CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined) {
+    return this.submissions.readiness(userId, selectedApplicationId);
   }
 
+  @ApiApplicationSelection()
   @Post('submit')
   @Roles(UserRole.APPLICANT)
   @HttpCode(HttpStatus.OK)
   submitApplication(
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
     @Body() dto: SubmitApplicationDto,
   ) {
-    return this.submissions.submit(userId, dto);
+    return this.submissions.submit(userId, dto, selectedApplicationId);
   }
 }

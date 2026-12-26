@@ -176,7 +176,7 @@ export class CourseService {
           isAdmissionOpen,
         });
       }
-      queryBuilder.orderBy(`course.${sortBy}`, sortOrder);
+      queryBuilder.orderBy(`course.${sortBy}`, sortOrder).addOrderBy('course.id', 'ASC');
       const skip = (page - 1) * limit;
       queryBuilder.skip(skip).take(limit);
       const [data, total] = await queryBuilder.getManyAndCount();

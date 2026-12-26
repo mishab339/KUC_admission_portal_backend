@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { College } from '@/modules/colleges/entities/college.entity';
-import { DataSource, In, IsNull, Not, Repository, Unique } from 'typeorm';
+import { DataSource, EntityManager, In, IsNull, Not, Repository, Unique } from 'typeorm';
 import { CreateCollegeDto } from '@/modules/colleges/dto/create-college.dto';
 import { FilterCollegeDto } from '@/modules/colleges/dto/filter-college.dto';
 import { isInstance, isNumber } from 'class-validator';
@@ -140,28 +140,7 @@ export class CollegeService {
         await queryRunner.manager.save(CollegeCourse, collegeCourses);
       }
 
-      if (collegeTypes && collegeTypes.length > 0) {
-        const existingCollegeType = await queryRunner.manager.findBy(
-          CollegeType,
-          {
-            id: In(collegeTypes),
-          },
-        );
-
-        if (existingCollegeType.length !== new Set(collegeTypes).size) {
-          throw new BadRequestException(
-            'One or more provided college type IDs are invalid.',
-          );
-        }
-
-        const collegeTypeMapping = collegeTypes.map((item) =>
-          queryRunner.manager.create(CollegeTypeMapping, {
-            collegeId: savedCollege.id,
-            collegeTypeId: item,
-          }),
-        );
-        await queryRunner.manager.save(CollegeTypeMapping, collegeTypeMapping);
-      }
+      await this.saveCollegeTypes(queryRunner.manager, savedCollege.id, collegeTypes);
       await queryRunner.commitTransaction();
       this.logger.log(`College created with ID:${savedCollege.id}`);
 
@@ -175,7 +154,8 @@ export class CollegeService {
       });
       return { success: true, message: 'College created successfully.' };
     } catch (error) {
-      await queryRunner.rollbackTransaction();
+      if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();
+      if (error instanceof BadRequestException) throw error;
       if (error instanceof ConflictException) {
         throw error;
       }
@@ -190,6 +170,7 @@ export class CollegeService {
 
   async findAll(
     filterCollegeDto: FilterCollegeDto,
+    includeInactive = false,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
     try {
       const {
@@ -209,7 +190,7 @@ export class CollegeService {
         sortOrder = 'DESC',
       } = filterCollegeDto;
 
-      console.log(isInCap);
+
       const queryBuilder = this.collegeRepository.createQueryBuilder('college');
 
       queryBuilder
@@ -219,6 +200,7 @@ export class CollegeService {
           'college.collegeName',
           'college.collegeCategory',
           'college.communityCategory',
+          'college.isActive',
           'college.isAdmissionOpen',
           'college.contactNumber',
           'college.email',
@@ -231,12 +213,13 @@ export class CollegeService {
           'district.districtName',
         ])
         .leftJoin('college.state', 'state')
-        .leftJoin('college.district', 'district')
-        .where('college.isActive = :isActive', { isActive: true });
+        .leftJoin('college.district', 'district');
+
+      if (!includeInactive) queryBuilder.andWhere('college.isActive = :active', { active: true });
 
       if (search) {
         queryBuilder.andWhere(
-          '(LOWER(college.collegeName) LIKE LOWER(:search) OR LOWER(college.collegeCode) LIKE LOWER(:search))',
+          '(LOWER(college.collegeName) LIKE LOWER(:search) OR LOWER(college.collegeCode) LIKE LOWER(:search) OR LOWER(college.collegeCategory) LIKE LOWER(:search) OR LOWER(district.districtName) LIKE LOWER(:search) OR LOWER(college.taluk) LIKE LOWER(:search))',
           { search: `%${search}%` },
         );
       }
@@ -254,12 +237,10 @@ export class CollegeService {
       }
 
       if (collegeType) {
-        queryBuilder.andWhere(
-          `FIND_IN_SET(:collegeType, college.collegeTypes)`,
-          {
-            collegeType,
-          },
-        );
+        queryBuilder
+          .innerJoin('college.typeMapping', 'typeMapping')
+          .innerJoin('typeMapping.collegeType', 'selectedType')
+          .andWhere('selectedType.code = :collegeType', { collegeType });
       }
 
       if (taluk) {
@@ -306,7 +287,11 @@ export class CollegeService {
       const [data, total] = await queryBuilder.getManyAndCount();
 
       // Transform raw entities to DTO instances (retains safety & field filtering)
-      const dtoData = plainToInstance(CollegeResponseDto, data, {
+      const dtoData = plainToInstance(CollegeResponseDto, data.map((college) => ({
+        ...college,
+        state: { id: college.state.id, name: college.state.stateName },
+        district: { id: college.district.id, name: college.district.districtName },
+      })), {
         excludeExtraneousValues: true,
       });
 
@@ -330,6 +315,21 @@ export class CollegeService {
   /**
    * Find one college by ID
    */
+  async getCollegeDetails(id: string) {
+    const college = await this.collegeRepository.findOne({
+      where: { id, deletedAt: IsNull() },
+      relations: { state: true, district: true, typeMapping: { collegeType: true } },
+    });
+    if (!college) throw new NotFoundException('College not found');
+    const { typeMapping, district, state, ...details } = college;
+    return {
+      ...details,
+      state: { id: state.id, name: state.stateName },
+      district: { id: district.id, name: district.districtName },
+      collegeTypes: typeMapping.map((mapping) => mapping.collegeType),
+    };
+  }
+
   async findOne(id: string): Promise<College> {
     try {
       const college = await this.collegeRepository.findOne({
@@ -388,49 +388,38 @@ export class CollegeService {
       throw new BadRequestException('Failed to fetch college');
     }
   }
-  async update(
-    id: string,
-    updateCollegeDto: UpdateCollegeDto,
-    userId?: string,
-  ): Promise<College> {
-    try {
-      console.log(id);
-      const college = await this.findOne(id);
-      console.log(college);
-      if (
-        updateCollegeDto.collegeCode &&
-        updateCollegeDto.collegeCode !== college.collegeCode
-      ) {
-        const existingCollege = await this.findByCollegeCode(
-          updateCollegeDto.collegeCode,
-        );
-        if (existingCollege) {
-          throw new ConflictException(
-            `college with code ${updateCollegeDto.collegeCode} Already exist`,
-          );
-        }
-      }
+  private async saveCollegeTypes(manager: EntityManager, collegeId: string, typeIds: string[]) {
+    const collegeTypeIds = [...new Set(typeIds)];
+    const count = await manager.countBy(CollegeType, { id: In(collegeTypeIds) });
+    if (!collegeTypeIds.length || count !== collegeTypeIds.length)
+      throw new BadRequestException('Select valid college types.');
 
-      Object.assign(college, {
-        ...updateCollegeDto,
-        updatedBy: userId,
-      });
-
-      const updatedCollege = await this.collegeRepository.save(college);
-      this.logger.log(`college updated with ID:${id}`);
-      return updatedCollege;
-    } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof ConflictException
-      ) {
-        throw error;
-      }
-      if (error instanceof Error) {
-        this.logger.error(`Error updating college: ${error.message}`);
-      }
-      throw new BadRequestException('Failed to update college');
+    const current = await manager.findBy(CollegeTypeMapping, { collegeId });
+    const removed = current.filter((mapping) => !collegeTypeIds.includes(mapping.collegeTypeId));
+    const added = collegeTypeIds.filter((id) => !current.some((mapping) => mapping.collegeTypeId === id));
+    if (removed.length) await manager.remove(CollegeTypeMapping, removed);
+    if (added.length) {
+      await manager.insert(CollegeTypeMapping, added.map((collegeTypeId) => ({ collegeId, collegeTypeId })));
     }
+  }
+
+  async update(id: string, updateCollegeDto: UpdateCollegeDto, userId?: string): Promise<College> {
+    return this.dataSource.transaction(async (manager) => {
+      const college = await manager.findOne(College, {
+        where: { id, deletedAt: IsNull() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!college) throw new NotFoundException('College not found');
+
+      const { collegeTypes, courses, ...details } = updateCollegeDto;
+      if (details.collegeCode && details.collegeCode !== college.collegeCode &&
+          await manager.existsBy(College, { collegeCode: details.collegeCode })) {
+        throw new ConflictException('College code already exists');
+      }
+      if (collegeTypes !== undefined) await this.saveCollegeTypes(manager, id, collegeTypes);
+      Object.assign(college, details, { updatedBy: userId });
+      return manager.save(College, college);
+    });
   }
   /**
    * Soft delete college

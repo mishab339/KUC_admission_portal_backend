@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   CreateGlobalStatutoryQuotaDto,
   UpdateGlobalStatutoryQuotaDto,
@@ -22,6 +24,7 @@ import {
   Delete,
 } from '@nestjs/common';
 
+@Roles(UserRole.ADMIN)
 @Controller('global-statutory-quotas')
 export class GlobalStatutoryQuotaController {
   constructor(private readonly quotaService: GlobalStatutoryService) {}

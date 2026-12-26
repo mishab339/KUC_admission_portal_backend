@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import {
   IsArray,
   IsBoolean,
@@ -90,12 +90,12 @@ export class AddBoardSectionAdminDto {
   @ApiProperty({
     type: [BoardSectionEntryDto],
     description:
-      'List of sections to attach to the board. Common sections omit boardStreamId; stream-specific sections include it.',
+      'List of sections to attach to the board. Common sections omit streamId; stream-specific sections include it.',
     example: [
       { sectionId: 1, displayOrder: 1, minSubject: 1, maxSubject: 1 },
       {
         sectionId: 2,
-        boardStreamId: 3,
+        streamId: 3,
         displayOrder: 2,
         minSubject: 1,
         maxSubject: 3,
@@ -109,7 +109,6 @@ export class AddBoardSectionAdminDto {
   sections!: BoardSectionEntryDto[];
 }
 
-export class UpdateElectiveSectionLimitsDto {
-  @ApiProperty({ example: 3 }) @IsInt() @Min(1) minSubject!: number;
-  @ApiProperty({ example: 6 }) @IsInt() @Min(1) maxSubject!: number;
-}
+export class UpdateBoardSectionDto extends OmitType(
+  BoardSectionEntryDto, ['sectionId', 'streamId'] as const,
+) {}

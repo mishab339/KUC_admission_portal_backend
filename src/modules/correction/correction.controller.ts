@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   BadRequestException,
   Controller,
@@ -9,6 +11,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ProcessAndSaveImageInterceptor } from '@/common/interceptors/image-upload.interceptor';
 
+@Roles(UserRole.APPLICANT)
 @Controller('correction')
 export class CorrectionController {
   constructor() {}
@@ -35,7 +38,7 @@ export class CorrectionController {
     ProcessAndSaveImageInterceptor,
   )
   async upload(@Req() req: any) {
-    console.log(req)
+
     const fileData = req.processedFile;
     return {
       message: 'File processed, compressed, and saved successfully',

@@ -1,3 +1,7 @@
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   Body,
   Controller,
@@ -49,6 +53,8 @@ export class CollegeController {
     status: HttpStatus.OK,
     description: 'Statistics Retrieved successfully',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.VIEW)
   async getStatistics() {
     return this.collegeService.getStatistics();
   }
@@ -82,8 +88,9 @@ export class CollegeController {
   })
   async findAll(
     @Query() filterCollegeDto: FilterCollegeDto,
+    @CurrentUser('role') role: UserRole,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
-    return this.collegeService.findAll(filterCollegeDto);
+    return this.collegeService.findAll(filterCollegeDto, role === UserRole.ADMIN);
   }
 
   @Get('/:id')
@@ -94,7 +101,7 @@ export class CollegeController {
   })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     console.log(id);
-    return this.collegeService.findOne(id);
+    return this.collegeService.getCollegeDetails(id);
   }
 
   @Get('code/:code')
@@ -121,6 +128,8 @@ export class CollegeController {
     status: HttpStatus.CONFLICT,
     description: 'College Already Exist',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.UPDATE)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCollegeDto: UpdateCollegeDto,
@@ -140,6 +149,8 @@ export class CollegeController {
     status: HttpStatus.NOT_FOUND,
     description: 'College not found',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.DELETE)
   async softDelete(@Param('id', ParseUUIDPipe) id: string) {
     return this.collegeService.softDelete(id);
   }
@@ -155,6 +166,8 @@ export class CollegeController {
     status: HttpStatus.NOT_FOUND,
     description: 'Deleted college not found',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.UPDATE)
   async restore(@Param('id', ParseUUIDPipe) id: string) {
     console.log('id:' + id);
     return this.collegeService.restore(id);
@@ -170,6 +183,7 @@ export class CollegeController {
     status: HttpStatus.NOT_FOUND,
     description: 'College not found',
   })
+  @Roles(UserRole.ADMIN)
   async permanentDelete(@Param('id', ParseUUIDPipe) id: string) {
     return this.collegeService.permanentDelete(id);
   }
@@ -202,6 +216,8 @@ export class CollegeController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid seat allocation data',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.UPDATE)
   async addCoursesToCollege(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @Body() dto: AssignCoursesToCollegeDto,
@@ -236,6 +252,8 @@ export class CollegeController {
   }
 
   @Patch('/college-courses/:collegeCourseId')
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.UPDATE)
   updateCollegeCourse(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @Param('collegeCourseId', ParseUUIDPipe) id: string,
@@ -270,6 +288,8 @@ export class CollegeController {
     status: HttpStatus.OK,
     description: 'Colleges Updated Successfully',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.UPDATE)
   async bulkUpdate(@Body() body: BulkUpdateCollegeDto) {
     return this.collegeService.bulkUpdate(body.ids, body.updateData);
   }

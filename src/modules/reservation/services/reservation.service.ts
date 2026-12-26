@@ -1,3 +1,4 @@
+import { validateReservation } from './reservation-eligibility';
 import { ConflictException, Inject, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
@@ -18,6 +19,7 @@ export class ReservationService {
     const entityManager =
       manager?.getRepository(ApplicantReservation) ?? this.reservationRepo;
 
+    await validateReservation(entityManager.manager, applicationId, dto);
     let reservation = await entityManager.findOne({
       where: { applicationId },
     });
@@ -39,6 +41,7 @@ export class ReservationService {
     const entityManager =
       manager?.getRepository(ApplicantReservation) ?? this.reservationRepo;
 
+    await validateReservation(entityManager.manager, applicationId, dto);
     let reservation = await entityManager.findOne({
       where: { applicationId },
     });

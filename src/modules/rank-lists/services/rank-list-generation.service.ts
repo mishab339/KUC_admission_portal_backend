@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   approveRankLists,
   readRankLists,
@@ -48,9 +49,31 @@ export class RankListGenerationService {
   }
 
   review(runId: string) {
-    return this.dataSource.transaction('REPEATABLE READ', (manager) =>
-      readRankLists(manager, runId),
-    );
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const review = await readRankLists(manager, runId);
+      const labels: {
+        applicationId: string;
+        applicationNumber: string;
+        categoryCode: string | null;
+      }[] = await manager.query(
+        `SELECT entry.application_id AS applicationId,
+                application.application_no AS applicationNumber,
+                category.code AS categoryCode
+           FROM general_rank_list entry
+           JOIN applications application ON application.id = entry.application_id
+           LEFT JOIN reservation_categories category ON category.id = entry.reservation_category_id
+          WHERE entry.rank_list_run_id = ?`,
+        [runId],
+      );
+      const byApplication = new Map(labels.map((label) => [label.applicationId, label]));
+      return {
+        ...review,
+        general: review.general.map((entry) => ({
+          ...entry,
+          ...byApplication.get(entry.applicationId),
+        })),
+      };
+    });
   }
 
   approve(collegeCourseId: string, runId: string, approvedBy: string) {
@@ -66,6 +89,7 @@ export class RankListGenerationService {
     triggeredBy: string | null,
     collegeCourseIds?: string[],
   ): Promise<number> {
+    await this.dataSource.transaction(requireOpenAdmissions);
     const targets = collegeCourseIds?.length
       ? collegeCourseIds
       : (

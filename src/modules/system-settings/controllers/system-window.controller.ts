@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import {
   CreateSystemWindowDto,
@@ -32,6 +34,7 @@ import {
 
 @ApiTags('Admin — System Windows')
 @ApiBearerAuth()
+@Roles(UserRole.ADMIN)
 @Controller('system/admin/windows')
 export class AdminSystemWindowController {
   constructor(private readonly systemWindowService: SystemWindowService) {}

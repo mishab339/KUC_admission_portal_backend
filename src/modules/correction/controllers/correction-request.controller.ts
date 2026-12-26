@@ -1,3 +1,6 @@
+import { ApiApplicationSelection, SelectedApplicationId } from '@/modules/applications/selected-application';
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   Body,
   Controller,
@@ -29,6 +32,7 @@ function toFileInfo(files: Express.Multer.File[] = []) {
   }));
 }
 
+@Roles(UserRole.APPLICANT)
 @Controller('applications/correction-requests')
 export class CorrectionRequestController {
   constructor(
@@ -36,16 +40,18 @@ export class CorrectionRequestController {
     private readonly applicationService: ApplicationService,
   ) {}
   /** multipart/form-data: subject, category, description, files[] */
+  @ApiApplicationSelection()
   @Post()
   @UseInterceptors(FilesInterceptor('files', 5))
   async create(
     // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
     @Body() dto: CreateCorrectionRequestDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return this.correctionRequestService.createRequest(
       application.id,
       userId,
@@ -55,12 +61,12 @@ export class CorrectionRequestController {
     );
   }
 
+  @ApiApplicationSelection()
   @Get()
-  findAll(
-    @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
-    @CurrentUser('id') userId: string,
-  ) {
-    return this.correctionRequestService.listForStudent(applicationId, userId);
+  async findAll(@CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined) {
+    const application = await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
+    return this.correctionRequestService.listForStudent(application.id, userId);
   }
 
   @Get(':requestId')

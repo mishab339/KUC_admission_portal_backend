@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
-import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import { admissionsAreClosed, requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { Application } from '../entities/application.entity';
 import {
   ApplicationPayment,
@@ -16,7 +16,7 @@ import {
 import {
   isEditableDraft,
   lockApplication,
-  requireWindow,
+  requireApplicationWindow,
 } from './application-state';
 import { registrationCategory } from './submission.service';
 import { UniversityPaymentGateway } from './university-payment-gateway';
@@ -120,7 +120,7 @@ export class ApplicationPaymentService {
       );
       if (application.isApplicationFeePaid || !isEditableDraft(application))
         throw new ConflictException('Only unpaid drafts can start payment');
-      await requireWindow(manager);
+      await requireApplicationWindow(manager, application.status);
       const fee = await this.registrationFee(manager, applicationId);
       if (!fee)
         throw new ConflictException(
@@ -209,6 +209,7 @@ export class ApplicationPaymentService {
         payment.transactionId = result.transactionId;
         payment.paidAt = result.paidAt;
         if (
+          (await admissionsAreClosed(manager)) ||
           application.isApplicationFeePaid ||
           !isEditableDraft(application) ||
           result.currency !== 'INR' ||

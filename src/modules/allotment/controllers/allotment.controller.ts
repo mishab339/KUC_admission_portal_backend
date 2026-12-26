@@ -36,6 +36,7 @@ import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 
 import {Roles} from '@/modules/auth/decorator/role.decorator';
 import {UserRole} from '@/modules/users/enums/user-role.enum';
+@Roles(UserRole.ADMIN)
 @Controller('admin/allotment')
 export class AllotmentController {
   constructor(

@@ -1,3 +1,3 @@
 export function isElectiveSection(code?: string | null) {
-  return code === 'ELECTIVE' || Boolean(code?.startsWith('ELECTIVE_'));
+  return code === 'PART_3' || code === 'ELECTIVE' || Boolean(code?.startsWith('ELECTIVE_'));
 }

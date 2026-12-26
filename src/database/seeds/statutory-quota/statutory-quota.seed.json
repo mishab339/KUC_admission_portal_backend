@@ -4,7 +4,7 @@
     "quotaCategory": "PWBD",
     "valueType": "PERCENTAGE",
     "value": 5.0,
-    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCE"],
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCE", "GOVT_EDUCATIONAL_INSTITUTION"],
     "isSupernumerary": true,
     "isActive": true,
     "academicYear": "2025-2026"
@@ -14,7 +14,7 @@
     "quotaCategory": "TRANSGENDER",
     "valueType": "FIXED_SEATS",
     "value": 2,
-    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCE"],
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCE", "GOVT_EDUCATIONAL_INSTITUTION"],
     "isSupernumerary": true,
     "isActive": true,
     "academicYear": "2025-2026"
@@ -34,7 +34,7 @@
     "quotaCategory": "SPORTS",
     "valueType": "FIXED_SEATS",
     "value": 2,
-    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCE"],
+    "applicableCollegeCategories": ["GOVERNMENT", "AIDED", "SELF_FINANCE", "GOVT_EDUCATIONAL_INSTITUTION"],
     "isSupernumerary": true,
     "isActive": true,
     "academicYear": "2025-2026"

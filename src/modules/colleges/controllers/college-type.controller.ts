@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   Body,
   Controller,
@@ -33,6 +35,7 @@ export class CollegeTypeController {
    * Create a new course type
    * POST /college-types
    */
+  @Roles(UserRole.ADMIN)
   @Post()
   @ApiOperation({
     summary: 'Create a new course type',
@@ -154,6 +157,7 @@ export class CollegeTypeController {
    * Update a course type
    * PATCH /college-types/:id
    */
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @ApiOperation({
     summary: 'Update a course type',
@@ -197,6 +201,7 @@ export class CollegeTypeController {
    * Delete a course type
    * DELETE /college-types/:id
    */
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({
     summary: 'Delete a course type',

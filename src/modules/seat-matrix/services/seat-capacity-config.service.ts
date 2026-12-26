@@ -1,3 +1,5 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { Nominee } from '@/modules/nominee/entities/nominee.entity';
 import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
@@ -78,7 +80,8 @@ export class SeatCapacityConfigService {
       allowPwbd: dto.allowPwbd ?? config.allowPwbd ?? true,
       allowSports: dto.allowSports ?? config.allowSports ?? true,
       allowTransgender: dto.allowTransgender ?? config.allowTransgender ?? true,
-      allowGovtHome: dto.allowGovtHome ?? config.allowGovtHome ?? false,
+      allowGovtHome: dto.allowGovtHome ?? config.allowGovtHome ??
+        [CollegeCategory.GOVERNMENT, CollegeCategory.AIDED].includes(collegeCourse.college.collegeCategory),
       allowNominees: dto.allowNominees ?? config.allowNominees ?? true,
       allowedNomineeCodes:
         dto.allowedNomineeCodes !== undefined
@@ -86,7 +89,10 @@ export class SeatCapacityConfigService {
           : (config.allowedNomineeCodes ?? null),
     });
 
-    return this.configRepo.save(config);
+    return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      return manager.save(SeatCapacityConfig, config);
+    });
   }
 
   /**
@@ -117,6 +123,7 @@ export class SeatCapacityConfigService {
     }
 
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const updated: SeatCapacityConfig[] = [];
       const skipped: { collegeCourseId: string; reason: string }[] = [];
       for (const cc of courses) {
@@ -154,7 +161,8 @@ export class SeatCapacityConfigService {
           allowSports: dto.allowSports ?? config.allowSports ?? true,
           allowTransgender:
             dto.allowTransgender ?? config.allowTransgender ?? true,
-          allowGovtHome: dto.allowGovtHome ?? config.allowGovtHome ?? false,
+          allowGovtHome: dto.allowGovtHome ?? config.allowGovtHome ??
+            [CollegeCategory.GOVERNMENT, CollegeCategory.AIDED].includes(cc.college.collegeCategory),
           allowNominees: dto.allowNominees ?? config.allowNominees ?? true,
           allowedNomineeCodes:
             dto.allowedNomineeCodes ?? config.allowedNomineeCodes ?? null,

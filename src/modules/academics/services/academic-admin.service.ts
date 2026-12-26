@@ -1,3 +1,5 @@
+import { ApplicantSubjectMark } from '../entities/applicant-subject-mark.entity';
+import { ApplicantAcademic } from '../entities/applicant-academic.entity';
 import { Course } from '@/modules/courses/entities/course.entity';
 import {
   BadRequestException,
@@ -22,8 +24,8 @@ import { CreateSectionDto } from '@/modules/academics/dto/create-section.dto';
 import { UpdateSectionDto } from '@/modules/academics/dto/update-section.dto';
 import { CreateSubjectDto } from '@/modules/academics/dto/create-subject.dto';
 import { UpdateSubjectDto } from '@/modules/academics/dto/update-subject.dto';
-import { AddBoardSectionAdminDto } from '@/modules/academics/dto/add-board-section-admin.dto';
-import { AddSectionSubjectAdminDto } from '@/modules/academics/dto/add-section-subject-admin.dto';
+import { AddBoardSectionAdminDto, UpdateBoardSectionDto } from '@/modules/academics/dto/add-board-section-admin.dto';
+import { AddSectionSubjectAdminDto, UpdateSectionSubjectDto } from '@/modules/academics/dto/add-section-subject-admin.dto';
 import { BoardSection } from '@/modules/academics/entities/plusTwo/board-section.entity';
 import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
 
@@ -72,7 +74,7 @@ export class AcademicAdminService {
 
     const boardBody = {
       ...dto,
-      isActive: true,
+      isActive: dto.isActive ?? true,
     };
 
     const board = this.boardRepo.create(boardBody);
@@ -274,6 +276,41 @@ export class AcademicAdminService {
   /**
    * List all sections configured for a board, with their stream and subject info.
    */
+  async removeBoardStream(id: number) {
+    await this.dataSource.transaction(async (manager) => {
+      const mapping = await manager.findOne(BoardStream, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!mapping) throw new NotFoundException('Board stream not found');
+      if (await manager.existsBy(BoardSection, { boardStreamId: id }))
+        throw new ConflictException('Remove the stream-specific sections before unlinking this stream.');
+      if (await manager.existsBy(ApplicantAcademic, {
+        boardId: mapping.boardId, streamId: mapping.streamId,
+      })) throw new ConflictException('This board and stream are in use by applicants.');
+      await manager.remove(BoardStream, mapping);
+    });
+  }
+
+  async updateBoardSection(id: number, dto: UpdateBoardSectionDto) {
+    return this.dataSource.transaction(async (manager) => {
+      const section = await manager.findOne(BoardSection, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!section) throw new NotFoundException('Board section not found');
+      manager.merge(BoardSection, section, dto);
+      if (section.minSubject > section.maxSubject || (section.isRequired && !section.minSubject))
+        throw new BadRequestException('Invalid section limits');
+      const compulsoryCount = await manager.countBy(SectionSubject, {
+        boardSectionId: id, isActive: true, isCompulsory: true,
+      });
+      if (compulsoryCount > section.maxSubject)
+        throw new BadRequestException('Maximum is below the number of compulsory subjects.');
+      return manager.save(BoardSection, section);
+    });
+  }
+
   async getSectionsByBoard(boardId: number): Promise<BoardSection[]> {
     const board = await this.boardRepo.findOneBy({ id: boardId });
     if (!board) {
@@ -287,6 +324,7 @@ export class AcademicAdminService {
       relations: {
         section: true,
         boardStream: { stream: true },
+        sectionSubjects: { subject: true },
       },
       order: { displayOrder: 'ASC' },
     });
@@ -304,6 +342,8 @@ export class AcademicAdminService {
         `BoardSection with id ${boardSectionId} not found.`,
       );
     }
+    if (await this.sectionSubjectRepo.existsBy({ boardSectionId }))
+      throw new ConflictException('Remove the linked subjects before removing this section.');
     try {
       await this.boardSectionRepo.remove(entry);
     } catch {
@@ -437,6 +477,48 @@ export class AcademicAdminService {
       where: { boardSectionId },
       relations: { subject: true },
       order: { id: 'ASC' },
+    });
+  }
+
+  async updateSectionSubject(
+    boardSectionId: number,
+    subjectId: number,
+    dto: UpdateSectionSubjectDto,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      const section = await manager.findOne(BoardSection, {
+        where: { id: boardSectionId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!section) throw new NotFoundException('Board section not found');
+
+      const assignment = await manager.findOne(SectionSubject, {
+        where: { boardSectionId, subjectId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!assignment) throw new NotFoundException('Subject is not assigned to this section.');
+
+      const changesMarks =
+        (dto.totalMark !== undefined && dto.totalMark !== assignment.totalMark) ||
+        (dto.includeInQualifyingTotal !== undefined &&
+          dto.includeInQualifyingTotal !== assignment.includeInQualifyingTotal);
+      if (changesMarks && await manager.existsBy(ApplicantSubjectMark, { sectionSubjectId: assignment.id }))
+        throw new ConflictException(
+          'Student marks already exist. Maximum marks and inclusion in the qualifying total cannot be changed.',
+        );
+
+      const wasCompulsory = assignment.isCompulsory;
+      manager.merge(SectionSubject, assignment, dto);
+      if (assignment.isOptional && assignment.isCompulsory)
+        throw new BadRequestException('A subject cannot be both optional and compulsory.');
+      if (assignment.isActive && assignment.isCompulsory && !wasCompulsory) {
+        const compulsoryCount = await manager.countBy(SectionSubject, {
+          boardSectionId, isActive: true, isCompulsory: true,
+        });
+        if (compulsoryCount >= section.maxSubject)
+          throw new BadRequestException('Too many compulsory subjects for this section.');
+      }
+      return manager.save(SectionSubject, assignment);
     });
   }
 

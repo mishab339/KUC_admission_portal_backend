@@ -99,7 +99,7 @@ recognitionReview!: {decision:string;boardId:number;academicRecordId:string;revi
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
 
-  @Column({ name: 'applicant_option_id', type: 'uuid' })
+  @Column({ name: 'applicant_option_id', type: 'uuid', nullable: true })
   applicantOptionId!: string;
 
   @ManyToOne(() => ApplicantOption, { onDelete: 'RESTRICT' })

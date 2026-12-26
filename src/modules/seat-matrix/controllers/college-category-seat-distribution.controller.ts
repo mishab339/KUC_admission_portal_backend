@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   CreateCollegeCategorySeatDistributionDto,
   FilterCollegeCategorySeatDistributionDto,
@@ -22,6 +24,7 @@ import {
   Query,
 } from '@nestjs/common';
 
+@Roles(UserRole.ADMIN)
 @Controller('college-category-seat-distributions')
 export class CollegeCategorySeatDistributionController {
   constructor(

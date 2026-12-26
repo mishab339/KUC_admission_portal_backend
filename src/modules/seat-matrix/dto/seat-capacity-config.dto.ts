@@ -69,9 +69,8 @@ export class UpsertSeatCapacityConfigDto {
   allowTransgender?: boolean;
 
   @ApiPropertyOptional({
-    description: 'Allow Government Home quota seats',
-    example: false,
-    default: false,
+    description: 'New configurations default to one government children’s home seat at government and aided colleges only.',
+    example: true,
   })
   @IsBoolean()
   @IsOptional()
@@ -155,9 +154,8 @@ export class BulkSeatCapacityConfigDto {
   allowTransgender?: boolean;
 
   @ApiPropertyOptional({
-    description: 'Allow Government Home quota seats',
-    example: false,
-    default: false,
+    description: 'New configurations default to one government children’s home seat at government and aided colleges only.',
+    example: true,
   })
   @IsBoolean()
   @IsOptional()

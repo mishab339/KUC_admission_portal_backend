@@ -80,6 +80,7 @@ export class EligibilityService {
       })),
       category: getEligibleCategoryCode(
         reservation,
+        profile.isKeralite,
       ) as StudentAcademicProfileDto['category'],
       districtId: (profile as any).districtId ?? null,
       prefPrivate: reservation.prefPrivate ?? false,

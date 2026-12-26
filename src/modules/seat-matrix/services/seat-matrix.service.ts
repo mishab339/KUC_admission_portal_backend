@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
   ConflictException,
@@ -165,6 +166,7 @@ export class SeatMatrixService {
     }
 
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       let matrix = await manager.findOne(SeatMatrix, {
         where: { collegeCourseId, academicYear: targetYear },
         lock: { mode: 'pessimistic_write' },
@@ -248,6 +250,7 @@ export class SeatMatrixService {
     userId: string,
   ): Promise<{ success: boolean; message: string }> {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       // 1. Lock the SeatMatrix row (SELECT ... FOR UPDATE) to prevent concurrent publishes
       const matrix = await manager.findOne(SeatMatrix, {
         where: { id },
@@ -391,6 +394,9 @@ export class SeatMatrixService {
       );
     }
 
+    if (!collegeCourse.isActive || !collegeCourse.college.isActive)
+      throw new BadRequestException('Cannot generate seats for an inactive college or programme offering');
+
     const {
       college,
       seatsCount: sanctionedSeats,
@@ -419,7 +425,7 @@ export class SeatMatrixService {
     const effectiveCollegeCategory = usesSelfFinancingDistribution
       ? CollegeCategory.SELF_FINANCE
       : college.collegeCategory;
-    const effectiveCommunityCategory = usesSelfFinancingDistribution
+    const effectiveCommunityCategory = usesSelfFinancingDistribution || college.collegeCategory === CollegeCategory.GOVERNMENT
       ? CollegeCommunityCategory.NOT_APPLICABLE
       : college.communityCategory;
 
@@ -653,10 +659,7 @@ export class SeatMatrixService {
           'Self-financing programmes require 50% management seats.',
         );
       }
-      if (Number(distribution.managementQuotaPercent) !== 50) {
-        throw new BadRequestException('Self-financing programmes require 50% management seats.');
-      }
-      managementSeats = Math.round(
+managementSeats = Math.round(
         (totalSeats * distribution.managementQuotaPercent) / 100,
       );
       poolForMerit = totalSeats - managementSeats;

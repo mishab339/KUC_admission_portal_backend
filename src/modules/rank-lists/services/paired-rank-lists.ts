@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { DataSource, EntityManager } from 'typeorm';
@@ -15,6 +16,7 @@ import {
 } from './ranking-inputs';
 
 async function lockOffering(manager: EntityManager, collegeCourseId: string) {
+  await requireOpenAdmissions(manager);
   const offering = await manager.findOne(CollegeCourse, {
     where: { id: collegeCourseId, isActive: true },
     select: { id: true },

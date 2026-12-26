@@ -1,3 +1,10 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
+import { UseGuards } from '@nestjs/common';
+import { ApplicationOwnerGuard } from '@/modules/auth/guards/application-owner.guard';
 import {
   BadRequestException,
   Controller,
@@ -40,6 +47,9 @@ export class ApplicantController {
     status: 404,
     description: 'Academic, reservation, or profile record not found.',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION, UserRole.APPLICANT)
+  @Permissions(PermissionModule.APPLICATIONS, PermissionAction.VIEW)
+  @UseGuards(ApplicationOwnerGuard)
   async getApplicantEligibilityAndIndexingData(
     @Param('applicationId') applicationId: string,
   ): Promise<StudentEvaluationContext> {

@@ -1,3 +1,5 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import { applyApplicationCorrection } from './apply-application-correction';
 import {
   BadRequestException,
   ForbiddenException,
@@ -12,6 +14,7 @@ import { Application } from '@/modules/applications/entities/application.entity'
 import {
   ALLOWED_STATUS_TRANSITIONS,
   CorrectionMessageSenderType,
+  CorrectionRequestCategory,
   CorrectionRequestStatus,
 } from '@/modules/correction/enums/correction-request.enum';
 import { CorrectionRequestAttachments } from '@/modules/correction/entities/correction-request-file.entity';
@@ -60,8 +63,10 @@ export class CorrectionRequestService {
   ): Promise<CorrectionRequest> {
     const { subject, category, description } = dto;
     await this.assertOwnsApplication(applicationId, studentUserId);
+    this.validateCorrectionImages(category, files);
     const ticketNumber = await generateCorrectionTicketNumber();
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const now = new Date();
       const request = await manager.save(
         manager.create(CorrectionRequest, {
@@ -117,23 +122,32 @@ export class CorrectionRequestService {
     dto: AddMessageDto,
     files?: Express.Multer.File[],
   ): Promise<CorrectionRequestMessage> {
-    const request = await this.requestRepo.findOne({
-      where: { id: requestId },
-    });
-    if (!request)
-      throw new NotFoundException(`Correction request ${requestId} not found`);
-    await this.assertOwnsApplication(request.applicationId, studentUserId);
-    if (request.status === CorrectionRequestStatus.CLOSED) {
-      throw new BadRequestException(
-        'This request is closed and can no longer receive new messages',
-      );
-    }
-
-    const shouldReopen =
-      request.status === CorrectionRequestStatus.FIXED ||
-      CorrectionRequestStatus.REJECTED;
-
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      const request = await manager.findOne(CorrectionRequest, {
+        lock: { mode: 'pessimistic_write' },
+        where: { id: requestId },
+      });
+      if (!request)
+        throw new NotFoundException(
+          `Correction request ${requestId} not found`,
+        );
+      await this.assertOwnsApplication(
+        request.applicationId,
+        studentUserId,
+        manager,
+      );
+      if (request.status === CorrectionRequestStatus.CLOSED) {
+        throw new BadRequestException(
+          'This request is closed and can no longer receive new messages',
+        );
+      }
+
+      this.validateCorrectionImages(request.category, files);
+      const shouldReopen =
+        request.status === CorrectionRequestStatus.FIXED ||
+        request.status === CorrectionRequestStatus.REJECTED;
+
       const previousStatus = request.status;
       const newStatus = shouldReopen
         ? CorrectionRequestStatus.UNDER_REVIEW
@@ -246,24 +260,32 @@ export class CorrectionRequestService {
     dto: AdminReplyCorrectionRequestDto,
     files: Express.Multer.File[],
   ): Promise<CorrectionRequestMessage> {
-    const request = await this.requestRepo.findOne({
-      where: { id: requestId },
-    });
-
-    if (!request)
-      throw new NotFoundException(`Correction request ${requestId} not found`);
-    if (request.status === CorrectionRequestStatus.CLOSED) {
-      throw new BadRequestException(
-        'This request is closed and can no longer receive new messages',
-      );
-    }
-    let previousStatus: CorrectionRequestStatus | null = null;
-    if (dto.status) {
-      this.assertValidTransition(request.status, dto.status);
-      previousStatus = request.status;
-    }
-
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      const request = await manager.findOne(CorrectionRequest, {
+        lock: { mode: 'pessimistic_write' },
+        where: { id: requestId },
+      });
+
+      if (!request)
+        throw new NotFoundException(
+          `Correction request ${requestId} not found`,
+        );
+      if (request.status === CorrectionRequestStatus.CLOSED) {
+        throw new BadRequestException(
+          'This request is closed and can no longer receive new messages',
+        );
+      }
+      let previousStatus: CorrectionRequestStatus | null = null;
+      if (dto.status === CorrectionRequestStatus.FIXED)
+        throw new BadRequestException(
+          'Apply the correction through the status endpoint',
+        );
+      if (dto.status) {
+        this.assertValidTransition(request.status, dto.status);
+        previousStatus = request.status;
+      }
+
       const message = await manager.save(
         manager.create(CorrectionRequestMessage, {
           correctionRequestId: requestId,
@@ -275,7 +297,7 @@ export class CorrectionRequestService {
         }),
       );
 
-      if (files.length > 0) {
+      if (files?.length > 0) {
         const uploadedFile = await Promise.all(
           files.map((file) =>
             this.fileService.uploadFile(
@@ -318,16 +340,38 @@ export class CorrectionRequestService {
     adminUserId: string,
     dto: AdminChangeStatusDto,
   ): Promise<CorrectionRequest> {
-    const { status: newStatus, remarks } = dto;
-    const request = await this.requestRepo.findOne({
-      where: { id: requestId },
-    });
-    if (!request)
-      throw new NotFoundException(`Correction request ${requestId} not found`);
-
-    this.assertValidTransition(request.status, newStatus);
-
+    const newStatus = dto.status;
+    let remarks = dto.remarks;
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      const request = await manager.findOne(CorrectionRequest, {
+        lock: { mode: 'pessimistic_write' },
+        where: { id: requestId },
+      });
+      if (!request)
+        throw new NotFoundException(
+          `Correction request ${requestId} not found`,
+        );
+
+      this.assertValidTransition(request.status, newStatus);
+
+      if (newStatus === CorrectionRequestStatus.FIXED) {
+        if (
+          request.status !== CorrectionRequestStatus.UNDER_REVIEW ||
+          !dto.correction
+        )
+          throw new BadRequestException(
+            'Review the request and supply the corrected values',
+          );
+        const changes = await applyApplicationCorrection(
+          manager,
+          request,
+          dto.correction,
+        );
+        remarks = JSON.stringify({ remarks, ...changes });
+      } else if (dto.correction)
+        throw new BadRequestException('Corrections require fixed status');
+
       const previousStatus = request.status;
       await manager.save(
         manager.create(CorrectionRequestMessage, {
@@ -344,6 +388,7 @@ export class CorrectionRequestService {
         { id: requestId },
         {
           status: newStatus,
+          reviewedAt: new Date(),
           lastActivityAt: new Date(),
           assignedAdminId: adminUserId,
         },
@@ -352,6 +397,22 @@ export class CorrectionRequestService {
         id: request.id,
       });
     });
+  }
+
+  private validateCorrectionImages(
+    category: CorrectionRequestCategory,
+    files?: Express.Multer.File[],
+  ) {
+    if (category !== CorrectionRequestCategory.PHOTO_SIGNATURE) return;
+    for (const file of files ?? []) {
+      if (
+        file.size > 2 * 1024 * 1024 ||
+        !['image/jpeg', 'image/jpg', 'image/png'].includes(file.mimetype)
+      )
+        throw new BadRequestException(
+          'Use JPEG or PNG files up to 2 MB for photos and signatures',
+        );
+    }
   }
 
   private assertValidTransition(
@@ -369,8 +430,9 @@ export class CorrectionRequestService {
   private async assertOwnsApplication(
     applicationId: string,
     studentUserId: string,
+    manager: EntityManager = this.dataSource.manager,
   ): Promise<void> {
-    const application = await this.applicationRepo.findOne({
+    const application = await manager.findOne(Application, {
       where: { id: applicationId },
     });
     if (!application) {

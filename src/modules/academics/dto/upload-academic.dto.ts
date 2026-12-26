@@ -10,7 +10,9 @@ import {
   Equals,
   Min,
   ArrayNotEmpty,
-  Max,
+  IsInt,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -29,7 +31,7 @@ export class SubjectMarkInputDto {
     example: 12,
     description: 'SectionSubject ID (board-section-subject mapping)',
   })
-  @IsNumber()
+  @IsInt()
   @Min(1)
   sectionSubjectId!: number;
 
@@ -45,7 +47,7 @@ export class SubjectMarkInputDto {
     description: 'Optional consistency check against configured maximum',
   })
   @IsOptional()
-  @IsNumber()
+  @IsInt()
   @Min(1)
   maxMarks?: number;
 }
@@ -70,16 +72,29 @@ export class UploadUgApplicantAcademicDto {
   @Equals(true)
   hasPassedSay?: boolean;
 
+  @ApiPropertyOptional({
+    description:
+      'Confirm a pass in the qualifying exam. SAY applicants use hasPassedSay instead.',
+  })
+  @ValidateIf(
+    (record, value) => !record.isSayExamination || value !== undefined,
+  )
+  @Equals(true)
+  hasPassedQualifyingExam?: boolean;
+
   @ApiProperty({ example: 'TCH24001234' })
+  @MaxLength(50)
+  @Matches(/\S/)
   @IsString()
   registerNumber!: string;
 
   @ApiProperty({ example: '03/2024', description: 'Passing month and year' })
   @IsString()
+  @Matches(/^(0[1-9]|1[0-2])\/[1-9]\d{3}$/)
   passingMonthYear!: string;
 
   @ApiProperty({ example: 1, description: 'Education Board ID' })
-  @IsNumber()
+  @IsInt()
   @Min(1)
   boardId!: number;
 
@@ -87,20 +102,26 @@ export class UploadUgApplicantAcademicDto {
     example: 2,
     description: 'Academic Stream ID (BoardStream.streamId)',
   })
-  @IsNumber()
+  @IsInt()
   @Min(1)
   streamId!: number;
 
   @ApiProperty({
     example: 1,
-    description: 'Number of attempts (1 = first attempt)',
+    description: 'Attempts needed to pass, excluding betterment exams',
   })
-  @IsNumber()
+  @IsInt()
   @Min(1)
-  @Max(10)
   numberOfAppearance!: number;
 
-  @ApiProperty({ enum: MarkGradeType })
+  @ApiProperty({
+    enum: MarkGradeType,
+    description:
+      'For grade sheets enter the corresponding converted marks, not grade points.',
+  })
+  @Equals(MarkGradeType.MARK, {
+    message: 'Convert grades to marks and select MARK',
+  })
   @IsEnum(MarkGradeType)
   markOrGrade!: MarkGradeType;
 

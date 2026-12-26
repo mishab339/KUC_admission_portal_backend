@@ -94,7 +94,7 @@ export class CreateAnnouncementDto {
     description: 'Featured image URL',
   })
   @Transform(({ value }) =>
-    value === null || value === '' || value === 'null' ? undefined : value,
+    value === '' || value === 'null' ? null : value,
   )
   @IsOptional()
   @IsUrl()

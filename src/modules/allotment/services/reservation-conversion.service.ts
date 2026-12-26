@@ -1,3 +1,5 @@
+import { eligibleForCommunityClaim, isOecCommunity } from '@/modules/reservation/services/reservation-eligibility';
+import { normalizedCreamyLayer } from '@/modules/reservation/entities/applicant-reservation.entity';
 import { BadRequestException } from '@nestjs/common';
 import { EntityManager, In } from 'typeorm';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
@@ -314,10 +316,26 @@ export async function prepareConversion(
         },
         select: {
           applicationId: true,
+          categoryId: true,
+          religionId: true,
+          casteId: true,
           isOec: true,
           isEligibleForCommunityReservation: true,
-          casteId: true,
           isCategoryClaimRejected: true,
+          creamyLayerCategory: true,
+          category: { id: true, isActive: true, religionId: true },
+          caste: { id: true, isActive: true, name: true, categoryId: true, religionId: true },
+          religion: { id: true, isActive: true },
+          application: {
+            id: true,
+            applicantProfile: {
+              id: true, isKeralite: true, district: { id: true, districtName: true },
+            },
+          },
+        },
+        relations: {
+          category: true, caste: true, religion: true,
+          application: { applicantProfile: { district: true } },
         },
       });
       const byApplication = new Map(
@@ -329,11 +347,12 @@ export async function prepareConversion(
           throw new BadRequestException(
             'Missing applicant reservation details',
           );
-        applicant.isOec = claim.isOec;
-        if (
-          !claim.isCategoryClaimRejected &&
-          claim.isEligibleForCommunityReservation
-        )
+        const profile = claim.application?.applicantProfile;
+        const eligible = eligibleForCommunityClaim(claim, profile);
+        applicant.isOec = eligible && claim.isOec &&
+          normalizedCreamyLayer(claim.creamyLayerCategory) === 'non_creamy' &&
+          isOecCommunity(claim.caste.name, profile.district?.districtName);
+        if (eligible && claim.isEligibleForCommunityReservation)
           applicant.communityCasteId = claim.casteId;
       }
     }

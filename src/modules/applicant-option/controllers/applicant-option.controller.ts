@@ -1,3 +1,4 @@
+import { ApiApplicationSelection, SelectedApplicationId } from '@/modules/applications/selected-application';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
@@ -30,6 +31,7 @@ import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-o
 import { UploadApplicantOptionsDto } from '@/modules/applicant-option/dto/save-opton.dto';
 
 @ApiTags('Applicant Option')
+@Roles(UserRole.APPLICANT)
 @Controller('applicant-option')
 export class ApplicantOptionController {
   constructor(
@@ -44,10 +46,12 @@ export class ApplicantOptionController {
     return this.applicantOptionService.getApplicantOptionLimit();
   }
 
+  @ApiApplicationSelection()
   @Get('eligible-options')
-  async getFlatEligibleOptions(@CurrentUser('id') userId: string) {
+  async getFlatEligibleOptions(@CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     const context: StudentEvaluationContext =
       await this.applicantService.getApplicantEligibilityAndIndexingData(
         application.id,
@@ -58,6 +62,7 @@ export class ApplicantOptionController {
     return { statusCode: HttpStatus.OK, message: '...', data: result };
   }
 
+  @ApiApplicationSelection()
   @Get('index/course/:courseId/college/:collegeId')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -73,9 +78,10 @@ export class ApplicantOptionController {
     @Param('courseId', ParseUUIDPipe) courseId: string,
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ): Promise<OptionIndexMarkResult> {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     const context =
       await this.applicantService.getApplicantEligibilityAndIndexingData(
         application.id,
@@ -123,6 +129,7 @@ export class ApplicantOptionController {
   //   );
   // }
 
+  @ApiApplicationSelection()
   @Get()
   @ApiOperation({
     summary: 'Retrieve submitted options for an application',
@@ -138,9 +145,10 @@ export class ApplicantOptionController {
   })
   async getOptions(
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ): Promise<ApplicantOption[]> {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return await this.applicantOptionService.getApplicantOptions(
       application.id,
     );
@@ -152,25 +160,29 @@ export class ApplicantOptionController {
    * per config) index computation for any newly-added college courses.
    */
   @Roles(UserRole.APPLICANT)
+  @ApiApplicationSelection()
   @Post('/submit-option')
   async submitOptions(
     // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
     @Body() dto: UploadApplicantOptionsDto,
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return this.applicantOptionService.submitOptions(application, userId, dto);
   }
 
   /** Returns active options with their computed index status/marks attached */
+  @ApiApplicationSelection()
   @Get('/get-option')
   async list(
     // @Param('applicationId', new ParseUUIDPipe()) applicationId: string,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return this.applicantOptionService.getOptionsWithStatus(
       application,
       userId,

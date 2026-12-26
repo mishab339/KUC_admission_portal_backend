@@ -1,3 +1,7 @@
+import { User } from '../users/entities/user.entity';
+import { UserStatus } from '../users/enums/user-status.enum';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { isUUID } from 'class-validator';
 import {
   BadRequestException,
   ForbiddenException,
@@ -8,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Notification } from '@/modules/notifications/entities/notification.entity';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, IsNull, Repository } from 'typeorm';
 import { NotificationUserMap } from '@/modules/notifications/entities/notification-user-map.entity';
 import {
   CreateNotificationDto,
@@ -40,6 +44,7 @@ export class NotificationService {
   ) {}
 
   async create(dto: CreateNotificationDto, createdBy: string) {
+    if (dto.targetType === NotificationTargetType.ALL) dto.targetValue = undefined;
     this.validateTargetValue(dto.targetType, dto.targetValue);
 
     const queryRunner = this.dataSource.createQueryRunner();
@@ -59,11 +64,11 @@ export class NotificationService {
 
       // 2. Resolve recipient user IDs
       const recipientIds = await this.resolveRecipients(
-        dto.targetType,
+        queryRunner.manager, dto.targetType,
         dto.targetValue,
       );
 
-      console.log(recipientIds);
+
       //3. Bulk-insert notification_user_map rows
       if (recipientIds.length > 0) {
         const CHUNK_SIZE = 1000;
@@ -137,13 +142,14 @@ export class NotificationService {
         throw new NotFoundException(`Notification is not found`);
       }
 
-      const isTargetingChanged =
-        (dto.targetType && dto.targetType !== notification.targetType) ||
-        (dto.targetValue !== undefined &&
-          dto.targetValue !== notification.targetValue);
       const newTargetType = dto.targetType ?? notification.targetType;
-      const newTargetValue = dto.targetValue ?? notification.targetValue;
-      
+      const newTargetValue = newTargetType === NotificationTargetType.ALL
+        ? null
+        : dto.targetValue ?? (newTargetType === notification.targetType ? notification.targetValue : null);
+      this.validateTargetValue(newTargetType, newTargetValue);
+      const isTargetingChanged =
+        newTargetType !== notification.targetType || newTargetValue !== notification.targetValue;
+
       Object.assign(notification, {
         ...dto,
         targetType: newTargetType,
@@ -165,10 +171,10 @@ export class NotificationService {
       );
 
       if (isTargetingChanged) {
-        this.validateTargetValue(newTargetType, newTargetValue);
+
 
         const newRecipientIds = await this.resolveRecipients(
-          newTargetType,
+          queryRunner.manager, newTargetType,
           newTargetValue,
         );
 
@@ -222,6 +228,8 @@ export class NotificationService {
       );
       return updatedNotification;
     } catch (error: any) {
+      if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();
+      if (error instanceof BadRequestException) throw error;
       this.logger.error(
         `Failed to update notification "${id}": ${error.message}`,
         error.stack,
@@ -232,6 +240,8 @@ export class NotificationService {
       throw new InternalServerErrorException(
         `Failed to update notification with ID "${id}"`,
       );
+    } finally {
+      await queryRunner.release();
     }
   }
   // ─────────────────────────────────────────────────────────────
@@ -311,60 +321,31 @@ export class NotificationService {
     targetType: NotificationTargetType,
     targetValue?: string | null,
   ): void {
-    const requiresValue = [
-      NotificationTargetType.INDIVIDUAL,
-      NotificationTargetType.ROLE,
-    ];
-
-    if (requiresValue.includes(targetType) && !targetValue) {
-      throw new BadRequestException(
-        `targetValue is required when targetType is "${targetType}"`,
-      );
-    }
+    if (!Object.values(NotificationTargetType).includes(targetType))
+      throw new BadRequestException('Invalid notification target.');
+    if (targetType === NotificationTargetType.ROLE && !Object.values(UserRole).some((role) => role === targetValue))
+      throw new BadRequestException('Select a valid recipient role.');
+    if (targetType === NotificationTargetType.INDIVIDUAL && !isUUID(targetValue))
+      throw new BadRequestException('Enter a valid recipient user ID.');
   }
 
   private async resolveRecipients(
+    manager: EntityManager,
     targetType: NotificationTargetType,
     targetValue?: string | null,
   ): Promise<string[]> {
-    const userTable = 'users';
-
-    switch (targetType) {
-      case NotificationTargetType.ALL: {
-        const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE status = "active"`,
-        );
-        return rows.map((r: any) => r.id);
-      }
-
-      case NotificationTargetType.ROLE: {
-        const rows = await this.dataSource.query(
-          `SELECT id FROM \`${userTable}\` WHERE role = ? AND status = "active"`,
-          [targetValue],
-        );
-        return rows.map((r: any) => r.id);
-      }
-      // case NotificationTargetType.COLLEGES: {
-      //   const rows = await this.dataSource.query(
-      //     `SELECT id FROM \`${userTable}\` WHERE college_id = ? AND status = active`,
-      //     [targetValue],
-      //   );
-      //   return rows.map((r: any) => r.id);
-      // }
-      // case NotificationTargetType.SECTION: {
-      //   const rows = await this.dataSource.query(
-      //     `SELECT id FROM \`${userTable}\` WHERE section_id = ? AND status = "active"`,
-      //     [targetValue],
-      //   );
-      //   return rows.map((r: any) => r.id);
-      // }
-      case NotificationTargetType.INDIVIDUAL: {
-        return targetValue ? [targetValue] : [];
-      }
-
-      default:
-        return [];
-    }
+    const recipients = await manager.find(User, {
+      select: { id: true },
+      where: {
+        status: UserStatus.ACTIVE,
+        deletedAt: IsNull(),
+        ...(targetType === NotificationTargetType.ROLE ? { role: targetValue as UserRole } : {}),
+        ...(targetType === NotificationTargetType.INDIVIDUAL ? { id: targetValue! } : {}),
+      },
+    });
+    if (targetType === NotificationTargetType.INDIVIDUAL && !recipients.length)
+      throw new BadRequestException('Active recipient not found.');
+    return recipients.map((recipient) => recipient.id);
   }
 
   private sendSocketNotification(

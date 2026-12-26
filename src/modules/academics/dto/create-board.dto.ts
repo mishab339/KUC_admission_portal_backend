@@ -49,4 +49,9 @@ export class CreateBoardDto {
   @IsOptional()
   @IsBoolean()
   requiresRecognitionCertificate?: boolean;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }

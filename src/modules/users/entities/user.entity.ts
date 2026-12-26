@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
   OneToOne,
   BeforeInsert,
 } from 'typeorm';
@@ -25,8 +26,8 @@ export class User {
   @Column({ type: 'varchar', unique: true, nullable: true })
   applicationNumber!: string | null;
 
-  @OneToOne(() => Application, (application) => application.user)
-  application!: Application;
+  @OneToMany(() => Application, (application) => application.user)
+  applications!: Application[];
 
   @Column()
   password!: string;

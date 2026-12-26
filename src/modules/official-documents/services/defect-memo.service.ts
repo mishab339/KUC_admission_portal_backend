@@ -1,3 +1,4 @@
+import { admissionsAreClosed, requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { ClaimRemovalService } from '@/modules/admission/services/claim-removal.service';
 import { AdmissionClaim } from '@/modules/admission/dto/create-admission.dto';
 import {
@@ -168,6 +169,7 @@ export class DefectMemoService {
     const issuedByStaffName = staff?.staffName ?? 'Verification Officer';
 
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       if (dto.claim && (!allotment || dto.items.length !== 1)) {
         throw new BadRequestException(
           'Use a separate allotment memo for each disputed claim',
@@ -310,6 +312,7 @@ export class DefectMemoService {
     }
 
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const memoRepo = manager.getRepository(DefectMemo);
       const memo = await memoRepo.findOne({
         where: { id: memoId },
@@ -399,6 +402,7 @@ export class DefectMemoService {
     if (!Number.isFinite(dueDate.getTime()) || dueDate <= new Date())
       throw new BadRequestException('Set a future deadline');
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const memo = await manager.findOneOrFail(DefectMemo, {
         where: { id: memoId },
         relations: { items: true },
@@ -463,6 +467,7 @@ export class DefectMemoService {
     actor: AuthActor,
   ): Promise<DefectMemo> {
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const memoRepo = manager.getRepository(DefectMemo);
       const memo = await memoRepo.findOne({
         where: { id: memoId },
@@ -619,14 +624,19 @@ export class DefectMemoService {
     if (overdue.length === 0) return;
 
     for (const memo of overdue) {
-      const expired = await this.memoRepo.update(
-        {
-          id: memo.id,
-          status: DefectMemoStatus.OPEN,
-          dueDate: LessThan(new Date()),
-        },
-        { status: DefectMemoStatus.EXPIRED },
-      );
+      const expired = await this.dataSource.transaction(async (manager) => {
+        if (await admissionsAreClosed(manager)) return null;
+        return manager.update(
+          DefectMemo,
+          {
+            id: memo.id,
+            status: DefectMemoStatus.OPEN,
+            dueDate: LessThan(new Date()),
+          },
+          { status: DefectMemoStatus.EXPIRED },
+        );
+      });
+      if (!expired) return;
       if (!expired.affected) continue;
       await this.auditService.log({
         documentType: OfficialDocumentType.DEFECT_MEMO,

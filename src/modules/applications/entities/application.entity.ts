@@ -4,6 +4,7 @@ import {
   Entity,
   Index,
   JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -30,7 +31,7 @@ export class Application {
   })
   userId!: string;
 
-  @OneToOne(() => User, (user) => user.application, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, (user) => user.applications, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user!: User;
 

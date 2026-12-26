@@ -125,9 +125,28 @@ export async function checkCompletedIndices(
 //   subject_mark, english_mark, dob, student_name, gender, reservation_category_id`;
 
 // Use the same category for generation and validation without changing the student's profile.
-const eligibleCategoryId = `CASE WHEN reservation.is_category_claim_rejected = 1
-  THEN (SELECT id FROM reservation_categories WHERE code = 'GENERAL' AND is_active = 1)
-  ELSE reservation.category_id END`;
+const reservationJoins = `
+  LEFT JOIN religions religion ON religion.id = reservation.religion_id AND religion.is_active = 1
+  LEFT JOIN castes caste ON caste.id = reservation.caste_id AND caste.is_active = 1
+    AND caste.category_id = reservation.category_id
+    AND (caste.religion_id IS NULL OR caste.religion_id = religion.id)
+  LEFT JOIN reservation_categories claimed ON claimed.id = reservation.category_id
+    AND claimed.is_active = 1
+    AND (claimed.religion_id IS NULL OR claimed.religion_id = religion.id)
+  LEFT JOIN reservation_categories category ON category.is_active = 1 AND category.code =
+    CASE WHEN profile.is_keralite = 1 AND reservation.is_category_claim_rejected = 0
+      AND religion.id IS NOT NULL AND caste.id IS NOT NULL
+      AND (SUBSTR(claimed.code, 1, 4) <> 'SEBC' OR
+        LOWER(REPLACE(REPLACE(TRIM(reservation.creamy_layer_category), '-', '_'), ' ', '_'))
+          IN ('non_creamy', 'non_creamy_layer'))
+    THEN claimed.code ELSE 'GENERAL' END`;
+
+const reservedSeatFlags = `
+  CASE WHEN profile.is_keralite = 1 THEN reservation.is_pwbd ELSE 0 END AS pwd_status,
+  CASE WHEN profile.is_keralite = 1 AND reservation.is_ews = 1 AND reservation.is_oec = 0
+    AND reservation.is_category_claim_rejected = 0 AND claimed.code = 'GENERAL'
+    AND religion.id IS NOT NULL AND UPPER(TRIM(caste.name)) IN ('GENERAL', 'OTHER')
+    THEN 1 ELSE 0 END AS ews_status`;
 
 export async function saveRankings(
   manager: EntityManager,
@@ -191,8 +210,7 @@ export async function saveRankings(
         profile.full_name AS student_name,
         profile.gender,
         COALESCE(profile.is_keralite, 0) AS keralite,
-        reservation.is_pwbd AS pwd_status,
-        reservation.is_ews AS ews_status,
+        ${reservedSeatFlags},
         category.id AS reservation_category_id
       FROM applicant_options choice
       JOIN applications application ON application.id = choice.application_id
@@ -202,9 +220,7 @@ export async function saveRankings(
         ON academic.application_id = application.id
         AND academic.level_type = '12TH'
       LEFT JOIN applicant_reservation reservation ON reservation.application_id = application.id
-      LEFT JOIN reservation_categories category
-        ON category.id = ${eligibleCategoryId}
-        AND category.is_active = 1
+      ${reservationJoins}
       WHERE choice.college_course_id = ?
         AND choice.is_active = 1
         AND choice.deleted_at IS NULL
@@ -335,8 +351,7 @@ export async function checkStoredRankings(
           profile.full_name AS student_name,
           profile.gender,
           COALESCE(profile.is_keralite, 0) AS keralite,
-          reservation.is_pwbd AS pwd_status,
-          reservation.is_ews AS ews_status,
+          ${reservedSeatFlags},
           category.id AS reservation_category_id
         FROM applicant_options choice
         JOIN applications application ON application.id = choice.application_id
@@ -346,9 +361,7 @@ export async function checkStoredRankings(
           ON academic.application_id = application.id
           AND academic.level_type = '12TH'
         LEFT JOIN applicant_reservation reservation ON reservation.application_id = application.id
-        LEFT JOIN reservation_categories category
-          ON category.id = ${eligibleCategoryId}
-          AND category.is_active = 1
+        ${reservationJoins}
         WHERE choice.college_course_id = ?
           AND choice.is_active = 1
           AND choice.deleted_at IS NULL

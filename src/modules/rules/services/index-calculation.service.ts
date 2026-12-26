@@ -98,6 +98,7 @@ export class IndexCalculationService {
     college: College,
     activeRuleSet: GlobalRuleSet,
     context: StudentEvaluationContext,
+    route: 'CAP' | 'COLLEGE' = 'CAP',
   ): OptionIndexMarkResult | null {
     if (college.isActive === false) {
       throw new BadRequestException('College is unavailable');
@@ -114,7 +115,7 @@ export class IndexCalculationService {
       throw new BadRequestException('Invalid examination attempt count');
     }
 
-    if (!course.isInCap || !course.isActive || !course.isAdmissionOpen) {
+    if ((route === 'CAP' && !course.isInCap) || !course.isActive || !course.isAdmissionOpen) {
       throw new BadRequestException('Programme is unavailable for CAP');
     }
 

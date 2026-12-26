@@ -27,7 +27,7 @@ export function buildStudentEvaluationContext(
     dob: new Date(profile.dateOfBirth).toISOString().split('T')[0],
     ...inputs,
     relaxedAggregatePercent: inputs.aggregatePercent,
-    category: getEligibleCategoryCode(reservation) as CategoryType,
+    category: getEligibleCategoryCode(reservation, profile.isKeralite) as CategoryType,
     isPwbd: !!reservation.isPwbd,
     certificates: {
       NCC_B: !!reservation.hasNcc && reservation.nccCertificateType === 'B',

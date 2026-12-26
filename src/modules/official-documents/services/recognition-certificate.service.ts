@@ -1,3 +1,4 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
   ForbiddenException,
@@ -74,6 +75,7 @@ export class RecognitionCertificateService {
     if (actor.role !== UserRole.COLLEGE || !actor.id)
       throw new ForbiddenException();
     return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       const allotment = await manager.findOne(Allotment, {
         where: { id: allotmentId },
         relations: { collegeCourse: { college: true } },

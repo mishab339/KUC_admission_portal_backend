@@ -323,6 +323,17 @@ export class AdmissionDecisionController {
   }
 
   @Roles(UserRole.COLLEGE)
+  @Get('rounds/:roundId/applications/:applicationId/document-checklist')
+  @ApiOperation({summary: 'Get the documents to check for this allotment'})
+  documentChecklist(
+    @Param('roundId', ParseUUIDPipe) roundId: string,
+    @Param('applicationId', ParseUUIDPipe) applicationId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.reporting.documentChecklist(roundId, applicationId, userId);
+  }
+
+  @Roles(UserRole.COLLEGE)
   @HttpCode(200)
   @ApiOperation({
     summary: 'Verify original documents at the admitting college',
@@ -354,6 +365,7 @@ export class AdmissionDecisionController {
       roundId,
       applicationId,
       userId,
+      dto.verifiedDocumentCodes,
       dto.remarks,
     );
   }

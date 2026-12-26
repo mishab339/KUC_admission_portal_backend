@@ -1,3 +1,4 @@
+import { ApiApplicationSelection, SelectedApplicationId } from '@/modules/applications/selected-application';
 import { Roles as RequireRoles } from '@/modules/auth/decorator/role.decorator';
 import { UserRole as Role } from '@/modules/users/enums/user-role.enum';
 import {
@@ -23,15 +24,17 @@ export class IndexMarkController {
     private readonly applicationService: ApplicationService,
     private readonly applicantProfileService: ApplicantService,
   ) {}
+  @ApiApplicationSelection()
   @Post('/:collegeId/:courseId')
   @HttpCode(HttpStatus.OK)
   async saveIndexMark(
     @Param('collegeId') collegeId: string,
     @Param('courseId') courseId: string,
     @CurrentUser('id') userId: string,
+    @SelectedApplicationId() selectedApplicationId: string | undefined,
   ) {
     const application =
-      await this.applicationService.getApplicationByUserId(userId);
+      await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     const context =
       await this.applicantProfileService.getApplicantEligibilityAndIndexingData(
         application.id,

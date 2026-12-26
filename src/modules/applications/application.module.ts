@@ -1,3 +1,6 @@
+import { AdminApplicationsController } from './admin-applications.controller';
+import { AdminApplicationsService } from './services/admin-applications.service';
+import { ApplicationPrintService } from './services/application-print.service';
 import { ApplicationPaymentController } from './application-payment.controller';
 import { ApplicationPaymentService } from './services/application-payment.service';
 import { ApplicationPayment } from './entities/application-payment.entity';
@@ -49,8 +52,14 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     AcademicModule,
     DocumentModule,
   ],
-  controllers: [ApplicationController, ApplicationPaymentController],
+  controllers: [
+    AdminApplicationsController,
+    ApplicationController,
+    ApplicationPaymentController,
+  ],
   providers: [
+    AdminApplicationsService,
+    ApplicationPrintService,
     ApplicationPaymentService,
     SubmissionService,
     ApplicationService,

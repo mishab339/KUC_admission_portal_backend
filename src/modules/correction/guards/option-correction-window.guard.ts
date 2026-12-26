@@ -48,6 +48,7 @@ export class OptionCorrectionWindowGuard implements CanActivate {
 
     const application = await this.applicationService.getApplicationByUserId(
       user.id,
+      request.query.applicationId,
     );
 
     // console.log(application);

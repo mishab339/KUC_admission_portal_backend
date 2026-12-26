@@ -1,3 +1,8 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
+import { supersedeAffectedRankings } from './apply-application-correction';
 import {
   lockApplication,
   requireWindow,
@@ -49,6 +54,7 @@ export class OptionCorrectionRequestService {
     dto: CreateOptionEditRequestDto,
   ): Promise<OptionChangeRequest> {
     return await this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       await this.lockSubmitted(manager, applicationId);
       const existingRequest = await manager.findOne(OptionChangeRequest, {
         where: [
@@ -149,6 +155,20 @@ export class OptionCorrectionRequestService {
     dto: AdminReviewDto,
   ): Promise<OptionChangeRequest> {
     return await this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      if (
+        !adminId ||
+        !(await manager.existsBy(User, {
+          id: adminId,
+          role: UserRole.ADMIN,
+          status: UserStatus.ACTIVE,
+        }))
+      )
+        throw new ForbiddenException(
+          'Only an active administrator may review option corrections',
+        );
+      if (typeof dto.approve !== 'boolean')
+        throw new BadRequestException('Choose approve or reject');
       const request = await manager.findOne(OptionChangeRequest, {
         where: { id: ticketId },
         lock: { mode: 'pessimistic_write' },
@@ -189,6 +209,7 @@ export class OptionCorrectionRequestService {
     applicationId: string,
   ): Promise<OptionChangeRequest> {
     return await this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
       await this.lockSubmitted(manager, applicationId);
       const activeRequest = await manager.findOne(OptionChangeRequest, {
         lock: { mode: 'pessimistic_write' },
@@ -200,6 +221,28 @@ export class OptionCorrectionRequestService {
       }
 
       await checkOptions(manager, applicationId, true);
+      const currentOptions = await manager.find(ApplicantOption, {
+        where: { applicationId, isActive: true },
+      });
+      const originalPriorities = new Map<string, number>();
+      for (const option of activeRequest.originalOptionsSnapshot) {
+        if (option.isActive)
+          originalPriorities.set(option.collegeCourseId, option.priorityNumber);
+      }
+      const changedCourses: string[] = [];
+      for (const option of currentOptions) {
+        if (
+          originalPriorities.get(option.collegeCourseId) !==
+          option.priorityNumber
+        )
+          changedCourses.push(option.collegeCourseId);
+        originalPriorities.delete(option.collegeCourseId);
+      }
+      // Remaining entries are removed preferences.
+      await supersedeAffectedRankings(manager, [
+        ...changedCourses,
+        ...originalPriorities.keys(),
+      ]);
       activeRequest.status = OptionRequestStatus.COMPLETED_AND_LOCKED;
       const savedRequest = await manager.save(
         OptionChangeRequest,

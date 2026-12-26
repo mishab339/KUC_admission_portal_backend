@@ -1,3 +1,6 @@
+import { recheckCollegeClaim } from './college-quota.service';
+import { requireSeatReportingWindow } from './reporting-window';
+import { admissionReminders, loadApplicationDocuments, requireCompleteDocuments } from '@/modules/applications/services/application-checklist';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   WithdrawalRequest,
@@ -253,18 +256,28 @@ export class AdmissionDecisionService {
       throw new BadRequestException(
         'Resolve the document defect memo before admission',
       );
+    await recheckCollegeClaim(manager, allotment);
     await requireRecognitionCertificate(manager, allotment);
+  }
+
+  documentChecklist(roundId: string, applicationId: string, userId: string) {
+    return this.dataSource.transaction(async manager => {
+      await this.loadAllotment(manager, roundId, applicationId, userId, true);
+      const { checklist, uploads } = await loadApplicationDocuments(manager, applicationId);
+      return { checklist, uploads, reminders: admissionReminders };
+    });
   }
 
   verifyDocuments(
     roundId: string,
     applicationId: string,
     userId: string,
+    verifiedDocumentCodes: string[],
     remarks?: string,
   ) {
     return this.dataSource.transaction(async (manager) => {
       await requireOpenAdmissions(manager);
-      requireReportingWindow(await lockReportingRound(manager, roundId));
+      const round = await lockReportingRound(manager, roundId);
       const allotment = await this.loadAllotment(
         manager,
         roundId,
@@ -272,14 +285,21 @@ export class AdmissionDecisionService {
         userId,
         true,
       );
+      await requireSeatReportingWindow(manager, round, allotment.allottedQuota);
       if (allotment.status !== AllotmentStatus.ALLOTTED)
         throw new BadRequestException('Allotment is not awaiting admission');
       await this.requireClearDocuments(manager, allotment);
+      const documents = await loadApplicationDocuments(manager, applicationId);
+      requireCompleteDocuments(documents);
+      const expected = documents.checklist.map(item => item.code);
+      if (!Array.isArray(verifiedDocumentCodes) || verifiedDocumentCodes.length !== expected.length ||
+          expected.some(code => !verifiedDocumentCodes.includes(code)))
+        throw new BadRequestException('Verify every applicable item on the current document checklist');
       const collegeVerifiedAt = new Date();
       await manager.update(Allotment, allotment.id, {
         collegeVerifiedAt,
         collegeVerifiedBy: userId,
-        verificationRemarks: remarks ?? null,
+        verificationRemarks: ['Verified: ' + expected.join(', '), remarks].filter(Boolean).join('\n'),
       });
       return { collegeVerifiedAt };
     });
@@ -293,13 +313,14 @@ export class AdmissionDecisionService {
   ) {
     return this.dataSource.transaction(async (manager) => {
       await requireOpenAdmissions(manager);
-      requireReportingWindow(await lockReportingRound(manager, roundId));
+      const round = await lockReportingRound(manager, roundId);
       const allotment = await this.loadAllotment(
         manager,
         roundId,
         applicationId,
         userId,
       );
+      await requireSeatReportingWindow(manager, round, allotment.allottedQuota);
       const permanent = decision === AdmissionDecisionType.PERMANENT;
       if (!permanent && decision !== AdmissionDecisionType.TEMPORARY)
         throw new BadRequestException('Invalid admission decision');
@@ -313,6 +334,8 @@ export class AdmissionDecisionService {
           'College document verification is required',
         );
       await this.requireClearDocuments(manager, allotment);
+      if (!permanent && allotment.allottedPreferenceNumber === 0)
+        throw new BadRequestException('College quota seats require permanent admission');
       if (!permanent && allotment.allottedPreferenceNumber === 1)
         throw new BadRequestException(
           'First preference requires permanent admission',

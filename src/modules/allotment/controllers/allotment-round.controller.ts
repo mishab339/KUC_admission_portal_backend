@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   CreateAllotmentRoundDto,
   UpdateAllotmentRoundDto,
@@ -19,6 +21,7 @@ import {
   Post,
 } from '@nestjs/common';
 
+@Roles(UserRole.ADMIN)
 @Controller('allotment-rounds')
 export class AllotmentRoundController {
   constructor(private readonly allotmentRoundService: AllotmentRoundService) {}

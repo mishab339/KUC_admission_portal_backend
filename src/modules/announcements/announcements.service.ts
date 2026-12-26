@@ -99,7 +99,7 @@ export class AnnouncementsService {
 
       if (search) {
         queryBuilder.andWhere(
-          `(announcements.title LIKE :search OR announcements.content LIKE :search OR announcements.excerpt LIKE :search)`,
+          `(announcements.title LIKE :search OR announcements.content LIKE :search OR announcements.excerpt LIKE :search OR announcements.priority LIKE :search OR announcements.targetAudience LIKE :search)`,
           { search: `%${search}%` },
         );
       }
@@ -164,6 +164,7 @@ export class AnnouncementsService {
         queryBuilder.orderBy(`announcements.${sortBy}`, sortOrder);
       }
 
+      queryBuilder.addOrderBy('announcements.id', 'ASC');
       const skip = (page - 1) * limit;
 
       queryBuilder.skip(skip).take(limit);

@@ -331,6 +331,7 @@ export class AcademicLookupService {
     return this.educationBoardRepo.find({
       where: {
         isActive: true,
+        streamMappings: { isActive: true, stream: { isActive: true } },
       },
     });
   }
@@ -430,7 +431,7 @@ export class AcademicLookupService {
     boardId: number,
     streamId?: number,
   ): Promise<BoardSection[]> {
-    await this.findBoardById(boardId);
+    const board = await this.findBoardById(boardId);
     const common = { boardId, isActive: true, section: { isActive: true } };
     const mapping =
       streamId === undefined
@@ -455,7 +456,10 @@ export class AcademicLookupService {
       relations: { section: true, sectionSubjects: { subject: true } },
       order: { displayOrder: 'ASC', id: 'ASC' },
     });
-    const rows = configuredSections.filter((entry) => entry.isActive !== false);
+    const rows = configuredSections.filter((entry) =>
+      entry.isActive !== false &&
+      !(board.code === 'VHSE' && entry.section.code === 'VOCATIONAL_PRACTICAL'),
+    );
     if (
       !rows.length ||
       new Set(rows.map((x) => x.sectionId)).size !== rows.length
@@ -472,6 +476,7 @@ export class AcademicLookupService {
       if (
         !slots.length ||
         new Set(codes).size !== codes.length ||
+        row.minSubject < 0 ||
         row.maxSubject < 1 ||
         row.minSubject > row.maxSubject ||
         row.minSubject > slots.length ||

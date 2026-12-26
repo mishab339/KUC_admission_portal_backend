@@ -37,9 +37,9 @@ import { UpdateSubjectDto } from '@/modules/academics/dto/update-subject.dto';
 import { AddStreamsToBoardDto } from '@/modules/academics/dto/add-stream-to-board.dto';
 import {
   AddBoardSectionAdminDto,
-  UpdateElectiveSectionLimitsDto,
+  UpdateBoardSectionDto,
 } from '@/modules/academics/dto/add-board-section-admin.dto';
-import { AddSectionSubjectAdminDto } from '@/modules/academics/dto/add-section-subject-admin.dto';
+import { AddSectionSubjectAdminDto, UpdateSectionSubjectDto } from '@/modules/academics/dto/add-section-subject-admin.dto';
 import { Public } from '@/modules/auth/decorator/public.decorator';
 
 @ApiTags('Academic Admin')
@@ -394,6 +394,25 @@ export class AcademicAdminController {
   }
 
   @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
+  @Delete('board-streams/:boardStreamId')
+  @ApiOperation({ summary: 'Unlink an unused stream from its board' })
+  async removeBoardStream(@Param('boardStreamId', ParseIntPipe) boardStreamId: number) {
+    await this.academicAdminService.removeBoardStream(boardStreamId);
+    return { statusCode: HttpStatus.OK, message: 'Stream unlinked from board.' };
+  }
+
+  @Permissions(GrantModule.SETTINGS, GrantAction.UPDATE)
+  @Patch('board-sections/:boardSectionId')
+  @ApiOperation({ summary: 'Update limits and selection settings for a mapped section' })
+  async updateBoardSection(
+    @Param('boardSectionId', ParseIntPipe) boardSectionId: number,
+    @Body() dto: UpdateBoardSectionDto,
+  ) {
+    const data = await this.academicAdminService.updateBoardSection(boardSectionId, dto);
+    return { statusCode: HttpStatus.OK, message: 'Section settings updated.', data };
+  }
+
+  @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)
   @Delete('board-sections/:boardSectionId')
   @ApiOperation({ summary: 'Remove a section from a board' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Board section removed' })
@@ -483,6 +502,20 @@ export class AcademicAdminController {
       message: `Subjects for board section id=${boardSectionId} retrieved successfully.`,
       data,
     };
+  }
+
+  @Permissions(GrantModule.SETTINGS, GrantAction.UPDATE)
+  @Patch('board-sections/:boardSectionId/subjects/:subjectId')
+  @ApiOperation({ summary: 'Edit marks and selection settings for an assigned subject' })
+  @ApiResponse({ status: 200, description: 'Subject settings updated' })
+  @ApiResponse({ status: 409, description: 'Existing marks depend on these settings' })
+  async updateSectionSubject(
+    @Param('boardSectionId', ParseIntPipe) boardSectionId: number,
+    @Param('subjectId', ParseIntPipe) subjectId: number,
+    @Body() dto: UpdateSectionSubjectDto,
+  ) {
+    const data = await this.academicAdminService.updateSectionSubject(boardSectionId, subjectId, dto);
+    return { statusCode: HttpStatus.OK, message: 'Subject settings updated.', data };
   }
 
   @Permissions(GrantModule.SETTINGS, GrantAction.DELETE)

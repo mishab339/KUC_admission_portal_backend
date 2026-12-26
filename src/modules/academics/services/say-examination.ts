@@ -15,6 +15,19 @@ function admissionMonth(date: Date) {
   };
 }
 
+export function isValidPassingMonth(
+  passingMonthYear: string,
+  now = new Date(),
+) {
+  const result = /^(0[1-9]|1[0-2])\/([1-9]\d{3})$/.exec(passingMonthYear);
+  if (!result) return false;
+  const current = admissionMonth(now);
+  return (
+    Number(result[2]) * 100 + Number(result[1]) <=
+    current.year * 100 + current.month
+  );
+}
+
 export function validateSayResult(
   marks: Pick<
     UploadUgApplicantAcademicDto,
@@ -43,12 +56,13 @@ export function validateSayResult(
     );
 }
 
-export function isCurrentSayResult(passingMonthYear: string, window: SystemWindow, now = new Date()) {
-  const result = /^(0[1-9]|1[0-2])\/(\d{4})$/.exec(passingMonthYear);
-  if (!result) return false;
-  const current = admissionMonth(now);
-  const year = Number(result[2]);
-  const month = Number(result[1]);
-  return year === admissionMonth(window.startsAt).year &&
-    year * 100 + month <= current.year * 100 + current.month;
+export function isCurrentSayResult(
+  passingMonthYear: string,
+  window: SystemWindow,
+  now = new Date(),
+) {
+  return (
+    isValidPassingMonth(passingMonthYear, now) &&
+    Number(passingMonthYear.slice(3)) === admissionMonth(window.startsAt).year
+  );
 }

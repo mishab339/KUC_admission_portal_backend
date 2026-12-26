@@ -1714,14 +1714,6 @@
   },
   {
     "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
-    "courseCode": "BCA",
-    "category": "UNAIDED",
-    "seatsCount": 35,
-    "collegeSpecificFee": null,
-    "isActive": true
-  },
-  {
-    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
     "courseCode": "BSC-CS",
     "category": "UNAIDED",
     "seatsCount": 35,

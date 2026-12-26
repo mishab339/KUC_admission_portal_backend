@@ -1,6 +1,6 @@
 import { registrationCategory } from './submission.service';
 import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
-import { lockDraft, lockDraftWithWindow, requireWindow } from './application-state';
+import { selectedApplicationCriteria, lockDraft, lockDraftWithWindow, requireApplicationWindow, requireWindow } from './application-state';
 import { validateSayResult } from '@/modules/academics/services/say-examination';
 import { FeeCategory } from '../enum/fee-category.enum';
 import { MailServices } from '@/modules/mail/mail.service';
@@ -84,14 +84,6 @@ export class ApplicationService {
   ): Promise<Application> {
     const entityManager = manager ?? this.dataSource.manager;
 
-    const userExist = await entityManager.exists(Application, {
-      where: { userId: dto.userId },
-    });
-
-    if (userExist) {
-      throw new ConflictException('Application already exist for this user');
-    }
-
     const applicationNumberExist = await entityManager.exists(Application, {
       where: { applicationNumber: dto.applicationNumber },
     });
@@ -117,6 +109,7 @@ export class ApplicationService {
 
   async register(
     dto: RegisterApplicantDto,
+    managementOnly = false,
   ): Promise<{ message: string; nextStep: string; applicationNumber:string; verificationSent:boolean }> {
     const code = randomBytes(32).toString('hex');
     // 1. Validate passwords match
@@ -133,7 +126,8 @@ export class ApplicationService {
     await queryRunner.startTransaction();
 
     try {
-      await requireWindow(queryRunner.manager);
+      const status = managementOnly ? ApplicationStatus.MANAGEMENT_DRAFT : ApplicationStatus.DRAFT;
+      await requireApplicationWindow(queryRunner.manager, status);
       applicationNumber = await this.appNumberService.generate(
         queryRunner.manager,
       );
@@ -159,7 +153,7 @@ export class ApplicationService {
           userId: user.id,
           applicationType: ApplicationType.UG,
           applicationNumber,
-          status: ApplicationStatus.DRAFT,
+          status,
           currentStep: ApplicationSteps.STEP_1_PERSONAL,
           feeCategory: FeeCategory.GENERAL,
         },
@@ -204,13 +198,58 @@ export class ApplicationService {
     };
   }
 
-  async getApplicationByUserId(userId: string): Promise<Application> {
-    if (!userId) {
-      throw new BadRequestException('User ID must be provided');
-    }
+  listMyApplications(userId: string) {
+    if (!userId) throw new ForbiddenException();
+    return this.applicationRepo.find({
+      where: { userId, applicationType: ApplicationType.UG },
+      select: {
+        id: true, applicationNumber: true, status: true,
+        currentStep: true, isApplicationFeePaid: true, createdAt: true,
+      },
+      order: { createdAt: 'ASC', applicationNumber: 'ASC' },
+    });
+  }
 
+  createAdditionalApplication(userId: string) {
+    if (!userId) throw new ForbiddenException();
+    return this.dataSource.transaction(async (manager) => {
+      await requireWindow(manager);
+      const original = await manager.findOne(Application, {
+        where: { userId, applicationType: ApplicationType.UG },
+        order: { createdAt: 'ASC', applicationNumber: 'ASC' },
+        relations: { applicantProfile: true },
+      });
+      const profile = original?.applicantProfile;
+      if (!profile) throw new NotFoundException('Original applicant profile not found');
+
+      const application = await this.create({
+        userId,
+        applicationNumber: await this.appNumberService.generate(manager),
+        applicationType: ApplicationType.UG,
+        currentStep: ApplicationSteps.STEP_1_PERSONAL,
+        status: ApplicationStatus.DRAFT,
+        feeCategory: FeeCategory.GENERAL,
+      }, manager);
+
+      // Reuse registration details only. Each application has its own profile and payment.
+      await manager.save(ApplicantProfile, manager.create(ApplicantProfile, {
+        applicationId: application.id,
+        fullName: profile.fullName,
+        dateOfBirth: profile.dateOfBirth,
+        gender: profile.gender,
+        email: profile.email,
+        mobileNumber: profile.mobileNumber,
+        aadhaarNumber: profile.aadhaarNumber,
+        submissionStatus: SubmissionStatus.PENDING,
+      }));
+      return { id: application.id, applicationNumber: application.applicationNumber };
+    });
+  }
+
+  async getApplicationByUserId(userId: string, applicationId?: string): Promise<Application> {
+    const where = await selectedApplicationCriteria(this.dataSource.manager, userId, applicationId);
     const application = await this.applicationRepo.findOne({
-      where: { userId },
+      where,
       relations: { applicantProfile: true },
     });
 

@@ -109,7 +109,7 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   @Get('unread-count')
   async unreadCount(@Request() req: any) {
-    const userId = req.user?.id ?? 'DEMO_USER';
+    const userId = req.user.id;
     const count = await this.notificationService.unreadCount(userId);
     return { success: true, data: { count } };
   }
@@ -133,7 +133,7 @@ export class NotificationController {
     @Param('id', ParseUUIDPipe) id: string,
     @Request() req: any,
   ) {
-    const userId = req.user?.id ?? 'DEMO_USER';
+    const userId = req.user.id;
     await this.notificationService.markAsRead(id, userId);
     return { success: true, message: 'Notification marked as read' };
   }
@@ -144,7 +144,7 @@ export class NotificationController {
   @Patch('read-all')
   @HttpCode(HttpStatus.OK)
   async markAllAsRead(@Request() req: any) {
-    const userId = req.user?.id ?? 'DEMO_USER';
+    const userId = req.user.id;
     await this.notificationService.markAllAsRead(userId);
     return { success: true, message: 'All notifications marked as read' };
   }
@@ -154,9 +154,11 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.DELETE)
   async remove(@Param('id', ParseUUIDPipe) id: string, @Request() req: any) {
-    const requesterId = req.user?.id ?? 'DEMO_USER';
-    const requesterRole = req.user?.role ?? 'admin';
+    const requesterId = req.user.id;
+    const requesterRole = req.user.role;
     await this.notificationService.remove(id, requesterId, requesterRole);
     return { success: true, message: 'Notification deleted' };
   }

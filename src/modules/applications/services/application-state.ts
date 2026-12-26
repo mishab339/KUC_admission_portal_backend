@@ -1,3 +1,5 @@
+import { admissionsAreClosed, requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import { isUUID } from 'class-validator';
 import {
   MAX_OPTIONS_PER_APPLICATION,
   getMaximumOptionsPerApplication,
@@ -24,6 +26,7 @@ export function windowOpen(window: SystemWindow | null, now = Date.now()) {
 }
 
 export async function findOpenRegistrationWindow(manager: EntityManager) {
+  if (await admissionsAreClosed(manager)) return null;
   for (const key of [
     WindowType.APPLICATION_REGISTRATION,
     WindowType.SUPPLEMENTARY_REGISTRATION,
@@ -41,6 +44,8 @@ export async function requireWindow(
   manager: EntityManager,
   key = WindowType.APPLICATION_REGISTRATION,
 ) {
+  if (key !== WindowType.APPLICATION_REGISTRATION)
+    await requireOpenAdmissions(manager);
   const window =
     key === WindowType.APPLICATION_REGISTRATION
       ? await findOpenRegistrationWindow(manager)
@@ -53,20 +58,65 @@ export async function requireWindow(
   return window;
 }
 
+export async function findApplicationWindow(manager: EntityManager, status: ApplicationStatus) {
+  if (status !== ApplicationStatus.MANAGEMENT_DRAFT && status !== ApplicationStatus.MANAGEMENT_SUBMITTED)
+    return findOpenRegistrationWindow(manager);
+  if (await admissionsAreClosed(manager)) return null;
+  const registration = await manager.findOne(SystemWindow, {
+    where: { key: WindowType.APPLICATION_REGISTRATION },
+    order: { endsAt: 'DESC' }, lock: { mode: 'pessimistic_read' },
+  });
+  if (!registration || registration.endsAt.getTime() >= Date.now()) return null;
+  const admission = await manager.findOne(SystemWindow, {
+    where: { key: WindowType.ADMISSION, isActive: true },
+    order: { startsAt: 'DESC' }, lock: { mode: 'pessimistic_read' },
+  });
+  return windowOpen(admission) ? admission : null;
+}
+
+export async function requireApplicationWindow(manager: EntityManager, status: ApplicationStatus) {
+  const window = await findApplicationWindow(manager, status);
+  if (!window) throw new ForbiddenException('The selected registration route is closed');
+  return window;
+}
+
 export function isEditableDraft(app: Application) {
   return (
-    app.status === ApplicationStatus.DRAFT &&
+    (app.status === ApplicationStatus.DRAFT || app.status === ApplicationStatus.MANAGEMENT_DRAFT) &&
     !app.isLocked &&
     !app.isFrozen &&
     !app.submittedAt
   );
 }
 
+export async function selectedApplicationCriteria(
+  manager: EntityManager,
+  userId: string,
+  applicationId?: string,
+) {
+  if (!userId) throw new ForbiddenException();
+  const owner = { userId, applicationType: ApplicationType.UG };
+  if (applicationId !== undefined) {
+    if (!isUUID(applicationId)) throw new BadRequestException('Invalid applicationId');
+    return { ...owner, id: applicationId };
+  }
+
+  const applications = await manager.find(Application, {
+    where: owner,
+    select: { id: true },
+    take: 2,
+  });
+  if (!applications.length) throw new NotFoundException('UG application not found');
+  if (applications.length > 1)
+    throw new BadRequestException('Select an application using the applicationId query parameter');
+  return { ...owner, id: applications[0].id };
+}
+
 export async function lockApplication(
   manager: EntityManager,
-  where: { id: string } | { userId: string },
+  where: { id: string; userId?: string },
 ) {
-  if (!('id' in where ? where.id : where.userId))
+  if (!where.id)
     throw new ForbiddenException();
   const app = await manager.findOne(Application, {
     where,
@@ -82,7 +132,7 @@ export async function lockDraftWithWindow(manager: EntityManager, id: string) {
   const app = await lockApplication(manager, { id });
   if (!isEditableDraft(app))
     throw new ForbiddenException('Application is not an editable draft');
-  const window = await requireWindow(manager);
+  const window = await requireApplicationWindow(manager, app.status);
   return { app, window };
 }
 
@@ -123,7 +173,7 @@ export async function validateApplicantOptions(
       id: In(options.map((applicantOption) => applicantOption.collegeCourseId)),
       isActive: true,
       course: { isActive: true, isAdmissionOpen: true, isInCap: true },
-      college: { isActive: true },
+      college: { isActive: true, isInCap: true },
     },
   });
   if (availableCollegeCourses.length !== options.length)

@@ -2,6 +2,7 @@
   {
     "name": "Government College Seat Distribution Matrix",
     "collegeCategory": "GOVERNMENT",
+    "communityCategory": "not_applicable",
     "generalQuotaPercent": 60,
     "scPercent": 15,
     "stPercent": 5,
@@ -76,6 +77,7 @@
   {
     "name": "Self-Financing Colleges & Programmes Seat Matrix",
     "collegeCategory": "SELF_FINANCE",
+    "communityCategory": "not_applicable",
     "managementQuotaPercent": 50,
     "generalQuotaPercent": 65,
     "scPercent": 8,
