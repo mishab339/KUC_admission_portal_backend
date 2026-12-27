@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
-import { AllotmentStatus } from '@/modules/allotment/entities/allotment.gemini.entity';
+import { AllotmentQuotaType, AllotmentStatus } from '@/modules/allotment/entities/allotment.gemini.entity';
 
 export class ReportScopeDto {
   @ApiPropertyOptional({
@@ -54,7 +54,28 @@ export class ReportPageDto extends ReportScopeDto {
   @Max(200)
   pageSize = 50;
 }
-export class AllotmentReportDto extends ReportPageDto {
+export class SeatReportDto extends ReportPageDto {
+  @ApiPropertyOptional({ enum: AllotmentQuotaType })
+  @IsOptional()
+  @IsEnum(AllotmentQuotaType)
+  quota?: AllotmentQuotaType;
+}
+
+export enum WithdrawalReportStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export class WithdrawalReportDto extends SeatReportDto {
+  @ApiPropertyOptional({ enum: WithdrawalReportStatus })
+  @IsOptional()
+  @IsEnum(WithdrawalReportStatus)
+  status?: WithdrawalReportStatus;
+}
+
+export class AllotmentReportDto extends SeatReportDto {
   @ApiPropertyOptional({
     enum: AllotmentStatus,
     description: 'Latest non-trial allotment status.',

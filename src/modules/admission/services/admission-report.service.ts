@@ -31,6 +31,7 @@ import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   AdmissionSummaryDto,
   AllotmentReportDto,
+  WithdrawalReportDto,
   ReportScopeDto,
   ReportPageDto,
 } from '../dto/admission-report.dto';
@@ -268,6 +269,55 @@ export class AdmissionReportService {
     return { total, paid, unpaid: total - paid, byStatus };
   }
 
+  monitoringFilters(viewer: ReportViewer) {
+    return this.offerings(this.dataSource.manager, viewer, {})
+      .innerJoin(Allotment, 'seat', 'seat.collegeCourseId = offering.id AND seat.isTrial = false')
+      .innerJoin('seat.application', 'application')
+      .andWhere("application.applicationType IN ('0','UG')")
+      .select('college.id', 'collegeId')
+      .addSelect('college.collegeName', 'college')
+      .addSelect('course.id', 'courseId')
+      .addSelect('course.courseName', 'course')
+      .addSelect('seat.allottedQuota', 'quota')
+      .distinct(true)
+      .orderBy('college.collegeName', 'ASC')
+      .addOrderBy('course.courseName', 'ASC')
+      .getRawMany();
+  }
+
+  withdrawals(viewer: ReportViewer, filters: WithdrawalReportDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const query = this.offerings(manager, viewer, filters)
+        .innerJoin(Allotment, 'seat', 'seat.collegeCourseId = offering.id AND seat.isTrial = false')
+        .innerJoin('seat.application', 'application')
+        .innerJoin(WithdrawalRequest, 'request', 'request.allotmentId = seat.id AND request.applicationId = application.id')
+        .leftJoin('application.applicantProfile', 'profile')
+        .andWhere("application.applicationType IN ('0','UG')");
+      if (filters.status) query.andWhere('request.status = :status', { status: filters.status });
+      if (filters.quota) query.andWhere('seat.allottedQuota = :quota', { quota: filters.quota });
+
+      const { page, pageSize } = filters;
+      const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
+      const items = await query
+        .select('request.id', 'requestId')
+        .addSelect('request.requestedAt', 'requestedAt')
+        .addSelect('request.reviewedAt', 'reviewedAt')
+        .addSelect('request.status', 'status')
+        .addSelect('seat.id', 'allotmentId')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect('profile.fullName', 'studentName')
+        .addSelect('college.collegeName', 'college')
+        .addSelect('course.courseName', 'course')
+        .addSelect('seat.allottedQuota', 'quota')
+        .orderBy('request.requestedAt', 'DESC')
+        .addOrderBy('request.id', 'DESC')
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .getRawMany();
+      return { page, pageSize, total: Number(count.total), items };
+    });
+  }
+
   private studentRows(
     manager: EntityManager,
     viewer: ReportViewer,
@@ -301,7 +351,9 @@ export class AdmissionReportService {
 
   students(viewer: ReportViewer, filters: AllotmentReportDto) {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      const query = this.studentRows(manager, viewer, filters, filters.status);
+      const query = this.studentRows(manager, viewer, filters, filters.status)
+        .addSelect('withdrawal.id', 'pendingWithdrawalId');
+      if (filters.quota) query.andWhere('seat.allottedQuota = :quota', { quota: filters.quota });
       const { page, pageSize } = filters;
       const count = await query
         .clone()

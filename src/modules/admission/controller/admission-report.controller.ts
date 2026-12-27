@@ -32,6 +32,7 @@ import {
 import {
   AdmissionSummaryDto,
   AllotmentReportDto,
+  WithdrawalReportDto,
   ReportScopeDto,
   ReportPageDto,
 } from '../dto/admission-report.dto';
@@ -54,6 +55,22 @@ import {
 @Permissions(PermissionModule.REPORTS, PermissionAction.VIEW)
 export class AdmissionReportController {
   constructor(private readonly reports: AdmissionReportService) {}
+
+  @Get('monitoring-filters')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'College, programme and quota filters for UG monitoring' })
+  monitoringFilters(@CurrentUser() viewer: ReportViewer) {
+    return this.reports.monitoringFilters(viewer);
+  }
+
+  @Get('withdrawals')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Page through UG withdrawal requests, including previous decisions' })
+  withdrawals(@CurrentUser() viewer: ReportViewer, @Query() filters: WithdrawalReportDto) {
+    return this.reports.withdrawals(viewer, filters);
+  }
 
   @ApiOperation({
     summary: 'Count UG applications by status and payment',
