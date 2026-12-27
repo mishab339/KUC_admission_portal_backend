@@ -1,3 +1,5 @@
+import { PaymentReportController } from './payment-report.controller';
+import { PaymentReportService } from './services/payment-report.service';
 import { AdminApplicationsController } from './admin-applications.controller';
 import { AdminApplicationsService } from './services/admin-applications.service';
 import { ApplicationPrintService } from './services/application-print.service';
@@ -56,11 +58,13 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     AdminApplicationsController,
     ApplicationController,
     ApplicationPaymentController,
+    PaymentReportController,
   ],
   providers: [
     AdminApplicationsService,
     ApplicationPrintService,
     ApplicationPaymentService,
+    PaymentReportService,
     SubmissionService,
     ApplicationService,
     ApplicationNumberService,
