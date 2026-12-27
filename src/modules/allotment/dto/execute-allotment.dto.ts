@@ -5,11 +5,11 @@ export class ExecuteAllotmentDto {
   @ApiProperty({
     description:
       'Academic year for which the vacancy matrix should be prepared',
-    example: '2026-27',
+    example: '2026-2027',
   })
   @IsString()
   @Matches(/^\d{4}-\d{4}$/, {
-    message: 'academicYear must be in YYYY-YY format (e.g., 2026-2027)',
+    message: 'academicYear must be in YYYY-YYYY format (e.g., 2026-2027)',
   })
   academicYear!: string;
 }

@@ -2,9 +2,7 @@ import { Roles } from '@/common/decorators/roles.decorator';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { PaginationQueryDto } from '@/modules/colleges/dto/filter-college.dto';
 import {
-  CreateSeatMatrixDto,
   GenerateSeatMatrixDto,
-  UpdateSeatMatrixDto,
 } from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
 import {
   PaginatedResult,
@@ -32,7 +30,7 @@ export class SeatMatrixController {
 
   @Get('preview/:collegeCourseId')
   preview(
-    @Param('collegeCourseId') collegeCourseId: string,
+    @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,
     @Query('academicYear') academicYear?: string,
   ) {
     return this.seatMatrixService.preview(collegeCourseId, academicYear);
@@ -52,7 +50,7 @@ export class SeatMatrixController {
 
   @Post('college/:collegeId/bulk-generate')
   bulkGenerate(
-    @Param('collegeId') collegeId: string,
+    @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @CurrentUser('id') adminId: string,
     @Query('academicYear') academicYear?: string,
   ) {
@@ -65,7 +63,7 @@ export class SeatMatrixController {
 
   @Patch(':id/publish')
   @Roles(UserRole.ADMIN)
-  publish(@Param('id') id: string, @CurrentUser('id') userId: string) {
+  publish(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
     return this.seatMatrixService.publishSeatMatrix(id, userId);
   }
 
@@ -81,16 +79,8 @@ export class SeatMatrixController {
     return this.seatMatrixService.findOneByCourse(collegeCourseId);
   }
 
-  @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateSeatMatrixDto: UpdateSeatMatrixDto,
-  ) {
-    return this.seatMatrixService.update(+id, updateSeatMatrixDto);
-  }
-
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.seatMatrixService.remove(+id);
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.seatMatrixService.remove(id);
   }
 }

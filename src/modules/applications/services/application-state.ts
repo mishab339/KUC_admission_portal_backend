@@ -54,7 +54,11 @@ export async function requireWindow(
           lock: { mode: 'pessimistic_read' },
         });
   if (!window || !windowOpen(window))
-    throw new ForbiddenException('The requested application window is closed');
+    throw new ForbiddenException(
+      key === WindowType.ALLOTMENT
+        ? 'Configure and enable an active allotment schedule before running allotment'
+        : 'The requested application window is closed',
+    );
   return window;
 }
 

@@ -42,7 +42,7 @@ export class NomineeController {
   })
   @ApiBadRequestResponse({
     description:
-      'Invalid input data or missing specific college codes for SPECIFIC_COLLEGES scope.',
+      'Invalid nominee details.',
   })
   @ApiConflictResponse({
     description: 'A nominee category with the specified code already exists.',
@@ -96,7 +96,7 @@ export class NomineeController {
   })
   @ApiBadRequestResponse({
     description:
-      'Invalid UUID format, malformed payload, or missing eligible college codes for SPECIFIC_COLLEGES scope.',
+      'Invalid UUID or nominee details.',
   })
   @ApiConflictResponse({
     description:

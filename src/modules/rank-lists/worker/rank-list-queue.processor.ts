@@ -1,3 +1,4 @@
+import { AuditLogService } from '@/modules/audit-logs/audit-log.service';
 import { RankListGenerationService } from '../services/rank-list-generation.service';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import {
@@ -13,7 +14,10 @@ import { RankListGenerationJobData } from '@/modules/rank-lists/interfaces/rank-
 abstract class RankListProcessor extends WorkerHost {
   private readonly logger = new Logger(this.constructor.name);
 
-  constructor(private readonly rankListService: RankListGenerationService) {
+  constructor(
+    private readonly rankListService: RankListGenerationService,
+    private readonly audit: AuditLogService,
+  ) {
     super();
   }
   async process(job: Job<RankListGenerationJobData>) {
@@ -39,8 +43,14 @@ abstract class RankListProcessor extends WorkerHost {
     }
   }
 
+  @OnWorkerEvent('completed')
+  onCompleted(job: Job<RankListGenerationJobData>) {
+    return this.audit.workerAttempt('RankList', 'Generate rankings', job.data.triggeredBy, job.data.collegeCourseId, 'success');
+  }
+
   @OnWorkerEvent('failed')
-  onFailed(job: Job | undefined, error: Error) {
+  onFailed(job: Job<RankListGenerationJobData> | undefined, error: Error) {
+    if (job) void this.audit.workerAttempt('RankList', 'Generate rankings', job.data.triggeredBy, job.data.collegeCourseId, 'failed');
     this.logger.error(
       `Rank list job failed [id=${job?.id}, attempt=${job?.attemptsMade}]: ${error.message}`,
       error.stack,
@@ -55,15 +65,15 @@ abstract class RankListProcessor extends WorkerHost {
 
 @Processor(QUEUE_NAMES.GENERAL_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 })
 export class GeneralRankListGenerationProcessor extends RankListProcessor {
-  constructor(generation: RankListGenerationService) {
-    super(generation);
+  constructor(generation: RankListGenerationService, audit: AuditLogService) {
+    super(generation, audit);
   }
 }
 
 // Drain jobs already waiting on the original category queue.
 @Processor(QUEUE_NAMES.CATEGORY_RANK_LIST_GENERATION_QUEUE, { concurrency: 5 })
 export class CategoryRankListGenerationProcessor extends RankListProcessor {
-  constructor(generation: RankListGenerationService) {
-    super(generation);
+  constructor(generation: RankListGenerationService, audit: AuditLogService) {
+    super(generation, audit);
   }
 }

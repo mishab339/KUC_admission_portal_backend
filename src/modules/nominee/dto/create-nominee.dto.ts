@@ -16,11 +16,10 @@ import {
   ValueType,
 } from '@/modules/nominee/entities/nominee.entity';
 import { IsCollegeCodeExist } from '@/modules/nominee/decorator/is-college-code-exist.decorator';
-import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 
 export class CreateNomineeDto {
-  @IsEnum(SeatQuotaCategory)
+  @IsEnum(NomineeQuotaCode)
   @IsNotEmpty()
   code!: NomineeQuotaCode;
 
@@ -56,12 +55,12 @@ export class CreateNomineeDto {
 
   @IsEnum(ValueType)
   @IsOptional()
-  valueType?: ValueType = ValueType.FIXED;
+  valueType?: ValueType;
 
   @IsNumber()
   @Min(1)
   @IsOptional()
-  seatsCount?: number = 1;
+  seatsCount?: number;
 
   @IsBoolean()
   @IsOptional()

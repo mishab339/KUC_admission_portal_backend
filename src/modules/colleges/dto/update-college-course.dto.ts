@@ -2,28 +2,29 @@ import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { Type } from 'class-transformer';
 import {
   IsOptional,
-  IsUUID,
+  ValidateIf,
   IsEnum,
   IsInt,
   Min,
   IsNumber,
-  IsBoolean,
+  Max,
   IsString,
 } from 'class-validator';
 
 export class UpdateCollegeCourseDto {
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
   courseId?: string;
 
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsEnum(CourseCategory)
   category?: CourseCategory;
 
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @Type(() => Number)
   @IsInt()
-  @Min(0)
+  @Min(1)
+  @Max(2147483647)
   seatsCount?: number;
 
   @IsOptional()

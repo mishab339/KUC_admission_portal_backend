@@ -152,7 +152,7 @@ export class SectionStaffController {
 
   @Post(':id/permissions')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Grant permission to staff' })
+  @ApiOperation({ summary: 'Grant and revoke staff permissions in one transaction' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Permission granted' })
   async grantPermissions(
     @Param('id', ParseUUIDPipe) id: string,
@@ -167,7 +167,7 @@ export class SectionStaffController {
 
     return {
       statusCode: HttpStatus.OK,
-      message: 'Permission granted successfully',
+      message: 'Permissions updated successfully',
       data: permission,
     };
   }
@@ -192,7 +192,7 @@ export class SectionStaffController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Permissions retrieved successfully',
-      data: permission,
+      data: permission.map(grant => ({ ...grant, effective: grant.isValid() })),
     };
   }
 
@@ -305,7 +305,7 @@ export class SectionStaffController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Permissions retrieved successfully',
-      data: permissions,
+      data: permissions.filter(grant => grant.isValid()),
     };
   }
 

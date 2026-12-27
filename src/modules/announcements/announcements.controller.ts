@@ -287,7 +287,7 @@ export class AnnouncementsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('filename') filename: string,
   ) {
-    console.log(id,filename)
+
     const announcement = await this.announcementsService.deleteAttachment(
       id,
       filename,
@@ -306,7 +306,7 @@ export class AnnouncementsController {
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.UPDATE)
   async bulkUpdateStatus(@Body() bulkUpdateDto: BulkUpdateStatusDto) {
-    console.log(bulkUpdateDto)
+
     const result = await this.announcementsService.bulkUpdateStatus(
       bulkUpdateDto.announcementIds,
       bulkUpdateDto.status,

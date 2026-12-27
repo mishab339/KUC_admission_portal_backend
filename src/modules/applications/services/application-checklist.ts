@@ -25,7 +25,7 @@ export async function loadApplicationDocuments(
   });
   const reservation = await manager.findOne(ApplicantReservation, {
     where: { applicationId },
-    relations: { category: true, religion: true, caste: true },
+    relations: { category: true, religion: true, caste: true, nominee: true },
   });
   const academic = await manager.findOne(ApplicantAcademic, {
     where: { applicationId, levelType: AcademicLevel.HIGHER_SECONDARY },
@@ -151,8 +151,8 @@ export function buildDocumentChecklist(
       code: 'SPORTS',
       label: 'Original sports participation or achievement certificates',
     });
-  if (claims?.nomineeTypeId)
-    items.push({ code: 'NOMINATION', label: 'Proof of nomination' });
+  if (claims?.nomineeTypeId || claims?.legacyNomineeTypeId != null)
+    items.push({ code: 'NOMINATION', label: claims.nominee?.documentRequired || 'Proof of nomination' });
   return items;
 }
 

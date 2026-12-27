@@ -1,3 +1,4 @@
+import { College } from '@/modules/colleges/entities/college.entity';
 import { UnauthorizedException } from '@nestjs/common';
 import {
   BadRequestException,
@@ -58,7 +59,7 @@ export class UsersService {
       const user = entityManager.create(userData);
       const savedUser = await entityManager.save(user);
 
-      this.logger.log(`User created: ${savedUser.email}`);
+      this.logger.log(`User created: ${savedUser.id}`);
 
       return savedUser;
     } catch (error) {
@@ -66,7 +67,7 @@ export class UsersService {
         throw error;
       }
       if (error instanceof Error) {
-        this.logger.error(`Error creating user: ${error.message}`);
+        this.logger.error(`Error creating user`);
       }
       throw new BadRequestException('Failed to create user');
     }
@@ -93,7 +94,8 @@ export class UsersService {
         sortOrder = 'DESC',
       } = filterDto;
 
-      const queryBuilder = this.userRepo.createQueryBuilder('user');
+      const queryBuilder = this.userRepo.createQueryBuilder('user')
+        .select(['user.id', 'user.email', 'user.name', 'user.role', 'user.status', 'user.mobileNumber', 'user.isEmailVerified', 'user.createdAt']);
 
       // Filter out deleted users
       queryBuilder.where('user.deletedAt IS NULL');
@@ -101,7 +103,7 @@ export class UsersService {
       // apply filters
       if (search) {
         queryBuilder.andWhere(
-          '(user.email LIKE :search OR user.name LIKE :search)',
+          '(user.email LIKE :search OR user.name LIKE :search OR user.role LIKE :search OR user.status LIKE :search)',
           { search: `%${search}%` },
         );
       }
@@ -121,7 +123,7 @@ export class UsersService {
       }
 
       // Sorting
-      queryBuilder.orderBy(`user.${sortBy}`, sortOrder);
+      queryBuilder.orderBy(`user.${sortBy}`, sortOrder).addOrderBy('user.id', 'ASC');
 
       // Pagination
       const skip = (page - 1) * limit;
@@ -138,7 +140,7 @@ export class UsersService {
       };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error fetching users: ${error.message}`);
+        this.logger.error(`Error fetching users`);
       }
       throw new BadRequestException('Failed to fetch users');
     }
@@ -225,7 +227,7 @@ export class UsersService {
         throw error;
       }
       if (error instanceof Error) {
-        this.logger.error(`Error updating user: ${error.message}`);
+        this.logger.error(`Error updating user`);
       }
       throw new BadRequestException('Failed to update user');
     }
@@ -253,30 +255,46 @@ export class UsersService {
   }
 
   async updateProfile(id: string, updateDto: UpdateProfileDto): Promise<User> {
-    const user = await this.findById(id);
-
-    if (updateDto.name !== undefined) user.name = updateDto.name;
-    if (updateDto.phoneNumber !== undefined)
-      user.mobileNumber = updateDto.phoneNumber;
-    const savedUser = await this.userRepo.save(user);
-    return savedUser;
+    const { name, phoneNumber } = updateDto;
+    if (name === undefined && phoneNumber === undefined)
+      throw new BadRequestException('Provide a name or phone number');
+    await this.userRepo.update({ id, deletedAt: IsNull() }, { name, mobileNumber: phoneNumber });
+    return this.findById(id);
   }
 
-  async updatePassword(userId: string, newPassword: string): Promise<void> {
-    const user = await this.findById(userId);
-    const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    user.password = hashedPassword;
-    user.refreshToken = null;
-    await this.userRepo.save(user);
-    this.logger.log(`Password updated for user: ${userId}`);
+  async updatePassword(user: User, newPassword: string): Promise<void> {
+    const password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    const result = await this.userRepo.update(
+      { id: user.id, password: user.password, deletedAt: IsNull() },
+      { password, refreshToken: null, resetPasswordToken: null, resetPasswordExpires: null },
+    );
+    if (!result.affected) throw new ConflictException('Password changed. Sign in again.');
   }
 
-  async updateStatus(userId: string, status: UserStatus): Promise<User> {
-    const user = await this.findById(userId);
-    user.status = status;
-    const updatedUser = await this.userRepo.save(user);
-    this.logger.log(`User status updated: ${userId} -> ${status}`);
-    return updatedUser;
+  async updateStatus(userId: string, status: UserStatus, actorRole?: UserRole): Promise<User> {
+    return this.dataSource.transaction(async manager => {
+      const user = await manager.findOne(User, {
+        where: { id: userId, deletedAt: IsNull() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!user) throw new NotFoundException('User not found');
+      const applicant = user.role === UserRole.APPLICANT && user.status !== UserStatus.PENDING_VERIFICATION;
+      const college = user.role === UserRole.COLLEGE && actorRole === UserRole.ADMIN;
+      if ((!applicant && !college) || status === UserStatus.PENDING_VERIFICATION)
+        throw new BadRequestException('Use the dedicated account or verification workflow');
+      if (college && status === UserStatus.ACTIVE) {
+        const linkedCollege = await manager.findOneBy(College, {
+          userId, isActive: true, deletedAt: IsNull(),
+        });
+        if (!linkedCollege) throw new BadRequestException('An active linked college is required');
+      }
+      if (user.status !== status) {
+        user.status = status;
+        user.refreshToken = null;
+        await manager.save(user);
+      }
+      return user;
+    });
   }
 
   async updateRole(userId: string, role: UserRole): Promise<User> {
@@ -304,7 +322,7 @@ export class UsersService {
       }
 
       if (error instanceof Error) {
-        this.logger.error(`Error deleting user: ${error.message}`);
+        this.logger.error(`Error deleting user`);
       }
       throw new BadRequestException('Failed to delete user');
     }
@@ -528,7 +546,7 @@ export class UsersService {
       };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error fetching statistics: ${error.message}`);
+        this.logger.error(`Error fetching statistics`);
       }
       throw new BadRequestException('Failed to fetch statistics');
     }
@@ -557,7 +575,7 @@ export class UsersService {
       return { updated: result.affected || 0 };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error in bulk update: ${error.message}`);
+        this.logger.error(`Error in bulk update`);
       }
       throw new BadRequestException('Failed to bulk update users');
     }
@@ -574,7 +592,7 @@ export class UsersService {
       return { deleted: result.affected || 0 };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error in bulk delete: ${error.message}`);
+        this.logger.error(`Error in bulk delete`);
       }
       throw new BadRequestException('Failed to bulk delete users');
     }

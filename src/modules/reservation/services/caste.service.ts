@@ -38,6 +38,9 @@ export class CasteService {
   }
 
   async getCastes(categoryId: number, religionId?: number) {
+    const category = await this.categoryRepo.findOneBy({ id: categoryId, isActive: true });
+    if (!category || (religionId && category.religionId && religionId !== category.religionId)) return [];
+    religionId = religionId ?? category.religionId ?? undefined;
     const whereCondition: FindOptionsWhere<Caste>[] = religionId
       ? [
           { categoryId, religionId, isActive: true },

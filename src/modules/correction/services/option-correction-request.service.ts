@@ -1,7 +1,6 @@
+import { requireCorrectionReviewer } from './correction-review-permissions';
+import { CorrectionRequestStatus } from '../enums/correction-request.enum';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
-import { User } from '@/modules/users/entities/user.entity';
-import { UserRole } from '@/modules/users/enums/user-role.enum';
-import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import { supersedeAffectedRankings } from './apply-application-correction';
 import {
   lockApplication,
@@ -149,24 +148,23 @@ export class OptionCorrectionRequestService {
   //   return this.requestRepo.findOneByOrFail({ id: requestId });
   // }
 
+  listPendingReviews() {
+    return this.optionChangeRepo.find({
+      where: { status: OptionRequestStatus.PENDING_ADMIN_APPROVAL },
+      select: { id: true, ticketNumber: true, applicationId: true, reasonForChange: true, createdAt: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   async reviewOptionRequest(
     ticketId: string,
-    adminId: string,
+    reviewerUserId: string,
     dto: AdminReviewDto,
   ): Promise<OptionChangeRequest> {
     return await this.dataSource.transaction(async (manager) => {
       await requireOpenAdmissions(manager);
-      if (
-        !adminId ||
-        !(await manager.existsBy(User, {
-          id: adminId,
-          role: UserRole.ADMIN,
-          status: UserStatus.ACTIVE,
-        }))
-      )
-        throw new ForbiddenException(
-          'Only an active administrator may review option corrections',
-        );
+      await requireCorrectionReviewer(manager, reviewerUserId,
+        dto.approve ? CorrectionRequestStatus.FIXED : CorrectionRequestStatus.REJECTED);
       if (typeof dto.approve !== 'boolean')
         throw new BadRequestException('Choose approve or reject');
       const request = await manager.findOne(OptionChangeRequest, {
@@ -185,12 +183,12 @@ export class OptionCorrectionRequestService {
 
       if (dto.approve) {
         request.status = OptionRequestStatus.UNLOCKED_FOR_EDIT; // Unlocks edit form for student
-        request.approvedBy = adminId;
+        request.approvedBy = reviewerUserId;
         request.approvedAt = new Date();
       } else {
         request.status = OptionRequestStatus.REJECTED;
         request.adminRejectionReason =
-          dto.rejectionReason ?? 'Rejected by administrator';
+          dto.rejectionReason ?? 'Rejected by section staff';
       }
 
       return await manager.save(OptionChangeRequest, request);

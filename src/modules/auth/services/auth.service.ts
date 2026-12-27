@@ -64,7 +64,7 @@ export class AuthService {
         status: UserStatus.PENDING_VERIFICATION,
       });
 
-      this.logger.log(`New user registered: ${user.email}`);
+      this.logger.log('New user registered');
 
       return {
         id: user.id,
@@ -85,7 +85,7 @@ export class AuthService {
         throw error;
       }
       if (error instanceof Error) {
-        this.logger.error(`Registration error: ${error.message}`);
+        this.logger.error(`Registration failed`);
       }
       throw new BadRequestException('Registration failed');
     }
@@ -188,6 +188,9 @@ export class AuthService {
         id: user.id,
         email: user.email,
         role: user.role,
+        name: user.name,
+        phoneNumber: user.mobileNumber ?? null,
+        isActive: user.status === UserStatus.ACTIVE,
         status: user.status,
       },
     };
@@ -262,19 +265,9 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new BadRequestException('Current password is incorrect');
     }
-    // Update password
-    await this.userService.updatePassword(
-      userId,
-      changePasswordDto.newPassword,
-    );
-
-    // Invalidate all refresh tokens for security
-    await this.userService.updateRefreshToken(userId, null);
-
-    this.logger.log(`Password changed for user:${user.email}`);
-
-    // TODO: Send password change notification email
-    // await this.emailService.sendPasswordChangeNotification(user.email);
+    if (changePasswordDto.currentPassword === changePasswordDto.newPassword)
+      throw new BadRequestException('Choose a different new password');
+    await this.userService.updatePassword(user, changePasswordDto.newPassword);
 
     return { message: 'Password changed successfully' };
   }
@@ -285,9 +278,7 @@ export class AuthService {
 
     // Don't reveal if user exists or not (security best practice)
     if (!user) {
-      this.logger.warn(
-        `Password reset requested for non-existent email: ${email}`,
-      );
+      this.logger.warn('Password reset requested for an unknown account');
       return;
     }
 
@@ -301,7 +292,7 @@ export class AuthService {
       resetExpires,
     );
 
-    this.logger.log(`Password reset token generated for: ${user.email}`);
+    this.logger.log('Password reset token generated');
     // TODO: Send reset email
     await this.verificationMail.sendMail({
       to: user.email,
@@ -340,7 +331,7 @@ export class AuthService {
     // Mark email as verified
     await this.userService.verifyEmail(user.id, user.emailVerificationToken!);
 
-    this.logger.log(`Email verified for: ${user.email}`);
+    this.logger.log('Email verified');
 
     // TODO: Send welcome email
     // await this.emailService.sendWelcomeEmail(user.email);
@@ -375,7 +366,7 @@ export class AuthService {
       verificationExpires,
     );
 
-    this.logger.log(`Verification email resent to: ${user.email}`);
+    this.logger.log('Verification email resent');
 
     return {
       verificationSent: await this.verificationMail.sendVerificationCode(
@@ -408,10 +399,10 @@ export class AuthService {
     };
   }
 
-  async revokeSession(userId: string, sessionId: string) {
+  async revokeSession(userId: string, _sessionId: string) {
     // Placeholder for session revocation
     // Implement based on your session storage mechanism
-    this.logger.log(`Session ${sessionId} revoked for user: ${userId}`);
+    this.logger.log(`Session revoked for user: ${userId}`);
     return { message: 'Session revoked' };
   }
 

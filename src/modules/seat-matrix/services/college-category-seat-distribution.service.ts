@@ -1,3 +1,4 @@
+import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
 import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-community-category.enum';
 import {
   CreateCollegeCategorySeatDistributionDto,
@@ -114,7 +115,7 @@ export class CollegeCategorySeatDistributionService {
         );
       }
     }
-    this.validateEffectivePercentageSum(existingEntity, dto);
+    this.validatePercentageSum({ ...existingEntity, ...dto });
 
     try {
       const updatedEntity = this.distributionRepository.merge(
@@ -231,77 +232,25 @@ export class CollegeCategorySeatDistributionService {
     await this.distributionRepository.remove(distribution);
   }
 
-  private validateEffectivePercentageSum(
-    existing: CollegeCategorySeatDistribution,
-    dto: UpdateCollegeCategorySeatDistributionDto,
-  ): void {
-    const openQuota = dto.generalQuotaPercent ?? Number(existing.generalQuotaPercent);
-    const sc = dto.scPercent ?? Number(existing.scPercent);
-    const st = dto.stPercent ?? Number(existing.stPercent);
-    const community =
-      dto.communityQuotaPercent ?? Number(existing.communityQuotaPercent);
-    const management =
-      dto.managementQuotaPercent ?? Number(existing.managementQuotaPercent);
-    const mu = dto.muPercent ?? Number(existing.muPercent);
-    const etb = dto.etbPercent ?? Number(existing.etbPercent);
-    const obh = dto.obhPercent ?? Number(existing.obhPercent);
-    const lc = dto.lcPercent ?? Number(existing.lcPercent);
-    const obx = dto.obxPercent ?? Number(existing.obxPercent);
+  private validatePercentageSum(rule: CreateCollegeCategorySeatDistributionDto): void {
+    const selfFinancing = rule.collegeCategory === CollegeCategory.SELF_FINANCE;
+    const aided = rule.collegeCategory === CollegeCategory.AIDED;
+    const management = Number(rule.managementQuotaPercent ?? 0);
+    const community = Number(rule.communityQuotaPercent ?? 0);
+    if (selfFinancing && management !== 50)
+      throw new BadRequestException('Self-financing programmes require 50% management seats');
+    if (!aided && (community || (!selfFinancing && management)))
+      throw new BadRequestException('Invalid community or management quota for this category');
 
-    const totalPercentage = Number(
-      (
-        openQuota +
-        sc +
-        st +
-        community +
-        management +
-        mu +
-        etb +
-        obh +
-        lc +
-        obx
-      ).toFixed(2),
-    );
-
-    if (totalPercentage !== 100.0) {
-      throw new BadRequestException(
-        `Base percentage breakdown must sum to 100.00%. Current sum: ${totalPercentage}%`,
-      );
-    }
-  }
-  private validatePercentageSum(
-    dto: CreateCollegeCategorySeatDistributionDto,
-  ): void {
-    const openQuota = dto.generalQuotaPercent ?? 0;
-    const sc = dto.scPercent ?? 15.0;
-    const st = dto.stPercent ?? 5.0;
-    const community = dto.communityQuotaPercent ?? 0;
-    const management = dto.managementQuotaPercent ?? 0;
-    const mu = dto.muPercent ?? 0;
-    const etb = dto.etbPercent ?? 0;
-    const obh = dto.obhPercent ?? 0;
-    const lc = dto.lcPercent ?? 0;
-    const obx = dto.obxPercent ?? 0;
-
-    const totalPercentage = Number(
-      (
-        openQuota +
-        sc +
-        st +
-        community +
-        management +
-        mu +
-        etb +
-        obh +
-        lc +
-        obx
-      ).toFixed(2),
-    );
-
-    if (totalPercentage !== 100.0) {
-      throw new BadRequestException(
-        `Base percentage breakdown must sum to 100.00%. Current sum: ${totalPercentage}%`,
-      );
-    }
+    // Self-financing percentages distribute the remaining merit half.
+    const percentages = [
+      rule.generalQuotaPercent, rule.scPercent ?? 15, rule.stPercent ?? 5,
+      rule.muPercent, rule.etbPercent, rule.obhPercent, rule.lcPercent, rule.obxPercent,
+      community, selfFinancing ? 0 : management,
+    ].map(value => Number(value ?? 0));
+    const total = percentages.reduce((sum, value) => sum + value, 0);
+    if (percentages.some(value => !Number.isFinite(value) || value < 0 || value > 100)
+        || Math.abs(total - 100) > 0.000001)
+      throw new BadRequestException('Base percentages must total 100% excluding extra seats and separate self-financing management seats');
   }
 }

@@ -1,3 +1,7 @@
+import { requireWindow, windowOpen } from '@/modules/applications/services/application-state';
+import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
+import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
+import { AllotmentQueueProducer } from '../queues/allotment.producer';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { validateConversionSettings } from './reservation-conversion.service';
 import {
@@ -21,6 +25,7 @@ import { Repository } from 'typeorm';
 export class AllotmentRoundService {
   private readonly logger = new Logger(AllotmentRoundService.name);
   constructor(
+    private readonly executionQueue: AllotmentQueueProducer,
     @InjectRepository(AllotmentRound)
     private readonly allotmentRoundRepo: Repository<AllotmentRound>,
   ) {}
@@ -32,8 +37,47 @@ export class AllotmentRoundService {
     });
   }
 
+  async monitor() {
+    const rounds = await this.findAll();
+    const availability = await this.executionQueue.availability().catch(() => null);
+    const items = await Promise.all(rounds.map(async round => {
+      if (![RoundStatus.UPCOMING, RoundStatus.VACANCY_PREPARED].includes(round.status))
+        return round;
+      const execution = availability ? await this.executionQueue.status(round.id) : null;
+      return { ...round, execution };
+    }));
+    const schedule = await this.allotmentRoundRepo.manager.findOneBy(SystemWindow, {
+      key: WindowType.ALLOTMENT,
+    });
+    return { rounds: items, availability, allotmentWindowOpen: windowOpen(schedule), serverTime: new Date() };
+  }
+
+  async requireIdle(roundId: string) {
+    if ((await this.executionQueue.status(roundId))?.busy)
+      throw new ConflictException('This allotment is queued or running');
+  }
+
+  queueExecution(roundId: string, academicYear: string, userId: string) {
+    return this.allotmentRoundRepo.manager.transaction(async manager => {
+      await requireWindow(manager, WindowType.ALLOTMENT);
+      const repository = manager.getRepository(AllotmentRound);
+      const round = await repository.findOne({
+        where: { id: roundId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!round) throw new NotFoundException('Allotment round not found');
+      if (![RoundStatus.UPCOMING, RoundStatus.VACANCY_PREPARED].includes(round.status))
+        throw new ConflictException('Only an upcoming or prepared round can be executed');
+      if (Number(academicYear.slice(5)) !== Number(academicYear.slice(0, 4)) + 1)
+        throw new BadRequestException('Enter consecutive academic years');
+      return this.executionQueue.enqueue({ roundId, academicYear, userId, updatedAt: round.updatedAt.toISOString() });
+    });
+  }
+
   async create(dto: CreateAllotmentRoundDto): Promise<AllotmentRound> {
     validateConversionSettings(dto);
+    if (!!dto.reportingStartDate !== !!dto.reportingEndDate)
+      throw new BadRequestException('Provide both reporting dates or leave both empty');
     if (dto.reportingStartDate && dto.reportingEndDate) {
       const startDate = new Date(dto.reportingStartDate);
       const endDate = new Date(dto.reportingEndDate);
@@ -127,6 +171,8 @@ export class AllotmentRoundService {
         ? dto.reportingEndDate
         : existingRound.reportingEndDate;
 
+    if (!!effectiveStartDate !== !!effectiveEndDate)
+      throw new BadRequestException('Provide both reporting dates or leave both empty');
     if (effectiveStartDate && effectiveEndDate) {
       const start = new Date(effectiveStartDate);
       const end = new Date(effectiveEndDate);
@@ -157,7 +203,13 @@ export class AllotmentRoundService {
     validateConversionSettings(updatedRound);
 
     try {
-      return await this.whileAdmissionsOpen(repository => repository.save(updatedRound));
+      return await this.whileAdmissionsOpen(async repository => {
+        const current = await repository.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+        if (!current || current.status !== existingRound.status || current.updatedAt.getTime() !== existingRound.updatedAt.getTime())
+          throw new ConflictException('Round changed. Refresh before editing.');
+        if (current.status !== RoundStatus.ALLOTMENT_PUBLISHED) await this.requireIdle(id);
+        return repository.save(updatedRound);
+      });
     } catch (error: any) {
       // Preserve HttpExceptions thrown internally or by custom logic
       if (
@@ -249,6 +301,7 @@ export class AllotmentRoundService {
    * Protects active or completed rounds from accidental removal and handles foreign key constraints.
    */
   async remove(id: string): Promise<void> {
+    await this.requireIdle(id);
     const allotmentRound = await this.findOne(id);
 
     // Business Logic Guard: Prevent deletion of active or finalized rounds
@@ -302,6 +355,7 @@ export class AllotmentRoundService {
    * Soft deletes an allotment round by setting deletedAt timestamp.
    */
   async softRemove(id: string): Promise<AllotmentRound> {
+    await this.requireIdle(id);
     const allotmentRound = await this.allotmentRoundRepo.findOne({
       where: { id },
     });

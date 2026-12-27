@@ -308,6 +308,16 @@ export class AdmissionReportController {
     });
   }
 
+  @Get('final')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: 'View the paginated UG final admission register',
+    description: 'Same scope and reporting checks as final.csv. Pending withdrawals remain until approved.',
+  })
+  finalRegister(@CurrentUser() viewer: ReportViewer, @Query() filters: ReportPageDto) {
+    return this.reports.finalRegister(viewer, filters);
+  }
+
   @ApiOperation({
     summary: 'Export final permanent admissions',
     description:

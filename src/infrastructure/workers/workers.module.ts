@@ -1,14 +1,17 @@
+import { CacheModule } from '@nestjs/cache-manager';
+import { AllotmentWorkerModule } from '@/modules/allotment/worker/allotment-worker.module';
 import {
   aiConfig,
   appConfig,
   bullmqConfig,
+  redisConfig,
   databaseConfig,
   swaggerConfig,
 } from '@/config';
 import envValidation from '@/config/env.validation';
 import { QueueModule } from '@/infrastructure/queue/queue.module';
-import { NotificationModule } from '@/modules/notifications/notification.module';
-import { RedisModule } from '@nestjs-modules/ioredis';
+import { ApplicantOptionModule } from '@/modules/applicant-option/applicant-option.module';
+import { IndexComputationProcessor } from '@/modules/applicant-option/processors/index-computation.processor';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { RankListWorkerModule } from '@/modules/rank-lists/worker/rank-list-worker.module';
@@ -21,15 +24,16 @@ const ENV = process.env.NODE_ENV;
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
-      load: [appConfig, databaseConfig, swaggerConfig, aiConfig, bullmqConfig],
+      load: [() => ({ backgroundWorker: true }), appConfig, databaseConfig, swaggerConfig, aiConfig, redisConfig, bullmqConfig],
       validationSchema: envValidation,
     }),
-    RedisModule,
+    CacheModule.register({ ttl: 300000, isGlobal: true }),
+    ApplicantOptionModule,
     QueueModule,
     DatabaseModule,
-    // AllotmentModule,
-    NotificationModule,
+    AllotmentWorkerModule,
     RankListWorkerModule,
   ],
+  providers: [IndexComputationProcessor],
 })
 export class WorkersModule {}

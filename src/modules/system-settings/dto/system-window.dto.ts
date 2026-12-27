@@ -1,5 +1,4 @@
 import { IsAfterStartsAtConstraint } from '@/common/validators/is-after-starts-at.validator';
-import { ToBoolean } from '@/common/validators/is-boolean-coersion';
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
@@ -20,9 +19,9 @@ import {
 } from 'class-validator';
 
 export class CreateSystemWindowDto {
-  @ApiProperty({ name: 'key', example: 'OPTION_EDIT' })
-  @IsString()
-  key!: string;
+  @ApiProperty({ enum: WindowType, example: WindowType.OPTION_EDIT })
+  @IsEnum(WindowType)
+  key!: WindowType;
 
   @ApiProperty({
     example: 'Trial Allotment Option Edit Window',
@@ -44,11 +43,11 @@ export class CreateSystemWindowDto {
 }
 
 export class ToggleWindowDto {
-  @ToBoolean()
-  @IsOptional()
-  isActive?: boolean; 
+  @IsBoolean()
+  isActive!: boolean; 
 
   @IsString()
   @IsOptional()
+  @MaxLength(500)
   reason?: string;
 }

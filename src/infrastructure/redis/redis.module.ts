@@ -28,7 +28,10 @@ import Redis from 'ioredis';
             return delay;
           },
           maxRetriesPerRequest: 3,
-          tls: config.get<boolean>('redis.tls') ? {} : undefined,
+          tls: config.get('redis.tls'),
+          enableOfflineQueue: false,
+          connectTimeout: 5000,
+          commandTimeout: 3000,
         });
 
         client.on('connect', () => {

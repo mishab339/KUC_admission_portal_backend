@@ -1,3 +1,6 @@
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import { ApiApplicationSelection } from '@/modules/applications/selected-application';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
@@ -70,7 +73,16 @@ export class OptionCorrectionRequestController {
     };
   }
 
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.VIEW)
+  @SkipGuard()
+  @Get('requests')
+  listRequests() {
+    return this.optionCorrectionService.listPendingReviews();
+  }
+
+  @Roles(UserRole.SECTION)
+  @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.UPDATE)
   @SkipGuard()
   @Put('requests/:ticketId/review')
   async reviewOptionRequest(
@@ -78,10 +90,10 @@ export class OptionCorrectionRequestController {
     @Body() dto: AdminReviewDto,
     @Req() req: any,
   ) {
-    const adminId = req.user.id;
+    const reviewerUserId = req.user.id;
     const updatedTicket = await this.optionCorrectionService.reviewOptionRequest(
       ticketId,
-      adminId,
+      reviewerUserId,
       dto,
     );
 

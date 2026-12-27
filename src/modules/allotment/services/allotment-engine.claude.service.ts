@@ -1,11 +1,10 @@
-import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { WithdrawalRequest } from '@/modules/admission/entities/withdrawal-request.entity';
 import { confirmedSpotChoices, requireClosedSpotWindow } from './spot-admission.service';
 import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
 import { AcademicLevel, ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
 import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
-import { windowOpen } from '@/modules/applications/services/application-state';
+import { requireWindow, windowOpen } from '@/modules/applications/services/application-state';
 import {
   hasConversionSettings,
   validateConversionSettings,
@@ -335,7 +334,7 @@ export class AllotmentClaudeEngineService {
     academicYear: string,
   ): Promise<AllotmentEngineResult> {
     return this.dataSource.transaction(async (manager) => {
-      await requireOpenAdmissions(manager);
+      await requireWindow(manager, WindowType.ALLOTMENT);
       // ── Validate and lock allotment round ─────────────────────
 
       const allotmentRound = await manager.findOne(AllotmentRound, {

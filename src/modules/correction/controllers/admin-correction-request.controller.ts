@@ -1,3 +1,6 @@
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
@@ -34,8 +37,9 @@ function toFileInfo(files: Express.Multer.File[] = []) {
   }));
 }
 
-@Roles(UserRole.ADMIN)
-@Controller('admin/correction-request')
+@Roles(UserRole.ADMIN, UserRole.SECTION)
+@Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.VIEW)
+@Controller(['admin/correction-request', 'section/correction-request'])
 export class AdminCorrectionRequestController {
   constructor(
     private readonly correctionRequestService: CorrectionRequestService,
@@ -61,32 +65,36 @@ export class AdminCorrectionRequestController {
   }
 
 
+  @Roles(UserRole.SECTION)
+  @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.UPDATE)
   @Post(':requestId/messages')
   @UseInterceptors(FilesInterceptor('files', 5))
   reply(
     @Param('requestId', new ParseUUIDPipe()) requestId: string,
-    @CurrentUser('id') adminUserId: string,
+    @CurrentUser('id') reviewerUserId: string,
     @Body() dto: AdminReplyCorrectionRequestDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
-    return this.correctionRequestService.addAdminMessage(
+    return this.correctionRequestService.addReviewerMessage(
       requestId,
-      adminUserId,
+      reviewerUserId,
       dto,
       files,
     );
   }
 
   @ApiOperation({summary:'Review a correction or apply corrected values and mark it fixed',description:'For fixed status, provide corrected marks, profile fields or a document attachment from the same request. Changes are recorded in the request history.'})
+  @Roles(UserRole.SECTION)
+  @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.UPDATE)
   @Patch(':requestId/status')
   changeStatus(
     @Param('requestId', new ParseUUIDPipe()) requestId: string,
-    @CurrentUser('id') adminUserId: string,
+    @CurrentUser('id') reviewerUserId: string,
     @Body() body: AdminChangeStatusDto,
   ) {
     return this.correctionRequestService.changeStatus(
       requestId,
-      adminUserId,
+      reviewerUserId,
       body,
     );
   }

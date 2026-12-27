@@ -1,3 +1,4 @@
+import { requireCorrectionReviewer } from './correction-review-permissions';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { applyApplicationCorrection } from './apply-application-correction';
 import {
@@ -235,7 +236,8 @@ export class CorrectionRequestService {
     if (filters.status)
       qb.andWhere('request.status = :status', { status: filters.status });
 
-    qb.orderBy('request.last_activity_at', 'DESC')
+    qb.orderBy('request.lastActivityAt', 'DESC')
+      .addOrderBy('request.id', 'DESC')
       .skip((page - 1) * limit)
       .take(limit);
 
@@ -254,9 +256,9 @@ export class CorrectionRequestService {
     return request;
   }
 
-  async addAdminMessage(
+  async addReviewerMessage(
     requestId: string,
-    adminUserId: string,
+    reviewerUserId: string,
     dto: AdminReplyCorrectionRequestDto,
     files: Express.Multer.File[],
   ): Promise<CorrectionRequestMessage> {
@@ -276,6 +278,7 @@ export class CorrectionRequestService {
           'This request is closed and can no longer receive new messages',
         );
       }
+      await requireCorrectionReviewer(manager, reviewerUserId, dto.status);
       let previousStatus: CorrectionRequestStatus | null = null;
       if (dto.status === CorrectionRequestStatus.FIXED)
         throw new BadRequestException(
@@ -290,7 +293,7 @@ export class CorrectionRequestService {
         manager.create(CorrectionRequestMessage, {
           correctionRequestId: requestId,
           senderType: CorrectionMessageSenderType.ADMIN,
-          senderId: adminUserId,
+          senderId: reviewerUserId,
           body: dto.body,
           previousStatus,
           newStatus: dto.status ?? null,
@@ -323,7 +326,7 @@ export class CorrectionRequestService {
         { id: requestId },
         {
           lastActivityAt: new Date(),
-          assignedAdminId: adminUserId,
+          assignedAdminId: reviewerUserId,
           ...(dto.status ? { status: dto.status } : {}),
         },
       );
@@ -337,7 +340,7 @@ export class CorrectionRequestService {
 
   async changeStatus(
     requestId: string,
-    adminUserId: string,
+    reviewerUserId: string,
     dto: AdminChangeStatusDto,
   ): Promise<CorrectionRequest> {
     const newStatus = dto.status;
@@ -353,6 +356,7 @@ export class CorrectionRequestService {
           `Correction request ${requestId} not found`,
         );
 
+      await requireCorrectionReviewer(manager, reviewerUserId, newStatus);
       this.assertValidTransition(request.status, newStatus);
 
       if (newStatus === CorrectionRequestStatus.FIXED) {
@@ -377,7 +381,7 @@ export class CorrectionRequestService {
         manager.create(CorrectionRequestMessage, {
           correctionRequestId: requestId,
           senderType: CorrectionMessageSenderType.ADMIN,
-          senderId: adminUserId,
+          senderId: reviewerUserId,
           body: remarks ?? `Status changed to ${newStatus}`,
           previousStatus,
           newStatus,
@@ -390,7 +394,7 @@ export class CorrectionRequestService {
           status: newStatus,
           reviewedAt: new Date(),
           lastActivityAt: new Date(),
-          assignedAdminId: adminUserId,
+          assignedAdminId: reviewerUserId,
         },
       );
       return await manager.findOneByOrFail(CorrectionRequest, {

@@ -7,6 +7,8 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  ParseIntPipe,
+  Query,
   Post,
 } from '@nestjs/common';
 import {
@@ -36,6 +38,22 @@ export class RankListController {
     private readonly generalRankListService: GeneralRankListService,
     private readonly categoryRankListService: CategoryRankListService,
   ) {}
+
+  @Get('generation/queue')
+  @ApiOperation({ summary: 'Monitor the latest queued generation per offering and list failed jobs' })
+  queueOverview(@Query('page', new ParseIntPipe({ optional: true })) page = 1) {
+    return this.generation.queueOverview(page);
+  }
+
+  @Post('college-courses/:collegeCourseId/retry')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Retry a failed paired generation job' })
+  retry(
+    @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.generation.queueForCollegeCourses(userId, [collegeCourseId], true);
+  }
 
   @Get('college-courses/:collegeCourseId/status')
   status(@Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string) {
@@ -80,10 +98,11 @@ export class RankListController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid or missing required data',
   })
-  generateGeneralRankListForCourse(
+  async generateGeneralRankListForCourse(
     @Param('collegeCourseId', new ParseUUIDPipe()) collegeCourseId: string,
     @CurrentUser('id') userId: string,
   ) {
+    await this.generation.requireIdleQueue(collegeCourseId);
     return this.generation.generateForCollegeCourse(collegeCourseId, userId);
   }
 
@@ -120,6 +139,7 @@ export class RankListController {
     @Body() dto: GenerateCategoryRankListDto,
     @CurrentUser('id') userId: string,
   ) {
+    await this.generation.requireIdleQueue(collegeCourseId);
     return this.generation.generateForCollegeCourse(
       collegeCourseId,
       userId,

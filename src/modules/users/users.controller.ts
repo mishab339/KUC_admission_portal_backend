@@ -1,3 +1,10 @@
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { BadRequestException } from '@nestjs/common';
+import { UserStatus } from './enums/user-status.enum';
+
+function publicUser({ id, name, email, role, status, mobileNumber, isEmailVerified, createdAt }: User) {
+  return { id, name, email, role, status, mobileNumber, isEmailVerified, createdAt };
+}
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
 import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
 import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
@@ -45,7 +52,7 @@ export class UserController {
 
   @Post()
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Create a new user (Admin only)' })
+  @ApiOperation({ summary: 'Create an administrator account' })
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'User created successfully',
@@ -55,11 +62,19 @@ export class UserController {
     description: 'Email already exists',
   })
   async create(@Body() createUserDto: CreateUserDto) {
-    const user = await this.usersService.create(createUserDto);
+    if (createUserDto.role !== UserRole.ADMIN)
+      throw new BadRequestException('Use the dedicated staff, college or applicant registration workflow');
+    const { name, email, password, phoneNumber } = createUserDto;
+    if (!name.trim() || password.startsWith('$2b$') || Buffer.byteLength(password) > 72)
+      throw new BadRequestException('Invalid name or password');
+    const user = await this.usersService.create({
+      name: name.trim(), email: email.toLowerCase(), password,
+      mobileNumber: phoneNumber, role: UserRole.ADMIN, status: UserStatus.ACTIVE,
+    });
     return {
       statusCode: HttpStatus.CREATED,
       message: 'User created successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -78,6 +93,7 @@ export class UserController {
       statusCode: HttpStatus.OK,
       message: 'Users retrieved successfully',
       ...result,
+      data: result.data.map(publicUser),
     };
   }
 
@@ -112,7 +128,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Search results retrieved',
-      data: users,
+      data: users.map(publicUser),
     };
   }
 
@@ -130,7 +146,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Users retrieved successfully',
-      data: users,
+      data: users.map(publicUser),
     };
   }
 
@@ -146,7 +162,7 @@ export class UserController {
   //   return {
   //     statusCode: HttpStatus.OK,
   //     message: 'College users retrieved successfully',
-  //     data: users,
+  //     data: users.map(publicUser),
   //   };
   // }
 
@@ -167,7 +183,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User retrieved successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -191,7 +207,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User updated successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -205,13 +221,14 @@ export class UserController {
   })
   async updateStatus(
     @Param('id', ParseUUIDPipe) userId: string,
-    updateStatusDto: UpdateStatusDto,
+    @Body() updateStatusDto: UpdateStatusDto,
+    @CurrentUser('role') actorRole: UserRole,
   ) {
-    const user = await this.usersService.updateStatus(userId, updateStatusDto.status);
+    const user = await this.usersService.updateStatus(userId, updateStatusDto.status, actorRole);
     return {
       statusCode: HttpStatus.OK,
       message: 'User status updated successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -230,7 +247,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User role updated successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -251,7 +268,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User suspended successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -269,7 +286,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User activated successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -287,7 +304,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User deactivated successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 
@@ -321,7 +338,7 @@ export class UserController {
     return {
       statusCode: HttpStatus.OK,
       message: 'User restored successfully',
-      data: user,
+      data: publicUser(user),
     };
   }
 

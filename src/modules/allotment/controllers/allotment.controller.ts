@@ -1,4 +1,6 @@
+import { AllotmentRoundService } from '../services/allotment-round.service';
 import {
+  ParseUUIDPipe,
   Controller,
   Get,
   Post,
@@ -40,10 +42,28 @@ import {UserRole} from '@/modules/users/enums/user-role.enum';
 @Controller('admin/allotment')
 export class AllotmentController {
   constructor(
+    private readonly rounds: AllotmentRoundService,
     private readonly allotmentService: AllotmentService,
     private readonly allotmentEngine: AllotmentEngineService,
     private readonly allotmentClaudeService: AllotmentClaudeService,
   ) {}
+
+  @Get('rounds/monitor')
+  @ApiOperation({ summary: 'Monitor allotment jobs and reporting schedules' })
+  monitor() {
+    return this.rounds.monitor();
+  }
+
+  @Post('rounds/:roundId/queue')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Queue an allotment round for execution and publication' })
+  queueExecution(
+    @Param('roundId', ParseUUIDPipe) roundId: string,
+    @Body() dto: ExecuteAllotmentDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.rounds.queueExecution(roundId, dto.academicYear, userId);
+  }
 
   @Post()
   create(@Body() createAllotmentDto: CreateAllotmentDto) {
@@ -114,6 +134,7 @@ export class AllotmentController {
     if (!dto.academicYear) {
       throw new BadRequestException('roundId and academicYear are required');
     }
+    await this.rounds.requireIdle(roundId);
     return this.allotmentClaudeService.executeAllotment(
       roundId,
       dto.academicYear,
@@ -420,7 +441,7 @@ export class AllotmentController {
   async getAllotmentStats(
     @Param('roundId') roundId: string,
   ): Promise<AllotmentStatsResult> {
-    return this.allotmentService.getAllotmentStats(roundId);
+    return this.allotmentClaudeService.getAllotmentStats(roundId);
   }
 
   /**
@@ -515,6 +536,7 @@ export class AllotmentController {
   async resetAllotment(
     @Param('roundId') roundId: string,
   ): Promise<AllotmentResetResult> {
+    await this.rounds.requireIdle(roundId);
     return this.allotmentClaudeService.resetAllotment(roundId);
   }
 }

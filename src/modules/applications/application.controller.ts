@@ -216,7 +216,7 @@ export class ApplicationController {
     @CurrentUser('id') userId: string,
     @SelectedApplicationId() selectedApplicationId: string | undefined,
   ) {
-    console.log(userId);
+
     const application =
       await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
 
@@ -254,7 +254,7 @@ export class ApplicationController {
     @CurrentUser('id') userId: string,
     @SelectedApplicationId() selectedApplicationId: string | undefined,
   ): Promise<UploadPhotoSignatureResponseDto> {
-    console.log(files);
+
     const application =
       await this.applicationService.getApplicationByUserId(userId, selectedApplicationId);
     return this.applicationService.uploadPhotoAndSignature(

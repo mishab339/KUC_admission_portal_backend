@@ -406,7 +406,7 @@ export class AllotmentEngineService {
         rankGeneral: Number(entry.rankGeneral),
       });
     }
-    console.log(applicantMap);
+
     // Allocate
     let generalPhaseAllotted = 0;
     const allocatedInGeneral = new Set<string>();

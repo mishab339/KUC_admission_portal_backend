@@ -1,5 +1,5 @@
 import {ShutdownSignal} from '@nestjs/common';
-import { NestFactory, Reflector } from '@nestjs/core';
+import { NestFactory } from '@nestjs/core';
 import { AppModule } from '@/app.module';
 import { ConsoleLogger, Logger, ValidationPipe } from '@nestjs/common';
 import compression from 'compression';
@@ -46,7 +46,7 @@ async function bootstrap() {
   app.use(compression());
 
   // Global prefix
-  app.setGlobalPrefix(configService.get('APP-PREFIX') || 'api/v1');
+  app.setGlobalPrefix(configService.getOrThrow<string>('API_PREFIX'));
 
   // CORS
   app.enableCors(getCorsConfig(configService));
@@ -70,18 +70,12 @@ async function bootstrap() {
     }),
   );
 
-  setupSwagger(app, configService);
+  if (!isProduction) setupSwagger(app, configService);
   app.enableShutdownHooks([ShutdownSignal.SIGTERM, ShutdownSignal.SIGINT]);
 
   const port = configService.get('PORT') ?? 3000;
   await app.listen(port);
 
-  console.log(`🚀 Application is running on: http://localhost:${port}`);
-  console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
-
-  // // For illustration purposes, delay the shutdown
-  // setTimeout(() => {
-  //   process.kill(process.pid, 'SIGTERM');
-  // }, 5000);
+  logger.log('API listening on port ' + port);
 }
 bootstrap();

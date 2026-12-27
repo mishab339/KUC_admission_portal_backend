@@ -190,14 +190,13 @@ export class SeatCapacityConfigService {
     return config;
   }
 
-  async findAllByCollege(collegeId: string, academicYear = '2025-2026') {
+  async findAllByCollege(collegeId: string) {
     return this.configRepo
       .createQueryBuilder('config')
       .innerJoinAndSelect('config.collegeCourse', 'cc')
       .leftJoinAndSelect('cc.course', 'course')
       .where('cc.collegeId = :collegeId', { collegeId })
-      .andWhere('config.academicYear = :academicYear', { academicYear })
-      .orderBy('course.name', 'ASC')
+      .orderBy('course.courseName', 'ASC')
       .getMany();
   }
 

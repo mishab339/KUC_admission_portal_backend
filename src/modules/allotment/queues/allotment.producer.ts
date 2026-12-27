@@ -1,111 +1,64 @@
-import { JOB_NAMES, QUEUE_NAMES } from '@/infrastructure/queue/queue.constants';
-import {
-  AllotmentBatchJobData,
-  AllotmentDispatchJobData,
-  AllotmentFinalizeJobData,
-} from '@/modules/allotment/interfaces/allotment.interface';
+import { QUEUE_NAMES } from '@/infrastructure/queue/queue.constants';
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Queue } from 'bullmq';
+
+export interface RoundExecution {
+  roundId: string;
+  academicYear: string;
+  userId: string;
+  updatedAt: string;
+}
 
 @Injectable()
 export class AllotmentQueueProducer {
-  private readonly logger = new Logger(AllotmentQueueProducer.name);
-  private static readonly DEFAULT_BATCH_SIZE = 500;
-  private static readonly REDIS_BULK_CHUNK = 500;
   constructor(
     @InjectQueue(QUEUE_NAMES.ALLOTMENT_QUEUE)
-    private readonly queue: Queue,
+    private readonly queue: Queue<RoundExecution>,
   ) {}
 
-  async addAllotmentExecutionJob(
-    roundId: number,
-    actor: string,
-    version: number,
-  ) {
-    return this.queue.add(
-      JOB_NAMES.ALLOTMENT.EXECUTE_BATCH,
-      { roundId, actor },
-      {
-        jobId: `run-${roundId}-v${version}`,
-        attempts: 1,
-        // backoff: {
-        //   type: 'exponential',
-        //   delay: 5000,
-        // },
-        removeOnComplete: 100,
-        removeOnFail: false,
-      },
-    );
+  async status(roundId: string) {
+    const job = await this.queue.getJob('round-' + roundId);
+    if (!job) return null;
+    const state = await job.getState();
+    if (state === 'unknown' || state === 'completed') return null;
+    return {
+      state,
+      busy: state !== 'failed',
+      academicYear: job.data.academicYear,
+      requestedAt: job.timestamp,
+      startedAt: job.processedOn,
+      failedAt: state === 'failed' ? job.finishedOn : undefined,
+      message: state === 'failed'
+        ? (job.failedReason?.startsWith('Review: ') ? job.failedReason.slice(8) :
+            'Execution stopped. Check the worker logs and round status before retrying.')
+        : undefined,
+    };
   }
 
-  async enqueueRoundDispatch(
-    roundId: string,
-    actor: string,
-    version: number,
-    batchSize = AllotmentQueueProducer.DEFAULT_BATCH_SIZE,
-  ) {
-    const payload: AllotmentDispatchJobData = { roundId, actor, batchSize };
-    return this.queue.add(JOB_NAMES.ALLOTMENT.DISPATCH, payload, {
-      jobId: `allotment-dispatch-${roundId}-v${version}`,
-    });
+  async availability() {
+    const [paused, workers] = await Promise.all([
+      this.queue.isPaused(),
+      this.queue.getWorkersCount().catch(() => null),
+    ]);
+    return { paused, workers };
   }
 
-  async enqueueBatches(
-    roundId: string,
-    actor: string,
-    version: number,
-    allItemIds: string[],
-    batchSize = AllotmentQueueProducer.DEFAULT_BATCH_SIZE,
-  ): Promise<{ totalBatches: number; totalItems: number }> {
-    if (allItemIds.length === 0) {
-      return { totalBatches: 0, totalItems: 0 };
+  async enqueue(data: RoundExecution) {
+    const { paused, workers } = await this.availability();
+    if (paused || workers === 0)
+      throw new ConflictException('Start or resume the allotment worker before running this round');
+    const jobId = 'round-' + data.roundId;
+    const previous = await this.queue.getJob(jobId);
+    if (previous) {
+      const state = await previous.getState();
+      if (state !== 'failed' && state !== 'completed')
+        throw new ConflictException('This round is already queued or running');
+      await previous.remove();
     }
-
-    const batches: string[][] = [];
-    for (let i = 0; i < allItemIds.length; i += batchSize) {
-      batches.push(allItemIds.slice(i, i + batchSize));
-    }
-
-    const totalBatches = batches.length;
-    const jobs = batches.map((itemIds, batchIndex) => {
-      const data: AllotmentBatchJobData = {
-        roundId,
-        actor,
-        batchIndex,
-        totalBatches,
-        itemIds,
-      };
-
-      return {
-        name: JOB_NAMES.ALLOTMENT.EXECUTE_BATCH,
-        data,
-        opts: {
-          jobId: `allotment-${roundId}-v${version}-batch-${batchIndex}`,
-        },
-      };
+    await this.queue.add('execute-round', data, {
+      jobId, attempts: 1, removeOnComplete: true, removeOnFail: false,
     });
-
-    for (
-      let i = 0;
-      i < jobs.length;
-      i += AllotmentQueueProducer.REDIS_BULK_CHUNK
-    ) {
-      await this.queue.addBulk(
-        jobs.slice(i, i + AllotmentQueueProducer.REDIS_BULK_CHUNK),
-      );
-    }
-    this.logger.log(
-      `Enqueued ${totalBatches} allotment batches (${allItemIds.length} items) for round=${roundId}`,
-    );
-
-    return { totalBatches, totalItems: allItemIds.length };
-  }
-
-  async enqueueFinalize(roundId: string, actor: string, version: number) {
-    const payload: AllotmentFinalizeJobData = { roundId, actor };
-    await this.queue.add(JOB_NAMES.ALLOTMENT.FINALIZE, payload, {
-      jobId: `allotment-finalize-${roundId}-v${version}`,
-    });
+    return { roundId: data.roundId, state: 'queued' };
   }
 }

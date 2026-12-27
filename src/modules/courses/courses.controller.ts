@@ -90,8 +90,8 @@ export class CourseController {
   @ApiOperation({ summary: 'Get all courses with filters' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Courses Retrieved' })
   async findAll(@Query() filterDto: FilterCourseDto, @Req() req: Request) {
-    console.log(req.query);
-    console.log(filterDto);
+
+
     const result = await this.coursesService.findAll(filterDto);
 
     return {

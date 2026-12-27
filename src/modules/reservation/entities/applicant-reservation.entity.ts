@@ -1,3 +1,4 @@
+import { Nominee } from '@/modules/nominee/entities/nominee.entity';
 //
 import {
   Entity,
@@ -122,7 +123,14 @@ export class ApplicantReservation {
   // 3. MISCELLANEOUS DETAILS
   // ============================================================================
   @Column({ type: 'int', name: 'nominee_type_id', nullable: true })
-  nomineeTypeId!: number | null;
+  legacyNomineeTypeId!: number | null;
+
+  @Column({ type: 'uuid', name: 'nominee_id', nullable: true })
+  nomineeTypeId!: string | null;
+
+  @ManyToOne(() => Nominee, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'nominee_id' })
+  nominee!: Nominee | null;
 
   @Column({ type: 'boolean', name: 'pref_private', default: false })
   prefPrivate!: boolean;

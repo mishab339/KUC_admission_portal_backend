@@ -31,15 +31,6 @@ export class RegisterDto {
   })
   password!: string;
 
-  // @ApiProperty({
-  //   example: 'John',
-  //   description: 'First name',
-  // })
-  // @IsString()
-  // @IsNotEmpty({ message: 'First name is required' })
-  // @MaxLength(100)
-  // firstName!: string;
-
   @ApiProperty({
     example: 'Doe',
     description: 'name',

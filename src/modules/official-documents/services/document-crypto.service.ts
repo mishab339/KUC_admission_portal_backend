@@ -13,10 +13,9 @@ export class DocumentCryptoService {
       this.configService.get<string>('DOCUMENT_SIGNING_SECRET') ||
       this.configService.get<string>('JWT_SECRET') ||
       'dev-document-signing-secret';
-    this.baseUrl = this.configService.get<string>(
-      'BASE_URL',
-      'http://localhost:3000',
-    );
+    const baseUrl = this.configService.get<string>('BASE_URL', 'http://localhost:3000').replace(/\/+$/, '');
+    const prefix = this.configService.get<string>('API_PREFIX', 'api/v1');
+    this.baseUrl = baseUrl.endsWith('/' + prefix) ? baseUrl : baseUrl + '/' + prefix;
   }
 
   /** Canonical SHA-256 hash of a frozen snapshot object */

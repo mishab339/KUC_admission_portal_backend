@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   Min,
+  Max,
 } from 'class-validator';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { UserStatus } from '@/modules/users/enums/user-status.enum';
@@ -66,6 +67,7 @@ export class FilterUserDto {
   @Transform(({ value }) => parseInt(value))
   @IsInt()
   @Min(1)
+  @Max(100)
   limit?: number = 10;
 
   @ApiPropertyOptional({
@@ -75,6 +77,7 @@ export class FilterUserDto {
   })
   @IsOptional()
   @IsString()
+  @IsIn(['createdAt', 'name', 'email', 'role', 'status', 'updatedAt'])
   sortBy?: string = 'createdAt';
 
   @ApiPropertyOptional({
@@ -85,5 +88,6 @@ export class FilterUserDto {
   })
   @IsOptional()
   @IsString()
+  @IsIn(['ASC', 'DESC'])
   sortOrder?: 'ASC' | 'DESC' = 'DESC';
 }

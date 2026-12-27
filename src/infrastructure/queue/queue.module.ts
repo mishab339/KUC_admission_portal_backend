@@ -10,7 +10,10 @@ import { ConnectionOptions } from 'bullmq';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        connection: config.getOrThrow<ConnectionOptions>('bullmq.connection'),
+        connection: {
+          ...config.getOrThrow<ConnectionOptions>('bullmq.connection'),
+          maxRetriesPerRequest: config.get('backgroundWorker') ? null : 1,
+        },
       }),
     }),
   ],

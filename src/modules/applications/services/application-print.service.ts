@@ -268,7 +268,7 @@ export class ApplicationPrintService {
         reservation.hasRajyamudraOrNanmamudra && 'Rajyamudra / Nanmamudra',
         reservation.isExServiceDependent && 'Ex-service dependent',
         reservation.isSportsQuota && 'Sports ' + (reservation.sportsItem ?? ''),
-        reservation.nomineeTypeId && 'Nomination',
+        reservation.nominee?.name || ((reservation.nomineeTypeId || reservation.legacyNomineeTypeId != null) && 'Nomination (review required)'),
       ]
         .filter(Boolean)
         .join(', ') || 'None',

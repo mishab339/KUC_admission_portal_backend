@@ -21,7 +21,6 @@ export class ApplicantAuthGuard extends AuthGuard(APPLICANT_LOCAL_STRATEGY) {
     }
     
     const result = await super.canActivate(context);
-    console.log(result);
     return result as boolean;
   }
 }

@@ -14,10 +14,7 @@ import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity'
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { District } from '@/modules/location/entities/district.entity';
-import {
-  CreateSeatMatrixDto,
-  UpdateSeatMatrixDto,
-} from '@/modules/seat-matrix/dto/create-seat-matrix.dto';
+
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
@@ -66,7 +63,7 @@ interface QuotaBucket {
 const ALLOWED_SORT_FIELDS: Record<string, string> = {
   createdAt: 'matrix.createdAt',
   updatedAt: 'matrix.updatedAt',
-  admissionYear: 'matrix.admissionYear',
+  academicYear: 'matrix.academicYear',
   sanctionedSeats: 'matrix.sanctionedSeats',
   totalCapSeats: 'matrix.totalCapSeats',
   totalPhysicalSeats: 'matrix.totalPhysicalSeats',
@@ -138,12 +135,18 @@ export class SeatMatrixService {
     };
   }
 
-  update(_id: number, _dto: UpdateSeatMatrixDto) {
-    return 'SeatMatrixService.update — not yet implemented';
-  }
-
-  remove(_id: number) {
-    return 'SeatMatrixService.remove — not yet implemented';
+  async remove(id: string) {
+    return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      const matrix = await manager.findOne(SeatMatrix, {
+        where: { id }, lock: { mode: 'pessimistic_write' },
+      });
+      if (!matrix) throw new NotFoundException('Seat matrix not found');
+      if (matrix.status !== SeatMatrixStatus.DRAFT)
+        throw new ConflictException('Only draft matrices can be deleted');
+      await manager.remove(SeatMatrix, matrix);
+      return { message: 'Draft deleted' };
+    });
   }
 
   async generateSeatMatrix(
@@ -173,9 +176,7 @@ export class SeatMatrixService {
       });
 
       if (
-        matrix &&
-        (matrix.status === SeatMatrixStatus.PUBLISHED ||
-          matrix.status === SeatMatrixStatus.LOCKED)
+        matrix && matrix.status !== SeatMatrixStatus.DRAFT
       ) {
         throw new ConflictException(
           `Cannot regenerate SeatMatrix in "${matrix.status}" status.`,
@@ -273,6 +274,12 @@ export class SeatMatrixService {
       }
 
       // 3. Domain integrity checks before locking permanently
+      const preview = await this.preview(matrix.collegeCourseId, matrix.academicYear);
+      if (preview.issues.length) throw new BadRequestException(preview.issues[0].message);
+      for (const [field, value] of Object.entries(matrix)) {
+        if (field.endsWith('Seats') && Reflect.get(preview, field) !== value)
+          throw new ConflictException('Configuration changed. Regenerate and review the draft before publishing.');
+      }
       this.validateMatrixBeforePublish(matrix);
 
       // 4. Transition to PUBLISHED with audit metadata
@@ -310,7 +317,7 @@ export class SeatMatrixService {
       .createQueryBuilder('matrix')
       .leftJoinAndSelect('matrix.collegeCourse', 'collegeCourse')
       .leftJoinAndSelect('collegeCourse.college', 'college')
-      .leftJoinAndSelect('collegeCourse', 'course');
+      .leftJoinAndSelect('collegeCourse.course', 'course');
 
     if (academicYear) {
       qb.andWhere('matrix.academicYear = :academicYear', { academicYear });
@@ -332,14 +339,14 @@ export class SeatMatrixService {
 
     if (search?.trim()) {
       qb.andWhere(
-        '(college.collegeName LIKE :search OR course.name LIKE :search OR course.code LIKE :search)',
+        '(college.collegeName LIKE :search OR college.collegeCode LIKE :search OR course.courseName LIKE :search OR course.courseCode LIKE :search OR collegeCourse.category LIKE :search)',
         { search: `%${search}%` },
       );
     }
 
     const sortColumn = ALLOWED_SORT_FIELDS[sortBy] ?? 'matrix.createdAt';
 
-    qb.orderBy(sortColumn, sortOrder).skip(skip).take(limit);
+    qb.orderBy(sortColumn, sortOrder).addOrderBy('matrix.id', 'ASC').skip(skip).take(limit);
     const [data, total] = await qb.getManyAndCount();
 
     const totalPages = Math.ceil(total / limit);
@@ -566,12 +573,6 @@ export class SeatMatrixService {
   }
 
   private validateMatrixBeforePublish(seatMatrix: SeatMatrix): void {
-    for (const [field, count] of Object.entries(seatMatrix)) {
-      if (field.endsWith('Seats') && (!Number.isInteger(count) || count < 0)) {
-        throw new BadRequestException(`Invalid seat count for ${field}.`);
-      }
-    }
-
     for (const [field, count] of Object.entries(seatMatrix)) {
       if (field.endsWith('Seats') && (!Number.isInteger(count) || count < 0)) {
         throw new BadRequestException('Invalid seat count for ' + field);

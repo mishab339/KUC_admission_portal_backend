@@ -134,7 +134,7 @@ export class CollegeController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCollegeDto: UpdateCollegeDto,
   ) {
-    console.log(updateCollegeDto);
+
     return this.collegeService.update(id, updateCollegeDto);
   }
 
@@ -192,7 +192,7 @@ export class CollegeController {
    * Assign or update courses and seats for a specific college.
    * POST /colleges/:collegeId/courses
    *
-   * Creates or updates college-course mappings with seat allocations.
+   * Creates college-course mappings with seat allocations.
    * Returns the created/updated CollegeCourse entities.
    */
   @Post(':collegeId/courses')
@@ -200,8 +200,8 @@ export class CollegeController {
   @ApiOperation({
     summary: 'Assign courses to a college with seat configuration',
     description:
-      'Creates or updates course assignments for a college, including seat allocations per quota category. ' +
-      'If a course is already assigned, it updates the existing configuration.',
+      'Creates course assignments for a college, including seat allocations per quota category. ' +
+      'Duplicate course and category pairs are rejected.',
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -254,12 +254,19 @@ export class CollegeController {
   @Patch('/college-courses/:collegeCourseId')
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @Permissions(PermissionModule.COLLEGES, PermissionAction.UPDATE)
+  @ApiOperation({ summary: 'Edit an unused college course mapping' })
   updateCollegeCourse(
-    @Param('collegeId', ParseUUIDPipe) collegeId: string,
     @Param('collegeCourseId', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCollegeCourseDto,
   ) {
     return this.collegeService.updateCollegeCourses(id, dto);
+  }
+
+  @Delete('college-courses/:collegeCourseId')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Remove an unused mapping and retain the master course' })
+  removeCollegeCourse(@Param('collegeCourseId', ParseUUIDPipe) id: string) {
+    return this.collegeService.removeCollegeCourse(id);
   }
 
   /**

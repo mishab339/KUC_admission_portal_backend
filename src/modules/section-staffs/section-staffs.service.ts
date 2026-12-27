@@ -120,7 +120,7 @@ export class SectionStaffServices {
 
       const savedStaff = await queryRunner.manager.save(sectionStaff);
 
-      this.logger.log(`Section staff created: ${savedStaff.email}`);
+      this.logger.log(`Section staff created: ${savedStaff.id}`);
 
       await this.recordStaffChange(
         queryRunner.manager,
@@ -209,13 +209,38 @@ export class SectionStaffServices {
         revokedBy: adminId,
         revokedAt: new Date(),
       };
+      const revokeIds = grantDto.revokeIds ?? [];
+      if (!grantDto.permissions.length && !revokeIds.length)
+        throw new BadRequestException('Select at least one permission change');
+      if (grantDto.replaceExisting && revokeIds.length)
+        throw new BadRequestException('Cannot combine replacement and individual revocations');
+      for (const id of revokeIds) {
+        const grant = await permissions.findOneBy({ id, staffId, isGranted: true });
+        if (!grant) throw new ConflictException('Permissions changed. Reload before saving.');
+        await permissions.update(
+          { staffId, module: grant.module, action: grant.action, isGranted: true }, revoked,
+        );
+      }
       if (grantDto.replaceExisting)
         await permissions.update({ staffId, isGranted: true }, revoked);
       const granted: SectionStaffPermission[] = [];
       const requested = new Set<string>();
       for (const permission of grantDto.permissions) {
+        if (permission.expiresAt && Date.parse(permission.expiresAt) <= Date.now())
+          throw new BadRequestException('Permission expiry must be in the future');
+        const constraints = permission.constraints;
+        if (constraints && Object.keys(constraints).some(key => key !== 'dateRange'))
+          throw new BadRequestException('Only date range restrictions are supported');
+        if (constraints && 'dateRange' in constraints) {
+          const range = constraints.dateRange;
+          if (!(Date.parse(range?.from) < Date.parse(range?.to)) || Date.parse(range.to) <= Date.now())
+            throw new BadRequestException('Invalid permission date range');
+        }
         for (const action of permission.actions) {
           const module = permission.module;
+          if (module === PermissionModule.STUDENT_VERIFICATION &&
+              ![PermissionAction.VIEW, PermissionAction.UPDATE, PermissionAction.APPROVE, PermissionAction.REJECT].includes(action))
+            throw new BadRequestException('Unsupported correction permission');
           const key = module + '.' + action;
           if (requested.has(key))
             throw new BadRequestException('Duplicate permission: ' + key);
@@ -244,9 +269,10 @@ export class SectionStaffServices {
         adminId,
         staffId,
         ActivityType.PERMISSION_CHANGE,
-        'Granted permissions',
+        'Updated permissions',
         {
           permissions: [...requested],
+          revokeIds,
           replaceExisting: !!grantDto.replaceExisting,
         },
       );
@@ -321,9 +347,17 @@ export class SectionStaffServices {
   async getStaffPermissions(
     staffId: string,
   ): Promise<SectionStaffPermission[]> {
-    return await this.permissionRepository.find({
+    const grants = await this.permissionRepository.find({
       where: { staffId, isGranted: true },
+      order: { createdAt: 'DESC' },
     });
+    const unique = new Map<string, SectionStaffPermission>();
+    for (const grant of grants) {
+      const key = grant.module + '.' + grant.action;
+      const current = unique.get(key);
+      if (!current || (!current.isValid() && grant.isValid())) unique.set(key, grant);
+    }
+    return [...unique.values()];
   }
   // ==================== LOGIN TRACKING ====================
   async recordLogin(

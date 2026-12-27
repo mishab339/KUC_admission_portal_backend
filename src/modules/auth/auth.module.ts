@@ -44,6 +44,6 @@ import { JwtApplicantStrategy } from '@/modules/auth/strategies/applicant-local.
     JwtApplicantStrategy,
     LocalStrategy,
   ],
-  exports: [AuthService, JwtModule],
+  exports: [AuthService, JwtModule, JwtStrategy],
 })
 export class AuthModule {}

@@ -1,3 +1,4 @@
+import { Nominee } from '@/modules/nominee/entities/nominee.entity';
 import { BadRequestException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import {
@@ -19,7 +20,7 @@ type ReservationClaim = Pick<
   | 'isEws'
   | 'isOec'
   | 'isEligibleForCommunityReservation'
->;
+> & { nomineeTypeId?: string | null; legacyNomineeTypeId?: number | null };
 
 // Annexure II(c), using the spellings in the caste register. GENERAL also contains OEC records.
 const eligibleOecCommunities = new Set(
@@ -107,6 +108,12 @@ export async function validateReservation(
   applicationId: string,
   claim: ReservationClaim,
 ) {
+  if (claim.legacyNomineeTypeId != null && !claim.nomineeTypeId)
+    throw new BadRequestException('Review the previous nomination and select a valid nominee or clear the claim');
+  if (claim.nomineeTypeId != null &&
+      !await manager.existsBy(Nominee, { id: claim.nomineeTypeId, isActive: true }))
+    throw new BadRequestException('Select an active nominee');
+
   const profile = await manager.findOne(ApplicantProfile, {
     where: { applicationId },
     relations: { district: true },

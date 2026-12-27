@@ -70,8 +70,7 @@ export class AdminSystemWindowController {
     @Body() dto: ToggleWindowDto,
     @CurrentUser('id') userId: string,
   ) {
-    console.log(typeof dto.isActive);
-    console.log(dto);
+
     const adminId = userId;
     const window = await this.systemWindowService.toggleWindowStatus(
       key,

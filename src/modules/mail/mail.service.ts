@@ -27,6 +27,7 @@ export class MailServices {
         user: this.configService.get<string>('MAIL_USER'),
         pass: this.configService.get<string>('MAIL_PASSWORD'),
       },
+      requireTLS: this.configService.get('NODE_ENV') === 'production',
       tls: {
         rejectUnauthorized: true,
       },
@@ -35,7 +36,7 @@ export class MailServices {
     this.transporter = nodemailer.createTransport(config);
     this.transporter.verify((error, success) => {
       if (error) {
-        this.logger.error(`Mail server connection failed: ${error.message}`);
+        this.logger.error(`Mail server connection failed`);
       } else {
         this.logger.log('Mail server is ready to send emails');
       }
@@ -94,8 +95,8 @@ export class MailServices {
     }
     try {
       const templatePath = path.join(
-        process.cwd(),
-        'src/modules/mail/templates',
+        __dirname,
+        'templates',
         `${templateName}.hbs`,
       );
       const templateContent = fs.readFileSync(templatePath, 'utf-8');
@@ -106,7 +107,7 @@ export class MailServices {
     } catch (error) {
       if (error instanceof Error) {
         this.logger.error(
-          `Failed to load template ${templateName}: ${error.message}`,
+          `Failed to load template ${templateName}`,
         );
       }
       throw new Error(`Template ${templateName} not found`);
@@ -142,15 +143,13 @@ export class MailServices {
         replyTo: options.replyTo,
       };
 
-      const info = await this.transporter.sendMail(mailOptions);
+      await this.transporter.sendMail(mailOptions);
 
-      this.logger.log(
-        `Email sent successfully to ${options.to}: ${info.messageId}`,
-      );
+      this.logger.log('Email sent successfully');
       return true;
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Failed to send email: ${error.message}`);
+        this.logger.error(`Failed to send email`);
       }
       return false;
     }

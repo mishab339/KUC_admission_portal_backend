@@ -209,7 +209,7 @@ export class AnnouncementsService {
  
     console.log(modifiedFilter)
     const result = await this.findAll(modifiedFilter);
-    console.log(result)
+
     // Filter out expired news
     result.data = result.data.filter((announcements) => announcements.isActive);
     // console.log(result)
@@ -334,7 +334,7 @@ export class AnnouncementsService {
       mimeType: file.mimetype,
       uploadedAt: new Date(),
     };
-    console.log(attachments)
+
     if (!announcement.attachments) {
       announcement.attachments = [];
     }

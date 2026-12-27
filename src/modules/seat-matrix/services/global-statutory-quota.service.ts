@@ -34,9 +34,16 @@ export class GlobalStatutoryService {
     private readonly quotaRepository: Repository<GlobalStatutoryQuota>,
   ) {}
 
+  private validateValue(type: QuotaValueType, value: number) {
+    if (!Number.isFinite(value) || value < 0 ||
+        (type === QuotaValueType.PERCENTAGE ? value > 100 : !Number.isInteger(value)))
+      throw new BadRequestException('Enter a percentage from 0 to 100 or a whole number of seats');
+  }
+
   async create(
     dto: CreateGlobalStatutoryQuotaDto,
   ): Promise<GlobalStatutoryQuota> {
+    this.validateValue(dto.valueType, dto.value);
     // Check for pre-existing unique quotaCategory
     const existingQuota = await this.quotaRepository.findOne({
       where: { quotaCategory: dto.quotaCategory },
@@ -78,6 +85,7 @@ export class GlobalStatutoryService {
       );
     }
 
+    this.validateValue(dto.valueType ?? quota.valueType, dto.value === undefined ? Number(quota.value) : dto.value);
     // Check unique category constraint if quotaCategory is being modified
     if (dto.quotaCategory && dto.quotaCategory !== quota.quotaCategory) {
       const categoryExists = await this.quotaRepository.findOne({

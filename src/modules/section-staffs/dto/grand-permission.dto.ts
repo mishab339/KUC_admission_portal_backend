@@ -1,6 +1,8 @@
 // src/modules/section-staff/dto/grant-permissions.dto.ts
 import {
   IsArray,
+  IsUUID,
+  ArrayUnique,
   IsEnum,
   IsOptional,
   IsBoolean,
@@ -30,8 +32,8 @@ class PermissionDto {
   actions!: PermissionAction[];
 
   @ApiPropertyOptional({
-    example: { sectionOnly: true },
-    description: 'Optional constraints',
+    example: { dateRange: { from: '2026-06-01T00:00:00Z', to: '2026-07-01T00:00:00Z' } },
+    description: 'Optional date range for this permission',
   })
   @IsOptional()
   @IsObject()
@@ -61,8 +63,14 @@ export class GrantPermissionsDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => PermissionDto)
-  @ArrayMinSize(1)
   permissions!: PermissionDto[];
+
+  @ApiPropertyOptional({ type: [String], description: 'Grants to revoke in the same transaction' })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  revokeIds?: string[];
 
   @ApiPropertyOptional({
     example: false,

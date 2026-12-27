@@ -101,7 +101,6 @@ export class AuthController {
     @IpAddress() ipAddress: string,
     @UserAgent() userAgent: string,
   ) {
-    console.log(req.user)
     const result = await this.authService.login(req.user);
 
     // Log login activity
@@ -226,7 +225,7 @@ export class AuthController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Profile updated successfully',
-      data: user,
+      data: plainToInstance(MeResponseDto, user, { excludeExtraneousValues: true }),
     };
   }
 

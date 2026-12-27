@@ -15,11 +15,16 @@ import { join } from 'path';
         username: configService.get<string>('database.username'),
         password: configService.get<string>('database.password'),
         database: configService.get<string>('database.name'),
-        entities: [join(__dirname, '..', '**', '*.entity{.ts,.js}')],
+        entities: [join(__dirname, '..', '**', '*.entity{.ts,.js}').replaceAll('\\', '/')],
         autoLoadEntities:
           configService.get<boolean>('database.autoLoadEntities') ?? true,
         namingStrategy: configService.get('database.namingStrategy'),
-        synchronize: process.env.NODE_ENV !== 'production',
+        synchronize: configService.get('NODE_ENV') !== 'production' &&
+          configService.get<boolean>('database.synchronize') === true,
+        migrationsRun: false,
+        poolSize: configService.getOrThrow<number>('DB_POOL_SIZE'),
+        connectTimeout: configService.getOrThrow<number>('DB_CONNECT_TIMEOUT_MS'),
+        extra: { enableKeepAlive: true, queueLimit: 100 },
         logging: false,
       }),
     }),

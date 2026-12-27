@@ -48,7 +48,7 @@ export default class AdminSeeder implements Seeder {
       // bulk fake data — only for non-prod
       if (process.env.NODE_ENV !== 'production') {
         const userFactory = factoryManager.get(User);
-        console.log(userFactory);
+
         await userFactory.saveMany(1000);
       }
 

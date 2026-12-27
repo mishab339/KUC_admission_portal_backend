@@ -21,6 +21,7 @@ const {
   globalRulesDataset: rules,
 } = require('../src/database/seeds/rule/global-rule.seeder');
 const courses = require('../src/database/seeds/course/course.seed.json');
+
 const course = (code) => courses.find((c) => c.courseCode === code);
 const repo = (value) => ({ findOne: async () => value });
 const active = { find: async () => [{ rules }] };

@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-export default registerAs('redis', () => ({
+export const redisOptions = () => ({
   host: process.env.REDIS_HOST || 'localhost',
   port: Number(process.env.REDIS_PORT || 6379),
   password: process.env.REDIS_PASSWORD || undefined,
@@ -9,4 +9,6 @@ export default registerAs('redis', () => ({
   tls: process.env.REDIS_TLS === 'true'
     ? {}
     : undefined,
-}));
+});
+
+export default registerAs('redis', redisOptions);

@@ -1,5 +1,4 @@
 import { Roles } from '@/common/decorators/roles.decorator';
-import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import {
   BulkSeatCapacityConfigDto,
   UpsertSeatCapacityConfigDto,
@@ -14,7 +13,6 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
-  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -26,7 +24,6 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -68,12 +65,9 @@ export class SeatCapacityConfigController {
   })
   @Put(':collegeCourseId')
   upsert(
-    @CurrentUser('id') userId: string,
     @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,
     @Body() dto: UpsertSeatCapacityConfigDto,
   ) {
-    console.log(userId);
-    console.log(dto);
     return this.seatCapacityConfigService.upsert(collegeCourseId, dto);
   }
 
@@ -103,7 +97,7 @@ export class SeatCapacityConfigController {
   @ApiOperation({
     summary: 'Get seat capacity configuration by college course',
     description:
-      'Retrieves the seat capacity and quota configuration for a specific college course, optionally filtered by academic year.',
+      'Retrieves the seat capacity and quota configuration for a specific college course.',
   })
   @ApiParam({
     name: 'collegeCourseId',
@@ -111,13 +105,6 @@ export class SeatCapacityConfigController {
     format: 'uuid',
     description: 'Unique identifier (UUID) of the college course',
     example: '550e8400-e29b-41d4-a716-446655440000',
-  })
-  @ApiQuery({
-    name: 'academicYear',
-    required: false,
-    type: String,
-    description: 'Academic year filter (e.g., 2026-2027)',
-    example: '2026-2027',
   })
   @ApiOkResponse({
     description: 'Seat capacity configuration retrieved successfully',
@@ -140,7 +127,7 @@ export class SeatCapacityConfigController {
   @ApiOperation({
     summary: 'List all seat capacity configurations for a college',
     description:
-      'Returns all course-level seat capacity configurations belonging to a specific college, optionally filtered by academic year.',
+      'Returns all course-level seat capacity configurations belonging to a specific college.',
   })
   @ApiParam({
     name: 'collegeId',
@@ -148,13 +135,6 @@ export class SeatCapacityConfigController {
     format: 'uuid',
     description: 'Unique identifier (UUID) of the college',
     example: '660e8400-e29b-41d4-a716-446655440111',
-  })
-  @ApiQuery({
-    name: 'academicYear',
-    required: false,
-    type: String,
-    description: 'Academic year filter (e.g., 2026-2027)',
-    example: '2026-2027',
   })
   @ApiOkResponse({
     description: 'List of seat capacity configurations retrieved successfully',
@@ -168,11 +148,9 @@ export class SeatCapacityConfigController {
   @Get('college/:collegeId')
   findAllByCollege(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
-    @Query('academicYear') academicYear?: string,
   ) {
     return this.seatCapacityConfigService.findAllByCollege(
       collegeId,
-      academicYear,
     );
   }
 }

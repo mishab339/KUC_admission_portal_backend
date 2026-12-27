@@ -15,6 +15,7 @@ import {
   IsUrl,
   Matches,
   MaxLength,
+  Max,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -52,7 +53,8 @@ export class CreateCollegeCourseDto {
       'Seat count for this specific course and category in this college',
   })
   @IsInt()
-  @Min(0)
+  @Min(1)
+  @Max(2147483647)
   seatsCount!: number;
 
   @ApiPropertyOptional({

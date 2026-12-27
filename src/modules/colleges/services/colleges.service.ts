@@ -1,3 +1,11 @@
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
+import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
+import { SeatCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
+import { GeneralRankListRun } from '@/modules/rank-lists/entities/general-rank-list-run.entity';
+import { CollegeQuotaList } from '@/modules/admission/entities/college-quota-list.entity';
+import { Allotment } from '@/modules/allotment/entities/allotment.gemini.entity';
+import { Admission } from '@/modules/admission/entities/admission.entity';
 import { randomInt } from 'node:crypto';
 import {
   BadRequestException,
@@ -105,6 +113,9 @@ export class CollegeService {
       }
 
       const { courses, collegeTypes, ...collegeData } = createCollegeDto;
+      if (collegeData.collegeCategory === CollegeCategory.SELF_FINANCE &&
+          courses?.some(course => course.category === CourseCategory.AIDED))
+        throw new BadRequestException('Self-financing colleges cannot offer aided courses');
 
       const college = queryRunner.manager.create(College, {
         ...collegeData,
@@ -412,6 +423,10 @@ export class CollegeService {
       if (!college) throw new NotFoundException('College not found');
 
       const { collegeTypes, courses, ...details } = updateCollegeDto;
+      if (courses !== undefined) throw new BadRequestException('Manage courses through the college courses API');
+      if (details.collegeCategory === CollegeCategory.SELF_FINANCE &&
+          await manager.existsBy(CollegeCourse, { collegeId: id, category: CourseCategory.AIDED }))
+        throw new ConflictException('This college still offers aided courses');
       if (details.collegeCode && details.collegeCode !== college.collegeCode &&
           await manager.existsBy(College, { collegeCode: details.collegeCode })) {
         throw new ConflictException('College code already exists');
@@ -454,7 +469,7 @@ export class CollegeService {
       const college = await this.collegeRepository.findOne({
         where: { id, deletedAt: Not(IsNull()) },
       });
-      console.log(college);
+
       if (!college) {
         throw new NotFoundException(
           `Delete college with ID ${id} is not found`,
@@ -626,62 +641,63 @@ export class CollegeService {
     return collegeCourses;
   }
 
-  async updateCollegeCourses(
-    // collegeId: string,
-    id: string,
-    dto: UpdateCollegeCourseDto,
-  ): Promise<CollegeCourse> {
-    const existingCollegeCourse = await this.collegeCourseRepository.findOne({
+  private async editableMapping(manager: EntityManager, id: string) {
+    const mapping = await manager.findOne(CollegeCourse, {
       where: { id },
+      lock: { mode: 'pessimistic_write' },
     });
+    if (!mapping) throw new NotFoundException('College course mapping not found');
 
-    if (!existingCollegeCourse) {
-      throw new NotFoundException(
-        `College course mapping with ID "${id}" not found for this college`,
+    const where = { collegeCourseId: id };
+    if (
+      await manager.exists(ApplicantOption, { where, withDeleted: true }) ||
+      await manager.existsBy(SeatMatrix, where) ||
+      await manager.existsBy(SeatVacancy, where) ||
+      await manager.existsBy(GeneralRankListRun, where) ||
+      await manager.existsBy(CollegeQuotaList, where) ||
+      await manager.existsBy(Allotment, where) ||
+      await manager.existsBy(Admission, where)
+    ) {
+      throw new ConflictException(
+        'This mapping is already used by admissions, rankings or seat records. It cannot be changed or removed.',
       );
     }
+    return mapping;
+  }
 
-    if (dto.courseId && dto.courseId !== existingCollegeCourse.courseId) {
-      const targetCourse = await this.courseRepository.findOne({
-        where: { id: dto.courseId },
-      });
-      if (!targetCourse) {
-        throw new BadRequestException(
-          `Target course with ID "${dto.courseId}" does not exist`,
-        );
+  async updateCollegeCourses(id: string, dto: UpdateCollegeCourseDto): Promise<CollegeCourse> {
+    return this.dataSource.transaction(async (manager) => {
+      const mapping = await this.editableMapping(manager, id);
+      if (dto.courseId !== undefined && dto.courseId !== mapping.courseId)
+        throw new BadRequestException('Assign the new course separately');
+      if (dto.category !== undefined && dto.category !== mapping.category) {
+        const college = await manager.findOneByOrFail(College, { id: mapping.collegeId });
+        if (college.collegeCategory === CollegeCategory.SELF_FINANCE && dto.category === CourseCategory.AIDED)
+          throw new BadRequestException('Self-financing colleges cannot offer aided courses');
+        if (await manager.existsBy(CollegeCourse, {
+          collegeId: mapping.collegeId, courseId: mapping.courseId, category: dto.category,
+        })) throw new ConflictException('This course and category are already assigned');
+        mapping.category = dto.category;
       }
-    }
-
-    // 2. Enforce @Unique(['collegeId', 'courseId', 'category']) before saving
-    const nextCourseId = dto.courseId ?? existingCollegeCourse.courseId;
-    const nextCategory = dto.category ?? existingCollegeCourse.category;
-
-    if (
-      // nextCourseId !== existingCollegeCourse.courseId ||
-      nextCategory !== existingCollegeCourse.category
-    ) {
-      const duplicate = await this.collegeCourseRepository.find({
-        where: {
-          id: Not(id),
-          collegeId: existingCollegeCourse.collegeId,
-          courseId: nextCourseId,
-          category: nextCategory,
-        },
-      });
-
-      if (duplicate) {
-        throw new ConflictException(
-          `This college already has an allocation for this course under category "${nextCategory}"`,
-        );
+      if (dto.seatsCount !== undefined) {
+        const capacity = await manager.findOneBy(SeatCapacityConfig, { collegeCourseId: id });
+        if (capacity && dto.seatsCount > capacity.maxClassroomCapacity)
+          throw new BadRequestException('Intake exceeds the configured classroom capacity');
+        mapping.seatsCount = dto.seatsCount;
       }
-    }
+      if (dto.collegeSpecificFee !== undefined) mapping.collegeSpecificFee = dto.collegeSpecificFee;
+      return manager.save(CollegeCourse, mapping);
+    });
+  }
 
-    const updated = this.collegeCourseRepository.merge(
-      existingCollegeCourse,
-      dto,
-    );
-
-    return await this.collegeCourseRepository.save(updated);
+  async removeCollegeCourse(id: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const mapping = await this.editableMapping(manager, id);
+      if (await manager.existsBy(SeatCapacityConfig, { collegeCourseId: id }))
+        throw new ConflictException('This mapping has a seat capacity configuration and cannot be removed');
+      await manager.remove(CollegeCourse, mapping);
+      return { message: 'Course removed from college' };
+    });
   }
 
   async getStatistics(): Promise<any> {

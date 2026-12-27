@@ -25,6 +25,11 @@ export class ReservationService {
     });
 
     if (reservation) {
+      // A draft with a numeric reference needs an explicit selection before submission.
+      if (reservation.legacyNomineeTypeId != null && dto.nomineeTypeId !== undefined) {
+        Object.assign(reservation, dto, { legacyNomineeTypeId: null });
+        return entityManager.save(reservation);
+      }
       throw new ConflictException('Reservation details already submitted');
     }
 
@@ -52,6 +57,7 @@ export class ReservationService {
         ...dto,
       });
     } else {
+      if (dto.nomineeTypeId !== undefined) reservation.legacyNomineeTypeId = null;
       Object.assign(reservation, dto, {
         hasRajyamudraOrNanmamudra: Boolean(
           dto.hasScouts && dto.hasRajyamudraOrNanmamudra,
@@ -69,7 +75,7 @@ export class ReservationService {
   ): Promise<ApplicantReservation> {
     const profile = await this.reservationRepo.findOne({
       where: { applicationId },
-      relations: ['religion', 'category', 'caste'],
+      relations: ['religion', 'category', 'caste', 'nominee'],
     });
 
     if (!profile) {

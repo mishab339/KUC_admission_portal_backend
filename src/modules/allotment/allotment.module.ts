@@ -68,9 +68,6 @@ import { SpotAttendance } from './entities/spot-attendance.entity';
     //   useValue: { isFeePaid: async () => false },
     // },
   ],
-  exports: [
-    // AllotmentRunService,
-    // AllotmentQueueModule
-  ],
+  exports: [AllotmentRoundService, AllotmentClaudeService],
 })
 export class AllotmentModule {}

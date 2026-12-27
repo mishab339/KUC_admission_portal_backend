@@ -23,6 +23,8 @@ const {
   planSubjects,
 } = require('../src/database/seeds/syllabus/plusTwo/subjects/subject.seeder');
 const seed = require('../src/database/seeds/syllabus/plusTwo/subjects/subject.seed.json');
+
+
 function plan(rows, sets, subjects = seed) {
   if (sets.length !== 1) throw Error('Expected one active global rule set');
   const updates = [];
@@ -123,6 +125,7 @@ function plan(rows, sets, subjects = seed) {
   return updates;
 }
 module.exports = { plan };
+
 async function main() {
   const apply = process.argv.includes('--apply');
   if (!process.env.DB_NAME || !process.env.DB_HOST || !process.env.DB_USER)

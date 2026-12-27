@@ -1,3 +1,4 @@
+import { AuditLogModule } from '@/modules/audit-logs/audit-log.module';
 import { Module } from '@nestjs/common';
 import { RankListGenerationModule } from '../rank-list-generation.module';
 import {
@@ -6,7 +7,7 @@ import {
 } from './rank-list-queue.processor';
 
 @Module({
-  imports: [RankListGenerationModule],
+  imports: [AuditLogModule, RankListGenerationModule],
   providers: [
     GeneralRankListGenerationProcessor,
     CategoryRankListGenerationProcessor,

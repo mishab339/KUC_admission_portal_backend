@@ -1,8 +1,9 @@
+import { HealthController } from './infrastructure/health.controller';
 import { PermissionGuard } from '@/modules/auth/guards/permission.guard';
 import { AppController } from '@/app.controller';
 import { Module } from '@nestjs/common';
 import { AppService } from '@/app.service';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import envValidation from '@/config/env.validation';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { MasterDataModule } from '@/modules/location/location.module';
@@ -14,6 +15,7 @@ import {
   aiConfig,
   appConfig,
   bullmqConfig,
+  redisConfig,
   databaseConfig,
   swaggerConfig,
 } from '@/config';
@@ -22,11 +24,13 @@ import { UserModule } from '@/modules/users/users.module';
 import { NotificationModule } from '@/modules/notifications/notification.module';
 import { ApplicationModule } from '@/modules/applications/application.module';
 import { CacheModule } from '@nestjs/cache-manager';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { HttpExceptionFilter } from '@/common/filters/http-exception.filter';
-import { LoggingInterceptor } from '@/common/interceptors/logging.interceptor';
+import { AuditLogModule } from './modules/audit-logs/audit-log.module';
+import { AuditLogGuard } from './modules/audit-logs/audit-log.guard';
+import { AuditLogController } from './modules/audit-logs/audit-log.controller';
 import { AIModule } from '@/common/ai/ai.module';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import { ApplicantModule } from '@/modules/applicant/applicant.module';
 import { DocumentModule } from '@/modules/documents/documents.module';
 import { AcademicModule } from '@/modules/academics/academics.module';
@@ -52,13 +56,23 @@ const ENV = process.env.NODE_ENV;
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}.local`,
-      load: [appConfig, databaseConfig, swaggerConfig, aiConfig, bullmqConfig],
+      load: [appConfig, databaseConfig, swaggerConfig, aiConfig, redisConfig, bullmqConfig],
       validationSchema: envValidation,
     }),
 
-    ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'uploads'),
-      serveRoot: '/uploads',
+    ServeStaticModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const uploads = config.get<string>('UPLOAD_PATH', './uploads');
+        if (config.get('NODE_ENV') !== 'production')
+          return [{ rootPath: join(__dirname, '..', 'uploads'), serveRoot: '/uploads' }];
+        // Public notices only. Never expose the entire applicant upload directory.
+        return ['announcements', 'flash-news', 'notice'].map(folder => ({
+          rootPath: resolve(uploads, folder),
+          serveRoot: '/uploads/' + folder,
+          serveStaticOptions: { index: false as const, redirect: false },
+        }));
+      },
     }),
 
     DatabaseModule,
@@ -89,8 +103,9 @@ const ENV = process.env.NODE_ENV;
     NomineeModule,
     OfficialDocumentsModule,
     AdmissionModule,
+    AuditLogModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, AuditLogController, HealthController],
   providers: [
     AppService,
     {
@@ -98,8 +113,8 @@ const ENV = process.env.NODE_ENV;
       useClass: HttpExceptionFilter,
     },
     {
-      provide: APP_INTERCEPTOR,
-      useClass: LoggingInterceptor,
+      provide: APP_GUARD,
+      useClass: AuditLogGuard,
     },
     {
       provide: APP_GUARD,

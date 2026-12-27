@@ -20,7 +20,7 @@ export class RedisShutdownService implements OnApplicationShutdown {
 
     try {
       if (this.redisClient.status === 'ready') {
-        this.redisClient.shutdown();
+        await this.redisClient.quit();
       } else {
         this.redisClient.disconnect();
       }
