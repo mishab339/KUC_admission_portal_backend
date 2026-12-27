@@ -294,12 +294,27 @@ export class AllotmentClaudeService {
     };
   }
 
+  resultFilters(roundId: string) {
+    return this.allotmentRepo.createQueryBuilder('seat')
+      .innerJoin('seat.collegeCourse', 'offering')
+      .innerJoin('offering.course', 'course')
+      .select('course.id', 'courseId')
+      .addSelect('course.courseName', 'courseName')
+      .addSelect('seat.allottedQuota', 'quota')
+      .distinct(true)
+      .where('seat.roundId = :roundId', { roundId })
+      .orderBy('course.courseName', 'ASC')
+      .getRawMany();
+  }
+
   async getAllotments(
     roundId: string,
     filters?: {
       isTrial?: boolean;
       status?: AllotmentStatus;
       collegeCourseId?: string;
+      courseId?: string;
+      quota?: AllotmentQuotaType;
       limit?: number;
       offset?: number;
     },
@@ -327,15 +342,27 @@ export class AllotmentClaudeService {
       });
     }
 
+    query.leftJoinAndSelect('a.collegeCourse', 'cc');
+    if (filters?.courseId)
+      query.andWhere('cc.courseId = :courseId', { courseId: filters.courseId });
+    if (filters?.quota)
+      query.andWhere('a.allottedQuota = :quota', { quota: filters.quota });
+
     const total = await query.getCount();
     const limit = Math.min(filters?.limit || 50, 1000);
     const offset = filters?.offset || 0;
 
     const data = await query
       .leftJoinAndSelect('a.application', 'app')
-      .leftJoinAndSelect('a.collegeCourse', 'cc')
+      .leftJoin('app.applicantProfile', 'profile')
+      .addSelect(['profile.id', 'profile.fullName', 'profile.gender', 'profile.mobileNumber'])
+      .leftJoin('cc.course', 'course')
+      .addSelect(['course.id', 'course.courseName'])
+      .leftJoin('cc.college', 'college')
+      .addSelect(['college.id', 'college.collegeName'])
       .leftJoinAndSelect('a.round', 'round')
       .orderBy('a.createdAt', 'DESC')
+      .addOrderBy('a.id', 'ASC')
       .skip(offset)
       .take(limit)
       .getMany();

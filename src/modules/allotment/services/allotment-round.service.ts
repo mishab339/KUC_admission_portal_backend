@@ -200,20 +200,9 @@ export class AllotmentRoundService {
   /**
    * Retrieves all allotment rounds ordered by academic year and round number.
    */
-  async findAll(academicYear?: string): Promise<AllotmentRound[]> {
+  async findAll(): Promise<AllotmentRound[]> {
     try {
-      const queryBuilder = this.allotmentRoundRepo
-        .createQueryBuilder('round')
-        .orderBy('round.academicYear', 'DESC')
-        .addOrderBy('round.roundNumber', 'ASC');
-
-      if (academicYear) {
-        queryBuilder.where('round.academicYear = :academicYear', {
-          academicYear,
-        });
-      }
-
-      return await queryBuilder.getMany();
+      return await this.allotmentRoundRepo.find({ order: { roundNumber: 'ASC' } });
     } catch (error: any) {
       this.logger.error(
         `Failed to fetch allotment rounds: ${error.message}`,

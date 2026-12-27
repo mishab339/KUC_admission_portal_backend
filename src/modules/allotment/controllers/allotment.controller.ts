@@ -189,6 +189,12 @@ export class AllotmentController {
    * @param query - Filters and pagination
    * @returns Paginated allotment records
    */
+  @Get('round/:roundId/filters')
+  @ApiOperation({ summary: 'Programmes and quotas with results in this round' })
+  resultFilters(@Param('roundId') roundId: string) {
+    return this.allotmentClaudeService.resultFilters(roundId);
+  }
+
   @Get('round/:roundId')
   @ApiOperation({
     summary: 'Get allotments for a round with filtering',
@@ -270,6 +276,8 @@ export class AllotmentController {
       isTrial: query.isTrial,
       status: query.status,
       collegeCourseId: query.collegeCourseId,
+      courseId: query.courseId,
+      quota: query.quota,
       limit: query.limit,
       offset: query.offset,
     });

@@ -1,4 +1,4 @@
-import { AllotmentStatus } from '@/modules/allotment/entities/allotment.gemini.entity';
+import { AllotmentQuotaType, AllotmentStatus } from '@/modules/allotment/entities/allotment.gemini.entity';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -42,6 +42,16 @@ export class GetAllotmentsQueryDto {
   @IsOptional()
   @IsUUID()
   collegeCourseId?: string;
+
+  @ApiPropertyOptional({ description: 'Programme ID' })
+  @IsOptional()
+  @IsUUID()
+  courseId?: string;
+
+  @ApiPropertyOptional({ enum: AllotmentQuotaType })
+  @IsOptional()
+  @IsEnum(AllotmentQuotaType)
+  quota?: AllotmentQuotaType;
 
   @ApiPropertyOptional({
     description: 'Maximum number of records to return',

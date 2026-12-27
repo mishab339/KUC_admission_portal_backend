@@ -39,10 +39,8 @@ export class AllotmentRoundController {
   }
 
   @Get()
-  async findAll(
-    @Query('academicYear') academicYear?: string,
-  ): Promise<AllotmentRound[]> {
-    return this.allotmentRoundService.findAll(academicYear);
+  async findAll(): Promise<AllotmentRound[]> {
+    return this.allotmentRoundService.findAll();
   }
 
   @Get(':id')
