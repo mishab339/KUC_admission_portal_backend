@@ -1,7 +1,20 @@
+import { Gender } from '@/modules/applicant/enum/applicant.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
-import { AllotmentQuotaType, AllotmentStatus } from '@/modules/allotment/entities/allotment.gemini.entity';
+import {
+  IsString,
+  MaxLength,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsUUID,
+  Max,
+  Min,
+} from 'class-validator';
+import {
+  AllotmentQuotaType,
+  AllotmentStatus,
+} from '@/modules/allotment/entities/allotment.gemini.entity';
 
 export class ReportScopeDto {
   @ApiPropertyOptional({
@@ -83,4 +96,17 @@ export class AllotmentReportDto extends SeatReportDto {
   @IsOptional()
   @IsEnum(AllotmentStatus)
   status?: AllotmentStatus;
+}
+
+export class StudentReportDto extends SeatReportDto {
+  @ApiPropertyOptional({ enum: Gender })
+  @IsOptional()
+  @IsEnum(Gender)
+  gender?: Gender;
+
+  @ApiPropertyOptional({ description: 'Reported reservation category code' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  category?: string;
 }

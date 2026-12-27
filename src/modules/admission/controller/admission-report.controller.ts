@@ -31,6 +31,7 @@ import {
 } from '../services/admission-report.service';
 import {
   AdmissionSummaryDto,
+  StudentReportDto,
   AllotmentReportDto,
   WithdrawalReportDto,
   ReportScopeDto,
@@ -56,10 +57,45 @@ import {
 export class AdmissionReportController {
   constructor(private readonly reports: AdmissionReportService) {}
 
+  @Roles(UserRole.ADMIN)
+  @Get('college-statistics')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: 'UG applications by college and current admissions by course',
+  })
+  collegeStatistics(@CurrentUser() viewer: ReportViewer) {
+    return this.reports.collegeStatistics(viewer);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Get('student-filters')
+  @ApiOperation({
+    summary: 'Available student category, gender and quota filters',
+  })
+  studentFilters() {
+    return this.reports.studentReportFilters();
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Get('student-applications')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary:
+      'One row per UG application, with the stored index for a single matching preference',
+  })
+  studentApplications(
+    @CurrentUser() viewer: ReportViewer,
+    @Query() filters: StudentReportDto,
+  ) {
+    return this.reports.studentReport(viewer, filters);
+  }
+
   @Get('monitoring-filters')
   @Header('Cache-Control', 'private, no-store')
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'College, programme and quota filters for UG monitoring' })
+  @ApiOperation({
+    summary: 'College, programme and quota filters for UG monitoring',
+  })
   monitoringFilters(@CurrentUser() viewer: ReportViewer) {
     return this.reports.monitoringFilters(viewer);
   }
@@ -67,8 +103,14 @@ export class AdmissionReportController {
   @Get('withdrawals')
   @Header('Cache-Control', 'private, no-store')
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Page through UG withdrawal requests, including previous decisions' })
-  withdrawals(@CurrentUser() viewer: ReportViewer, @Query() filters: WithdrawalReportDto) {
+  @ApiOperation({
+    summary:
+      'Page through UG withdrawal requests, including previous decisions',
+  })
+  withdrawals(
+    @CurrentUser() viewer: ReportViewer,
+    @Query() filters: WithdrawalReportDto,
+  ) {
     return this.reports.withdrawals(viewer, filters);
   }
 

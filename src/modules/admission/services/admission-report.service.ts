@@ -1,3 +1,9 @@
+import { Gender } from '@/modules/applicant/enum/applicant.enum';
+import { College } from '@/modules/colleges/entities/college.entity';
+import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
+import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
+import { AllotmentQuotaType } from '@/modules/allotment/entities/allotment.gemini.entity';
 import { CourseType } from '@/modules/courses/enum/course-type.enum';
 import { AdmissionGrouping } from '../dto/admission-report.dto';
 import {
@@ -30,6 +36,7 @@ import { QUOTA_COLUMN_PAIRS } from '@/modules/seat-matrix/services/seat-vacancy.
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   AdmissionSummaryDto,
+  StudentReportDto,
   AllotmentReportDto,
   WithdrawalReportDto,
   ReportScopeDto,
@@ -245,10 +252,208 @@ export class AdmissionReportService {
     return rows.map((row) => ({ ...row, total: Number(row.total) }));
   }
 
+  async collegeStatistics(viewer: ReportViewer) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const colleges = await manager
+        .createQueryBuilder(College, 'college')
+        .leftJoin('college.district', 'district')
+        .leftJoin('college.typeMapping', 'mapping')
+        .leftJoin('mapping.collegeType', 'type')
+        .select([
+          'college.id',
+          'college.collegeCode',
+          'college.collegeName',
+          'college.collegeCategory',
+          'college.isActive',
+          'district.id',
+          'district.districtName',
+          'mapping.id',
+          'type.id',
+          'type.name',
+        ])
+        .orderBy('college.collegeName', 'ASC')
+        .getMany();
+
+      const offerings = await this.offerings(manager, viewer, {})
+        .leftJoin('course.department', 'department')
+        .andWhere('course.courseType = :type', { type: CourseType.UG })
+        .select('offering.id', 'id')
+        .addSelect('college.id', 'collegeId')
+        .addSelect('course.id', 'courseId')
+        .addSelect('course.courseName', 'course')
+        .addSelect('department.code', 'departmentCode')
+        .addSelect('department.name', 'department')
+        .addSelect('offering.seatsCount', 'seats')
+        .addSelect(
+          'CASE WHEN college.isActive AND course.isActive AND offering.isActive AND department.isActive THEN 1 ELSE 0 END',
+          'active',
+        )
+        .orderBy('course.courseName', 'ASC')
+        .addOrderBy('offering.id', 'ASC')
+        .getRawMany();
+
+      const applications = await this.offerings(manager, viewer, {})
+        .innerJoin(
+          ApplicantOption,
+          'choice',
+          'choice.collegeCourseId = offering.id AND choice.isActive = true',
+        )
+        .innerJoin('choice.application', 'application')
+        .andWhere("application.applicationType IN ('0','UG')")
+        .andWhere('course.courseType = :type', { type: CourseType.UG })
+        .select('college.id', 'id')
+        .addSelect('COUNT(DISTINCT application.id)', 'total')
+        .addSelect(
+          'COUNT(DISTINCT CASE WHEN application.submittedAt IS NOT NULL THEN application.id END)',
+          'submitted',
+        )
+        .groupBy('college.id')
+        .getRawMany();
+      const admitted = await this.currentSeats(manager, viewer, {})
+        .andWhere('seat.status IN (:...admitted)', {
+          admitted: [
+            AllotmentStatus.PERMANENT_ADMITTED,
+            AllotmentStatus.TEMPORARY_ADMITTED,
+          ],
+        })
+        .select('offering.id', 'id')
+        .addSelect('COUNT(DISTINCT seat.applicationId)', 'students')
+        .groupBy('offering.id')
+        .getRawMany();
+      const counts = new Map(applications.map((row) => [row.id, row]));
+      const studentCounts = new Map(
+        admitted.map((row) => [row.id, Number(row.students)]),
+      );
+      return {
+        colleges: colleges.map((college) => ({
+          id: college.id,
+          collegeName: college.collegeName,
+          collegeCode: college.collegeCode,
+          category: college.collegeCategory,
+          active: college.isActive,
+          district: college.district?.districtName,
+          types: college.typeMapping
+            .map((mapping) => mapping.collegeType?.name)
+            .filter(Boolean),
+          totalApplications: Number(counts.get(college.id)?.total ?? 0),
+          completedApplications: Number(counts.get(college.id)?.submitted ?? 0),
+        })),
+        offerings: offerings.map((row) => ({
+          ...row,
+          active: !!Number(row.active),
+          students: studentCounts.get(row.id) ?? 0,
+        })),
+      };
+    });
+  }
+
+  async studentReportFilters() {
+    const categories = await this.dataSource
+      .getRepository(ReservationCategory)
+      .find({
+        select: { code: true },
+        order: { code: 'ASC' },
+      });
+    return {
+      categories: categories.map((item) => item.code),
+      genders: Object.values(Gender),
+      quotas: Object.values(AllotmentQuotaType),
+    };
+  }
+
+  studentReport(viewer: ReportViewer, filters: StudentReportDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const { collegeId, courseId, gender, category, quota, page, pageSize } =
+        filters;
+      const query = manager
+        .createQueryBuilder(Application, 'application')
+        .leftJoin('application.applicantProfile', 'profile')
+        .leftJoin('application.user', 'account')
+        .leftJoin(
+          ApplicantReservation,
+          'reservation',
+          'reservation.applicationId = application.id',
+        )
+        .leftJoin('reservation.category', 'category')
+        .where("application.applicationType IN ('0','UG')");
+      if (gender) query.andWhere('profile.gender = :gender', { gender });
+      if (category) query.andWhere('category.code = :category', { category });
+      if (quota) {
+        const seats = this.currentSeats(manager, viewer, filters)
+          .select('seat.applicationId')
+          .andWhere('seat.allottedQuota = :quota', { quota });
+        query.andWhere(
+          'application.id IN (' + seats.getQuery() + ')',
+          seats.getParameters(),
+        );
+      }
+      const choices = manager
+        .createQueryBuilder(ApplicantOption, 'choice')
+        .innerJoin('choice.collegeCourse', 'offering')
+        .where('choice.isActive = true');
+      if (collegeId)
+        choices.andWhere('offering.collegeId = :collegeId', { collegeId });
+      if (courseId)
+        choices.andWhere('offering.courseId = :courseId', { courseId });
+      if (collegeId || courseId) {
+        const selected = choices.clone().select('choice.applicationId');
+        query.andWhere(
+          'application.id IN (' + selected.getQuery() + ')',
+          selected.getParameters(),
+        );
+      }
+      const total = await query.getCount();
+      const rows = await query
+        .select('application.id', 'id')
+        .addSelect('application.applicationNumber', 'appNo')
+        .addSelect(
+          "COALESCE(NULLIF(profile.fullName, ''), account.name)",
+          'name',
+        )
+        .addSelect('profile.gender', 'gender')
+        .addSelect('profile.mobileNumber', 'mobile')
+        .addSelect('category.code', 'category')
+        .addSelect('reservation.isEws', 'ews')
+        .addSelect('reservation.isOec', 'oec')
+        .addSelect('reservation.isPwbd', 'pwd')
+        .addSelect('profile.isKeralite', 'keralite')
+        .orderBy('application.applicationNumber', 'ASC')
+        .addOrderBy('application.id', 'ASC')
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .getRawMany();
+      const indices = rows.length
+        ? await choices
+            .leftJoin('choice.applicantIndex', 'marks')
+            .andWhere('choice.applicationId IN (:...ids)', {
+              ids: rows.map((row) => row.id),
+            })
+            .select('choice.applicationId', 'id')
+            .addSelect('COUNT(*)', 'options')
+            .addSelect(
+              'CASE WHEN COUNT(*) = 1 THEN MAX(marks.totalIndex) END',
+              'mark',
+            )
+            .groupBy('choice.applicationId')
+            .getRawMany()
+        : [];
+      const byId = new Map(indices.map((item) => [item.id, item]));
+      return {
+        total,
+        items: rows.map((row) => ({
+          ...row,
+          mark: byId.get(row.id)?.mark ?? null,
+          options: Number(byId.get(row.id)?.options ?? 0),
+        })),
+      };
+    });
+  }
+
   async applications() {
     const rows = await this.dataSource
       .createQueryBuilder(Application, 'application')
       .select('application.status', 'status')
+      .addSelect('COUNT(application.submittedAt)', 'submitted')
       .addSelect('COUNT(*)', 'total')
       .addSelect(
         'SUM(CASE WHEN application.isApplicationFeePaid = true THEN 1 ELSE 0 END)',
@@ -256,7 +461,12 @@ export class AdmissionReportService {
       )
       .where("application.applicationType IN ('0','UG')")
       .groupBy('application.status')
-      .getRawMany<{ status: string; total: string; paid: string }>();
+      .getRawMany<{
+        status: string;
+        total: string;
+        paid: string;
+        submitted: string;
+      }>();
     const byStatus: Record<string, number> = {};
     let total = 0,
       paid = 0;
@@ -266,12 +476,24 @@ export class AdmissionReportService {
       total += Number(row.total);
       paid += Number(row.paid);
     }
-    return { total, paid, unpaid: total - paid, byStatus };
+    const submitted = rows.reduce((sum, row) => sum + Number(row.submitted), 0);
+    return {
+      total,
+      paid,
+      unpaid: total - paid,
+      byStatus,
+      submitted,
+      pending: total - submitted,
+    };
   }
 
   monitoringFilters(viewer: ReportViewer) {
     return this.offerings(this.dataSource.manager, viewer, {})
-      .innerJoin(Allotment, 'seat', 'seat.collegeCourseId = offering.id AND seat.isTrial = false')
+      .innerJoin(
+        Allotment,
+        'seat',
+        'seat.collegeCourseId = offering.id AND seat.isTrial = false',
+      )
       .innerJoin('seat.application', 'application')
       .andWhere("application.applicationType IN ('0','UG')")
       .select('college.id', 'collegeId')
@@ -288,13 +510,23 @@ export class AdmissionReportService {
   withdrawals(viewer: ReportViewer, filters: WithdrawalReportDto) {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
       const query = this.offerings(manager, viewer, filters)
-        .innerJoin(Allotment, 'seat', 'seat.collegeCourseId = offering.id AND seat.isTrial = false')
+        .innerJoin(
+          Allotment,
+          'seat',
+          'seat.collegeCourseId = offering.id AND seat.isTrial = false',
+        )
         .innerJoin('seat.application', 'application')
-        .innerJoin(WithdrawalRequest, 'request', 'request.allotmentId = seat.id AND request.applicationId = application.id')
+        .innerJoin(
+          WithdrawalRequest,
+          'request',
+          'request.allotmentId = seat.id AND request.applicationId = application.id',
+        )
         .leftJoin('application.applicantProfile', 'profile')
         .andWhere("application.applicationType IN ('0','UG')");
-      if (filters.status) query.andWhere('request.status = :status', { status: filters.status });
-      if (filters.quota) query.andWhere('seat.allottedQuota = :quota', { quota: filters.quota });
+      if (filters.status)
+        query.andWhere('request.status = :status', { status: filters.status });
+      if (filters.quota)
+        query.andWhere('seat.allottedQuota = :quota', { quota: filters.quota });
 
       const { page, pageSize } = filters;
       const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
@@ -351,9 +583,14 @@ export class AdmissionReportService {
 
   students(viewer: ReportViewer, filters: AllotmentReportDto) {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      const query = this.studentRows(manager, viewer, filters, filters.status)
-        .addSelect('withdrawal.id', 'pendingWithdrawalId');
-      if (filters.quota) query.andWhere('seat.allottedQuota = :quota', { quota: filters.quota });
+      const query = this.studentRows(
+        manager,
+        viewer,
+        filters,
+        filters.status,
+      ).addSelect('withdrawal.id', 'pendingWithdrawalId');
+      if (filters.quota)
+        query.andWhere('seat.allottedQuota = :quota', { quota: filters.quota });
       const { page, pageSize } = filters;
       const count = await query
         .clone()
