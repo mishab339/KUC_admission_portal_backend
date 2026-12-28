@@ -1,3 +1,8 @@
+import { ConfigService } from '@nestjs/config';
+import { readFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { DocumentType } from '@/modules/files/enums/file-category.enum';
+import { ApplicationPayment, ApplicationPaymentStatus } from '../entities/application-payment.entity';
 import { CorrectionRequest } from '@/modules/correction/entities/correction-request.entity';
 import { OptionChangeRequest } from '@/modules/correction/entities/option-correction-request.entity';
 import {
@@ -14,7 +19,10 @@ import { loadApplicationDocuments } from './application-checklist';
 
 @Injectable()
 export class AdminApplicationsService {
-  constructor(private readonly database: DataSource) {}
+  constructor(
+    private readonly database: DataSource,
+    private readonly config: ConfigService,
+  ) {}
 
   private undergraduateApplications() {
     return this.database
@@ -102,13 +110,13 @@ export class AdminApplicationsService {
     };
   }
 
-  async details(id: string) {
+  private async loadProfile(id: string) {
     const application = await this.undergraduateApplications()
       .andWhere('application.id = :id', { id })
       .getOne();
     if (!application) throw new NotFoundException('UG application not found');
 
-    const { profile, academic, category, uploads } =
+    const { profile, academic, category, uploads, documents } =
       await loadApplicationDocuments(this.database.manager, id);
     const options = await this.database.manager.find(ApplicantOption, {
       where: { applicationId: id, isActive: true },
@@ -118,6 +126,37 @@ export class AdminApplicationsService {
       },
       order: { priorityNumber: 'ASC' },
     });
+    const details = {
+      ...this.summary(application),
+      mobileNumber: profile?.mobileNumber,
+      category,
+      submittedAt: application.submittedAt,
+      isApplicationFeePaid: application.isApplicationFeePaid,
+      uploads,
+      academic: academic && {
+        board: academic.educationBoard?.name,
+        stream: academic.academicStream?.streamName,
+        registerNumber: academic.registerNumber,
+        total: academic.totalObtainedMark,
+        maximum: academic.totalMaxMark,
+        subjects: academic.subjectMarks.map((mark) => ({
+          name: mark.sectionSubject.subject.subjectName,
+          obtained: mark.obtainedMarks,
+          maximum: mark.maxMarks,
+        })),
+      },
+      options: options.map((option) => ({
+        priority: option.priorityNumber,
+        course: option.collegeCourse.course.courseName,
+        college: option.collegeCourse.college.collegeName,
+        index: option.applicantIndex?.totalIndex,
+      })),
+    };
+    return { details, profile, documents };
+  }
+
+  async details(id: string) {
+    const { details } = await this.loadProfile(id);
     const corrections = await this.database.manager.find(CorrectionRequest, {
       where: { applicationId: id },
       select: {
@@ -143,33 +182,64 @@ export class AdminApplicationsService {
         order: { createdAt: 'DESC' },
       },
     );
+    return { ...details, corrections, optionRequests };
+  }
+
+  async sectionProfile(id: string, viewPayments: boolean, viewDocuments: boolean) {
+    const { details, profile, documents } = await this.loadProfile(id);
+    const payment = viewPayments && details.isApplicationFeePaid
+      ? await this.database.manager.findOne(ApplicationPayment, {
+          where: { applicationId: id, status: ApplicationPaymentStatus.PAID },
+          order: { paidAt: 'DESC' },
+        })
+      : null;
+
+    const loadImage = async (type: DocumentType) => {
+      if (!viewDocuments) return null;
+      const file = documents.find(document => document.documentType === type)?.mediaFile;
+      if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.fileType)) return null;
+      const root = resolve(this.config.get<string>('UPLOAD_PATH', './uploads'));
+      const path = resolve(root, file.fileName);
+      if (!path.startsWith(root + sep)) return null;
+      try {
+        const contents = await readFile(path);
+        return 'data:' + file.fileType + ';base64,' + contents.toString('base64');
+      } catch {
+        return null;
+      }
+    };
+    const [photo, signature] = await Promise.all([
+      loadImage(DocumentType.PHOTO), loadImage(DocumentType.SIGNATURE),
+    ]);
     return {
-      ...this.summary(application),
-      corrections,
-      optionRequests,
-      mobileNumber: profile?.mobileNumber,
-      category,
-      submittedAt: application.submittedAt,
-      isApplicationFeePaid: application.isApplicationFeePaid,
-      uploads,
-      academic: academic && {
-        board: academic.educationBoard?.name,
-        stream: academic.academicStream?.streamName,
-        registerNumber: academic.registerNumber,
-        total: academic.totalObtainedMark,
-        maximum: academic.totalMaxMark,
-        subjects: academic.subjectMarks.map((mark) => ({
-          name: mark.sectionSubject.subject.subjectName,
-          obtained: mark.obtainedMarks,
-          maximum: mark.maxMarks,
-        })),
+      id: details.id,
+      applicationNumber: details.applicationNumber,
+      name: details.name,
+      email: details.email,
+      status: details.status,
+      mobileNumber: details.mobileNumber,
+      submittedAt: details.submittedAt,
+      category: details.category,
+      academic: details.academic,
+      options: details.options,
+      dateOfBirth: profile?.dateOfBirth,
+      gender: profile?.gender,
+      nationality: profile ? String(profile.nationality) : undefined,
+      isKeralite: profile?.isKeralite,
+      address: profile && [
+        profile.houseName, profile.street, profile.place, profile.postOffice,
+        profile.taluk, profile.district?.districtName, profile.state?.stateName,
+        profile.pincode,
+      ].filter(Boolean).join(', '),
+      photo,
+      signature,
+      isApplicationFeePaid: details.isApplicationFeePaid,
+      payment: payment && {
+        category: payment.feeCategory,
+        reference: payment.transactionId,
+        paidAt: payment.paidAt,
+        amountPaise: payment.amountPaise,
       },
-      options: options.map((option) => ({
-        priority: option.priorityNumber,
-        course: option.collegeCourse.course.courseName,
-        college: option.collegeCourse.college.collegeName,
-        index: option.applicantIndex?.totalIndex,
-      })),
     };
   }
 }

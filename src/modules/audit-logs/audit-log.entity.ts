@@ -32,6 +32,6 @@ export class AuditLog {
   @Column({ length: 16 })
   outcome!: 'success' | 'failed' | 'denied' | 'interrupted';
 
-  @CreateDateColumn({ precision: 3 })
+  @CreateDateColumn({ name:'created_at' })
   createdAt!: Date;
 }

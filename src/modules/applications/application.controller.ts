@@ -63,7 +63,7 @@ export class ApplicationController {
   @Public()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
-    summary: 'Register a new student applicant',
+    summary: 'Register a new applicant or add an application using the existing account password',
   })
   @ApiBody({ type: RegisterApplicantDto })
   async registerApplicant(@Body() registerDto: RegisterApplicantDto) {

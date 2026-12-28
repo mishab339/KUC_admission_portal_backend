@@ -1,5 +1,5 @@
+import { BadRequestException } from '@nestjs/common';
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
@@ -20,7 +20,6 @@ import {
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { UsersService } from '@/modules/users/users.service';
 import { Public } from '@/modules/auth/decorator/public.decorator';
-import { RegisterDto } from '@/modules/auth/dto/register.dto';
 import { IpAddress } from '@/modules/auth/decorator/ip-address.decorator';
 import { string } from 'joi';
 import { LocalAuthGuard } from '@/modules/auth/guards/local-auth.guard';
@@ -32,7 +31,7 @@ import { JwtRefreshAuthGuard } from '@/modules/auth/guards/jwt-refresh-auth.guar
 import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
 import { UpdateProfileDto } from '@/modules/users/dto/update-profile.dto';
 import { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
-import { ForgotPasswordDto } from '@/modules/auth/dto/forgot-password.dto';
+import { ForgotApplicationNumberDto, ForgotPasswordDto } from '@/modules/auth/dto/forgot-password.dto';
 import { ResetPasswordDto } from '@/modules/auth/dto/reset-password.dto';
 import { VerifyEmailDto } from '@/modules/auth/dto/verify-email.dto';
 import { ResendVerificationDto } from '@/modules/auth/dto/resend-verification.dto';
@@ -51,45 +50,12 @@ export class AuthController {
     private readonly captchaService: CaptchaService,
   ) {}
 
-  // ==================== REGISTRATION ====================
-
-  @Post('register')
-  @Public()
-  @ApiOperation({ summary: 'Register a new user' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'User successfully registered',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid input or email already exists',
-  })
-  @HttpCode(HttpStatus.CREATED)
-  @ApiBody({ type: RegisterDto })
-  async register(
-    @Body() registerDto: RegisterDto,
-    @IpAddress() ipAddress: string,
-  ) {
-    try {
-      const result = await this.authService.register(registerDto, ipAddress);
-      return {
-        statusCode: HttpStatus.CREATED,
-        message: result.message,
-        data: result,
-      };
-    } catch (error) {
-      if (error instanceof Error) {
-        throw new BadRequestException(error.message);
-      }
-    }
-  }
-
   // ==================== LOGIN ====================
   @Post('login')
   @Public()
   @UseGuards(LocalAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login with email and password' })
+  @ApiOperation({ summary: 'Admin, section and college login with email and password' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Login successful' })
   @ApiResponse({
     status: HttpStatus.UNAUTHORIZED,
@@ -256,6 +222,20 @@ export class AuthController {
   }
 
   // ==================== FORGOT PASSWORD ====================
+  @Post('forgot-application-number')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Email UG application numbers to the registered inbox' })
+  async forgotApplicationNumber(@Body() request: ForgotApplicationNumberDto) {
+    const valid = await this.captchaService.verify(request.captchaId, request.captchaValue);
+    if (!valid) throw new BadRequestException('Invalid or expired captcha');
+    await this.authService.sendApplicationNumberReminder(request.email);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'If applications are registered to this email, check your inbox.',
+    };
+  }
+
   @Post('forgot-password')
   @Public()
   @HttpCode(HttpStatus.OK)
@@ -266,10 +246,10 @@ export class AuthController {
   })
   @ApiBody({ type: ForgotPasswordDto })
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
-    await this.authService.forgotPassword(forgotPasswordDto.email);
+    await this.authService.forgotPassword(forgotPasswordDto.email, forgotPasswordDto.applicationNumber);
     return {
       statusCode: HttpStatus.OK,
-      message: 'If the email exists, a password reset link has been sent',
+      message: 'If the account exists, check the registered email for a password reset code',
     };
   }
 
@@ -333,7 +313,7 @@ export class AuthController {
   async resendVerification(
     @Body() resendVerificationDto: ResendVerificationDto,
   ) {
-    await this.authService.resendVerificationEmail(resendVerificationDto.email);
+    await this.authService.resendVerificationEmail(resendVerificationDto.email, resendVerificationDto.applicationNumber);
     return {
       statusCode: HttpStatus.OK,
       message:
@@ -345,7 +325,7 @@ export class AuthController {
   @Post('check-email')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Check if email is available' })
+  @ApiOperation({ summary: 'Check whether an email is already registered' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Email availability checked',

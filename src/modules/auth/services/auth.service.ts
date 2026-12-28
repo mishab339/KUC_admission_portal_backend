@@ -1,9 +1,8 @@
 import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
 import { MailServices } from '@/modules/mail/mail.service';
-import { randomBytes, createHash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -12,10 +11,8 @@ import {
 import { UsersService } from '@/modules/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { RegisterDto } from '@/modules/auth/dto/register.dto';
 import * as crypto from 'crypto';
 import { UserStatus } from '@/modules/users/enums/user-status.enum';
-import * as bcrypt from 'bcrypt';
 import { StringValue } from 'ms';
 import { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
 import { User } from '@/modules/users/entities/user.entity';
@@ -33,70 +30,12 @@ export class AuthService {
     private configService: ConfigService,
   ) {}
 
-  // ==================== REGISTRATION ====================
-  async register(registerDto: RegisterDto, ipAddress?: string) {
-    try {
-      const existingUser = await this.userService.findByEmail(
-        registerDto.email,
-      );
-
-      if (existingUser) {
-        throw new ConflictException('Email already registered');
-      }
-
-      // Generate email verification token
-      const verificationToken = crypto.randomBytes(32).toString('hex');
-      const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-      //Create user
-      const user = await this.userService.create({
-        email: registerDto.email,
-        name: registerDto.name,
-        password: registerDto.password,
-        mobileNumber: registerDto.phoneNumber,
-        role: UserRole.APPLICANT,
-        // name:`${registerDto.firstName} + ${registerDto.lastName}`,
-        // name: registerDto.name,
-        emailVerificationToken: createHash('sha256')
-          .update(verificationToken)
-          .digest('hex'),
-        emailVerificationExpires: verificationExpires,
-        status: UserStatus.PENDING_VERIFICATION,
-      });
-
-      this.logger.log('New user registered');
-
-      return {
-        id: user.id,
-        email: user.email,
-        // firstName: user.firstName,
-        // lastName: user.lastName,
-        name: user.name,
-        role: user.role,
-        verificationSent: await this.verificationMail.sendVerificationCode(
-          user.email,
-          verificationToken,
-        ),
-        message:
-          'Verify your email before signing in. Request a new code if needed.',
-      };
-    } catch (error) {
-      if (error instanceof ConflictException) {
-        throw error;
-      }
-      if (error instanceof Error) {
-        this.logger.error(`Registration failed`);
-      }
-      throw new BadRequestException('Registration failed');
-    }
-  }
-
   // ==================== LOGIN ====================
 
   async validateUser(email: string, password: string): Promise<any> {
-    const user = await this.userService.findByEmail(email);
+    const user = await this.userService.findStaffByEmail(email);
 
-    if (!user) {
+    if (!user || user.role === UserRole.APPLICANT) {
       return null;
     }
 
@@ -136,7 +75,7 @@ export class AuthService {
   async validateApplicant(applicationNumber: string, password: string) {
     const applicant =
       await this.userService.findByApplicationNumber(applicationNumber);
-    if (!applicant) {
+    if (!applicant?.applications?.[0]) {
       return null;
     }
     if (applicant.isLocked() && applicant.lockedUntil) {
@@ -163,19 +102,23 @@ export class AuthService {
     const isPasswordValid = await applicant.validatePassword(password);
 
     if (!isPasswordValid) {
-      this.userService.incrementLoginAttempt(applicant.id);
+      await this.userService.incrementLoginAttempt(applicant.id);
       return null;
     }
 
     // Reset login attempts on successful login
     await this.userService.resetLoginAttempts(applicant.id);
 
-    const { password: _, ...result } = applicant;
-
-    return result;
+    const { password: _, applications, ...result } = applicant;
+    const selectedApplication = applications[0];
+    return {
+      ...result,
+      applicationId: selectedApplication.id,
+      applicationNumber: selectedApplication.applicationNumber,
+    };
   }
 
-  async login(user: User) {
+  async login(user: User & { applicationId?: string; applicationNumber?: string }) {
     if (user.status !== UserStatus.ACTIVE) throw new UnauthorizedException();
     if (user.role === UserRole.SECTION)
       await this.staff.requireActiveStaff(user.id);
@@ -186,6 +129,10 @@ export class AuthService {
       refreshToken,
       user: {
         id: user.id,
+        ...(user.role === UserRole.APPLICANT && {
+          applicationId: user.applicationId,
+          applicationNumber: user.applicationNumber,
+        }),
         email: user.email,
         role: user.role,
         name: user.name,
@@ -273,8 +220,33 @@ export class AuthService {
   }
 
   // ==================== FORGOT PASSWORD ====================
-  async forgotPassword(email: string) {
-    const user = await this.userService.findByEmail(email);
+  private findRecoveryAccount(email?: string, applicationNumber?: string) {
+    if (applicationNumber && email === undefined) {
+      return this.userService.findByApplicationNumber(applicationNumber);
+    }
+    if (email && applicationNumber === undefined) return this.userService.findStaffByEmail(email);
+    throw new BadRequestException('Provide either an application number or a staff email');
+  }
+
+  async sendApplicationNumberReminder(email: string) {
+    const matches = await this.userService.findApplicationNumbersByEmail(email);
+    const registeredEmail = matches.find(
+      account => account.email.toLowerCase() === email.toLowerCase(),
+    )?.email;
+    if (!registeredEmail) return;
+
+    const numbers = matches
+      .filter(account => account.email.toLowerCase() === registeredEmail.toLowerCase())
+      .map(account => account.applicationNumber);
+    await this.verificationMail.sendMail({
+      to: registeredEmail,
+      subject: 'Your admission application numbers',
+      text: 'Application numbers registered to this email address:\n' + numbers.join('\n'),
+    });
+  }
+
+  async forgotPassword(email?: string, applicationNumber?: string) {
+    const user = await this.findRecoveryAccount(email, applicationNumber);
 
     // Don't reveal if user exists or not (security best practice)
     if (!user) {
@@ -293,7 +265,6 @@ export class AuthService {
     );
 
     this.logger.log('Password reset token generated');
-    // TODO: Send reset email
     await this.verificationMail.sendMail({
       to: user.email,
       subject: 'Reset your admission portal password',
@@ -341,8 +312,8 @@ export class AuthService {
 
   // ==================== RESEND VERIFICATION ====================
 
-  async resendVerificationEmail(email: string) {
-    const user = await this.userService.findByEmail(email);
+  async resendVerificationEmail(email?: string, applicationNumber?: string) {
+    const user = await this.findRecoveryAccount(email, applicationNumber);
 
     if (!user) {
       // Don't reveal if user exists
@@ -379,8 +350,7 @@ export class AuthService {
   // ==================== CHECK EMAIL AVAILABILITY ====================
 
   async checkEmailAvailability(email: string): Promise<boolean> {
-    const user = await this.userService.findByEmail(email);
-    return !user;
+    return this.userService.isEmailAvailable(email);
   }
 
   // ==================== SESSION MANAGEMENT ====================

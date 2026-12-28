@@ -179,6 +179,14 @@ export class CollegeService {
     }
   }
 
+  getOptions() {
+    return this.collegeRepository.find({
+      select: { id: true, collegeName: true, collegeCategory: true, isActive: true },
+      where: { deletedAt: IsNull() },
+      order: { collegeName: 'ASC', id: 'ASC' },
+    });
+  }
+
   async findAll(
     filterCollegeDto: FilterCollegeDto,
     includeInactive = false,

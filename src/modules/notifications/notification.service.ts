@@ -1,3 +1,4 @@
+import { FilterNotificationDto } from './dto/filter-notification.dto';
 import { User } from '../users/entities/user.entity';
 import { UserStatus } from '../users/enums/user-status.enum';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
@@ -313,8 +314,32 @@ export class NotificationService {
     await this.notificationRepo.remove(notification);
   }
 
-  async findAll(): Promise<Notification[]> {
-    return this.notificationRepo.find({ order: { createdAt: 'DESC' } });
+  async findAll({ page = 1, limit = 10, search }: FilterNotificationDto) {
+    const query = this.notificationRepo.createQueryBuilder('notification');
+    if (search?.trim()) {
+      const conditions = ['title', 'description', 'targetType', 'targetValue'].map(
+        (field) => `LOCATE(:search, LOWER(notification.${field})) > 0`,
+      );
+      query.where('(' + conditions.join(' OR ') + ')', {
+        search: search.trim().toLowerCase(),
+      });
+    }
+    const [data, totalItems] = await query
+      .orderBy('notification.createdAt', 'DESC')
+      .addOrderBy('notification.id', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+    return {
+      data,
+      meta: {
+        totalItems,
+        itemCount: data.length,
+        itemsPerPage: limit,
+        totalPages: Math.ceil(totalItems / limit),
+        currentPage: page,
+      },
+    };
   }
 
   private validateTargetValue(

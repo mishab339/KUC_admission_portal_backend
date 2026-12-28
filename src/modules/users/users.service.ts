@@ -15,6 +15,7 @@ import {
   EntityManager,
   IsNull,
   MoreThan,
+  Not,
   QueryResult,
   Repository,
 } from 'typeorm';
@@ -48,13 +49,10 @@ export class UsersService {
     const entityManager = manager?.getRepository(User) ?? this.userRepo;
 
     try {
-      const existingUser = await entityManager.exists({
+      const emailInUse = await entityManager.exists({
         where: { email: userData.email },
       });
-
-      if (existingUser) {
-        throw new ConflictException('Email already exist');
-      }
+      if (emailInUse) throw new ConflictException('Email already exists');
 
       const user = entityManager.create(userData);
       const savedUser = await entityManager.save(user);
@@ -157,18 +155,37 @@ export class UsersService {
     return user;
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findStaffByEmail(email: string): Promise<User | null> {
     return await this.userRepo.findOne({
-      where: { email, deletedAt: IsNull() },
+      where: { email, role: Not(UserRole.APPLICANT), deletedAt: IsNull() },
     });
   }
 
-  async findByApplicationNumber(
-    applicationNumber: string,
-  ): Promise<User | null> {
-    return await this.userRepo.findOne({
-      where: { applicationNumber, deletedAt: IsNull() },
-    });
+  async findByApplicationNumber(applicationNumber: string) {
+    if (typeof applicationNumber !== 'string' || !applicationNumber.trim()) return null;
+    return this.userRepo
+      .createQueryBuilder('account')
+      .innerJoin('account.applications', 'application')
+      .addSelect(['application.id', 'application.applicationNumber'])
+      .where('application.applicationNumber = :applicationNumber', {
+        applicationNumber: applicationNumber.trim(),
+      })
+      .andWhere('account.role = :role', { role: UserRole.APPLICANT })
+      .andWhere('account.deletedAt IS NULL')
+      .getOne();
+  }
+
+  async findApplicationNumbersByEmail(email: string) {
+    return this.userRepo
+      .createQueryBuilder('account')
+      .innerJoin('account.applications', 'application')
+      .select('account.email', 'email')
+      .addSelect('application.applicationNumber', 'applicationNumber')
+      .where('account.email = :email', { email })
+      .andWhere('account.role = :role', { role: UserRole.APPLICANT })
+      .andWhere('account.deletedAt IS NULL')
+      .orderBy('application.applicationNumber', 'ASC')
+      .getRawMany<{ email: string; applicationNumber: string }>();
   }
 
   async findByResetToken(token: string): Promise<User | null> {
@@ -620,31 +637,7 @@ export class UsersService {
   }
 
   async isEmailAvailable(email: string): Promise<boolean> {
-    const user = await this.findByEmail(email);
-    return !user;
+    return !(await this.userRepo.exists({ where: { email } }));
   }
 
-  //==============================================================
-  //                PRIVATE METHODS
-  //==============================================================
-  private async existEmailAndPhone(email: string, mobileNumber: string) {
-    const existingUser = await this.userRepo.findOne({
-      select: { email: true, mobileNumber: true },
-      where: [{ email }, { mobileNumber }],
-    });
-
-    if (!existingUser) return;
-
-    if (existingUser?.email === email) {
-      throw new ConflictException(
-        'An account with this email address already exists.',
-      );
-    }
-
-    if (existingUser?.mobileNumber === mobileNumber) {
-      throw new ConflictException(
-        'An account with this mobile number already exists.',
-      );
-    }
-  }
 }

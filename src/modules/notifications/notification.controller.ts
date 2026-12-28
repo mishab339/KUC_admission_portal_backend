@@ -1,3 +1,4 @@
+import { FilterNotificationDto } from './dto/filter-notification.dto';
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
 import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
 import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
@@ -13,6 +14,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -119,9 +121,10 @@ export class NotificationController {
   @Get('all')
   @Roles(UserRole.ADMIN)
   @UseGuards(RolesGuard)
-  async findAll() {
-    const notifications = await this.notificationService.findAll();
-    return { success: true, data: notifications };
+  @ApiOperation({ summary: 'Search and paginate admin notifications' })
+  async findAll(@Query() filters: FilterNotificationDto) {
+    const result = await this.notificationService.findAll(filters);
+    return { success: true, ...result };
   }
 
   // ─────────────────────────────────────────────────────────────

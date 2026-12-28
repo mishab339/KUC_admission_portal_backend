@@ -48,9 +48,6 @@ export class ApplicantService {
       where: { applicationId: dto.applicationId },
     });
 
-    await this.existEmailAndPhone(dto.email, dto.mobileNumber);
-    await this.existingAadhaar(dto.aadhaarNumber);
-
     if (exists) {
       throw new ConflictException('Applicant profile already exists.');
     }
@@ -236,39 +233,6 @@ export class ApplicantService {
     if (!district) {
       throw new BadRequestException(
         `District with ID ${districtId} does not exist.`,
-      );
-    }
-  }
-
-  private async existEmailAndPhone(email: string, mobileNumber: string) {
-    const existingApplicant = await this.applicantRepo.findOne({
-      select: { email: true, mobileNumber: true },
-      where: [{ email }, { mobileNumber }],
-    });
-
-    if (!existingApplicant) return;
-
-    if (existingApplicant?.email === email) {
-      throw new ConflictException(
-        'An account with this email address already exists.',
-      );
-    }
-
-    if (existingApplicant?.mobileNumber === mobileNumber) {
-      throw new ConflictException(
-        'An account with this mobile number already exists.',
-      );
-    }
-  }
-
-  private async existingAadhaar(aadhaarNumber: string): Promise<void> {
-    const existing = await this.applicantRepo.findOne({
-      where: { aadhaarNumber },
-    });
-
-    if (existing) {
-      throw new ConflictException(
-        'An account with this Aadhaar number already exists.',
       );
     }
   }

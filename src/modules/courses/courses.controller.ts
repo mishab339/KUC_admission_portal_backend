@@ -101,6 +101,14 @@ export class CourseController {
     };
   }
 
+  @Get('options')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'List lightweight course options for admin selectors' })
+  getOptions() {
+    return this.coursesService.getOptions();
+  }
+
   @Get('statistics')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Permissions(GrantModule.COURSES, GrantAction.VIEW)

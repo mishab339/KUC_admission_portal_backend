@@ -13,8 +13,9 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
-import { BCRYPT_ROUNDS } from '@/common/constants/bcrypt.constant';
+import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { RegisterApplicantDto } from '@/modules/applications/dto/register-applicant.dto';
@@ -22,7 +23,6 @@ import { Application } from '@/modules/applications/entities/application.entity'
 import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
 import { ApplicationSteps } from '@/modules/applications/enum/application-steps.enum';
 import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
-import * as bcrypt from 'bcrypt';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { ApplicationNumberService } from '@/modules/applications/services/application-number.service';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -44,7 +44,6 @@ import { EligibleOption } from '@/modules/applications/interfaces/eligible-optio
 // import { ApplicantOption } from '@/modules/applications/entities/applicant-options.entity';
 import { ApplicantService } from '@/modules/applicant/applicant.service';
 import { UsersService } from '@/modules/users/users.service';
-import { RegisterDto } from '@/modules/auth/dto/register.dto';
 import { CreateApplicationDto } from '@/modules/applications/dto/create-application.dto';
 import { SubmitApplicantProfileDto } from '@/modules/applicant/dto/submit-profile.dto';
 import { ReservationService } from '@/modules/reservation/services/reservation.service';
@@ -107,94 +106,103 @@ export class ApplicationService {
     return application;
   }
 
-  async register(
-    dto: RegisterApplicantDto,
-    managementOnly = false,
-  ): Promise<{ message: string; nextStep: string; applicationNumber:string; verificationSent:boolean }> {
-    const code = randomBytes(32).toString('hex');
-    // 1. Validate passwords match
-    if (dto.password !== dto.confirmPassword) {
-      throw new BadRequestException(
-        'Password and confirm password do not match.',
-      );
+  private async createApplicationDraft(
+    manager: EntityManager,
+    userId: string,
+    status: ApplicationStatus,
+  ) {
+    return this.create({
+      userId,
+      applicationNumber: await this.appNumberService.generate(manager),
+      applicationType: ApplicationType.UG,
+      currentStep: ApplicationSteps.STEP_1_PERSONAL,
+      status,
+      feeCategory: FeeCategory.GENERAL,
+    }, manager);
+  }
+
+  private async verifyExistingApplicant(manager: EntityManager, user: User, password: string) {
+    if (user.role !== UserRole.APPLICANT || user.deletedAt || user.isLocked()) {
+      throw new ForbiddenException('This account cannot register another application');
+    }
+    if (user.status !== UserStatus.ACTIVE || !user.isEmailVerified) {
+      throw new ForbiddenException('An active, verified applicant account is required');
     }
 
-    let applicationNumber: string;
+    const passwordMatches = await user.validatePassword(password);
+    if (passwordMatches) user.resetLoginAttempts();
+    else user.incrementLoginAttempt();
 
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
+    await manager.update(User, user.id, {
+      loginAttempts: user.loginAttempts,
+      lockedUntil: user.lockedUntil,
+    });
+    return passwordMatches;
+  }
 
-    try {
-      const status = managementOnly ? ApplicationStatus.MANAGEMENT_DRAFT : ApplicationStatus.DRAFT;
-      await requireApplicationWindow(queryRunner.manager, status);
-      applicationNumber = await this.appNumberService.generate(
-        queryRunner.manager,
-      );
+  async register(dto: RegisterApplicantDto, managementOnly = false) {
+    if (dto.password !== dto.confirmPassword) {
+      throw new BadRequestException('Password and confirm password do not match.');
+    }
 
-      const user = await this.userService.create(
-        {
+    const email = dto.email.trim().toLowerCase();
+    const status = managementOnly ? ApplicationStatus.MANAGEMENT_DRAFT : ApplicationStatus.DRAFT;
+    const registration = await this.dataSource.transaction(async (manager) => {
+      await requireApplicationWindow(manager, status);
+      let user = await manager.findOne(User, {
+        where: { email },
+        lock: { mode: 'pessimistic_write' },
+      });
+      let verificationCode: string | undefined;
+      if (user) {
+        const verified = await this.verifyExistingApplicant(manager, user, dto.password);
+        // Commit the failed attempt without creating a draft.
+        if (!verified) return null;
+      } else {
+        verificationCode = randomBytes(32).toString('hex');
+        user = await this.userService.create({
           name: dto.fullName,
-          email: dto.email,
-          applicationNumber,
+          email,
           mobileNumber: dto.mobileNumber,
           password: dto.password,
           role: UserRole.APPLICANT,
-          emailVerificationToken: createHash('sha256')
-            .update(code)
-            .digest('hex'),
+          emailVerificationToken: createHash('sha256').update(verificationCode).digest('hex'),
           emailVerificationExpires: new Date(Date.now() + 86400000),
-        },
-        queryRunner.manager,
-      );
+        }, manager);
+      }
 
-      const application = await this.create(
-        {
-          userId: user.id,
-          applicationType: ApplicationType.UG,
-          applicationNumber,
-          status,
-          currentStep: ApplicationSteps.STEP_1_PERSONAL,
-          feeCategory: FeeCategory.GENERAL,
-        },
-        queryRunner.manager,
-      );
+      const application = await this.createApplicationDraft(manager, user.id, status);
+      await this.applicantService.create({
+        applicationId: application.id,
+        fullName: dto.fullName,
+        dateOfBirth: dto.dateOfBirth,
+        gender: dto.gender,
+        email: user.email,
+        mobileNumber: dto.mobileNumber,
+        aadhaarNumber: dto.aadhaarNumber,
+      }, manager);
+      return { applicationNumber: application.applicationNumber, verificationCode };
+    });
 
-      const applicant = await this.applicantService.create(
-        {
-          applicationId: application.id,
-          fullName: dto.fullName,
-          dateOfBirth: dto.dateOfBirth,
-          gender: dto.gender,
-          email: dto.email,
-          mobileNumber: dto.mobileNumber,
-          aadhaarNumber: dto.aadhaarNumber,
-        },
-        queryRunner.manager,
-      );
-
-      await queryRunner.commitTransaction();
-
-      this.logger.log(`Applicant registered: ${applicationNumber}`);
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
+    if (!registration) {
+      throw new UnauthorizedException('Incorrect account password. Use Forgot Password to reset it.');
     }
-    const sent = await this.verificationMail.sendVerificationCode(
-      dto.email,
-      code,
-    );
+    const { applicationNumber, verificationCode } = registration;
+    const verificationSent = verificationCode
+      ? await this.verificationMail.sendVerificationCode(email, verificationCode)
+      : false;
+    let nextStep = 'Sign in with your new application number and existing password';
+    if (verificationCode) {
+      nextStep = verificationSent
+        ? 'Verify your email before signing in'
+        : 'Request a new verification email';
+    }
     return {
       applicationNumber,
-      verificationSent: sent,
-      message:
-        'Registration successful. Your application number is ' +
-        applicationNumber,
-      nextStep: sent
-        ? 'Verify your email before signing in'
-        : 'Request a new verification email',
+      verificationRequired: !!verificationCode,
+      verificationSent,
+      message: 'Registration successful. Your application number is ' + applicationNumber,
+      nextStep,
     };
   }
 
@@ -222,14 +230,7 @@ export class ApplicationService {
       const profile = original?.applicantProfile;
       if (!profile) throw new NotFoundException('Original applicant profile not found');
 
-      const application = await this.create({
-        userId,
-        applicationNumber: await this.appNumberService.generate(manager),
-        applicationType: ApplicationType.UG,
-        currentStep: ApplicationSteps.STEP_1_PERSONAL,
-        status: ApplicationStatus.DRAFT,
-        feeCategory: FeeCategory.GENERAL,
-      }, manager);
+      const application = await this.createApplicationDraft(manager, userId, ApplicationStatus.DRAFT);
 
       // Reuse registration details only. Each application has its own profile and payment.
       await manager.save(ApplicantProfile, manager.create(ApplicantProfile, {

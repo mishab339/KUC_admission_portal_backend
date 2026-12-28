@@ -133,6 +133,14 @@ export class CourseService {
     }
   }
 
+  getOptions() {
+    return this.courseRepository.find({
+      select: { id: true, courseName: true, courseCode: true, courseType: true },
+      where: { deletedAt: IsNull() },
+      order: { courseName: 'ASC', id: 'ASC' },
+    });
+  }
+
   async findAll(filterDto: FilterCourseDto): Promise<{
     data: Course[];
     total: number;
@@ -154,11 +162,17 @@ export class CourseService {
       } = filterDto;
       const queryBuilder = this.courseRepository.createQueryBuilder('course');
       queryBuilder.where('course.deletedAt IS NULL');
-      if (search) {
-        queryBuilder.andWhere(
-          '(course.courseName LIKE :search OR course.courseCode LIKE :search)',
-          { search: `%${search}%` },
+      if (search?.trim()) {
+        const searchableFields = [
+          'courseName', 'courseCode', 'eligibilityDescription',
+          'indexCalculationDescription', 'courseDescription', 'eligibilityRule', 'indexRule',
+        ];
+        const conditions = searchableFields.map(
+          (field) => `LOCATE(:search, LOWER(CAST(course.${field} AS CHAR))) > 0`,
         );
+        queryBuilder.andWhere('(' + conditions.join(' OR ') + ')', {
+          search: search.trim().toLowerCase(),
+        });
       }
       if (courseType) {
         queryBuilder.andWhere('course.courseType = :courseType', {

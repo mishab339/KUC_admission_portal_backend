@@ -1,12 +1,3 @@
-import { IsEmail, IsNotEmpty } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { ForgotPasswordDto } from './forgot-password.dto';
 
-export class ResendVerificationDto {
-  @ApiProperty({
-    example: 'user@example.com',
-    description: 'Email address to resend verification',
-  })
-  @IsEmail({}, { message: 'Please provide a valid email address' })
-  @IsNotEmpty({ message: 'Email is required' })
-  email!: string;
-}
+export class ResendVerificationDto extends ForgotPasswordDto {}

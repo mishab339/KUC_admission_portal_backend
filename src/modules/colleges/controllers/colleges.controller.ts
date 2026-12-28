@@ -47,6 +47,14 @@ import { UpdateCollegeCourseDto } from '@/modules/colleges/dto/update-college-co
 export class CollegeController {
   constructor(private readonly collegeService: CollegeService) {}
 
+  @Get('options')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'List lightweight college options for admin selectors' })
+  getOptions() {
+    return this.collegeService.getOptions();
+  }
+
   @Get('statistics')
   @ApiOperation({ summary: 'Get college statistics' })
   @ApiResponse({

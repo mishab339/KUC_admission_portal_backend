@@ -23,9 +23,6 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
-  @Column({ type: 'varchar', unique: true, nullable: true })
-  applicationNumber!: string | null;
-
   @OneToMany(() => Application, (application) => application.user)
   applications!: Application[];
 

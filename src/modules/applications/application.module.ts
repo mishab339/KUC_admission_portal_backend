@@ -1,3 +1,6 @@
+import { ApplicantRegistrationController } from './applicant-registration.controller';
+import { SectionStaffModule } from '@/modules/section-staffs/section-staffs.module';
+import { SectionApplicationsController } from './section-applications.controller';
 import { PaymentReportController } from './payment-report.controller';
 import { PaymentReportService } from './services/payment-report.service';
 import { AdminApplicationsController } from './admin-applications.controller';
@@ -34,6 +37,7 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
 
 @Module({
   imports: [
+    SectionStaffModule,
     MailModule,
     TypeOrmModule.forFeature([
       Application,
@@ -56,7 +60,9 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
   ],
   controllers: [
     AdminApplicationsController,
+    SectionApplicationsController,
     ApplicationController,
+    ApplicantRegistrationController,
     ApplicationPaymentController,
     PaymentReportController,
   ],

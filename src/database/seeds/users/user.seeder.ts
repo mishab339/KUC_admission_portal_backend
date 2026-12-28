@@ -97,9 +97,7 @@ export default class UserSeeder implements Seeder {
             );
 
             // B. Create fake User instance in memory
-            const user = await userFactory.make({
-              applicationNumber: appNumber,
-            });
+            const user = await userFactory.make();
 
             // Save User first to generate user.id
             const savedUser = await transactionalEntityManager.save(User, user);
