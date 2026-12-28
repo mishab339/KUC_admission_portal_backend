@@ -81,19 +81,17 @@ export class AdminApplicationsService {
       query.andWhere(
         new Brackets((filter) => {
           filter
-            .where('LOWER(application.applicationNumber) LIKE :term')
-            .orWhere(
-              "LOWER(COALESCE(NULLIF(profile.fullName, ''), account.name)) LIKE :term",
-            )
-            .orWhere(
-              "LOWER(COALESCE(NULLIF(profile.email, ''), account.email)) LIKE :term",
-            );
+            .where('LOCATE(:term, LOWER(application.applicationNumber)) > 0')
+            .orWhere('LOCATE(:term, LOWER(profile.fullName)) > 0')
+            .orWhere('LOCATE(:term, LOWER(account.name)) > 0')
+            .orWhere('LOCATE(:term, LOWER(profile.email)) > 0')
+            .orWhere('LOCATE(:term, LOWER(account.email)) > 0');
           if (statuses.length)
             filter.orWhere('application.status IN (:...statuses)', {
               statuses,
             });
         }),
-        { term: '%' + term.toLowerCase() + '%' },
+        { term: term.toLowerCase() },
       );
     }
 
@@ -140,6 +138,7 @@ export class AdminApplicationsService {
         total: academic.totalObtainedMark,
         maximum: academic.totalMaxMark,
         subjects: academic.subjectMarks.map((mark) => ({
+          sectionSubjectId: mark.sectionSubjectId,
           name: mark.sectionSubject.subject.subjectName,
           obtained: mark.obtainedMarks,
           maximum: mark.maxMarks,
@@ -224,6 +223,14 @@ export class AdminApplicationsService {
       options: details.options,
       dateOfBirth: profile?.dateOfBirth,
       gender: profile?.gender,
+      guardianName: profile?.guardianName,
+      landPhone: profile?.landPhone,
+      houseName: profile?.houseName,
+      street: profile?.street,
+      place: profile?.place,
+      postOffice: profile?.postOffice,
+      pincode: profile?.pincode,
+      taluk: profile?.taluk,
       nationality: profile ? String(profile.nationality) : undefined,
       isKeralite: profile?.isKeralite,
       address: profile && [
@@ -233,7 +240,7 @@ export class AdminApplicationsService {
       ].filter(Boolean).join(', '),
       photo,
       signature,
-      isApplicationFeePaid: details.isApplicationFeePaid,
+      ...(viewPayments && { isApplicationFeePaid: details.isApplicationFeePaid }),
       payment: payment && {
         category: payment.feeCategory,
         reference: payment.transactionId,

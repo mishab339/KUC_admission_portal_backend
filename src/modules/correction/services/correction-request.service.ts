@@ -228,21 +228,63 @@ export class CorrectionRequestService {
   }
 
   async listForAdmin(
-    filters: { status?: CorrectionRequestStatus },
+    filters: { status?: CorrectionRequestStatus; search?: string },
     page = 1,
     limit = 25,
   ) {
-    const qb = this.requestRepo.createQueryBuilder('request');
-    if (filters.status)
-      qb.andWhere('request.status = :status', { status: filters.status });
-
-    qb.orderBy('request.lastActivityAt', 'DESC')
+    if (page < 1 || limit < 1 || limit > 100 || !Number.isSafeInteger(page * limit) ||
+        (filters.search !== undefined && typeof filters.search !== 'string') ||
+        (filters.status && !Object.values(CorrectionRequestStatus).includes(filters.status))) {
+      throw new BadRequestException('Invalid ticket filters or pagination');
+    }
+    const query = this.requestRepo.createQueryBuilder('request')
+      .innerJoin('request.application', 'application')
+      .addSelect(['application.id', 'application.applicationNumber']);
+    const search = filters.search?.trim().toLowerCase();
+    if (search) {
+      query.andWhere(
+        '(LOCATE(:search, LOWER(request.ticketNumber)) > 0 OR ' +
+        'LOCATE(:search, LOWER(application.applicationNumber)) > 0 OR ' +
+        'LOCATE(:search, LOWER(request.subject)) > 0)',
+        { search },
+      );
+    }
+    const counts = await query.clone()
+      .select('request.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('request.status')
+      .getRawMany<{ status: CorrectionRequestStatus; count: string }>();
+    let totalTickets = 0;
+    let unresolved = 0;
+    for (const row of counts) {
+      totalTickets += Number(row.count);
+      if ([CorrectionRequestStatus.SUBMITTED, CorrectionRequestStatus.UNDER_REVIEW].includes(row.status)) {
+        unresolved += Number(row.count);
+      }
+    }
+    if (filters.status) query.andWhere('request.status = :status', { status: filters.status });
+    const items = await query.orderBy('request.lastActivityAt', 'DESC')
       .addOrderBy('request.id', 'DESC')
       .skip((page - 1) * limit)
-      .take(limit);
+      .take(limit)
+      .getMany();
+    const total = filters.status
+      ? Number(counts.find(row => row.status === filters.status)?.count ?? 0)
+      : totalTickets;
+    return { items, total, page, limit, totalTickets, unresolved };
+  }
 
-    const [items, total] = await qb.getManyAndCount();
-    return { items, total, page, limit };
+  async getAttachment(requestId: string, attachmentId: string) {
+    const attachment = await this.dataSource.manager.findOne(CorrectionRequestAttachments, {
+      where: { id: attachmentId, message: { correctionRequestId: requestId } },
+      relations: { file: true },
+    });
+    const file = attachment?.file;
+    if (!file || file.category !== FileCategory.CORRECTION ||
+        !['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'].includes(file.fileType)) {
+      throw new NotFoundException('Supporting file unavailable');
+    }
+    return file;
   }
 
   async getThreadForAdmin(requestId: string) {
