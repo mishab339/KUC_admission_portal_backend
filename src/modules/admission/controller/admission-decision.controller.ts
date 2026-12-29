@@ -375,7 +375,7 @@ export class AdmissionDecisionController {
   @ApiOperation({
     summary: 'Confirm temporary or permanent admission',
     description:
-      'Access for APPLICANT. Permanent confirmation creates the admission register entry and returns admissionId and admissionNumber. Temporary admission returns only status and decisionSubmittedAt.',
+      'Access for APPLICANT. Both decisions return admissionId. Permanent confirmation assigns admissionNumber to the same record.',
   })
   @ApiParam({ name: 'roundId', format: 'uuid', description: 'round Id UUID' })
   @ApiParam({

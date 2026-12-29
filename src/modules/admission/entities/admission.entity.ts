@@ -15,7 +15,13 @@ import {
 import { Application } from '@/modules/applications/entities/application.entity';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 
+export enum AdmissionType {
+  TEMPORARY = 'TEMPORARY',
+  PERMANENT = 'PERMANENT',
+}
+
 export enum AdmissionStatus {
+  UPGRADED = 'UPGRADED',
   ACTIVE = 'ACTIVE',
   WITHDRAWAL_REQUESTED = 'WITHDRAWAL_REQUESTED',
   WITHDRAWN = 'WITHDRAWN',
@@ -26,6 +32,15 @@ export enum AdmissionStatus {
 @Index(['collegeCourseId', 'status'])
 export class Admission {
   @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'user_id', type: 'uuid' }) userId!: string;
+  @Column({ name: 'admission_type', type: 'varchar', length: 16 })
+  admissionType!: AdmissionType;
+  @Column({
+    name: 'permanent_admission_date',
+    type: 'datetime',
+    nullable: true,
+  })
+  permanentAdmissionDate!: Date | null;
   @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
   @ManyToOne(() => Application, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'application_id' })
@@ -39,8 +54,13 @@ export class Admission {
   @ManyToOne(() => CollegeCourse, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
-  @Column({ name: 'admission_number', length: 64, unique: true })
-  admissionNumber!: string;
+  @Column({
+    name: 'admission_number',
+    length: 64,
+    unique: true,
+    nullable: true,
+  })
+  admissionNumber!: string | null;
   @Column({ name: 'admitted_quota', type: 'varchar', length: 50 })
   admittedQuota!: AllotmentQuotaType;
   @Column({ name: 'admission_date', type: 'datetime' }) admissionDate!: Date;

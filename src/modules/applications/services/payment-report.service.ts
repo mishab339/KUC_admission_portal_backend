@@ -1,3 +1,7 @@
+import { AdmissionPayment } from '@/modules/admission/entities/admission-payment.entity';
+import { Allotment } from '@/modules/allotment/entities/allotment.gemini.entity';
+import { RoundType } from '@/modules/allotment/entities/allotment-round.entity';
+import { AdmissionFeeReportDto } from '../dto/payment-report.dto';
 import { Injectable, Optional } from '@nestjs/common';
 import { Brackets, DataSource } from 'typeorm';
 import { Application } from '../entities/application.entity';
@@ -13,6 +17,55 @@ export class PaymentReportService {
     private readonly database: DataSource,
     @Optional() private readonly gateway?: UniversityPaymentGateway,
   ) {}
+
+  admissionFees({ page, pageSize, search, status }: AdmissionFeeReportDto) {
+    return this.database.transaction('REPEATABLE READ', async (manager) => {
+      const query = manager
+        .createQueryBuilder(AdmissionPayment, 'fee')
+        .innerJoin(
+          Allotment,
+          'seat',
+          'seat.id=fee.allotmentId AND seat.applicationId=fee.applicationId',
+        )
+        .innerJoin('seat.round', 'allocationRound')
+        .innerJoin('seat.application', 'application')
+        .leftJoin('application.applicantProfile', 'profile')
+        .innerJoin('seat.collegeCourse', 'offering')
+        .innerJoin('offering.college', 'college')
+        .innerJoin('offering.course', 'course')
+        .where('seat.isTrial = false AND allocationRound.roundType <> :trial', {
+          trial: RoundType.TRIAL,
+        })
+        .andWhere('application.applicationType IN (:...types)', {
+          types: [String(ApplicationType.UG), 'UG'],
+        });
+      if (status) query.andWhere('fee.status = :status', { status });
+      if (search?.trim())
+        query.andWhere(
+          '(application.applicationNumber LIKE :term OR profile.fullName LIKE :term OR fee.transactionId LIKE :term)',
+          { term: '%' + search.trim() + '%' },
+        );
+      const total = await query.getCount();
+      const items = await query
+        .select('fee.id', 'id')
+        .addSelect('fee.amountPaise', 'amountPaise')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect('profile.fullName', 'studentName')
+        .addSelect('college.collegeName', 'college')
+        .addSelect('course.courseName', 'course')
+        .addSelect('allocationRound.roundNumber', 'roundNumber')
+        .addSelect('fee.transactionId', 'transactionId')
+        .addSelect('fee.paidAt', 'paidAt')
+        .addSelect('fee.status', 'status')
+        .orderBy('allocationRound.roundNumber', 'DESC')
+        .addOrderBy('fee.createdAt', 'DESC')
+        .addOrderBy('fee.id', 'ASC')
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .getRawMany();
+      return { items, total };
+    });
+  }
 
   async readiness() {
     const gateway = this.gateway;

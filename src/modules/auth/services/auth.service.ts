@@ -118,7 +118,9 @@ export class AuthService {
     };
   }
 
-  async login(user: User & { applicationId?: string; applicationNumber?: string }) {
+  async login(
+    user: User & { applicationId?: string; applicationNumber?: string },
+  ) {
     if (user.status !== UserStatus.ACTIVE) throw new UnauthorizedException();
     if (user.role === UserRole.SECTION)
       await this.staff.requireActiveStaff(user.id);
@@ -163,8 +165,7 @@ export class AuthService {
       email: user.email,
       role: user.role,
       kind: 'access',
-      // sid: createHash('sha256').update(digest).digest('hex'),
-      sid:"test-session-id"
+      sid: createHash('sha256').update(digest).digest('hex'),
     });
     return { accessToken, refreshToken, digest };
   }
@@ -225,24 +226,32 @@ export class AuthService {
     if (applicationNumber && email === undefined) {
       return this.userService.findByApplicationNumber(applicationNumber);
     }
-    if (email && applicationNumber === undefined) return this.userService.findStaffByEmail(email);
-    throw new BadRequestException('Provide either an application number or a staff email');
+    if (email && applicationNumber === undefined)
+      return this.userService.findStaffByEmail(email);
+    throw new BadRequestException(
+      'Provide either an application number or a staff email',
+    );
   }
 
   async sendApplicationNumberReminder(email: string) {
     const matches = await this.userService.findApplicationNumbersByEmail(email);
     const registeredEmail = matches.find(
-      account => account.email.toLowerCase() === email.toLowerCase(),
+      (account) => account.email.toLowerCase() === email.toLowerCase(),
     )?.email;
     if (!registeredEmail) return;
 
     const numbers = matches
-      .filter(account => account.email.toLowerCase() === registeredEmail.toLowerCase())
-      .map(account => account.applicationNumber);
+      .filter(
+        (account) =>
+          account.email.toLowerCase() === registeredEmail.toLowerCase(),
+      )
+      .map((account) => account.applicationNumber);
     await this.verificationMail.sendMail({
       to: registeredEmail,
       subject: 'Your admission application numbers',
-      text: 'Application numbers registered to this email address:\n' + numbers.join('\n'),
+      text:
+        'Application numbers registered to this email address:\n' +
+        numbers.join('\n'),
     });
   }
 

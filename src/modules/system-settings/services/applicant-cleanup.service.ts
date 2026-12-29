@@ -25,6 +25,7 @@ export class ApplicantCleanupService {
     const rows: AccountRow[] = await manager.query(`
       SELECT u.id AS accountId, a.id AS applicationId,
         CASE WHEN a.status IN ('ADMITTED', ?)
+          OR EXISTS (SELECT 1 FROM admission_payments fee WHERE fee.user_id = u.id)
           OR EXISTS (SELECT 1 FROM admissions h WHERE h.application_id = a.id)
           OR EXISTS (SELECT 1 FROM withdrawal_requests w WHERE w.application_id = a.id)
           OR EXISTS (SELECT 1 FROM transfer_certificates t WHERE t.application_id = a.id)

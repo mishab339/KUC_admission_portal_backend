@@ -6,7 +6,7 @@ import {
   WithdrawalRequest,
   pendingWithdrawal,
 } from '@/modules/admission/entities/withdrawal-request.entity';
-import { Admission, AdmissionStatus } from '../entities/admission.entity';
+import { recordAdmission } from './record-admission';
 import {
   BadRequestException,
   ForbiddenException,
@@ -348,30 +348,14 @@ export class AdmissionDecisionService {
         status,
         decisionSubmittedAt,
       });
-      if (!permanent) return { status, decisionSubmittedAt };
       if (await pendingWithdrawal(manager, allotment.id))
-        throw new BadRequestException(
-          'Resolve the withdrawal request before confirming permanent admission',
-        );
-      const admissionNumber = 'UG-' + allotment.application.applicationNumber;
-      const admission = await manager.save(
-        Admission,
-        manager.create(Admission, {
-          applicationId: allotment.applicationId,
-          allotmentId: allotment.id,
-          collegeCourseId: allotment.collegeCourseId,
-          admittedQuota: allotment.allottedQuota,
-          verifiedBy: allotment.collegeVerifiedBy,
-          admissionDate: decisionSubmittedAt,
-          admissionNumber,
-          status: AdmissionStatus.ACTIVE,
-        }),
-      );
+        throw new BadRequestException('Resolve the withdrawal request before confirming admission');
+      const admission = await recordAdmission(manager, allotment, permanent, decisionSubmittedAt);
       return {
         status,
         decisionSubmittedAt,
         admissionId: admission.id,
-        admissionNumber,
+        admissionNumber: admission.admissionNumber,
       };
     });
   }

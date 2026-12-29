@@ -1,3 +1,5 @@
+import { AdmissionPaymentStatus } from '@/modules/admission/entities/admission-payment.entity';
+import { PickType } from '@nestjs/swagger';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -52,4 +54,17 @@ export class PaymentReportDto {
   @IsOptional()
   @IsIn(['paid', 'unpaid'])
   feeState?: 'paid' | 'unpaid';
+}
+
+export const admissionFeeStates = Object.values(AdmissionPaymentStatus);
+
+export class AdmissionFeeReportDto extends PickType(PaymentReportDto, [
+  'page',
+  'pageSize',
+  'search',
+] as const) {
+  @ApiPropertyOptional({ enum: [...admissionFeeStates] })
+  @IsOptional()
+  @IsIn(admissionFeeStates)
+  status?: (typeof admissionFeeStates)[number];
 }

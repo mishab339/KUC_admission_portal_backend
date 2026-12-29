@@ -86,8 +86,7 @@ export async function endAdmission(
     throw new ConflictException('Only an active admission can be ended');
   const pending = await pendingWithdrawal(manager, allotmentId);
   const awaitingReview = !!pending;
-  async function updatePermanentAdmission(status: AdmissionStatus) {
-    if (previousStatus !== AllotmentStatus.PERMANENT_ADMITTED) return;
+  async function updateAdmission(status: AdmissionStatus) {
     const expectedStatus = awaitingReview
       ? AdmissionStatus.WITHDRAWAL_REQUESTED
       : AdmissionStatus.ACTIVE;
@@ -101,7 +100,7 @@ export async function endAdmission(
     );
     if (result.affected !== 1)
       throw new ConflictException(
-        'Permanent admission missing or inconsistent',
+        'Admission missing or inconsistent',
       );
   }
   const latest = await manager
@@ -130,18 +129,15 @@ export async function endAdmission(
       requestedAt: new Date().toISOString(),
       requestedBy: actorId,
     };
-    await updatePermanentAdmission(AdmissionStatus.WITHDRAWAL_REQUESTED);
-    const permanentAdmission =
-      previousStatus === AllotmentStatus.PERMANENT_ADMITTED
-        ? await manager.findOneByOrFail(Admission, { allotmentId })
-        : null;
+    await updateAdmission(AdmissionStatus.WITHDRAWAL_REQUESTED);
+    const enrolment = await manager.findOneByOrFail(Admission, { allotmentId });
     await manager.insert(WithdrawalRequest, {
       ...withdrawalRequest,
       requestedAt: new Date(withdrawalRequest.requestedAt),
       applicationId: admission.applicationId,
       allotmentId,
       originalAllotmentId: allotmentId,
-      admissionId: permanentAdmission?.id ?? null,
+      admissionId: enrolment.id,
       status: 'PENDING',
     });
     return { allotmentId, status: withdrawalRequest.status, withdrawalRequest };
@@ -163,7 +159,7 @@ export async function endAdmission(
     pending.duesCleared = review.duesCleared === true;
     pending.status = review.approve ? 'APPROVED' : 'REJECTED';
     if (!review.approve) {
-      await updatePermanentAdmission(AdmissionStatus.ACTIVE);
+      await updateAdmission(AdmissionStatus.ACTIVE);
       await manager.save(WithdrawalRequest, pending);
       return {
         allotmentId,
@@ -211,7 +207,7 @@ export async function endAdmission(
     source === 'COLLEGE' || source === 'ADMIN'
       ? AllotmentStatus.ADMISSION_CANCELLED
       : AllotmentStatus.WITHDRAWN;
-  await updatePermanentAdmission(
+  await updateAdmission(
     status === AllotmentStatus.WITHDRAWN
       ? AdmissionStatus.WITHDRAWN
       : AdmissionStatus.CANCELLED,

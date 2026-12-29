@@ -1,3 +1,4 @@
+import { Admission, AdmissionStatus, AdmissionType } from '@/modules/admission/entities/admission.entity';
 import { WithdrawalRequest } from '@/modules/admission/entities/withdrawal-request.entity';
 import { confirmedSpotChoices, requireClosedSpotWindow } from './spot-admission.service';
 import { requireApprovedRankings } from '@/modules/rank-lists/services/paired-rank-lists';
@@ -582,6 +583,19 @@ export class AllotmentClaudeEngineService {
         chunk: 1000,
       });
 
+      // Keep one admission when a temporary seat is carried into a new round.
+      if (!isTrialRound && heldAllotments.size) {
+        const result = await manager.query(
+          `UPDATE admissions a
+           JOIN allotments nextSeat ON nextSeat.application_id=a.application_id AND nextSeat.round_id=?
+           SET a.admitted_quota=nextSeat.allotted_quota, a.allotment_id=nextSeat.id
+           WHERE a.admission_type='TEMPORARY' AND a.status IN ('ACTIVE','WITHDRAWAL_REQUESTED')
+             AND nextSeat.college_course_id=a.college_course_id AND nextSeat.status='TEMPORARY_ADMITTED'
+             AND nextSeat.is_trial=0`, [allotmentRound.id]);
+        if (result.affectedRows !== allotmentResult.retainedHolds)
+          throw new BadRequestException('Retained seats do not match temporary admissions');
+      }
+
       if (carriedRequests.length) {
         const retainedSeats = new Map(savedSeats.map(seat => [seat.applicationId, seat]));
         for (const request of carriedRequests) {
@@ -607,6 +621,11 @@ export class AllotmentClaudeEngineService {
           batchStartIndex + updateBatchSize,
         );
 
+        const released = await manager.update(Admission,
+          { allotmentId: In(allotmentIdBatch), admissionType: AdmissionType.TEMPORARY, status: AdmissionStatus.ACTIVE },
+          { status: AdmissionStatus.UPGRADED, endedAt: new Date() });
+        if (released.affected !== allotmentIdBatch.length)
+          throw new BadRequestException('Upgraded seats do not match temporary admissions');
         await manager.update(
           Allotment,
           { id: In(allotmentIdBatch) },

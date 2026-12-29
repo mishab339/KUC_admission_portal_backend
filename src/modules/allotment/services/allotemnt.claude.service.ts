@@ -538,6 +538,21 @@ export class AllotmentClaudeService {
 
         if (previous) {
           await manager.query(
+            `UPDATE admissions a
+             JOIN allotments cur ON cur.id=a.allotment_id AND cur.round_id=?
+             JOIN allotments p ON p.round_id=? AND p.application_id=cur.application_id
+                AND p.college_course_id=cur.college_course_id AND p.status='TEMPORARY_ADMITTED'
+             LEFT JOIN withdrawal_requests w ON w.allotment_id=cur.id AND w.status='PENDING'
+             SET a.allotment_id=p.id, a.admitted_quota=p.allotted_quota, w.allotment_id=p.id
+             WHERE cur.status='TEMPORARY_ADMITTED' AND a.admission_type='TEMPORARY'
+               AND a.status IN ('ACTIVE','WITHDRAWAL_REQUESTED')`,[roundId,previous.id]);
+          await manager.query(
+            `UPDATE admissions a JOIN allotments p ON p.id=a.allotment_id
+             JOIN allotments cur ON cur.application_id=p.application_id AND cur.round_id=?
+             SET a.status='ACTIVE', a.ended_at=NULL
+             WHERE p.round_id=? AND p.status='UPGRADED_RELIEVED' AND cur.status='ALLOTTED'
+               AND a.status='UPGRADED' AND a.admission_type='TEMPORARY'`,[roundId,previous.id]);
+          await manager.query(
             `UPDATE allotments p
                JOIN allotments cur ON cur.application_id = p.application_id AND cur.round_id = ?
                                   AND cur.is_trial = false AND cur.status = ?

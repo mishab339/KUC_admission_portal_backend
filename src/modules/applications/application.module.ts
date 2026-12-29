@@ -1,3 +1,6 @@
+import { AdmissionPaymentService } from './services/admission-payment.service';
+import { AdmissionPaymentController } from './admission-payment.controller';
+import { SectionPaymentController } from './section-payment.controller';
 import { ApplicantRegistrationController } from './applicant-registration.controller';
 import { SectionStaffModule } from '@/modules/section-staffs/section-staffs.module';
 import { SectionApplicationsController } from './section-applications.controller';
@@ -63,12 +66,15 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     SectionApplicationsController,
     ApplicationController,
     ApplicantRegistrationController,
+    AdmissionPaymentController,
     ApplicationPaymentController,
     PaymentReportController,
+    SectionPaymentController,
   ],
   providers: [
     AdminApplicationsService,
     ApplicationPrintService,
+    AdmissionPaymentService,
     ApplicationPaymentService,
     PaymentReportService,
     SubmissionService,

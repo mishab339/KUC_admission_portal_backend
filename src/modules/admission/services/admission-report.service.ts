@@ -13,7 +13,7 @@ import {
   changeAdmissionClosure,
 } from './admission-closure';
 import { WithdrawalRequest } from '@/modules/admission/entities/withdrawal-request.entity';
-import { Admission, AdmissionStatus } from '../entities/admission.entity';
+import { Admission, AdmissionStatus, AdmissionType } from '../entities/admission.entity';
 import {
   Injectable,
   ForbiddenException,
@@ -788,6 +788,7 @@ export class AdmissionReportService {
       .innerJoin('seat.round', 'allocationRound')
       .leftJoin('application.applicantProfile', 'profile')
       .andWhere('seat.isTrial = false AND allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
+      .andWhere('enrolment.admissionType = :permanent', { permanent: AdmissionType.PERMANENT })
       .andWhere('enrolment.status IN (:...active)', {
         active: [
           AdmissionStatus.ACTIVE,
@@ -796,7 +797,7 @@ export class AdmissionReportService {
       })
       .andWhere("application.applicationType IN ('0','UG')")
       .select('enrolment.admissionNumber', 'admissionNumber')
-      .addSelect("DATE_FORMAT(enrolment.admissionDate, '%Y-%m-%d')", 'admissionDate')
+      .addSelect("DATE_FORMAT(enrolment.permanentAdmissionDate, '%Y-%m-%d')", 'admissionDate')
       .addSelect('enrolment.status', 'admissionStatus')
       .addSelect('application.applicationNumber', 'applicationNumber')
       .addSelect('profile.fullName', 'studentName')
