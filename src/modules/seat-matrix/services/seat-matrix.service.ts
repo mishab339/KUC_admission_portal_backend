@@ -1,3 +1,5 @@
+import { SeatCapacityConfigService } from './seat-capacity-config.service';
+import { UpsertSeatCapacityConfigDto } from '../dto/seat-capacity-config.dto';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
@@ -82,6 +84,7 @@ export class SeatMatrixService {
   private readonly logger = new Logger(SeatMatrixService.name);
 
   constructor(
+    private readonly capacityService: SeatCapacityConfigService,
     @InjectDataSource() private readonly dataSource: DataSource,
 
     @InjectRepository(SeatMatrix)
@@ -192,16 +195,7 @@ export class SeatMatrixService {
         });
       }
 
-      manager.merge(SeatMatrix, matrix, {
-        sanctionedSeats: computed.sanctionedSeats,
-        ...computed.regularSeats,
-        ewsSeats: computed.ewsSeats,
-        ...computed.statutorySeats,
-        ...computed.nomineeSeats,
-        totalCapSeats: computed.totalCapSeats,
-        totalPhysicalSeats: computed.totalPhysicalSeats,
-        updatedBy: userId ?? null,
-      });
+      manager.merge(SeatMatrix, matrix, this.draftValues(computed, userId));
 
       const savedMatrix = await manager.save(SeatMatrix, matrix);
 
@@ -210,6 +204,19 @@ export class SeatMatrixService {
       );
       return savedMatrix;
     });
+  }
+
+  private draftValues(computed: Awaited<ReturnType<SeatMatrixService['computeMatrix']>>, userId: string) {
+    return {
+        sanctionedSeats: computed.sanctionedSeats,
+        ...computed.regularSeats,
+        ewsSeats: computed.ewsSeats,
+        ...computed.statutorySeats,
+        ...computed.nomineeSeats,
+        totalCapSeats: computed.totalCapSeats,
+        totalPhysicalSeats: computed.totalPhysicalSeats,
+        updatedBy: userId ?? null,
+      };
   }
 
   async generateForCollege(
@@ -246,9 +253,45 @@ export class SeatMatrixService {
     return { generated, skipped };
   }
 
-  async publishSeatMatrix(
+  filters() {
+    return this.seatMatrixRepo.createQueryBuilder('matrix')
+      .innerJoin('matrix.collegeCourse', 'mapping')
+      .innerJoin('mapping.college', 'college')
+      .innerJoin('mapping.course', 'course')
+      .select('mapping.id', 'collegeCourseId').addSelect('mapping.collegeId', 'collegeId')
+      .addSelect('mapping.category', 'category').addSelect('college.collegeName', 'collegeName')
+      .addSelect('course.courseName', 'courseName').distinct(true)
+      .orderBy('college.collegeName').addOrderBy('course.courseName').getRawMany();
+  }
+
+  async updateDraft(id: string, userId: string, dto: UpsertSeatCapacityConfigDto, updatedAt: string) {
+    return this.dataSource.transaction(async manager => {
+      await requireOpenAdmissions(manager);
+      const matrix = await manager.findOne(SeatMatrix, { where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!matrix) throw new NotFoundException('Matrix not found.');
+      if (matrix.status !== SeatMatrixStatus.DRAFT || matrix.updatedAt.toISOString() !== updatedAt)
+        throw new ConflictException('Draft changed. Reload before editing.');
+      const { collegeCourseId, academicYear } = matrix;
+      const config = await this.capacityService.prepareCapacity(collegeCourseId, { ...dto, academicYear });
+      const computed = await this.computeMatrix(collegeCourseId, academicYear, config);
+      if (!computed.canPersist || computed.issues.length)
+        throw new BadRequestException(computed.issues[0]?.message ?? 'Invalid seat configuration');
+      await manager.save(SeatCapacityConfig, config);
+      manager.merge(SeatMatrix, matrix, this.draftValues(computed, userId));
+      matrix.updatedAt = new Date();
+      return manager.save(SeatMatrix, matrix);
+    });
+  }
+
+  publishSeatMatrix(id: string, userId: string) {
+    return this.reviewMatrix(id, userId, 'publish');
+  }
+
+  async reviewMatrix(
     id: string,
     userId: string,
+    action: 'publish' | 'verify' | 'reopen',
+    updatedAt?: string,
   ): Promise<{ success: boolean; message: string }> {
     return this.dataSource.transaction(async (manager) => {
       await requireOpenAdmissions(manager);
@@ -267,9 +310,18 @@ export class SeatMatrixService {
         throw new ConflictException('Seat matrix is already published.');
       }
 
-      if (matrix.status !== SeatMatrixStatus.DRAFT) {
+      if (action !== 'publish' && matrix.updatedAt.toISOString() !== updatedAt)
+        throw new ConflictException('Matrix changed. Reload before reviewing.');
+      if (action === 'reopen') {
+        if (matrix.status !== SeatMatrixStatus.APPROVED) throw new ConflictException('Only verified matrices can be reopened.');
+        matrix.status = SeatMatrixStatus.DRAFT;
+        matrix.updatedBy = userId;
+        await manager.save(SeatMatrix, matrix);
+        return { success: true, message: 'Matrix returned to draft' };
+      }
+      if (matrix.status !== SeatMatrixStatus.DRAFT && !(action === 'publish' && matrix.status === SeatMatrixStatus.APPROVED)) {
         throw new BadRequestException(
-          `Cannot publish seat matrix in "${matrix.status}" status.`,
+          `Cannot review seat matrix in "${matrix.status}" status.`,
         );
       }
 
@@ -282,7 +334,13 @@ export class SeatMatrixService {
       }
       this.validateMatrixBeforePublish(matrix);
 
-      // 4. Transition to PUBLISHED with audit metadata
+      if (action === 'verify') {
+        matrix.status = SeatMatrixStatus.APPROVED;
+        matrix.updatedBy = userId;
+        await manager.save(SeatMatrix, matrix);
+        return { success: true, message: 'Matrix verified' };
+      }
+
       manager.merge(SeatMatrix, matrix, {
         status: SeatMatrixStatus.PUBLISHED,
         publishedBy: userId,
@@ -389,7 +447,7 @@ export class SeatMatrixService {
     return matrix;
   }
 
-  private async computeMatrix(collegeCourseId: string, academicYear: string) {
+  private async computeMatrix(collegeCourseId: string, academicYear: string, proposedCapacity?: SeatCapacityConfig) {
     const collegeCourse = await this.collegeCourseRepo.findOne({
       where: { id: collegeCourseId },
       relations: ['college', 'college.district'],
@@ -415,7 +473,7 @@ export class SeatMatrixService {
       );
     }
 
-    const config = await this.capacityConfigRepo.findOne({
+    const config = proposedCapacity ?? await this.capacityConfigRepo.findOne({
       where: { collegeCourseId },
     });
 

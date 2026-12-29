@@ -38,6 +38,25 @@ export class SeatCapacityConfigService {
     collegeCourseId: string,
     dto: UpsertSeatCapacityConfigDto,
   ): Promise<SeatCapacityConfig> {
+    const config = await this.prepareCapacity(collegeCourseId, dto);
+    return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      const matrix = await manager.findOne(SeatMatrix, {
+        where: { collegeCourseId, academicYear: dto.academicYear ?? this.currentYear() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (matrix && matrix.status !== SeatMatrixStatus.DRAFT)
+        throw new BadRequestException('Only draft matrices can be modified.');
+      return manager.save(SeatCapacityConfig, config);
+    });
+  }
+
+  private currentYear() {
+    const year = new Date().getFullYear();
+    return year + '-' + (year + 1);
+  }
+
+  async prepareCapacity(collegeCourseId: string, dto: UpsertSeatCapacityConfigDto) {
     const currentYear = new Date().getFullYear();
     const academicYear =
       dto.academicYear ?? `${currentYear}-${currentYear + 1}`;
@@ -89,10 +108,7 @@ export class SeatCapacityConfigService {
           : (config.allowedNomineeCodes ?? null),
     });
 
-    return this.dataSource.transaction(async (manager) => {
-      await requireOpenAdmissions(manager);
-      return manager.save(SeatCapacityConfig, config);
-    });
+    return config;
   }
 
   /**
@@ -131,7 +147,7 @@ export class SeatCapacityConfigService {
           where: {
             collegeCourseId: cc.id,
             academicYear,
-            status: In([SeatMatrixStatus.PUBLISHED, SeatMatrixStatus.LOCKED]),
+            status: In([SeatMatrixStatus.APPROVED, SeatMatrixStatus.PUBLISHED, SeatMatrixStatus.LOCKED]),
           },
           select: { id: true, status: true },
         });
@@ -211,7 +227,7 @@ export class SeatCapacityConfigService {
 
     if (
       matrix &&
-      (matrix.status === SeatMatrixStatus.PUBLISHED ||
+      (matrix.status === SeatMatrixStatus.APPROVED || matrix.status === SeatMatrixStatus.PUBLISHED ||
         matrix.status === SeatMatrixStatus.LOCKED)
     ) {
       throw new ConflictException(

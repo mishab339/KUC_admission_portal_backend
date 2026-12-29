@@ -1,3 +1,6 @@
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import { Roles } from '@/common/decorators/roles.decorator';
 import {
   BulkSeatCapacityConfigDto,
@@ -33,7 +36,7 @@ import {
 @ApiUnauthorizedResponse({
   description: 'Unauthorized - Invalid or missing token',
 })
-@ApiForbiddenResponse({ description: 'Forbidden - Requires ADMIN role' })
+@ApiForbiddenResponse({ description: 'Forbidden - Insufficient permissions' })
 @Controller('seat-capacity-configs')
 @Roles(UserRole.ADMIN)
 export class SeatCapacityConfigController {
@@ -115,6 +118,8 @@ export class SeatCapacityConfigController {
   @ApiNotFoundResponse({
     description: 'Seat capacity configuration not found for the given course',
   })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.SEAT_MATRIX, PermissionAction.VIEW)
   @Get('course/:collegeCourseId')
   findByCollegeCourse(
     @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,

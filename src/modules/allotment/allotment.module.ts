@@ -1,3 +1,4 @@
+import { SectionAllotmentController } from './controllers/section-allotment.controller';
 import { Module } from '@nestjs/common';
 import { AllotmentController } from './controllers/allotment.controller';
 import { AllotmentRoundController } from '@/modules/allotment/controllers/allotment-round.controller';
@@ -50,7 +51,7 @@ import { SpotAttendance } from './entities/spot-attendance.entity';
     RankListModule,
     AllotmentQueueModule,
   ],
-  controllers: [SpotAdmissionController, AllotmentController, AllotmentRoundController],
+  controllers: [SectionAllotmentController, SpotAdmissionController, AllotmentController, AllotmentRoundController],
   providers: [
     SpotAdmissionService,
     // AllotmentInputLoader,

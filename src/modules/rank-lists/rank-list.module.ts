@@ -1,3 +1,5 @@
+import { SectionRankController } from './controllers/section-rank.controller';
+import { SectionRankService } from './services/section-rank.service';
 import { Module } from '@nestjs/common';
 import { RankListController } from './controllers/rank-list.controller';
 import { RankListGenerationModule } from './rank-list-generation.module';
@@ -6,8 +8,12 @@ import { CategoryRankListService } from './services/category-rank-list.service';
 
 @Module({
   imports: [RankListGenerationModule],
-  controllers: [RankListController],
-  providers: [GeneralRankListService, CategoryRankListService],
+  controllers: [RankListController, SectionRankController],
+  providers: [
+    SectionRankService,
+    GeneralRankListService,
+    CategoryRankListService,
+  ],
   exports: [
     GeneralRankListService,
     CategoryRankListService,
