@@ -1,3 +1,4 @@
+import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
 import { requireCorrectionReviewer } from './correction-review-permissions';
 import { CorrectionRequestStatus } from '../enums/correction-request.enum';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
@@ -18,7 +19,6 @@ import {
 } from '@nestjs/common';
 import { OptionChangeRequest } from '@/modules/correction/entities/option-correction-request.entity';
 import {
-  OptionChangeStatus,
   OptionRequestStatus,
 } from '@/modules/correction/enums/option-correction-request.enum';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
@@ -105,48 +105,36 @@ export class OptionCorrectionRequestService {
     });
   }
 
-  async listForAdmin(status?: OptionChangeStatus, page = 1, pageSize = 25) {
-    const qb = this.optionChangeRepo.createQueryBuilder('r');
-    if (status) qb.andWhere('r.status = :status', { status });
-    qb.orderBy('r.createdAt', 'DESC')
+  async listUgRequests(page: number, status?: OptionRequestStatus, search = '') {
+    const pageSize = 10;
+    if (!Number.isSafeInteger(page * pageSize) || page < 1 || typeof search !== 'string' ||
+        (status !== undefined && !Object.values(OptionRequestStatus).includes(status))) {
+      throw new BadRequestException('Invalid page, status or search');
+    }
+    const query = this.optionChangeRepo.createQueryBuilder('request')
+      .innerJoin('request.application', 'application')
+      .select([
+        'request.id', 'request.ticketNumber', 'request.applicationId', 'request.status',
+        'request.reasonForChange', 'request.adminRejectionReason', 'request.createdAt',
+        'request.updatedAt', 'application.id', 'application.applicationNumber',
+      ])
+      .where('application.applicationType IN (:...types)', { types: [String(ApplicationType.UG), 'UG'] });
+    if (status) query.andWhere('request.status = :status', { status });
+    if (search.trim()) {
+      query.andWhere(
+        '(LOCATE(:search, LOWER(request.ticketNumber)) > 0 OR LOCATE(:search, LOWER(application.applicationNumber)) > 0)',
+        { search: search.trim().toLowerCase() },
+      );
+    }
+
+    const order = status === OptionRequestStatus.PENDING_ADMIN_APPROVAL ? 'ASC' : 'DESC';
+    const [items, total] = await query.orderBy('request.createdAt', order)
+      .addOrderBy('request.id', order)
       .skip((page - 1) * pageSize)
-      .take(pageSize);
-    const [items, total] = await qb.getManyAndCount();
+      .take(pageSize)
+      .getManyAndCount();
     return { items, total, page, pageSize };
   }
-
-  //   async approve(requestId: string, adminUserId: string, dto: ReviewOptionEditRequestDto): Promise<OptionEditRequest> {
-  //   await this.getPendingOrThrow(requestId);
-  //   await this.requestRepo.update(
-  //     { id: requestId },
-  //     {
-  //       status: OptionEditRequestStatus.APPROVED,
-  //       reviewedBy: adminUserId,
-  //       reviewedAt: new Date(),
-  //       reviewRemarks: dto.remarks ?? null,
-  //       windowId: dto.windowId ?? null,
-  //     },
-  //   );
-  //   return this.requestRepo.findOneByOrFail({ id: requestId });
-  // }
-
-  // async reject(
-  //   requestId: string,
-  //   adminUserId: string,
-  //   dto: ReviewOptionEditRequestDto,
-  // ): Promise<OptionEditRequest> {
-  //   await this.getPendingOrThrow(requestId);
-  //   await this.requestRepo.update(
-  //     { id: requestId },
-  //     {
-  //       status: OptionEditRequestStatus.REJECTED,
-  //       reviewedBy: adminUserId,
-  //       reviewedAt: new Date(),
-  //       reviewRemarks: dto.remarks ?? null,
-  //     },
-  //   );
-  //   return this.requestRepo.findOneByOrFail({ id: requestId });
-  // }
 
   listPendingReviews() {
     return this.optionChangeRepo.find({

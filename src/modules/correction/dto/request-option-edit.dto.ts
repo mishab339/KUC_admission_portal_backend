@@ -15,10 +15,13 @@ export class CreateOptionEditRequestDto {
 }
 
 export class AdminReviewDto {
+  @ApiProperty({ description: 'Allow the student to edit preferences' })
   @IsBoolean()
   approve!: boolean;
 
   @IsString()
+  @ApiProperty({ required: false, maxLength: 255 })
   @IsOptional()
+  @Length(1, 255)
   rejectionReason?: string;
 }

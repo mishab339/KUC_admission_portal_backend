@@ -1,3 +1,5 @@
+import { ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { OptionRequestStatus } from '../enums/option-correction-request.enum';
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
 import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
 import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
@@ -16,6 +18,8 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { OptionCorrectionWindowGuard } from '@/modules/correction/guards/option-correction-window.guard';
 import { OptionCorrectionRequestService } from '@/modules/correction/services/option-correction-request.service';
@@ -76,6 +80,22 @@ export class OptionCorrectionRequestController {
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.VIEW)
   @SkipGuard()
+  @Get('requests/ug')
+  @ApiOperation({ summary: 'Search UG option change requests for section review' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'status', required: false, enum: OptionRequestStatus })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  listUgRequests(
+    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query('status') status?: OptionRequestStatus,
+    @Query('search') search?: string,
+  ) {
+    return this.optionCorrectionService.listUgRequests(page, status, search);
+  }
+
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.VIEW)
+  @SkipGuard()
   @Get('requests')
   listRequests() {
     return this.optionCorrectionService.listPendingReviews();
@@ -84,6 +104,7 @@ export class OptionCorrectionRequestController {
   @Roles(UserRole.SECTION)
   @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.UPDATE)
   @SkipGuard()
+  @ApiOperation({ summary: 'Allow the applicant to edit options or reject the request' })
   @Put('requests/:ticketId/review')
   async reviewOptionRequest(
     @Param('ticketId', ParseUUIDPipe) ticketId: string,
