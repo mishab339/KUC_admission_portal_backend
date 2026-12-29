@@ -1,3 +1,5 @@
+import { SectionDefectMemoController } from './controllers/section-defect-memo.controller';
+import { SectionDefectMemoService } from './services/section-defect-memo.service';
 import { RecognitionCertificateService } from '@/modules/official-documents/services/recognition-certificate.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -47,8 +49,9 @@ import {CourseConductCertificateService} from './services/course-conduct-certifi
       SectionStaff,
     ]),
   ],
-  controllers: [OfficialDocumentsController],
+  controllers: [OfficialDocumentsController, SectionDefectMemoController],
   providers: [
+    SectionDefectMemoService,
     RecognitionCertificateService,
     DocumentSequenceService,
     DocumentCryptoService,
