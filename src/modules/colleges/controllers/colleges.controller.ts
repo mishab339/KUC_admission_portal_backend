@@ -88,6 +88,8 @@ export class CollegeController {
     return this.collegeService.create(createCollegeDto);
   }
 
+  @Roles(UserRole.ADMIN, UserRole.SECTION, UserRole.COLLEGE, UserRole.APPLICANT)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.VIEW)
   @Get()
   @ApiOperation({ summary: 'Get all colleges with filters and pagination' })
   @ApiResponse({
@@ -98,9 +100,12 @@ export class CollegeController {
     @Query() filterCollegeDto: FilterCollegeDto,
     @CurrentUser('role') role: UserRole,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
-    return this.collegeService.findAll(filterCollegeDto, role === UserRole.ADMIN);
+    const section = role === UserRole.SECTION;
+    return this.collegeService.findAll(filterCollegeDto, section || role === UserRole.ADMIN, !section);
   }
 
+  @Roles(UserRole.ADMIN, UserRole.SECTION, UserRole.COLLEGE, UserRole.APPLICANT)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.VIEW)
   @Get('/:id')
   @ApiOperation({ summary: 'Get college by ID' })
   @ApiResponse({
@@ -108,7 +113,6 @@ export class CollegeController {
     description: 'College Retrieved Successfully',
   })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
-    console.log(id);
     return this.collegeService.getCollegeDetails(id);
   }
 
@@ -237,6 +241,8 @@ export class CollegeController {
    * Retrieve all courses assigned to a specific college with their configurations.
    * GET /colleges/:collegeId/courses
    */
+  @Roles(UserRole.ADMIN, UserRole.SECTION, UserRole.COLLEGE, UserRole.APPLICANT)
+  @Permissions(PermissionModule.COLLEGES, PermissionAction.VIEW)
   @Get(':collegeId/courses')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

@@ -190,6 +190,7 @@ export class CollegeService {
   async findAll(
     filterCollegeDto: FilterCollegeDto,
     includeInactive = false,
+    includeCourses = true,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
     try {
       const {
@@ -220,6 +221,7 @@ export class CollegeService {
           'college.collegeCategory',
           'college.communityCategory',
           'college.isActive',
+          'college.isInCap',
           'college.isAdmissionOpen',
           'college.contactNumber',
           'college.email',
@@ -293,13 +295,15 @@ export class CollegeService {
       queryBuilder.orderBy(
         `college.${sortBy || 'createdAt'}`,
         sortOrder || 'DESC',
-      );
+      ).addOrderBy('college.id', 'ASC');
 
       const skip = (page - 1) * limit;
 
-      queryBuilder
-        .leftJoinAndSelect('college.collegeCourses', 'collegeCourses')
-        .leftJoinAndSelect('collegeCourses.course', 'courses');
+      if (includeCourses) {
+        queryBuilder
+          .leftJoinAndSelect('college.collegeCourses', 'collegeCourses')
+          .leftJoinAndSelect('collegeCourses.course', 'courses');
+      }
 
       queryBuilder.skip(skip).take(limit);
 
