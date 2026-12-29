@@ -26,6 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
   async validate(payload: JwtPayload) {
+    console.log(payload)
     if (!payload?.sub || !payload.role || payload.kind !== 'access')
       throw new UnauthorizedException();
 

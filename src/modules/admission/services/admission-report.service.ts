@@ -1,3 +1,5 @@
+import { TransferCertificate, TcStatus } from '@/modules/official-documents/entities/transfer-certificate.entity';
+import { CourseConductCertificate, ConductCertificateStatus } from '@/modules/official-documents/entities/course-conduct-certificate.entity';
 import { Gender } from '@/modules/applicant/enum/applicant.enum';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
@@ -553,6 +555,20 @@ export class AdmissionReportService {
       const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
       const items = await query
         .select('request.id', 'requestId')
+        .addSelect((certificate) => certificate
+          .select('tc.status')
+          .from(TransferCertificate, 'tc')
+          .where('tc.allotmentId = seat.id AND tc.isDuplicate = false')
+          .andWhere('tc.status <> :revokedTc', { revokedTc: TcStatus.REVOKED })
+          .orderBy('tc.createdAt', 'DESC')
+          .limit(1), 'transferCertificateStatus')
+        .addSelect((certificate) => certificate
+          .select('cc.status')
+          .from(CourseConductCertificate, 'cc')
+          .where('cc.allotmentId = seat.id')
+          .andWhere('cc.status <> :revokedCc', { revokedCc: ConductCertificateStatus.REVOKED })
+          .orderBy('cc.createdAt', 'DESC')
+          .limit(1), 'conductCertificateStatus')
         .addSelect('request.requestedAt', 'requestedAt')
         .addSelect('request.reviewedAt', 'reviewedAt')
         .addSelect('request.status', 'status')

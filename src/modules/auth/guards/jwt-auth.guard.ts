@@ -27,6 +27,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     user: any,
     info: any,
   ): TUser {
+    console.log(err,user,info)
     if (err || !user) {
       const authError =
         info?.message ||

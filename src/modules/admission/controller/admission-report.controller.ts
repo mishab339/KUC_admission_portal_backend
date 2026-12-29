@@ -92,9 +92,10 @@ export class AdmissionReportController {
 
   @Get('monitoring-filters')
   @Header('Cache-Control', 'private, no-store')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({
     summary: 'College, programme and quota filters for UG monitoring',
+    description: 'Section staff require reports.view.',
   })
   monitoringFilters(@CurrentUser() viewer: ReportViewer) {
     return this.reports.monitoringFilters(viewer);
@@ -102,10 +103,11 @@ export class AdmissionReportController {
 
   @Get('withdrawals')
   @Header('Cache-Control', 'private, no-store')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({
     summary:
       'Page through UG withdrawal requests, including previous decisions',
+    description: 'Section staff require reports.view. TC and CC statuses are separate.',
   })
   withdrawals(
     @CurrentUser() viewer: ReportViewer,
