@@ -15,6 +15,11 @@ import { CollegeCategorySeatDistributionController } from '@/modules/seat-matrix
 import { GlobalStatutoryService } from '@/modules/seat-matrix/services/global-statutory-quota.service';
 import { GlobalStatutoryQuota } from '@/modules/seat-matrix/entities/global-statutory-quota.entity';
 import { Nominee } from '@/modules/nominee/entities/nominee.entity';
+import { SeatCapacityConfigService } from '@/modules/seat-matrix/services/seat-capacity-config.service';
+import { SeatCapacityConfigController } from '@/modules/seat-matrix/controllers/seat-capacity-config.controller';
+import { SeatCapacityConfig } from '@/modules/seat-matrix/entities/college-course-capacity-config.entity';
+import { SeatVacancyController } from '@/modules/seat-matrix/controllers/seat-vacancy.controller';
+import { SeatVacancyService } from '@/modules/seat-matrix/services/seat-vacancy.service';
 
 @Module({
   imports: [
@@ -28,21 +33,27 @@ import { Nominee } from '@/modules/nominee/entities/nominee.entity';
       AllotmentRound,
       CollegeCategorySeatDistribution,
       GlobalStatutoryQuota,
-      Nominee
+      SeatCapacityConfig,
+      Nominee,
     ]),
   ],
   controllers: [
     SeatMatrixController,
     GlobalStatutoryQuotaController,
     CollegeCategorySeatDistributionController,
+    SeatCapacityConfigController,
+    SeatVacancyController,
   ],
   providers: [
     SeatMatrixService,
     CollegeCategorySeatDistributionService,
     GlobalStatutoryService,
+    SeatCapacityConfigService,
+    SeatVacancyService,
   ],
   exports: [
     SeatMatrixService,
+    SeatVacancyService,
     // Export repositories so allotment module can use SeatVacancy directly
     TypeOrmModule,
   ],

@@ -1,93 +1,80 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as jsonLogic from 'json-logic-js';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { Cache } from 'cache-manager';
 import { GlobalRuleSet } from '@/modules/rules/entities/global-rule-set.entity';
 import { GlobalRule } from '@/modules/rules/entities/global-rule.entity';
-import { GlobalRuleType, RelaxationType } from '@/modules/rules/enum/rule-type.enum';
 import {
-  StudentEvaluationContext,
-} from '@/modules/applicant/interfaces/student-evaluation.interface';
+  GlobalRuleType,
+  RelaxationType,
+} from '@/modules/rules/enum/rule-type.enum';
+import { StudentEvaluationContext } from '@/modules/applicant/interfaces/student-evaluation.interface';
 
-const ACTIVE_RULES_CACHE_KEY = 'global:active_rules';
-const RULES_TTL_MS = 15 * 60 * 1000; // 15 minutes
+import { evaluateRulesWithMutualExclusion } from './award-rules';
 
-/**
- * Enriches a raw StudentEvaluationContext by applying active RELAXATION
- * global rules before course eligibility is evaluated.
- *
- * The enriched context has `aggregatePercent` adjusted downward by the
- * applicable relaxation value, so course eligibilityRules that compare
- * against `aggregatePercent` automatically honour category-based relaxations
- * without any special coupling.
- *
- * Example:
- *   Raw context:      aggregatePercent = 58, category = 'SEBC'
- *   SEBC relaxation:  -5%
- *   Enriched context: aggregatePercent = 58  (unchanged — used for display)
- *                     relaxedAggregatePercent = 58 + 5 = 63  ← course rule sees this
- */
+function calculateEligibilityBonus(
+  context: StudentEvaluationContext,
+  rules: GlobalRule[],
+) {
+  const permittedClaims = new Set<string>();
+  if (context.hasNcc) {
+    permittedClaims.add('SERVICE_BASE');
+    if (context.certificates?.NCC_B) permittedClaims.add('NCC_B_CERT');
+    if (context.certificates?.NCC_C) permittedClaims.add('NCC_C_CERT');
+  }
+  if (context.hasScouts && context.certificates?.RajyamudraOrNanmamudra) {
+    permittedClaims.add('RAJYAMUDRA_NANMAMUDRA');
+  }
+  if (!permittedClaims.size) return 0;
+  const eligibleRules = rules.filter(
+    (rule) =>
+      rule.isActive &&
+      rule.ruleType === GlobalRuleType.BONUS &&
+      permittedClaims.has(rule.ruleKey),
+  );
+  return evaluateRulesWithMutualExclusion(eligibleRules, context).totalMarks;
+}
+
 @Injectable()
 export class ContextEnricherService {
-  private readonly logger = new Logger(ContextEnricherService.name);
-
   constructor(
     @InjectRepository(GlobalRuleSet)
-    private readonly ruleSetRepo: Repository<GlobalRuleSet>,
-
-    @Inject(CACHE_MANAGER)
-    private readonly cacheManager: Cache,
+    private readonly ruleSetRepository: Repository<GlobalRuleSet>,
   ) {}
 
-  // ─────────────────────────────────────────────────────────────────────────
-  //  Active rules — cached per TTL, invalidated when ruleset changes
-  // ─────────────────────────────────────────────────────────────────────────
-
   async getActiveRules(): Promise<GlobalRule[]> {
-    const cached = await this.cacheManager.get<GlobalRule[]>(ACTIVE_RULES_CACHE_KEY);
-    if (cached) return cached;
-
-    const ruleSet = await this.ruleSetRepo.findOne({
+    const activeRuleSets = await this.ruleSetRepository.find({
       where: { isActive: true },
       relations: { rules: true },
     });
 
-    const rules = ruleSet?.rules.filter((r) => r.isActive) ?? [];
-    await this.cacheManager.set(ACTIVE_RULES_CACHE_KEY, rules, RULES_TTL_MS);
-
-    this.logger.log(
-      `Loaded ${rules.length} active global rules (ruleSet: ${ruleSet?.admissionYear ?? 'none'})`,
-    );
-
+    const [ruleSet]=activeRuleSets; if (activeRuleSets.length!==1) throw new Error('No active admission rules configured');
+    const rules = ruleSet.rules.filter((r) => r.isActive);
+    if (
+      rules.some(
+        (r) => r.ruleType === GlobalRuleType.RELAXATION && !r.condition,
+      )
+    )
+      throw new Error(
+        'Missing relaxation condition. Upgrade the global rules before evaluating applicants.',
+      );
     return rules;
   }
 
-  /** Call this whenever the active ruleset is saved/updated. */
-  async invalidateRulesCache(): Promise<void> {
-    await this.cacheManager.del(ACTIVE_RULES_CACHE_KEY);
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  //  Context enrichment — applies RELAXATION rules
-  // ─────────────────────────────────────────────────────────────────────────
-
-  /**
-   * Returns an enriched copy of the context.
-   * Course eligibilityRules should be evaluated against this, not the raw context.
-   *
-   * Key change: `aggregatePercent` is raised by the applicable relaxation so
-   * a minimum-percent check like `{ ">=": [{ "var": "aggregatePercent" }, 60] }`
-   * passes correctly for relaxed categories.
-   */
   async enrichForEligibility(
     context: StudentEvaluationContext,
   ): Promise<StudentEvaluationContext> {
     const rules = await this.getActiveRules();
 
+    return ContextEnricherService.buildEligibilityContext(context, rules);
+  }
+
+  static buildEligibilityContext(
+    context: StudentEvaluationContext,
+    rules: GlobalRule[],
+  ) {
     const relaxationRules = rules.filter(
-      (r) => r.ruleType === GlobalRuleType.RELAXATION && r.condition,
+      (rule) => rule.ruleType === GlobalRuleType.RELAXATION && rule.condition,
     );
 
     let percentRelaxation = 0;
@@ -98,7 +85,7 @@ export class ContextEnricherService {
       try {
         applies = Boolean(jsonLogic.apply(rule.condition as object, context));
       } catch {
-        continue;
+        throw new Error('Invalid relaxation rule: ' + rule.ruleKey);
       }
 
       if (!applies) continue;
@@ -116,25 +103,22 @@ export class ContextEnricherService {
       }
     }
 
-    if (percentRelaxation === 0 && !passMinimumsRelaxed) {
-      // Nothing to enrich — return original reference (no allocation)
+    const eligibilityBonus = calculateEligibilityBonus(context, rules);
+    if (!eligibilityBonus && !percentRelaxation && !passMinimumsRelaxed) {
       return context;
     }
 
-    // Raise aggregatePercent by relaxation so min-percent checks pass correctly
+    // Only eligibility uses this adjusted percentage. Ranking uses the original marks.
+    const percentageWithBonus = eligibilityBonus
+      ? ((context.totalMarksObtained + eligibilityBonus) * 100) / context.totalMaxMarks
+      : context.aggregatePercent;
     const enrichedAggregate = passMinimumsRelaxed
-      ? 100 // exempt from all minimum checks
-      : Math.min(context.aggregatePercent + percentRelaxation, 100);
-
-    this.logger.debug(
-      `Enriched context for ${context.applicationId}: ` +
-        `aggregatePercent ${context.aggregatePercent} → ${enrichedAggregate} ` +
-        `(relaxation=${percentRelaxation}%, passMin=${passMinimumsRelaxed})`,
-    );
+      ? 100
+      : Math.min(percentageWithBonus + percentRelaxation, 100);
 
     return {
       ...context,
-      aggregatePercent: enrichedAggregate,
+      relaxedAggregatePercent: enrichedAggregate,
     };
   }
 

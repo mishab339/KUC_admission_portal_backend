@@ -99,7 +99,7 @@ export class AnnouncementsService {
 
       if (search) {
         queryBuilder.andWhere(
-          `(announcements.title LIKE :search OR announcements.content LIKE :search OR announcements.excerpt LIKE :search)`,
+          `(announcements.title LIKE :search OR announcements.content LIKE :search OR announcements.excerpt LIKE :search OR announcements.priority LIKE :search OR announcements.targetAudience LIKE :search)`,
           { search: `%${search}%` },
         );
       }
@@ -164,6 +164,7 @@ export class AnnouncementsService {
         queryBuilder.orderBy(`announcements.${sortBy}`, sortOrder);
       }
 
+      queryBuilder.addOrderBy('announcements.id', 'ASC');
       const skip = (page - 1) * limit;
 
       queryBuilder.skip(skip).take(limit);
@@ -208,7 +209,7 @@ export class AnnouncementsService {
  
     console.log(modifiedFilter)
     const result = await this.findAll(modifiedFilter);
-    console.log(result)
+
     // Filter out expired news
     result.data = result.data.filter((announcements) => announcements.isActive);
     // console.log(result)
@@ -333,7 +334,7 @@ export class AnnouncementsService {
       mimeType: file.mimetype,
       uploadedAt: new Date(),
     };
-    console.log(attachments)
+
     if (!announcement.attachments) {
       announcement.attachments = [];
     }

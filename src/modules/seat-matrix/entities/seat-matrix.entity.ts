@@ -35,11 +35,8 @@ import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status
  * total. They do NOT reduce the sanctioned pool.
  */
 @Entity('seat_matrices')
-@Unique('UQ_seat_matrix_course_round_year', [
-  'collegeCourseId',
-  'admissionYear',
-])
-@Index('IDX_seat_matrix_course_year', ['collegeCourseId', 'admissionYear'])
+@Unique('UQ_seat_matrix_course_round_year', ['collegeCourseId', 'academicYear'])
+@Index('IDX_seat_matrix_college_course', ['collegeCourseId'])
 @Index('IDX_seat_matrix_status', ['status'])
 export class SeatMatrix {
   @PrimaryGeneratedColumn('uuid')
@@ -54,8 +51,8 @@ export class SeatMatrix {
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
 
-  @Column({ name: 'admission_year', type: 'varchar', length: 10 })
-  admissionYear!: string;
+  @Column({ name: 'academic_year', type: 'varchar', length: 10 })
+  academicYear!: string;
 
   // ── Snapshot of sanctioned seats at generation time ───────────────────────
 
@@ -70,8 +67,8 @@ export class SeatMatrix {
   // These columns sum to exactly sanctionedSeats (open absorbs rounding residual).
 
   /** Open / Merit quota seats. Absorbs rounding residual. */
-  @Column({ name: 'open_seats', type: 'int', default: 0 })
-  openSeats!: number;
+  @Column({ name: 'general_seats', type: 'int', default: 0 })
+  generalSeats!: number;
 
   /** Scheduled Caste seats (15% normally; 5% in Wayanad Govt colleges). */
   @Column({ name: 'sc_seats', type: 'int', default: 0 })

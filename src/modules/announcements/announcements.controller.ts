@@ -1,3 +1,8 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   BadRequestException,
   Body,
@@ -141,6 +146,8 @@ export class AnnouncementsController {
   @Post()
   @ApiOperation({ summary: 'Create flash news' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'News created' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.CREATE)
   async create(@Body() createDto: CreateAnnouncementDto) {
     const announcement = await this.announcementsService.create(createDto);
     return {
@@ -153,6 +160,8 @@ export class AnnouncementsController {
   @Get()
   @ApiOperation({ summary: 'Get all news (admin view)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News retrieved' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.VIEW)
   async findAll(@Query() filterDto: FilterAnnouncementDto) {
     const result = await this.announcementsService.findAll(filterDto);
 
@@ -166,6 +175,8 @@ export class AnnouncementsController {
   @Get('statistics')
   @ApiOperation({ summary: 'get Announcement statistics' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Statistics retrieved' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.VIEW)
   async getStatistics() {
     const stats = await this.announcementsService.getStatistics();
     console.log(stats);
@@ -179,6 +190,8 @@ export class AnnouncementsController {
   @Get(':id')
   @ApiOperation({ summary: 'Get news by ID (admin view)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'announcement retrieved' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.VIEW)
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const announcement = await this.announcementsService.findOne(id);
 
@@ -192,6 +205,8 @@ export class AnnouncementsController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update news' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News updated' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.UPDATE)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateDto: UpdateAnnouncementsDto,
@@ -208,6 +223,8 @@ export class AnnouncementsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Soft delete news' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News deleted' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.DELETE)
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.announcementsService.remove(id);
     return {
@@ -220,6 +237,8 @@ export class AnnouncementsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Restore deleted news' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News restored' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.UPDATE)
   async restore(@Param('id', ParseUUIDPipe) id: string) {
     const news = await this.announcementsService.restore(id);
     return {
@@ -241,6 +260,8 @@ export class AnnouncementsController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Upload attachment to announcements' })
   @ApiResponse({ status: HttpStatus.OK, description: 'File uploaded' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.UPDATE)
   async uploadFile(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File,
@@ -260,11 +281,13 @@ export class AnnouncementsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete attachment from news' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Attachment deleted' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.DELETE)
   async deleteAttachment(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('filename') filename: string,
   ) {
-    console.log(id,filename)
+
     const announcement = await this.announcementsService.deleteAttachment(
       id,
       filename,
@@ -280,8 +303,10 @@ export class AnnouncementsController {
   @Patch('bulk/status')
   @ApiOperation({ summary: 'Bulk update news status' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News updated' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.UPDATE)
   async bulkUpdateStatus(@Body() bulkUpdateDto: BulkUpdateStatusDto) {
-    console.log(bulkUpdateDto)
+
     const result = await this.announcementsService.bulkUpdateStatus(
       bulkUpdateDto.announcementIds,
       bulkUpdateDto.status,
@@ -297,6 +322,8 @@ export class AnnouncementsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Bulk delete news' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News deleted' })
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.DELETE)
   async bulkDelete(@Body('announcementIds') announcementIds: string[]) {
     const result = await this.announcementsService.bulkDelete(announcementIds);
     return {

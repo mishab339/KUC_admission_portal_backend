@@ -8,8 +8,6 @@ import {
   IsArray,
   MaxLength,
   Min,
-  Max,
-  ValidateIf,
   Matches,
 } from 'class-validator';
 import { CollegeCategory } from '@/modules/colleges/enums/college-category.enum';
@@ -34,11 +32,6 @@ export class CreateGlobalStatutoryQuotaDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsNotEmpty()
   @Min(0)
-  @ValidateIf(
-    (o: CreateGlobalStatutoryQuotaDto) =>
-      o.valueType === QuotaValueType.PERCENTAGE,
-  )
-  @Max(100, { message: 'Percentage value cannot exceed 100' })
   value!: number;
 
   @IsOptional()

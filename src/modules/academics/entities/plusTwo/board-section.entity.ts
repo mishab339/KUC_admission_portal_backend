@@ -51,12 +51,7 @@ export class BoardSection {
   })
   maxSubject!: number;
 
-  @Column({
-    name: 'is_elective',
-    type: 'boolean',
-    default: false,
-  })
-  isElective!: boolean;
+
 
   @Column({
     name: 'is_selectable',
@@ -64,6 +59,14 @@ export class BoardSection {
     default: false,
   })
   isSelectable!: boolean;
+
+  @Column({ name: 'is_required', type: 'boolean', default: true })
+  isRequired!: boolean;
+
+
+
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive!: boolean;
 
   @ManyToOne(() => EducationBoard, {
     onDelete: 'CASCADE',

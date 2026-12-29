@@ -20,8 +20,4 @@ export class FilterGlobalStatutoryQuotaDto extends PaginationQueryDto {
   })
   @IsBoolean()
   isActive?: boolean;
-
-  @IsOptional()
-  @IsString()
-  academicYear?: string;
 }

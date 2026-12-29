@@ -15,7 +15,6 @@ export class ReservationCategory {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
-  
   @Column({ type: 'varchar', length: 20, unique: true, nullable: false })
   code!: string;
 

@@ -1,3 +1,4 @@
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
 import {
   Entity,
@@ -26,7 +27,7 @@ export class Nominee {
   id!: string;
 
   @Column({ type: 'varchar', length: 50, unique: true })
-  code!: SeatQuotaCategory;
+  code!: NomineeQuotaCode;
   // e.g. 'LAKSHADWEEP', 'JAMMU_KASHMIR', 'ANDAMAN_NICOBAR', 'KASHMIRI_MIGRANT', 'DEFENCE_CASUALTY', 'MANIPUR_STRIFE', 'KLM', 'ULM'
 
   @Column({ length: 200 })
@@ -44,12 +45,12 @@ export class Nominee {
   documentRequired!: string;
   // e.g. "Sponsorship certificate issued by Lakshadweep Administration"
 
-  @Column({ type: 'varchar', length: 50, default: NomineeScope.ALL_COLLEGES })
-  scope!: NomineeScope;
+  // @Column({ type: 'varchar', length: 50, default: NomineeScope.ALL_COLLEGES })
+  // scope!: NomineeScope;
 
-  /** Comma-separated college codes or IDs if restricted (e.g. Brennen College for ULM) */
-  @Column({ type: 'simple-array', nullable: true })
-  eligibleCollegeCodes!: string[] | null;
+  // /** Comma-separated college codes or IDs if restricted (e.g. Brennen College for ULM) */
+  // @Column({ type: 'simple-array', nullable: true })
+  // eligibleCollegeCodes!: string[] | null;
 
   @Column({ type: 'varchar', length: 50, default: ValueType.FIXED })
   SeatValueType!: ValueType;

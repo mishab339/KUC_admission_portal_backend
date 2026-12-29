@@ -1,13 +1,16 @@
+import { isValidPassingMonth } from './say-examination';
+import { isElectiveSection } from './elective-policy';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   AcademicLevel,
+  MarkGradeType,
   ApplicantAcademic,
 } from '@/modules/academics/entities/applicant-academic.entity';
 import { CreateApplicantAcademicDto } from '@/modules/academics/dto/create-academic.dto';
@@ -15,7 +18,6 @@ import { InitializeAcademicDto } from '@/modules/academics/dto/initialize-academ
 import { ApplicantSubjectMark } from '@/modules/academics/entities/applicant-subject-mark.entity';
 import { UploadUgApplicantAcademicDto } from '@/modules/academics/dto/upload-academic.dto';
 import { AcademicLookupService } from '@/modules/academics/services/academic-lookup.service';
-import { SectionSubject } from '@/modules/academics/entities/plusTwo/section-subject.entity';
 
 @Injectable()
 export class AcademicService {
@@ -63,7 +65,7 @@ export class AcademicService {
     }
 
     return await this.academicRepo.findOne({
-      where: { applicationId },
+      where: { applicationId, levelType: AcademicLevel.HIGHER_SECONDARY },
       relations: {
         educationBoard: true,
         academicStream: true,
@@ -77,22 +79,25 @@ export class AcademicService {
   async initializeAcademic(
     applicationId: string,
     dto: InitializeAcademicDto,
-  ): Promise<ApplicantAcademic> {
-    let academic = await this.findAcademicByApplicationAndRegisterNumber(
+    manager: EntityManager,
+  ) {
+    const registerNumber = dto.registerNumber.trim();
+    if (!registerNumber)
+      throw new BadRequestException('Register number is required');
+    const existing = await manager.findOneBy(ApplicantAcademic, {
       applicationId,
-      dto.registerNumber,
-    );
-
-    if (!academic) {
-      academic = this.academicRepo.create({
+      levelType: AcademicLevel.HIGHER_SECONDARY,
+    });
+    if (existing && existing.registerNumber !== registerNumber)
+      throw new ConflictException('A qualifying record already exists');
+    // Do not insert a partial transcript with missing non-null fields.
+    return (
+      existing ?? {
         applicationId,
-        registerNumber: dto.registerNumber,
-        levelType: AcademicLevel.HIGHER_SECONDARY, // defaults or parameters
-      });
-      await this.academicRepo.save(academic);
-    }
-
-    return academic;
+        registerNumber,
+        levelType: AcademicLevel.HIGHER_SECONDARY,
+      }
+    );
   }
 
   async findAcademicByApplicationAndRegisterNumber(
@@ -130,127 +135,126 @@ export class AcademicService {
   async submitUgAcademic(
     applicationId: string,
     dto: UploadUgApplicantAcademicDto,
-    manager?: EntityManager,
+    manager: EntityManager,
   ): Promise<ApplicantAcademic> {
+    const passed = dto.isSayExamination
+      ? dto.hasPassedSay
+      : dto.hasPassedQualifyingExam;
+    if (passed !== true)
+      throw new BadRequestException(
+        'Confirm that you passed the qualifying examination',
+      );
+    this.validateQualifyingExamination(dto);
     if (!dto.subjectMarks || dto.subjectMarks.length === 0) {
       throw new BadRequestException('At least one subject mark is required.');
     }
 
-    const sectionSubjectIds = dto.subjectMarks.map(
-      (item) => item.sectionSubjectId,
-    );
-
-    const englishSectionSubject = await this.dataSource
-      .getRepository(SectionSubject)
-      .find({
-        where: {
-          id: In(sectionSubjectIds),
-          subject: {
-            subjectCode: 'ENG',
-          },
-        },
-        relations: ['subject'],
-      });
-
-    const englishSubjectMark = new Set(
-      englishSectionSubject.map((item) => item.id),
-    );
-
-    const englishRecord = dto.subjectMarks.find((item) =>
-      englishSubjectMark.has(item.sectionSubjectId),
-    );
-
-    const englishMark = englishRecord?.obtainedMarks;
-
     // Validate everything and get server-derived mark totals + enriched mark rows
-    const { totalMaxMark, totalObtainedMark, percentage, enrichedMarks } =
-      await this.validateAndCalculateAcademicMarks(dto);
+    const {
+      totalMaxMark,
+      totalObtainedMark,
+      percentage,
+      enrichedMarks,
+      normalizedEnglishMark,
+    } = await this.validateAndCalculateAcademicMarks(dto);
 
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      // 1. Save the academic summary row
-      const existingAcademic = await queryRunner.manager.findOne(
-        ApplicantAcademic,
-        {
-          where: { applicationId, registerNumber: dto.registerNumber },
-        },
-      );
-      if (existingAcademic) {
-        throw new ConflictException('Academic details already submitted.');
-      }
-
-      const newAcademic = queryRunner.manager.create(ApplicantAcademic, {
-        applicationId,
-        levelType: AcademicLevel.HIGHER_SECONDARY,
-        typeOfExamination: dto.typeOfExamination,
-        registerNumber: dto.registerNumber,
-        passingMonthYear: dto.passingMonthYear,
-        streamId: dto.streamId,
-        boardId: dto.boardId,
-        numberOfAppearance: dto.numberOfAppearance,
-        markOrGrade: dto.markOrGrade,
-        isArabic: dto.isArabic ?? false,
-        totalMaxMark,
-        totalObtainedMark,
-        percentage,
-        englishMark,
-      });
-
-      const savedAcademic = await queryRunner.manager.save(
-        ApplicantAcademic,
-        newAcademic,
-      );
-
-      // 2. Save subject marks with correct sectionSubjectId
-      const markEntities = enrichedMarks.map((m) =>
-        queryRunner.manager.create(ApplicantSubjectMark, {
-          academicSummaryId: savedAcademic.id,
-          sectionSubjectId: m.sectionSubjectId,
-          obtainedMarks: m.obtainedMarks,
-          maxMarks: m.maxMarks, // server-derived from SectionSubject.totalMark
-        }),
-      );
-
-      await queryRunner.manager.save(ApplicantSubjectMark, markEntities);
-
-      await queryRunner.commitTransaction();
-      return savedAcademic;
-    } catch (error: any) {
-      await queryRunner.rollbackTransaction();
-      if (
-        error instanceof ConflictException ||
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException
-      ) {
-        throw error;
-      }
-      throw new BadRequestException(
-        `Failed to submit academic details: ${error.message}`,
-      );
-    } finally {
-      await queryRunner.release();
+    // 1. Save the academic summary row
+    const existingAcademic = await manager.findOne(ApplicantAcademic, {
+      where: { applicationId, levelType: AcademicLevel.HIGHER_SECONDARY },
+    });
+    if (existingAcademic) {
+      throw new ConflictException('Academic details already submitted.');
     }
+
+    const newAcademic = manager.create(ApplicantAcademic, {
+      applicationId,
+      levelType: AcademicLevel.HIGHER_SECONDARY,
+      typeOfExamination: dto.typeOfExamination,
+      isSayExamination: dto.isSayExamination ?? false,
+      registerNumber: dto.registerNumber.trim(),
+      passingMonthYear: dto.passingMonthYear,
+      streamId: dto.streamId,
+      boardId: dto.boardId,
+      numberOfAppearance: dto.numberOfAppearance,
+      markOrGrade: dto.markOrGrade,
+      isArabic: dto.isArabic ?? false,
+      totalMaxMark,
+      totalObtainedMark,
+      percentage,
+      normalizedEnglishMark,
+    });
+
+    const savedAcademic = await manager.save(ApplicantAcademic, newAcademic);
+
+    // 2. Save subject marks with correct sectionSubjectId
+    const markEntities = enrichedMarks.map((m) =>
+      manager.create(ApplicantSubjectMark, {
+        academicSummaryId: savedAcademic.id,
+        sectionSubjectId: m.sectionSubjectId,
+        obtainedMarks: m.obtainedMarks,
+        maxMarks: m.maxMarks, // server-derived from SectionSubject.totalMark
+      }),
+    );
+
+    await manager.save(ApplicantSubjectMark, markEntities);
+
+    return savedAcademic;
   }
 
-  //===============================================================
-  //                        PRIVATE METHODS
-  //===============================================================
+  validateQualifyingExamination(
+    record: Pick<
+      UploadUgApplicantAcademicDto,
+      | 'registerNumber'
+      | 'passingMonthYear'
+      | 'numberOfAppearance'
+      | 'isSayExamination'
+      | 'markOrGrade'
+    >,
+  ) {
+    if (!record.registerNumber?.trim() || record.registerNumber.length > 50)
+      throw new BadRequestException('Enter a valid register number');
+    if (!isValidPassingMonth(record.passingMonthYear))
+      throw new BadRequestException(
+        'Enter a passing month in MM/YYYY format, no later than this month',
+      );
+    if (
+      !Number.isInteger(record.numberOfAppearance) ||
+      record.numberOfAppearance < (record.isSayExamination ? 2 : 1)
+    )
+      throw new BadRequestException(
+        'Enter the number of attempts taken to pass',
+      );
+    if (record.markOrGrade !== MarkGradeType.MARK)
+      throw new BadRequestException('Convert grades to marks and select MARK');
+  }
 
-  private async validateAndCalculateAcademicMarks(
-    dto: UploadUgApplicantAcademicDto,
+  async validateAndCalculateAcademicMarks(
+    dto: Pick<
+      UploadUgApplicantAcademicDto,
+      | 'boardId'
+      | 'streamId'
+      | 'subjectMarks'
+      | 'totalMaxMark'
+      | 'totalObtainedMark'
+    >,
   ): Promise<{
     totalMaxMark: number;
     totalObtainedMark: number;
     percentage: number;
+    normalizedEnglishMark?: number | null;
     enrichedMarks: Array<{
       sectionSubjectId: number;
       obtainedMarks: number;
       maxMarks: number;
     }>;
   }> {
+    if (
+      !Number.isInteger(dto.boardId) ||
+      dto.boardId < 1 ||
+      !Number.isInteger(dto.streamId) ||
+      dto.streamId < 1
+    )
+      throw new BadRequestException('Select a valid board and stream');
     // 1. Verify board exists
     const board = await this.academicLookUpService.findBoardById(dto.boardId);
     if (!board) {
@@ -282,23 +286,71 @@ export class AcademicService {
       );
     }
 
-    const validBoardSectionIds = new Set(boardSections.map((s) => s.id));
-
-    // 4. Look up all submitted SectionSubject rows in one query
-    const dbSectionSubjects =
-      await this.academicLookUpService.getSectionSubjectsByIds(
-        Array.from(uniqueIds),
-        Array.from(validBoardSectionIds),
-      );
+    const dbSectionSubjects = boardSections
+      .flatMap((s) => s.sectionSubjects)
+      .filter((x) => uniqueIds.has(x.id));
 
     if (dbSectionSubjects.length !== uniqueIds.size) {
-      const foundIds = new Set(dbSectionSubjects.map((s) => s.id));
-      const invalid = Array.from(uniqueIds).filter((id) => !foundIds.has(id));
       throw new BadRequestException(
-        `SectionSubject IDs not valid for this board/stream: [${invalid.join(', ')}]`,
+        'Invalid subject for this board and stream',
       );
     }
 
+    const seen = new Set<string>();
+
+    let normalizedEnglishMark: number | null = null;
+
+    for (const section of boardSections) {
+      const selected = section.sectionSubjects.filter((x) =>
+        uniqueIds.has(x.id),
+      );
+
+      if (
+        !selected.length &&
+        !section.isRequired &&
+        !section.sectionSubjects.some((slot) => slot.isCompulsory)
+      )
+        continue;
+
+      if (
+        selected.length < Math.max(1, section.minSubject) ||
+        selected.length > section.maxSubject ||
+        section.sectionSubjects.some(
+          (x) => x.isCompulsory && !uniqueIds.has(x.id),
+        )
+      ) {
+        throw new BadRequestException(
+          'Invalid selection for ' + section.section.sectionName,
+        );
+      }
+
+      for (const slot of selected) {
+        const code = slot.subject.equivalentCode ?? slot.subject.subjectCode;
+        const key =
+          slot.subject.isLanguage && code !== 'ENG'
+            ? code + ':' + isElectiveSection(section.section.code)
+            : code;
+
+        if (seen.has(key)) {
+          throw new BadRequestException('Repeated subject ' + code);
+        }
+
+        seen.add(key);
+        if (code === 'ENG') {
+          const englishSubject = dto.subjectMarks.find(
+            (subjectMark) => subjectMark.sectionSubjectId === slot.id,
+          );
+
+          if (englishSubject && slot.totalMark > 0) {
+            normalizedEnglishMark = Number(
+              ((englishSubject.obtainedMarks * 200) / slot.totalMark).toFixed(
+                10,
+              ),
+            );
+          }
+        }
+      }
+    }
     // Index by sectionSubjectId for O(1) lookup
     const sectionSubjectMap = new Map(
       dbSectionSubjects.map((ss) => [ss.id, ss]),
@@ -315,18 +367,24 @@ export class AcademicService {
 
     for (const markDto of dto.subjectMarks) {
       const ss = sectionSubjectMap.get(markDto.sectionSubjectId)!;
+      if (markDto.maxMarks != null && markDto.maxMarks !== ss.totalMark)
+        throw new BadRequestException('Maximum marks changed. Reload subjects');
       const subjectName =
         ss.subject?.subjectName ?? `SectionSubject ID ${ss.id}`;
 
       // Obtained marks must not exceed what DB says is the max for this subject
-      if (markDto.obtainedMarks > ss.totalMark) {
+      if (
+        !Number.isFinite(markDto.obtainedMarks) ||
+        markDto.obtainedMarks < 0 ||
+        markDto.obtainedMarks > ss.totalMark
+      ) {
         throw new BadRequestException(
           `Obtained marks (${markDto.obtainedMarks}) for '${subjectName}' exceed ` +
             `allowed maximum (${ss.totalMark}).`,
         );
       }
 
-      derivedTotalMaxMark += ss.totalMark;
+      if (ss.includeInQualifyingTotal) derivedTotalMaxMark += ss.totalMark;
 
       enrichedMarks.push({
         sectionSubjectId: ss.id,
@@ -335,70 +393,97 @@ export class AcademicService {
       });
     }
 
-    // 6. Board-level ceiling check on derived max
-    if (board.maxMarks && derivedTotalMaxMark > board.maxMarks) {
+    if (derivedTotalMaxMark <= 0 || derivedTotalMaxMark !== board.maxMarks)
       throw new BadRequestException(
-        `Derived total maximum marks (${derivedTotalMaxMark}) exceeds board ceiling ` +
-          `(${board.maxMarks}) for ${board.name}.`,
+        'Invalid qualifying maximum for ' + board.name,
       );
+
+    const qualifyingSubjects = dbSectionSubjects.filter(
+      (subject) => subject.includeInQualifyingTotal,
+    );
+    if (qualifyingSubjects.length !== board.totalSubjects)
+      throw new BadRequestException(
+        'Expected ' +
+          board.totalSubjects +
+          ' qualifying subjects for ' +
+          board.name,
+      );
+
+    if (board.code === 'CISCE' || board.code === 'VHSE') {
+      const qualifyingSections = boardSections.flatMap((section) =>
+        section.sectionSubjects
+          .filter(
+            (slot) => uniqueIds.has(slot.id) && slot.includeInQualifyingTotal,
+          )
+          .map((slot) => ({
+            code: section.section.code,
+            subject: slot.subject.equivalentCode ?? slot.subject.subjectCode,
+            maximum: slot.totalMark,
+          })),
+      );
+      const electives = qualifyingSections.filter((section) =>
+        isElectiveSection(section.code),
+      );
+      if (electives.length !== 3)
+        throw new BadRequestException('Select three electives per application');
+
+      if (
+        board.code === 'VHSE' &&
+        (qualifyingSections.length !== 6 ||
+          !qualifyingSections.some(
+            (section) =>
+              section.subject === 'ENG' &&
+              ['PART_1', 'ENGLISH'].includes(section.code),
+          ) ||
+          !qualifyingSections.some(
+            (section) => section.code === 'ENTREPRENEURSHIP',
+          ) ||
+          !qualifyingSections.some(
+            (section) =>
+              section.code === 'VOCATIONAL_THEORY' && section.maximum === 200,
+          ))
+      )
+        throw new BadRequestException(
+          'VHSE requires English, Entrepreneurship, Vocational Theory out of 200 and three optionals',
+        );
     }
 
     // 7. Cross-validate frontend totalObtainedMark against sum of individual marks
     const derivedObtainedMark = enrichedMarks.reduce(
-      (sum, m) => sum + m.obtainedMarks,
+      (sum, m) =>
+        sum +
+        (sectionSubjectMap.get(m.sectionSubjectId)!.includeInQualifyingTotal
+          ? m.obtainedMarks
+          : 0),
       0,
     );
 
-    if (Math.abs(dto.totalObtainedMark - derivedObtainedMark) > 0.01) {
+    if (dto.totalObtainedMark !== Number(derivedObtainedMark.toFixed(2))) {
       throw new BadRequestException(
         `Total obtained marks (${dto.totalObtainedMark}) does not match the sum of ` +
           `individual subject marks (${derivedObtainedMark}). Please re-check your entries.`,
       );
     }
 
-    if (Math.abs(dto.totalMaxMark - derivedTotalMaxMark) > 0.01) {
+    if (dto.totalMaxMark !== derivedTotalMaxMark) {
       throw new BadRequestException(
         `Total Max marks (${dto.totalMaxMark}) does not match the sum of ` +
           `individual subject marks (${derivedTotalMaxMark}). Please re-check your entries.`,
       );
     }
 
+    if (derivedObtainedMark <= 0)
+      throw new BadRequestException(
+        'A passing result cannot have zero total marks',
+      );
     if (derivedObtainedMark > derivedTotalMaxMark) {
       throw new BadRequestException(
         `Total obtained marks (${derivedObtainedMark}) cannot exceed total maximum marks (${derivedTotalMaxMark}).`,
       );
     }
 
-    // 8. Validate section min/max subject counts
-    const sectionSubmissionCount = new Map<number, number>();
-    for (const ss of dbSectionSubjects) {
-      sectionSubmissionCount.set(
-        ss.boardSectionId,
-        (sectionSubmissionCount.get(ss.boardSectionId) ?? 0) + 1,
-      );
-    }
-
-    console.log(sectionSubmissionCount);
-    for (const boardSection of boardSections) {
-      const submitted = sectionSubmissionCount.get(boardSection.id) ?? 0;
-      const name =
-        boardSection.section?.sectionName ?? `Section ID ${boardSection.id}`;
-
-      // if (boardSection.isRequired && submitted < boardSection.minSubject) {
-      if (submitted < boardSection.minSubject) {
-        throw new BadRequestException(
-          `Section '${name}' requires at least ${boardSection.minSubject} subject(s), ` +
-            `but ${submitted} were submitted.`,
-        );
-      }
-      if (submitted > boardSection.maxSubject) {
-        throw new BadRequestException(
-          `Section '${name}' allows at most ${boardSection.maxSubject} subject(s), ` +
-            `but ${submitted} were submitted.`,
-        );
-      }
-    }
-
+    if (!derivedTotalMaxMark)
+      throw new BadRequestException('Missing qualifying subjects');
     // 9. Calculate percentage
     const percentage =
       derivedTotalMaxMark > 0
@@ -408,6 +493,7 @@ export class AcademicService {
         : 0;
 
     return {
+      normalizedEnglishMark,
       totalMaxMark: derivedTotalMaxMark,
       totalObtainedMark: derivedObtainedMark,
       percentage,

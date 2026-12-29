@@ -6,13 +6,20 @@ import {
   IsOptional,
   IsArray,
   ValidateNested,
+  ValidateIf,
+  Equals,
   Min,
   ArrayNotEmpty,
-  Max,
+  IsInt,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ExamType, MarkGradeType } from '@/modules/academics/entities/applicant-academic.entity';
+import {
+  ExamType,
+  MarkGradeType,
+} from '@/modules/academics/entities/applicant-academic.entity';
 
 export class SubjectMarkInputDto {
   /**
@@ -24,7 +31,7 @@ export class SubjectMarkInputDto {
     example: 12,
     description: 'SectionSubject ID (board-section-subject mapping)',
   })
-  @IsNumber()
+  @IsInt()
   @Min(1)
   sectionSubjectId!: number;
 
@@ -36,13 +43,13 @@ export class SubjectMarkInputDto {
   @Min(0)
   obtainedMarks!: number;
 
-  @ApiProperty({
-    example: 185,
-    description: 'Marks obtained by the student for this subject',
+  @ApiPropertyOptional({
+    description: 'Optional consistency check against configured maximum',
   })
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  maxMarks!: number;
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxMarks?: number;
 }
 
 export class UploadUgApplicantAcademicDto {
@@ -50,16 +57,44 @@ export class UploadUgApplicantAcademicDto {
   @IsEnum(ExamType)
   typeOfExamination!: ExamType;
 
+  @ApiPropertyOptional({
+    default: false,
+    description: 'Passed +2 through the current year SAY examination',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isSayExamination?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Required confirmation of a passing SAY result',
+  })
+  @ValidateIf((record) => record.isSayExamination === true)
+  @Equals(true)
+  hasPassedSay?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Confirm a pass in the qualifying exam. SAY applicants use hasPassedSay instead.',
+  })
+  @ValidateIf(
+    (record, value) => !record.isSayExamination || value !== undefined,
+  )
+  @Equals(true)
+  hasPassedQualifyingExam?: boolean;
+
   @ApiProperty({ example: 'TCH24001234' })
+  @MaxLength(50)
+  @Matches(/\S/)
   @IsString()
   registerNumber!: string;
 
   @ApiProperty({ example: '03/2024', description: 'Passing month and year' })
   @IsString()
+  @Matches(/^(0[1-9]|1[0-2])\/[1-9]\d{3}$/)
   passingMonthYear!: string;
 
   @ApiProperty({ example: 1, description: 'Education Board ID' })
-  @IsNumber()
+  @IsInt()
   @Min(1)
   boardId!: number;
 
@@ -67,20 +102,26 @@ export class UploadUgApplicantAcademicDto {
     example: 2,
     description: 'Academic Stream ID (BoardStream.streamId)',
   })
-  @IsNumber()
+  @IsInt()
   @Min(1)
   streamId!: number;
 
   @ApiProperty({
     example: 1,
-    description: 'Number of attempts (1 = first attempt)',
+    description: 'Attempts needed to pass, excluding betterment exams',
   })
-  @IsNumber()
+  @IsInt()
   @Min(1)
-  @Max(10)
   numberOfAppearance!: number;
 
-  @ApiProperty({ enum: MarkGradeType })
+  @ApiProperty({
+    enum: MarkGradeType,
+    description:
+      'For grade sheets enter the corresponding converted marks, not grade points.',
+  })
+  @Equals(MarkGradeType.MARK, {
+    message: 'Convert grades to marks and select MARK',
+  })
   @IsEnum(MarkGradeType)
   markOrGrade!: MarkGradeType;
 
@@ -91,13 +132,13 @@ export class UploadUgApplicantAcademicDto {
   @IsOptional()
   @IsBoolean()
   isArabic?: boolean;
-
   /**
    * Frontend-supplied total obtained marks — the student can see their
    * total as they enter subject marks.
    * Backend cross-validates this against the sum of individual obtainedMarks
    * and against the server-derived totalMaxMark.
    */
+
   @ApiProperty({
     example: 1050,
     description: 'Total marks obtained (cross-validated server-side)',

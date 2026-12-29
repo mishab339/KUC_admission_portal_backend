@@ -14,7 +14,7 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<
   [CorrectionRequestStatus.UNDER_REVIEW]: [
     CorrectionRequestStatus.FIXED,
     CorrectionRequestStatus.REJECTED,
-    CorrectionRequestStatus.CLOSED],
+  ],
   [CorrectionRequestStatus.FIXED]: [
     CorrectionRequestStatus.UNDER_REVIEW,
     CorrectionRequestStatus.CLOSED,

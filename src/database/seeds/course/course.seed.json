@@ -1,14 +1,27 @@
 [
   {
     "courseCode": "BSC-MATHS",
+    "tieBreakerSubjectName": "MATH",
     "courseName": "B.Sc. Mathematics",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -19,10 +32,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         }
       ]
     },
@@ -31,9 +41,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program focused on core mathematical principles, algebra, calculus, and real-world analytical modeling.",
-    "subjects": [
-      "Mathematics"
-    ],
+    "subjects": ["Mathematics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -54,12 +62,13 @@
   },
   {
     "courseCode": "BSC-PHY",
+    "tieBreakerSubjectName": "PHY",
     "courseName": "B.Sc. Physics",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Physics",
+        "PHY",
         {
           "var": "subjectsStudied"
         }
@@ -72,10 +81,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Physics",
-            0
-          ]
+          "var": ["subjectMarks.PHY", 0]
         }
       ]
     },
@@ -84,9 +90,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program focused on fundamental principles of physics, mechanics, electromagnetism, optics, and experimental methodologies.",
-    "subjects": [
-      "Physics"
-    ],
+    "subjects": ["Physics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -107,12 +111,13 @@
   },
   {
     "courseCode": "BSC-CHEM",
+    "tieBreakerSubjectName": "CHEM",
     "courseName": "B.Sc. Chemistry",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Chemistry",
+        "CHEM",
         {
           "var": "subjectsStudied"
         }
@@ -125,10 +130,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Chemistry",
-            0
-          ]
+          "var": ["subjectMarks.CHEM", 0]
         }
       ]
     },
@@ -137,9 +139,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering organic, inorganic, and physical chemistry principles along with practical laboratory methodologies.",
-    "subjects": [
-      "Chemistry"
-    ],
+    "subjects": ["Chemistry"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -160,12 +160,13 @@
   },
   {
     "courseCode": "BSC-ZOO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Zoology",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -178,10 +179,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -190,9 +188,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program studying animal biology, genetics, ecology, physiology, and evolutionary biology.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -213,12 +209,13 @@
   },
   {
     "courseCode": "BSC-BOT",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Botany",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -231,10 +228,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -243,9 +237,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program focused on plant biology, taxonomy, physiology, biotechnology, and environmental science.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -266,6 +258,7 @@
   },
   {
     "courseCode": "BSC-GEOL",
+    "tieBreakerSubjectName": "GEOL",
     "courseName": "B.Sc. Geology",
     "courseType": "UG",
     "isInCap": true,
@@ -273,7 +266,7 @@
       "or": [
         {
           "in": [
-            "Physics",
+            "PHY",
             {
               "var": "subjectsStudied"
             }
@@ -281,7 +274,7 @@
         },
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
             }
@@ -289,7 +282,7 @@
         },
         {
           "in": [
-            "Mathematics",
+            "MATH",
             {
               "var": "subjectsStudied"
             }
@@ -297,7 +290,7 @@
         },
         {
           "in": [
-            "Geology",
+            "GEOL",
             {
               "var": "subjectsStudied"
             }
@@ -305,7 +298,7 @@
         },
         {
           "in": [
-            "Statistics",
+            "STAT",
             {
               "var": "subjectsStudied"
             }
@@ -323,7 +316,7 @@
           "if": [
             {
               "in": [
-                "Geology",
+                "GEOL",
                 {
                   "var": "subjectsStudied"
                 }
@@ -333,7 +326,7 @@
               "*": [
                 0.15,
                 {
-                  "var": "subjectMarks.Geology"
+                  "var": "subjectMarks.GEOL"
                 }
               ]
             },
@@ -375,6 +368,7 @@
   },
   {
     "courseCode": "BSC-GEOG",
+    "tieBreakerSubjectName": "GEO",
     "courseName": "B.Sc. Geography",
     "courseType": "UG",
     "isInCap": true,
@@ -386,10 +380,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Geography",
-            0
-          ]
+          "var": ["subjectMarks.GEO", 0]
         }
       ]
     },
@@ -398,9 +389,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program studying physical geography, cartography, geomorphology, climate patterns, and spatial analysis.",
-    "subjects": [
-      "Geography"
-    ],
+    "subjects": ["Geography"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -421,6 +410,7 @@
   },
   {
     "courseCode": "BSC-HSC",
+    "tieBreakerSubjectName": "HOME_SCI",
     "courseName": "B.Sc. Home Science",
     "courseType": "UG",
     "isInCap": true,
@@ -428,7 +418,7 @@
       "and": [
         {
           "in": [
-            "Biology",
+            "BIO",
             {
               "var": "subjectsStudied"
             }
@@ -436,7 +426,7 @@
         },
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
             }
@@ -454,10 +444,7 @@
           "*": [
             0.2,
             {
-              "var": [
-                "subjectMarks.Home Science",
-                0
-              ]
+              "var": ["subjectMarks.HOME_SCI", 0]
             }
           ]
         }
@@ -468,11 +455,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering nutrition, human development, resource management, textiles, and extension education.",
-    "subjects": [
-      "Biology",
-      "Chemistry",
-      "Home Science"
-    ],
+    "subjects": ["Biology", "Chemistry", "Home Science"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -493,14 +476,27 @@
   },
   {
     "courseCode": "BSC-STAT",
+    "tieBreakerSubjectName": "MATH",
     "courseName": "B.Sc. Statistics",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -511,10 +507,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         }
       ]
     },
@@ -523,9 +516,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering probability theory, statistical inference, data analysis, sampling techniques, and applied statistics.",
-    "subjects": [
-      "Mathematics"
-    ],
+    "subjects": ["Mathematics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -546,12 +537,13 @@
   },
   {
     "courseCode": "BSC-POLYCHEM",
+    "tieBreakerSubjectName": "CHEM",
     "courseName": "B.Sc. Polymer Chemistry",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Chemistry",
+        "CHEM",
         {
           "var": "subjectsStudied"
         }
@@ -564,10 +556,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Chemistry",
-            0
-          ]
+          "var": ["subjectMarks.CHEM", 0]
         }
       ]
     },
@@ -576,9 +565,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering polymer synthesis, physical chemistry, organic reactions, material characterization, and industrial applications.",
-    "subjects": [
-      "Chemistry"
-    ],
+    "subjects": ["Chemistry"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -606,7 +593,7 @@
       "and": [
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
             }
@@ -614,7 +601,7 @@
         },
         {
           "in": [
-            "Biology",
+            "BIO",
             {
               "var": "subjectsStudied"
             }
@@ -629,16 +616,10 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Chemistry",
-            0
-          ]
+          "var": ["subjectMarks.CHEM", 0]
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -647,10 +628,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering biomolecules, enzymology, metabolism, molecular biology, and biochemical techniques.",
-    "subjects": [
-      "Chemistry",
-      "Biology"
-    ],
+    "subjects": ["Chemistry", "Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -671,6 +649,7 @@
   },
   {
     "courseCode": "BSC-PSY",
+    "tieBreakerSubjectName": "PSY",
     "courseName": "B.Sc. Psychology",
     "courseType": "UG",
     "isInCap": true,
@@ -682,10 +661,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Psychology",
-            0
-          ]
+          "var": ["subjectMarks.PSY", 0]
         }
       ]
     },
@@ -694,9 +670,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program exploring human behavior, cognitive processes, developmental psychology, research methods, and psychological assessment.",
-    "subjects": [
-      "Psychology"
-    ],
+    "subjects": ["Psychology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -717,12 +691,13 @@
   },
   {
     "courseCode": "BSC-MICRO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Microbiology",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -735,10 +710,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -747,9 +719,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program studying microorganisms, immunology, medical microbiology, industrial biotechnology, and microbial genetics.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -770,12 +740,13 @@
   },
   {
     "courseCode": "BSC-PLANTSCI",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Plant Science",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -788,10 +759,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -800,9 +768,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program focusing on plant anatomy, physiology, genetics, ecology, plant biotechnology, and taxonomy.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -823,12 +789,13 @@
   },
   {
     "courseCode": "BSC-FORESTRY",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Forestry",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -841,10 +808,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -853,9 +817,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program focusing on forestry, forest ecology, biodiversity conservation, and natural resource management.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -876,14 +838,27 @@
   },
   {
     "courseCode": "BSC-BIOINFO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Bio Informatics",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Biology",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "BIO",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -894,10 +869,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -906,9 +878,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Interdisciplinary program combining biology, computer science, and information technology to analyze biological data.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -929,12 +899,13 @@
   },
   {
     "courseCode": "BSC-BIOTECH",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Biotechnology",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -947,10 +918,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -959,9 +927,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Program emphasizing cellular and biomolecular processes, genetic engineering, and applied biotechnology.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -986,27 +952,21 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "SCIENCE",
+      "==": [
         {
           "var": "stream"
-        }
+        },
+        "SCIENCE"
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary under science stream.",
     "indexRule": {
       "+": [
         {
-          "var": [
-            "totalMarksObtained",
-            0
-          ]
+          "var": ["totalMarksObtained", 0]
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1014,16 +974,10 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.ComputerScience",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics",
-                    0
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1036,11 +990,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Program covering analog/digital circuits, embedded systems, microprocessors, and electronic communications.",
-    "subjects": [
-      "Mathematics",
-      "Computer Science",
-      "Electronics"
-    ],
+    "subjects": ["Mathematics", "Computer Science", "Electronics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1061,48 +1011,36 @@
   },
   {
     "courseCode": "BSC-COMPMATHS",
+    "tieBreakerSubjectName": "MATH",
     "courseName": "B.Sc. Computational Mathematics",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "and": [
         {
-          "in": [
-            "Mathematics",
-            {
-              "var": "subjectsStudied"
-            }
-          ]
+          "==": [{ "var": "stream" }, "SCIENCE"]
         },
         {
-          ">=": [
+          "in": ["MATH", { "var": "subjectsStudied" }]
+        },
+        {
+          "if": [
             {
-              "var": "aggregatePercent"
+              "==": [{ "var": "category" }, "SC"]
+            },
+            {
+              ">=": [{ "var": "aggregatePercent" }, 60]
             },
             {
               "if": [
                 {
-                  "==": [
-                    {
-                      "var": "category"
-                    },
-                    "SC"
-                  ]
+                  "==": [{ "var": "category" }, "ST"]
                 },
-                60,
                 {
-                  "if": [
-                    {
-                      "==": [
-                        {
-                          "var": "category"
-                        },
-                        "ST"
-                      ]
-                    },
-                    55,
-                    70
-                  ]
+                  ">=": [{ "var": "aggregatePercent" }, 55]
+                },
+                {
+                  ">=": [{ "var": "relaxedAggregatePercent" }, 70]
                 }
               ]
             }
@@ -1117,10 +1055,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         }
       ]
     },
@@ -1129,9 +1064,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Curriculum integrating pure mathematics with numerical algorithms, software development, and statistical modeling.",
-    "subjects": [
-      "Mathematics"
-    ],
+    "subjects": ["Mathematics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1152,12 +1085,13 @@
   },
   {
     "courseCode": "BSC-LIFESCI-COMPBIO",
+    "tieBreakerSubjectName": "BIO",
     "courseName": "B.Sc. Life Science (Zoology) & Computational Biology",
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Biology",
+        "BIO",
         {
           "var": "subjectsStudied"
         }
@@ -1170,10 +1104,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Biology",
-            0
-          ]
+          "var": ["subjectMarks.BIO", 0]
         }
       ]
     },
@@ -1182,9 +1113,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Dual-focus program combining foundational zoology and animal biology with modern computational data analysis techniques.",
-    "subjects": [
-      "Biology"
-    ],
+    "subjects": ["Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1211,7 +1140,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         50
       ]
@@ -1253,7 +1182,7 @@
       "and": [
         {
           "in": [
-            "Physics",
+            "PHY",
             {
               "var": "subjectsStudied"
             }
@@ -1261,9 +1190,29 @@
         },
         {
           "in": [
-            "Chemistry",
+            "CHEM",
             {
               "var": "subjectsStudied"
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "in": [
+                "BIO",
+                {
+                  "var": "subjectsStudied"
+                }
+              ]
+            },
+            {
+              "in": [
+                "MATH",
+                {
+                  "var": "subjectsStudied"
+                }
+              ]
             }
           ]
         }
@@ -1276,16 +1225,10 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Physics",
-            0
-          ]
+          "var": ["subjectMarks.PHY", 0]
         },
         {
-          "var": [
-            "subjectMarks.Chemistry",
-            0
-          ]
+          "var": ["subjectMarks.CHEM", 0]
         }
       ]
     },
@@ -1294,12 +1237,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Program focusing on food processing, preservation techniques, quality assurance, safety standards, and food chemistry.",
-    "subjects": [
-      "Physics",
-      "Chemistry",
-      "Biology",
-      "Mathematics"
-    ],
+    "subjects": ["Physics", "Chemistry", "Biology", "Mathematics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1326,7 +1264,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         50
       ]
@@ -1341,7 +1279,7 @@
           "if": [
             {
               "in": [
-                "Psychology",
+                "PSY",
                 {
                   "var": "subjectsStudied"
                 }
@@ -1351,38 +1289,31 @@
               "*": [
                 0.15,
                 {
-                  "var": [
-                    "subjectMarks.Psychology",
-                    0
-                  ]
-                }
-              ]
-            },
-            0
-          ]
-        },
-        {
-          "if": [
-            {
-              "in": [
-                "Biology",
-                {
-                  "var": "subjectsStudied"
+                  "var": ["subjectMarks.PSY", 0]
                 }
               ]
             },
             {
-              "*": [
-                0.1,
+              "if": [
                 {
-                  "var": [
-                    "subjectMarks.Biology",
-                    0
+                  "in": [
+                    "BIO",
+                    {
+                      "var": "subjectsStudied"
+                    }
                   ]
-                }
+                },
+                {
+                  "*": [
+                    0.1,
+                    {
+                      "var": ["subjectMarks.BIO", 0]
+                    }
+                  ]
+                },
+                0
               ]
-            },
-            0
+            }
           ]
         }
       ]
@@ -1392,10 +1323,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Interdisciplinary study of human behavior, cognitive processes, biological mechanisms, and neuroanatomy.",
-    "subjects": [
-      "Psychology",
-      "Biology"
-    ],
+    "subjects": ["Psychology", "Biology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1432,40 +1360,22 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.Geography",
-                    0
-                  ]
+                  "var": ["subjectMarks.GEO", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Geology",
-                    0
-                  ]
+                  "var": ["subjectMarks.GEOL", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Mathematics",
-                    0
-                  ]
+                  "var": ["subjectMarks.MATH", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Statistics",
-                    0
-                  ]
+                  "var": ["subjectMarks.STAT", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Computer Science",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Computer Applications",
-                    0
-                  ]
+                  "var": ["subjectMarks.CA", 0]
                 }
               ]
             }
@@ -1510,10 +1420,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1521,16 +1443,10 @@
     "indexRule": {
       "+": [
         {
-          "var": [
-            "totalMarksObtained",
-            0
-          ]
+          "var": ["totalMarksObtained", 0]
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1538,16 +1454,10 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.Computer Science",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics",
-                    0
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1560,10 +1470,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Comprehensive computer science program covering software engineering, data structures, algorithms, and database systems.",
-    "subjects": [
-      "Mathematics",
-      "Computer Science"
-    ],
+    "subjects": ["Mathematics", "Computer Science"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1588,10 +1495,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1602,10 +1521,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1613,15 +1529,10 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.Computer Science",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics"
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1634,10 +1545,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Specialized computer science program focused on core AI principles, neural networks, machine learning models, and data analytics.",
-    "subjects": [
-      "Mathematics",
-      "Computer Science"
-    ],
+    "subjects": ["Mathematics", "Computer Science"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1662,10 +1570,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1676,10 +1596,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1687,15 +1604,10 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.Computer Science",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics"
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1708,10 +1620,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Integrated master's program providing advanced theoretical and practical training in artificial intelligence, deep learning, machine learning algorithms, and intelligent software systems.",
-    "subjects": [
-      "Mathematics",
-      "Computer Science"
-    ],
+    "subjects": ["Mathematics", "Computer Science"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1739,7 +1648,7 @@
       "or": [
         {
           "in": [
-            "Computer Science",
+            "CS",
             {
               "var": "subjectsStudied"
             }
@@ -1747,7 +1656,7 @@
         },
         {
           "in": [
-            "Mathematics",
+            "MATH",
             {
               "var": "subjectsStudied"
             }
@@ -1755,7 +1664,7 @@
         },
         {
           "in": [
-            "Computer Application",
+            "CA",
             {
               "var": "subjectsStudied"
             }
@@ -1763,7 +1672,7 @@
         },
         {
           "in": [
-            "Informatics Practice",
+            "IP",
             {
               "var": "subjectsStudied"
             }
@@ -1778,10 +1687,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1789,15 +1695,10 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.Computer Science",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics"
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1849,11 +1750,18 @@
         {
           "if": [
             {
-              "==": [
+              "and": [
                 {
-                  "var": "board"
+                  "==": [
+                    {
+                      "var": "board"
+                    },
+                    "VHSE"
+                  ]
                 },
-                "VHSE"
+                {
+                  "var": ["hasCostumeDesignSpecialization", false]
+                }
               ]
             },
             50,
@@ -1894,7 +1802,7 @@
     "isInCap": true,
     "eligibilityRule": {
       "in": [
-        "Mathematics",
+        "MATH",
         {
           "var": "subjectsStudied"
         }
@@ -1907,10 +1815,7 @@
           "var": "totalMarksObtained"
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1918,15 +1823,10 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.Computer Science",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics"
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 }
               ]
             }
@@ -1939,10 +1839,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Specialized undergraduate program focused on artificial intelligence foundational models, data analytics, and machine learning techniques.",
-    "subjects": [
-      "Mathematics",
-      "Computer Science"
-    ],
+    "subjects": ["Mathematics", "Computer Science"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -1967,10 +1864,22 @@
     "courseType": "UG",
     "isInCap": true,
     "eligibilityRule": {
-      "in": [
-        "Mathematics",
+      "and": [
         {
-          "var": "subjectsStudied"
+          "==": [
+            {
+              "var": "stream"
+            },
+            "SCIENCE"
+          ]
+        },
+        {
+          "in": [
+            "MATH",
+            {
+              "var": "subjectsStudied"
+            }
+          ]
         }
       ]
     },
@@ -1978,16 +1887,10 @@
     "indexRule": {
       "+": [
         {
-          "var": [
-            "totalMarksObtained",
-            0
-          ]
+          "var": ["totalMarksObtained", 0]
         },
         {
-          "var": [
-            "subjectMarks.Mathematics",
-            0
-          ]
+          "var": ["subjectMarks.MATH", 0]
         },
         {
           "*": [
@@ -1995,34 +1898,19 @@
             {
               "max": [
                 {
-                  "var": [
-                    "subjectMarks.ComputerScience",
-                    0
-                  ]
+                  "var": ["subjectMarks.CS", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.Electronics",
-                    0
-                  ]
+                  "var": ["subjectMarks.ELEC", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.InformaticsPractices",
-                    0
-                  ]
+                  "var": ["subjectMarks.IP", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.ComputerApplications",
-                    0
-                  ]
+                  "var": ["subjectMarks.CA", 0]
                 },
                 {
-                  "var": [
-                    "subjectMarks.InformationTechnology",
-                    0
-                  ]
+                  "var": ["subjectMarks.IT", 0]
                 }
               ]
             }
@@ -2030,14 +1918,12 @@
         }
       ]
     },
+    "indexCalculationDescription": "Total marks obtained + Mathematics marks + 20% of the highest marks obtained among Computer Science, Electronics, Informatics Practices, Computer Applications, and Information Technology.",
     "duration": 3,
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering network security, ethical hacking, digital forensics, cryptography, and information security management.",
-    "subjects": [
-      "Mathematics",
-      "Computer Science"
-    ],
+    "subjects": ["Mathematics", "Computer Science"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2058,6 +1944,7 @@
   },
   {
     "courseCode": "BA-ECO",
+    "tieBreakerSubjectName": "ECO",
     "courseName": "B.A. Economics",
     "courseType": "UG",
     "isInCap": true,
@@ -2072,10 +1959,7 @@
           "*": [
             0.25,
             {
-              "var": [
-                "subjectMarks.Economics",
-                0
-              ]
+              "var": ["subjectMarks.ECO", 0]
             }
           ]
         }
@@ -2086,9 +1970,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program studying microeconomics, macroeconomics, econometrics, public finance, and economic development policies.",
-    "subjects": [
-      "Economics"
-    ],
+    "subjects": ["Economics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2109,6 +1991,7 @@
   },
   {
     "courseCode": "BA-DEVECO",
+    "tieBreakerSubjectName": "ECO",
     "courseName": "B.A. Development Economics",
     "courseType": "UG",
     "isInCap": true,
@@ -2123,7 +2006,7 @@
           "*": [
             0.25,
             {
-              "var": "subjectMarks.Economics"
+              "var": ["subjectMarks.ECO", 0]
             }
           ]
         }
@@ -2134,9 +2017,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Program focusing on economic growth strategies, sustainable development, global trade, and socio-economic policy implementation.",
-    "subjects": [
-      "Economics"
-    ],
+    "subjects": ["Economics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2173,7 +2054,7 @@
               "or": [
                 {
                   "in": [
-                    "Arabic",
+                    "ARA",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2181,7 +2062,7 @@
                 },
                 {
                   "in": [
-                    "Islamic History",
+                    "ISLAM_HIST",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2200,10 +2081,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Integrated study of Arabic language, literature, and Islamic civilization and history.",
-    "subjects": [
-      "Arabic",
-      "Islamic History"
-    ],
+    "subjects": ["Arabic", "Islamic History"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2240,7 +2118,7 @@
               "or": [
                 {
                   "in": [
-                    "Urdu",
+                    "URD",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2248,7 +2126,7 @@
                 },
                 {
                   "in": [
-                    "Islamic History",
+                    "ISLAM_HIST",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2267,10 +2145,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Interdisciplinary program focusing on Urdu language, prose, poetry, and Islamic history.",
-    "subjects": [
-      "Urdu",
-      "Islamic History"
-    ],
+    "subjects": ["Urdu", "Islamic History"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2291,6 +2166,7 @@
   },
   {
     "courseCode": "BA-HIST",
+    "tieBreakerSubjectName": "HIST",
     "courseName": "B.A. History",
     "courseType": "UG",
     "isInCap": true,
@@ -2305,7 +2181,7 @@
           "if": [
             {
               "in": [
-                "History",
+                "HIST",
                 {
                   "var": "subjectsStudied"
                 }
@@ -2322,9 +2198,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Comprehensive course covering ancient, medieval, modern Indian history, world history, and historiography.",
-    "subjects": [
-      "History"
-    ],
+    "subjects": ["History"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2361,7 +2235,7 @@
               "or": [
                 {
                   "in": [
-                    "Logic",
+                    "LOGIC",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2369,7 +2243,7 @@
                 },
                 {
                   "in": [
-                    "Psychology",
+                    "PSY",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2388,10 +2262,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate study of classical logic, ethics, Indian philosophy, Western thought, and epistemology.",
-    "subjects": [
-      "Logic",
-      "Psychology"
-    ],
+    "subjects": ["Logic", "Psychology"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2418,7 +2289,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         45
       ]
@@ -2439,7 +2310,7 @@
     "admissionStartDate": "2025-05-15T00:00:00.000Z",
     "admissionEndDate": "2025-06-30T00:00:00.000Z",
     "metadata": {
-      "faculty": "Humanities",
+      "faculty": "Social Sciences",
       "admissionYear": "2025-26",
       "sourceSection": "Prospectus Section 7 - Eligibility for each programme",
       "pathwayOptions": [
@@ -2453,6 +2324,7 @@
   },
   {
     "courseCode": "BA-POLSCI",
+    "tieBreakerSubjectName": "POL_SCI",
     "courseName": "B.A. Political Science",
     "courseType": "UG",
     "isInCap": true,
@@ -2469,7 +2341,7 @@
               "or": [
                 {
                   "in": [
-                    "Political Science",
+                    "POL_SCI",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2477,7 +2349,7 @@
                 },
                 {
                   "in": [
-                    "Civics",
+                    "CIV",
                     {
                       "var": "subjectsStudied"
                     }
@@ -2496,10 +2368,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Study of political theory, international relations, public administration, and constitutional framework.",
-    "subjects": [
-      "Political Science",
-      "Civics"
-    ],
+    "subjects": ["Political Science", "Civics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2534,7 +2403,7 @@
           "if": [
             {
               "in": [
-                "History",
+                "HIST",
                 {
                   "var": "subjectsStudied"
                 }
@@ -2551,9 +2420,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Social science degree focusing on historical analysis, historical research methods, and social movements.",
-    "subjects": [
-      "History"
-    ],
+    "subjects": ["History"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2588,7 +2455,7 @@
           "if": [
             {
               "in": [
-                "Economics",
+                "ECO",
                 {
                   "var": "subjectsStudied"
                 }
@@ -2605,9 +2472,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Social science curriculum with an emphasis on economic structures, social economics, and developmental issues.",
-    "subjects": [
-      "Economics"
-    ],
+    "subjects": ["Economics"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2628,6 +2493,7 @@
   },
   {
     "courseCode": "BA-MAL",
+    "tieBreakerSubjectName": "MAL",
     "courseName": "B.A. Malayalam",
     "courseType": "UG",
     "isInCap": true,
@@ -2642,7 +2508,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.Malayalam"
+              "var": ["additionalLanguageMarks.MAL", 0]
             }
           ]
         },
@@ -2650,7 +2516,7 @@
           "if": [
             {
               "in": [
-                "Malayalam",
+                "MAL",
                 {
                   "var": "optionalSubject"
                 }
@@ -2667,9 +2533,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program studying Malayalam language, regional literature, poetry, prose, and linguistic history.",
-    "subjects": [
-      "Malayalam"
-    ],
+    "subjects": ["Malayalam"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2690,6 +2554,7 @@
   },
   {
     "courseCode": "BA-HIN",
+    "tieBreakerSubjectName": "HIN",
     "courseName": "B.A. Hindi",
     "courseType": "UG",
     "isInCap": true,
@@ -2704,7 +2569,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.Hindi"
+              "var": ["additionalLanguageMarks.HIN", 0]
             }
           ]
         },
@@ -2712,7 +2577,7 @@
           "if": [
             {
               "in": [
-                "Hindi",
+                "HIN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2729,9 +2594,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program covering Hindi language, classical and modern literature, poetry, prose, and grammar.",
-    "subjects": [
-      "Hindi"
-    ],
+    "subjects": ["Hindi"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2752,6 +2615,7 @@
   },
   {
     "courseCode": "BA-SANS",
+    "tieBreakerSubjectName": "SAN",
     "courseName": "B.A. Sanskrit",
     "courseType": "UG",
     "isInCap": true,
@@ -2766,7 +2630,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.Sanskrit"
+              "var": ["additionalLanguageMarks.SAN", 0]
             }
           ]
         },
@@ -2774,7 +2638,7 @@
           "if": [
             {
               "in": [
-                "Sanskrit",
+                "SAN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2791,9 +2655,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Comprehensive study of Sanskrit literature, classical texts, grammar, philosophy, and cultural history.",
-    "subjects": [
-      "Sanskrit"
-    ],
+    "subjects": ["Sanskrit"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2814,6 +2676,7 @@
   },
   {
     "courseCode": "BA-KAN",
+    "tieBreakerSubjectName": "KAN",
     "courseName": "B.A. Kannada",
     "courseType": "UG",
     "isInCap": true,
@@ -2828,7 +2691,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.Kannada"
+              "var": ["additionalLanguageMarks.KAN", 0]
             }
           ]
         },
@@ -2836,7 +2699,7 @@
           "if": [
             {
               "in": [
-                "Kannada",
+                "KAN",
                 {
                   "var": "optionalSubject"
                 }
@@ -2853,9 +2716,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Program focusing on Kannada language, regional literature, cultural heritage, prose, and linguistic analysis.",
-    "subjects": [
-      "Kannada"
-    ],
+    "subjects": ["Kannada"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2876,6 +2737,7 @@
   },
   {
     "courseCode": "BA-ARABIC",
+    "tieBreakerSubjectName": "ARA",
     "courseName": "B.A. Arabic",
     "courseType": "UG",
     "isInCap": true,
@@ -2890,7 +2752,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.Arabic"
+              "var": ["additionalLanguageMarks.ARA", 0]
             }
           ]
         },
@@ -2898,7 +2760,7 @@
           "if": [
             {
               "in": [
-                "Arabic",
+                "ARA",
                 {
                   "var": "optionalSubject"
                 }
@@ -2915,9 +2777,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate degree in Arabic language, classical and contemporary literature, linguistics, and translation studies.",
-    "subjects": [
-      "Arabic"
-    ],
+    "subjects": ["Arabic"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -2953,10 +2813,8 @@
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary (or equivalent), OR holders of the Afsal-Ul-Ulama (Preliminary) certificate.",
-    "indexRule": {
-      "var": "totalMarks"
-    },
-    "indexCalculationDescription": "Index calculation formula not distinctly tabulated in the prospectus for this programme (falls back to total qualifying-exam marks); verify with the University before use.",
+    "indexRule": null,
+    "indexCalculationDescription": "No confirmed index formula in the 2025-26 prospectus. Keep admission closed pending university instructions.",
     "duration": 3,
     "totalSeats": 60,
     "courseFee": 15000.0,
@@ -2964,7 +2822,7 @@
     "subjects": [],
     "departmentId": null,
     "isActive": true,
-    "isAdmissionOpen": true,
+    "isAdmissionOpen": false,
     "admissionStartDate": "2025-05-15T00:00:00.000Z",
     "admissionEndDate": "2025-06-30T00:00:00.000Z",
     "metadata": {
@@ -2983,6 +2841,7 @@
   },
   {
     "courseCode": "BA-FUNC-HIN",
+    "tieBreakerSubjectName": "HIN",
     "courseName": "B.A. Functional Hindi",
     "courseType": "UG",
     "isInCap": true,
@@ -2997,7 +2856,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.Hindi"
+              "var": ["additionalLanguageMarks.HIN", 0]
             }
           ]
         },
@@ -3005,7 +2864,7 @@
           "if": [
             {
               "in": [
-                "Hindi",
+                "HIN",
                 {
                   "var": "optionalSubject"
                 }
@@ -3022,9 +2881,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Applied Hindi program covering corporate communication, translation techniques, journalism, and official language usage.",
-    "subjects": [
-      "Hindi"
-    ],
+    "subjects": ["Hindi"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -3045,6 +2902,7 @@
   },
   {
     "courseCode": "BA-ENG",
+    "tieBreakerSubjectName": "ENG",
     "courseName": "B.A. English",
     "courseType": "UG",
     "isInCap": true,
@@ -3059,7 +2917,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.English"
+              "var": ["subjectMarks.ENG", 0]
             }
           ]
         },
@@ -3067,7 +2925,7 @@
           "if": [
             {
               "in": [
-                "English",
+                "ENG",
                 {
                   "var": "optionalSubject"
                 }
@@ -3084,9 +2942,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program studying British, American, and World literature, literary criticism, and advanced rhetoric.",
-    "subjects": [
-      "English"
-    ],
+    "subjects": ["English"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -3107,6 +2963,7 @@
   },
   {
     "courseCode": "BA-FUNC-ENG",
+    "tieBreakerSubjectName": "ENG",
     "courseName": "B.A. Functional English",
     "courseType": "UG",
     "isInCap": true,
@@ -3121,7 +2978,7 @@
           "*": [
             2,
             {
-              "var": "subjectMarks.English"
+              "var": ["subjectMarks.ENG", 0]
             }
           ]
         },
@@ -3131,25 +2988,41 @@
               "or": [
                 {
                   "in": [
-                    "Communicative English",
+                    "COMM_ENG",
                     {
-                      "var": "optionalSubject"
+                      "var": "subjectsStudied"
                     }
                   ]
                 },
                 {
                   "in": [
-                    "Journalism",
+                    "FUNC_ENG",
                     {
-                      "var": "optionalSubject"
+                      "var": "subjectsStudied"
                     }
                   ]
                 },
                 {
                   "in": [
-                    "Media Studies",
+                    "JOUR",
                     {
-                      "var": "optionalSubject"
+                      "var": "subjectsStudied"
+                    }
+                  ]
+                },
+                {
+                  "in": [
+                    "MEDIA",
+                    {
+                      "var": "subjectsStudied"
+                    }
+                  ]
+                },
+                {
+                  "in": [
+                    "ENG_LIT",
+                    {
+                      "var": "subjectsStudied"
                     }
                   ]
                 }
@@ -3161,16 +3034,12 @@
         }
       ]
     },
-    "indexCalculationDescription": "Total marks + twice the marks of English. +20 marks bonus if Communicative English/Functional English/Journalism/Media Studies & English Literature studied at Plus Two.",
+    "indexCalculationDescription": "Total marks + twice the marks of English. +20 marks bonus if Communicative English/Functional English/Journalism/Media Studies or English Literature studied at Plus Two.",
     "duration": 3,
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Practical English degree emphasizing linguistics, mass communication, professional editing, phonetics, and media writing.",
-    "subjects": [
-      "English",
-      "Journalism",
-      "Media Studies"
-    ],
+    "subjects": ["English", "Journalism", "Media Studies"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -3207,7 +3076,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3286,7 +3155,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3365,7 +3234,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3379,33 +3248,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3461,7 +3313,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3469,39 +3321,22 @@
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
-   "indexRule": {
+    "indexRule": {
       "+": [
         {
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3557,7 +3392,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3571,33 +3406,16 @@
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3643,7 +3461,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         50
       ]
@@ -3658,7 +3476,7 @@
           "if": [
             {
               "in": [
-                "Tourism",
+                "TOUR",
                 {
                   "var": "subjectsStudied"
                 }
@@ -3675,9 +3493,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Professional degree in tourism operations, travel agency management, destination marketing, and hospitality fundamentals.",
-    "subjects": [
-      "Tourism"
-    ],
+    "subjects": ["Tourism"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -3714,7 +3530,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3767,7 +3583,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3775,39 +3591,22 @@
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
-   "indexRule": {
+    "indexRule": {
       "+": [
         {
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3863,7 +3662,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -3871,39 +3670,22 @@
       ]
     },
     "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Non-Commerce group candidates need minimum 45% aggregate marks.",
-   "indexRule": {
+    "indexRule": {
       "+": [
         {
           "var": "totalMarksObtained"
         },
         {
-          "if": [
+          "min": [
             {
-              "==": [
+              "*": [
+                25,
                 {
-                  "var": "stream"
-                },
-                "COMMERCE"
+                  "var": "commerceSubjectCount"
+                }
               ]
             },
-            {
-              "min": [
-                {
-                  "*": [
-                    25,
-                    {
-                      "length": [
-                        {
-                          "var": "optionalSubject"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                75
-              ]
-            },
-            0
+            75
           ]
         }
       ]
@@ -3956,20 +3738,32 @@
         {
           "if": [
             {
-              "or": [
+              "and": [
                 {
                   "in": [
-                    "Travel and Tourism",
                     {
-                      "var": "subjectsStudied"
-                    }
+                      "var": "board"
+                    },
+                    ["VHSE", "CBSE"]
                   ]
                 },
                 {
-                  "in": [
-                    "Catering and Hospitality Management",
+                  "or": [
                     {
-                      "var": "subjectsStudied"
+                      "in": [
+                        "TRAVEL",
+                        {
+                          "var": "subjectsStudied"
+                        }
+                      ]
+                    },
+                    {
+                      "in": [
+                        "CATER",
+                        {
+                          "var": "subjectsStudied"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -3986,10 +3780,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Program training students for roles in airline operations, passenger handling, flight logistics, and hospitality management.",
-    "subjects": [
-      "Travel and Tourism",
-      "Catering and Hospitality Management"
-    ],
+    "subjects": ["Travel and Tourism", "Catering and Hospitality Management"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -4016,7 +3807,7 @@
     "eligibilityRule": {
       ">=": [
         {
-          "var": "aggregatePercent"
+          "var": "relaxedAggregatePercent"
         },
         45
       ]
@@ -4067,7 +3858,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -4120,7 +3911,7 @@
         {
           ">=": [
             {
-              "var": "aggregatePercent"
+              "var": "relaxedAggregatePercent"
             },
             45
           ]
@@ -4171,9 +3962,9 @@
           "if": [
             {
               "in": [
-                "Journalism",
+                "JOUR",
                 {
-                  "var": "subjectsStudied"
+                  "var": "optionalSubject"
                 }
               ]
             },
@@ -4188,9 +3979,7 @@
     "totalSeats": 60,
     "courseFee": 15000.0,
     "courseDescription": "Undergraduate program in electronic media production, digital publishing, video editing, audio design, and mass communication principles.",
-    "subjects": [
-      "Journalism"
-    ],
+    "subjects": ["Journalism"],
     "departmentId": null,
     "isActive": true,
     "isAdmissionOpen": true,
@@ -4312,5 +4101,313 @@
     },
     "createdBy": "SYSTEM_SEEDER",
     "updatedBy": "SYSTEM_SEEDER"
+  },
+  {
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "subjects": ["Economics"],
+    "metadata": {
+      "admissionYear": "2025-26",
+      "faculty": "Humanities",
+      "sourceSection": "Annexure I - Batch A",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "courseCode": "BA-ECO-A",
+    "tieBreakerSubjectName": "ECO",
+    "courseType": "UG",
+    "courseName": "B.A. Economics 'A'",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarksObtained"
+        },
+        {
+          "*": [
+            0.25,
+            {
+              "var": ["subjectMarks.ECO", 0]
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "updatedBy": "SYSTEM_SEEDER",
+    "isActive": true,
+    "indexCalculationDescription": "Total marks + 25% marks of Economics.",
+    "isInCap": true,
+    "isAdmissionOpen": true,
+    "courseDescription": "Undergraduate program (Batch A) studying microeconomics, macroeconomics, econometrics, public finance, and economic development policies.",
+    "departmentId": null,
+    "totalSeats": 48,
+    "createdBy": "SYSTEM_SEEDER",
+    "courseFee": 15000,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "duration": 3
+  },
+  {
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "subjects": ["Economics"],
+    "metadata": {
+      "admissionYear": "2025-26",
+      "faculty": "Humanities",
+      "sourceSection": "Annexure I - Batch B",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "courseCode": "BA-ECO-B",
+    "tieBreakerSubjectName": "ECO",
+    "courseType": "UG",
+    "courseName": "B.A. Economics 'B'",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarksObtained"
+        },
+        {
+          "*": [
+            0.25,
+            {
+              "var": ["subjectMarks.ECO", 0]
+            }
+          ]
+        }
+      ]
+    },
+    "eligibilityRule": true,
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent).",
+    "updatedBy": "SYSTEM_SEEDER",
+    "isActive": true,
+    "indexCalculationDescription": "Total marks + 25% marks of Economics.",
+    "isInCap": true,
+    "isAdmissionOpen": true,
+    "courseDescription": "Undergraduate program (Batch B) studying microeconomics, macroeconomics, econometrics, public finance, and economic development policies.",
+    "departmentId": null,
+    "totalSeats": 36,
+    "createdBy": "SYSTEM_SEEDER",
+    "courseFee": 15000,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "duration": 3
+  },
+  {
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "subjects": [],
+    "metadata": {
+      "admissionYear": "2025-26",
+      "faculty": "Technology",
+      "sourceSection": "Annexure I",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "courseCode": "BSC-IDF",
+    "courseType": "UG",
+    "courseName": "B.Sc. Interior Designing and Furnishing",
+    "indexRule": null,
+    "indexCalculationDescription": "No confirmed index formula in the 2025-26 prospectus. Keep admission closed pending university instructions.",
+    "isInCap": true,
+    "isAdmissionOpen": false,
+    "courseDescription": "Undergraduate program covering interior spatial planning, architectural drafting, materials, furnishing, and design aesthetics.",
+    "departmentId": null,
+    "totalSeats": 25,
+    "createdBy": "SYSTEM_SEEDER",
+    "courseFee": 15000,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "duration": 3
+  },
+  {
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "subjects": [],
+    "metadata": {
+      "admissionYear": "2025-26",
+      "faculty": "Social Sciences",
+      "sourceSection": "Annexure I",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "courseCode": "BA-SOCSCI",
+    "courseType": "UG",
+    "courseName": "B.A. Social Science",
+    "indexRule": null,
+    "indexCalculationDescription": "No confirmed index formula in the 2025-26 prospectus. Keep admission closed pending university instructions.",
+    "isInCap": true,
+    "isAdmissionOpen": false,
+    "courseDescription": "Interdisciplinary undergraduate social science program covering history, economics, sociology, and political studies.",
+    "departmentId": null,
+    "totalSeats": 40,
+    "createdBy": "SYSTEM_SEEDER",
+    "courseFee": 15000,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "duration": 3
+  },
+  {
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "metadata": {
+      "admissionYear": "2025-26",
+      "faculty": "Commerce & Management Studies",
+      "sourceSection": "Annexure I - Additional Batch",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "courseCode": "BCOM-FINANCE-ADDL",
+    "courseType": "UG",
+    "courseName": "B.Com. Finance (Additional Batch)",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarksObtained"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "relaxedAggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "updatedBy": "SYSTEM_SEEDER",
+    "isActive": true,
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "isInCap": true,
+    "isAdmissionOpen": true,
+    "courseDescription": "Additional batch for specialized commerce degree focusing on financial accounting, corporate finance, auditing, taxation, and financial management.",
+    "departmentId": null,
+    "totalSeats": 60,
+    "createdBy": "SYSTEM_SEEDER",
+    "courseFee": 15000,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "duration": 3
+  },
+  {
+    "admissionEndDate": "2025-06-30T00:00:00.000Z",
+    "subjects": [
+      "Accounting",
+      "Business Studies",
+      "Management Studies",
+      "Auditing",
+      "Computer Application",
+      "Banking",
+      "Income Tax",
+      "Economics"
+    ],
+    "metadata": {
+      "admissionYear": "2025-26",
+      "faculty": "Commerce & Management Studies",
+      "sourceSection": "Annexure I - Additional Batch",
+      "pathwayOptions": [
+        "3_YEAR_UG",
+        "4_YEAR_HONOURS",
+        "4_YEAR_HONOURS_WITH_RESEARCH"
+      ]
+    },
+    "courseCode": "BCOM-COOP-ADDL",
+    "courseType": "UG",
+    "courseName": "B.Com. Co-operation (Additional Batch)",
+    "indexRule": {
+      "+": [
+        {
+          "var": "totalMarksObtained"
+        },
+        {
+          "min": [
+            {
+              "*": [
+                25,
+                {
+                  "var": "commerceSubjectCount"
+                }
+              ]
+            },
+            75
+          ]
+        }
+      ]
+    },
+    "eligibilityRule": {
+      "or": [
+        {
+          "==": [
+            {
+              "var": "stream"
+            },
+            "COMMERCE"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "relaxedAggregatePercent"
+            },
+            45
+          ]
+        }
+      ]
+    },
+    "eligibilityDescription": "Pass in Higher Secondary (or equivalent). Candidates from Non-Commerce group need minimum 45% aggregate marks.",
+    "updatedBy": "SYSTEM_SEEDER",
+    "isActive": true,
+    "indexCalculationDescription": "Total marks + 25 marks per commerce subject taken (Accounting, Business Studies, Management Studies, Auditing, Computer Application, Banking, Income Tax, Economics), capped at 75 marks total.",
+    "isInCap": true,
+    "isAdmissionOpen": true,
+    "courseDescription": "Additional batch for Commerce program specializing in cooperative management, banking laws, cooperative auditing, and rural enterprise structures.",
+    "departmentId": null,
+    "totalSeats": 60,
+    "createdBy": "SYSTEM_SEEDER",
+    "courseFee": 15000,
+    "admissionStartDate": "2025-05-15T00:00:00.000Z",
+    "duration": 3
   }
 ]

@@ -43,6 +43,9 @@ export class ApplicantAcademic {
   @Column({ name: 'type_of_examination', type: 'enum', enum: ExamType })
   typeOfExamination!: ExamType;
 
+  @Column({ name: 'is_say_examination', default: false })
+  isSayExamination!: boolean;
+
   @Column({ name: 'register_number', type: 'varchar', length: 50 })
   registerNumber!: string;
 
@@ -81,8 +84,18 @@ export class ApplicantAcademic {
   })
   totalObtainedMark!: number;
 
-  @Column({ name: 'english_mark', type: 'int', nullable: true })
-  englishMark!: number | null;
+  @Column({
+    name: 'english_mark',
+    type: 'decimal',
+    precision: 13,
+    scale: 10,
+    nullable: true,
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) => (value === null ? null : Number(value)),
+    },
+  })
+  normalizedEnglishMark!: number | null;
 
   @Column({ name: 'number_of_appearance', type: 'int', default: 1 })
   numberOfAppearance!: number;

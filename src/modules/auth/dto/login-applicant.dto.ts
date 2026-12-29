@@ -23,16 +23,6 @@ export class LoginApplicantDto {
   @IsNotEmpty()
   password!: string;
 
-  // @ApiProperty({
-  //   description: 'Captcha response token from hCaptcha / reCAPTCHA',
-  //   example: 'P1_eyJ0eXBlIjoiUE...',
-  // })
-  // @IsString()
-  // @IsNotEmpty({ message: 'Captcha token is required' })
-  // captchaToken!: string;
-
-  // @
-
   @IsString()
   @IsNotEmpty()
   captchaId!: string;

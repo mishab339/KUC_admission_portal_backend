@@ -18,7 +18,7 @@ export default class StreamSeeder implements Seeder {
 
     for (const stream of streams) {
       const exists = await repository.findOneBy({
-        streamName: stream.streamName,
+        code: stream.code,
       });
       if (!exists) {
         await repository.save(repository.create(stream));

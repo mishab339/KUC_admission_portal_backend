@@ -34,10 +34,11 @@ export class BoardStream {
   @JoinColumn({ name: 'stream_id' })
   stream!: AcademicStream;
 
-  @OneToMany(
-    () => BoardSection,
-    (sectionConfig) => sectionConfig.boardStream,
-    { cascade: true },
-  )
+  @OneToMany(() => BoardSection, (sectionConfig) => sectionConfig.boardStream, {
+    cascade: true,
+  })
   boardSection!: BoardSection[];
+
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive!: boolean;
 }

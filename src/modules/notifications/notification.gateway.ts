@@ -1,3 +1,5 @@
+import { JwtStrategy } from '@/modules/auth/strategies/jwt.strategy';
+import { originAllowed } from '@/config/cors.config';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -18,7 +20,12 @@ import { NotificationTargetType } from '@/modules/notifications/enums/target-typ
 
 @WebSocketGateway({
   namespace: '/notifications',
-  cors: { origin: '*', credentials: true },
+  cors: {
+    origin: (origin, callback) => callback(null, originAllowed(origin, process.env.CORS_ORIGINS ?? '')),
+    credentials: false,
+  },
+  allowRequest: (request, callback) =>
+    callback(null, originAllowed(request.headers.origin, process.env.CORS_ORIGINS ?? '')),
 })
 export class NotificationGateway
   implements OnGatewayConnection, OnGatewayDisconnect
@@ -28,6 +35,7 @@ export class NotificationGateway
 
   private readonly logger = new Logger(NotificationGateway.name);
   constructor(
+    private readonly session: JwtStrategy,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
   ) {}
@@ -49,7 +57,7 @@ export class NotificationGateway
         secret: this.configService.get<string>('JWT_SECRET'),
       });
 
-      // Attach user info to socket for later user
+      await this.session.validate(payload);
       client.data.userId = payload.sub;
       client.data.role = payload.role;
       client.data.collegeId = payload.collegeId;

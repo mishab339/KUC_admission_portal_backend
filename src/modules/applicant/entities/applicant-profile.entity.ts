@@ -49,10 +49,10 @@ export class ApplicantProfile {
   @Column({ type: 'enum', enum: Gender })
   gender!: Gender;
 
-  @Column({ length: 150, unique: true })
+  @Column({ length: 150 })
   email!: string;
 
-  @Column({ name: 'mobile_number', length: 10, unique: true })
+  @Column({ name: 'mobile_number', length: 10 })
   mobileNumber!: string;
 
   @Column({
@@ -62,14 +62,13 @@ export class ApplicantProfile {
   })
   landPhone?: string;
 
-  @Column({ name: 'aadhaar_number', length: 12, unique: true })
+  @Column({ name: 'aadhaar_number', length: 12 })
   aadhaarNumber!: string;
 
   // Nationality & Residence
   @Column({
     name: 'is_keralite',
-    default: true,
-    nullable: true,
+    default: false,
   })
   isKeralite?: boolean;
 

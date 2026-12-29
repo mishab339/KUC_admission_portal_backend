@@ -1,0 +1,4332 @@
+[
+  {
+    "collegeCode": "KU-001-GOVINDAPAI-MEMORIAL",
+    "courseCode": "BA-KAN",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-001-GOVINDAPAI-MEMORIAL",
+    "courseCode": "BTTM",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-001-GOVINDAPAI-MEMORIAL",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 44,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-001-GOVINDAPAI-MEMORIAL",
+    "courseCode": "BSC-STAT",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BA-ARABIC",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 44,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BA-KAN",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-BOT",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-CS",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-GEOL",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 33,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-002-GOVT-COLLEGE-KASARAG",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-003-E-K-NAYANAR-MEMORIAL",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-003-E-K-NAYANAR-MEMORIAL",
+    "courseCode": "BA-HIN",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-003-E-K-NAYANAR-MEMORIAL",
+    "courseCode": "BA-FUNC-ENG",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-003-E-K-NAYANAR-MEMORIAL",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-003-E-K-NAYANAR-MEMORIAL",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-003-E-K-NAYANAR-MEMORIAL",
+    "courseCode": "BA-POLSCI",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-004-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-004-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-004-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-005-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-005-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-005-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-005-GOVT-ARTS-SCIENCE-CO",
+    "courseCode": "BSC-BOT",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BA-ECO-A",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BA-ECO-B",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-006-K-M-M-GOVT-WOMEN-S-C",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 45,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 45,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-PHIL",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-POLSCI",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-FUNC-ENG",
+    "category": "AIDED",
+    "seatsCount": 33,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-URDU-ISLHIST",
+    "category": "AIDED",
+    "seatsCount": 32,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-ARABIC-ISLHIST",
+    "category": "AIDED",
+    "seatsCount": 20,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-HIN",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BA-SANS",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 32,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-BOT",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-COMPMATHS",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BSC-STAT",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-007-GOVT-BRENNEN-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-008-K-B-M-GOVT-COLLEGE-T",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-008-K-B-M-GOVT-COLLEGE-T",
+    "courseCode": "BCA",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-008-K-B-M-GOVT-COLLEGE-T",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-009-GOVT-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-009-GOVT-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-009-GOVT-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-010-GOVT-COLLEGE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-010-GOVT-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-010-GOVT-COLLEGE",
+    "courseCode": "BA-DEVECO",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-010-GOVT-COLLEGE",
+    "courseCode": "BSC-ELEC",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-010-GOVT-COLLEGE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-011-GOVT-MODEL-DEGREE-CO",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-011-GOVT-MODEL-DEGREE-CO",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-011-GOVT-MODEL-DEGREE-CO",
+    "courseCode": "BSC-PSYNEURO",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-011-GOVT-MODEL-DEGREE-CO",
+    "courseCode": "BSC-GEOINFO",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BSC-CS",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BSC-POLYCHEM",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 42,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-012-N-A-M-COLLEGE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BA-ARABIC",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BA-FUNC-ENG",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-STAT",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 41,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-BOT",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BSC-FORESTRY",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-013-SIR-SYED-COLLEGE",
+    "courseCode": "BMMC",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-BOT",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-MICRO",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BCOM-FINANCE",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-014-SREE-NARAYANA-COLLEG",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BSC-MICRO",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BA-DEVECO",
+    "category": "AIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BSC-CS",
+    "category": "AIDED",
+    "seatsCount": 34,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 44,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-015-ST-PIUS-X-COLLEGE",
+    "courseCode": "BSC-LIFESCI-COMPBIO",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BA-FUNC-ENG",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BSC-CS",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BA-SS-ECO",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-016-MARY-MATHA-ARTS-SCIE",
+    "courseCode": "BSC-CHEM",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BA-HIN",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 38,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BSC-PLANTSCI",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-017-PAZHASSIRAJA-N-S-S-C",
+    "courseCode": "BCOM-FINANCE",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BSC-POLYCHEM",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BSC-PLANTSCI",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 43,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BSC-STAT",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-018-NEHRU-ARTS-SCIENCE-C",
+    "courseCode": "ISC-CS-AIML",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-019-MAHATMA-GANDHI-COLLE",
+    "courseCode": "BSC-CS",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-019-MAHATMA-GANDHI-COLLE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 32,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-019-MAHATMA-GANDHI-COLLE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 32,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-019-MAHATMA-GANDHI-COLLE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "AIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-019-MAHATMA-GANDHI-COLLE",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-019-MAHATMA-GANDHI-COLLE",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-020-CO-OPERATIVE-ARTS-SC",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 42,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-020-CO-OPERATIVE-ARTS-SC",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-020-CO-OPERATIVE-ARTS-SC",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-020-CO-OPERATIVE-ARTS-SC",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-020-CO-OPERATIVE-ARTS-SC",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 29,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-020-CO-OPERATIVE-ARTS-SC",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BSC-ZOO",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BSC-BOT",
+    "category": "AIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-HIST",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-POLSCI",
+    "category": "AIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 42,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-MAL",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-HIN",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BA-FUNC-HIN",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "AIDED",
+    "seatsCount": 55,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-021-PAYYANNUR-COLLEGE",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BSC-PHY",
+    "category": "AIDED",
+    "seatsCount": 28,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BSC-CHEM",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 32,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BBA",
+    "category": "AIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-022-S-E-S-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-023-BEJA-MODEL-COLLEGE-O",
+    "courseCode": "BA-ECO",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-023-BEJA-MODEL-COLLEGE-O",
+    "courseCode": "BA-ENG",
+    "category": "AIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-023-BEJA-MODEL-COLLEGE-O",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-023-BEJA-MODEL-COLLEGE-O",
+    "courseCode": "BA-SOCSCI",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-024-NUSRATHUL-ISLAM-ARAB",
+    "courseCode": "BA-AFSALULULAMA",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-025-DARUL-IRSHAD-ARABIC-",
+    "courseCode": "BA-AFSALULULAMA",
+    "category": "AIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-026-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-026-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-026-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-027-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-027-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-027-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-028-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-028-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-028-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-028-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-029-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-029-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-ELEC",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-029-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-030-EMS-MEMORIAL-COLLEGE",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-030-EMS-MEMORIAL-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-030-EMS-MEMORIAL-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-030-EMS-MEMORIAL-COLLEGE",
+    "courseCode": "BTTM",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-031-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-ELEC",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-031-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-031-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-032-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-032-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-032-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-032-COLLEGE-OF-APPLIED-S",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-033-MODEL-COLLEGE-IHRD-M",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-033-MODEL-COLLEGE-IHRD-M",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BTTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-034-MALABAR-ISLAMIC-COMP",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BSC-BIOTECH",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 45,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 45,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-035-SA-ADIYA-ARTS-SCIENC",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-036-NALANDA-COLLEGE-OF-A",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-036-NALANDA-COLLEGE-OF-A",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-036-NALANDA-COLLEGE-OF-A",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-036-NALANDA-COLLEGE-OF-A",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BCOM-COOP-ADDL",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-037-C-K-NAIR-ARTS-MANAGE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-038-ST-MARY-S-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 55,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-038-ST-MARY-S-COLLEGE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-038-ST-MARY-S-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-039-MALIK-DEENAR-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-039-MALIK-DEENAR-COLLEGE",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-039-MALIK-DEENAR-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-039-MALIK-DEENAR-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-039-MALIK-DEENAR-COLLEGE",
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-039-MALIK-DEENAR-COLLEGE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BSC-MICRO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BSC-BIOCHEM",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BCOM-MARKETING",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BSC-BIOTECH",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BSC-FOODTECH",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-040-SIR-SYED-INSTITUTE-F",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BCOM-MARKETING",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BA-HIST",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-041-TALIPARAMBA-ARTS-SCI",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-042-MAHATMA-GANDHI-ARTS-",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-042-MAHATMA-GANDHI-ARTS-",
+    "courseCode": "BTTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-042-MAHATMA-GANDHI-ARTS-",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BCOM-FINANCE-ADDL",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 42,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-043-ITM-COLLEGE-OF-ARTS-",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-044-CHINMAYA-ARTS-SCIENC",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-044-CHINMAYA-ARTS-SCIENC",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-044-CHINMAYA-ARTS-SCIENC",
+    "courseCode": "BSC-BIOTECH",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-044-CHINMAYA-ARTS-SCIENC",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-044-CHINMAYA-ARTS-SCIENC",
+    "courseCode": "BSC-MICRO",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BSC-AIML",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-045-DON-BOSCO-ARTS-SCIEN",
+    "courseCode": "BSC-CYBERSEC",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BSC-MATHS",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-046-ST-JOSEPH-S-COLLEGE",
+    "courseCode": "BSC-AIML",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-047-M-E-S-COLLEGE",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-047-M-E-S-COLLEGE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-047-M-E-S-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-047-M-E-S-COLLEGE",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-047-M-E-S-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-047-M-E-S-COLLEGE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-048-PILATHARA-CO-OPERATI",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 32,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 38,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-049-WADIHUDA-INSTITUTE-O",
+    "courseCode": "BBA-LOGISTICS",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 38,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-050-NAVAJYOTHI-COLLEGE",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-051-NAHER-ARTS-SCIENCE-C",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-051-NAHER-ARTS-SCIENCE-C",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-051-NAHER-ARTS-SCIENCE-C",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-051-NAHER-ARTS-SCIENCE-C",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-051-NAHER-ARTS-SCIENCE-C",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-051-NAHER-ARTS-SCIENCE-C",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-052-CONCORD-ARTS-SCIENCE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-052-CONCORD-ARTS-SCIENCE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-052-CONCORD-ARTS-SCIENCE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-052-CONCORD-ARTS-SCIENCE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-052-CONCORD-ARTS-SCIENCE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-053-MM-KNOWLEDGE-ARTS-SC",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-053-MM-KNOWLEDGE-ARTS-SC",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-053-MM-KNOWLEDGE-ARTS-SC",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-053-MM-KNOWLEDGE-ARTS-SC",
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-053-MM-KNOWLEDGE-ARTS-SC",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-054-DE-PAUL-ARTS-SCIENCE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-055-SREE-NARAYANA-GURU-C",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-055-SREE-NARAYANA-GURU-C",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 36,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-055-SREE-NARAYANA-GURU-C",
+    "courseCode": "BSC-GEOL",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-055-SREE-NARAYANA-GURU-C",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-055-SREE-NARAYANA-GURU-C",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-055-SREE-NARAYANA-GURU-C",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BSC-CHEM",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BSC-FOODTECH",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BA-MAL",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-056-WMO-IMAM-GAZZALI-ART",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-057-SHARAF-ARTS-SCIENCE-",
+    "courseCode": "BSC-MICRO",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-057-SHARAF-ARTS-SCIENCE-",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-057-SHARAF-ARTS-SCIENCE-",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-057-SHARAF-ARTS-SCIENCE-",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-057-SHARAF-ARTS-SCIENCE-",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-058-SANATANA-ARTS-SCIENC",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-058-SANATANA-ARTS-SCIENC",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-058-SANATANA-ARTS-SCIENC",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-058-SANATANA-ARTS-SCIENC",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-058-SANATANA-ARTS-SCIENC",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-059-COLLEGE-FOR-COSTUME-",
+    "courseCode": "BSC-CFD",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-059-COLLEGE-FOR-COSTUME-",
+    "courseCode": "BSC-IDF",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-060-MARTHOMA-COLLEGE-FOR",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-061-NIRMALAGIRI-COLLEGE-",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-061-NIRMALAGIRI-COLLEGE-",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-061-NIRMALAGIRI-COLLEGE-",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-061-NIRMALAGIRI-COLLEGE-",
+    "courseCode": "BA-POLSCI",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-062-TELLICHERY-INSTITUTE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-062-TELLICHERY-INSTITUTE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-062-TELLICHERY-INSTITUTE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-062-TELLICHERY-INSTITUTE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-063-LOURDE-INSTITUTE-OF-",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-063-LOURDE-INSTITUTE-OF-",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-063-LOURDE-INSTITUTE-OF-",
+    "courseCode": "BSC-CS-AIML",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-063-LOURDE-INSTITUTE-OF-",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-064-MSS-COLLEGE-OF-ARTS-",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-064-MSS-COLLEGE-OF-ARTS-",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-064-MSS-COLLEGE-OF-ARTS-",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-065-DR-APJ-ABDUL-KALAM-C",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-065-DR-APJ-ABDUL-KALAM-C",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-065-DR-APJ-ABDUL-KALAM-C",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-065-DR-APJ-ABDUL-KALAM-C",
+    "courseCode": "BBA-AVIATION-AIRPORT",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BA-ARABIC-ISLHIST",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-066-KUNIYA-COLLEGE-OF-AR",
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-067-VIDYAMANDIR-ARTS-SCI",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-067-VIDYAMANDIR-ARTS-SCI",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-067-VIDYAMANDIR-ARTS-SCI",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-067-VIDYAMANDIR-ARTS-SCI",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-067-VIDYAMANDIR-ARTS-SCI",
+    "courseCode": "BA-MAL",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-067-VIDYAMANDIR-ARTS-SCI",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-068-SIBGA-INSTITUTE-OF-A",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-068-SIBGA-INSTITUTE-OF-A",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-068-SIBGA-INSTITUTE-OF-A",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-068-SIBGA-INSTITUTE-OF-A",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-068-SIBGA-INSTITUTE-OF-A",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-068-SIBGA-INSTITUTE-OF-A",
+    "courseCode": "BSC-GEOG",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-069-SUNRISE-COLLEGE-OF-A",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 55,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-069-SUNRISE-COLLEGE-OF-A",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 45,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-069-SUNRISE-COLLEGE-OF-A",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-069-SUNRISE-COLLEGE-OF-A",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-070-NEST-INSTITUTE-OF-HU",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-070-NEST-INSTITUTE-OF-HU",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-070-NEST-INSTITUTE-OF-HU",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-070-NEST-INSTITUTE-OF-HU",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-070-NEST-INSTITUTE-OF-HU",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-070-NEST-INSTITUTE-OF-HU",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-071-WINGS-ARTS-SCIENCE-C",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-071-WINGS-ARTS-SCIENCE-C",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-071-WINGS-ARTS-SCIENCE-C",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-071-WINGS-ARTS-SCIENCE-C",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-071-WINGS-ARTS-SCIENCE-C",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-072-CHINMAYA-INSTITUTE-O",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-072-CHINMAYA-INSTITUTE-O",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BSC-PHY",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BCOM-COOP-ADDL",
+    "category": "UNAIDED",
+    "seatsCount": 48,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BSC-CHEM",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BA-HIST",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-073-DR-AMBEDKAR-ARTS-SCI",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 24,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BA-ECO",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BCOM-COOP-ADDL",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-074-SREE-NARAYANA-COLLEG",
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-075-BLM-COLLEGE-OF-APPLI",
+    "courseCode": "BSC-BIOINFO",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-075-BLM-COLLEGE-OF-APPLI",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-075-BLM-COLLEGE-OF-APPLI",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-075-BLM-COLLEGE-OF-APPLI",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-075-BLM-COLLEGE-OF-APPLI",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-075-BLM-COLLEGE-OF-APPLI",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-076-AL-MAQUAR-ARABIC-COL",
+    "courseCode": "BA-AFSALULULAMA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BA-MAL",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BTTM",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BSC-GEOG",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BA-HIST",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-077-PEOPLES-CO-OPERATIVE",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BSC-MICRO",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BSC-BIOCHEM",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-078-GURUDEV-ARTS-SCIENCE",
+    "courseCode": "BSC-ZOO",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BCOM-LOGISTICS",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-079-DEVA-MATHA-ARTS-SCIE",
+    "courseCode": "BBA-HOSPITAL-ADMIN",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BSC-PHY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-080-AMSTECK-ARTS-SCIENCE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-081-SREE-NARAYANA-GURU-C",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-081-SREE-NARAYANA-GURU-C",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 35,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-081-SREE-NARAYANA-GURU-C",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-081-SREE-NARAYANA-GURU-C",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-082-LASYA-COLLEGE-OF-FIN",
+    "courseCode": "BA-BHARATHANATYAM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-082-LASYA-COLLEGE-OF-FIN",
+    "courseCode": "BA-CARNATIC-MUSIC",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-083-MVR-INSTITUTE-OF-LIF",
+    "courseCode": "BSC-PLANTSCI",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-083-MVR-INSTITUTE-OF-LIF",
+    "courseCode": "BSC-BIOTECH",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-083-MVR-INSTITUTE-OF-LIF",
+    "courseCode": "BSC-BIOCHEM",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-083-MVR-INSTITUTE-OF-LIF",
+    "courseCode": "BSC-MICRO",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-083-MVR-INSTITUTE-OF-LIF",
+    "courseCode": "BSC-FORESTRY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BSC-CS",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BBA",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BCA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BCOM-COMPAPP",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 60,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BCOM-COOP-ADDL",
+    "category": "UNAIDED",
+    "seatsCount": 50,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BSC-PSY",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-084-MORAZHA-CO-OPERATIVE",
+    "courseCode": "BSW",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-085-KERALA-INSTITUTE-OF-",
+    "courseCode": "BSC-HMCT",
+    "category": "UNAIDED",
+    "seatsCount": 25,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-086-BHUVANESWARI-ARTS-SC",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-086-BHUVANESWARI-ARTS-SC",
+    "courseCode": "BBA-TTM",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-087-ST-MARY-S-ARTS-SCIEN",
+    "courseCode": "BCOM-FINANCE",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-087-ST-MARY-S-ARTS-SCIEN",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-087-ST-MARY-S-ARTS-SCIEN",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 30,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-088-IDEAL-ARABIC-COLLEGE",
+    "courseCode": "BA-AFSALULULAMA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-089-SA-ADIYA-ARABIC-COLL",
+    "courseCode": "BA-AFSALULULAMA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-090-KHANSA-WOMEN-S-COLLE",
+    "courseCode": "BSC-BIOCHEM",
+    "category": "UNAIDED",
+    "seatsCount": 20,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-090-KHANSA-WOMEN-S-COLLE",
+    "courseCode": "BA-ENG",
+    "category": "UNAIDED",
+    "seatsCount": 20,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-090-KHANSA-WOMEN-S-COLLE",
+    "courseCode": "BSC-MICRO",
+    "category": "UNAIDED",
+    "seatsCount": 20,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+  {
+    "collegeCode": "KU-090-KHANSA-WOMEN-S-COLLE",
+    "courseCode": "BCOM-COOP",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  },
+
+  {
+    "collegeCode": "KU-091-THANBEEHUL-ISLAM-WOM",
+    "courseCode": "BA-AFSALULULAMA",
+    "category": "UNAIDED",
+    "seatsCount": 40,
+    "collegeSpecificFee": null,
+    "isActive": true
+  }
+]

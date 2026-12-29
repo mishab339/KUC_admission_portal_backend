@@ -137,6 +137,7 @@ export class AcademicLookupService {
     // 2. Extract and validate distinct section IDs
     const sectionIds = [...new Set(dto.sections.map((s) => s.sectionId))];
     const existingSections = await this.sectionRepo.findBy({
+      isActive: true,
       id: In(sectionIds),
     });
 
@@ -189,8 +190,7 @@ export class AcademicLookupService {
     for (const item of dto.sections) {
       const section = sectionMap.get(item.sectionId);
       const isPart3 =
-        section?.sectionCode === 'PART_3' ||
-        section?.sectionName.toLowerCase().includes('part 3');
+        section?.code === 'PART_3' || section?.code === 'ELECTIVE_PART_3';
 
       if (isPart3 && !item.boardStreamId) {
         throw new BadRequestException(
@@ -331,12 +331,16 @@ export class AcademicLookupService {
     return this.educationBoardRepo.find({
       where: {
         isActive: true,
+        streamMappings: { isActive: true, stream: { isActive: true } },
       },
     });
   }
 
   async findBoardById(id: number): Promise<EducationBoard> {
-    const board = await this.educationBoardRepo.findOneBy({ id });
+    const board = await this.educationBoardRepo.findOneBy({
+      id,
+      isActive: true,
+    });
 
     if (!board) {
       throw new NotFoundException('Education board not found.');
@@ -347,6 +351,7 @@ export class AcademicLookupService {
 
   async findAllStream(): Promise<AcademicStream[]> {
     return this.academicStreamRepo.find({
+      where: { isActive: true },
       order: { streamName: 'ASC' },
     });
   }
@@ -354,6 +359,7 @@ export class AcademicLookupService {
   async findStreamById(id: number): Promise<AcademicStream> {
     const stream = await this.academicStreamRepo.findOneBy({
       id,
+      isActive: true,
     });
 
     if (!stream) {
@@ -410,95 +416,90 @@ export class AcademicLookupService {
   }
 
   async getStreamsByBoard(boardId: number): Promise<AcademicStream[]> {
-    const result = await this.boardStreamRepo.find({
-      where: { boardId },
-      select: ['id', 'board'],
-      relations: ['stream', 'board'],
+    const rows = await this.boardStreamRepo.find({
+      where: {
+        boardId,
+        isActive: true,
+        board: { isActive: true },
+        stream: { isActive: true },
+      },
+      relations: { stream: true },
     });
-
-    return result.map((item) => item.stream);
+    return rows.map((x) => x.stream);
   }
-  
   async getBoardSections(
     boardId: number,
     streamId?: number,
   ): Promise<BoardSection[]> {
-    // Base condition for common sections (boardStreamId IS NULL)
-    const whereConditions: Array<{ boardId: number; boardStreamId: any }> = [
-      { boardId, boardStreamId: IsNull() },
-    ];
-
-    if (streamId) {
-      const boardStream = await this.boardStreamRepo.findOne({
-        where: { boardId, streamId },
-        select: ['id'],
-      });
-
-      // If a matching boardStream mapping exists for streamId 2, add it as an OR condition
-      if (boardStream) {
-        whereConditions.push({ boardId, boardStreamId: boardStream.id });
-      }
-    }
-
-    // 2. Fetch both common (null) and exact stream-specific sections in one single query
-    const result = await this.boardSectionRepo.find({
-      where: whereConditions,
-      relations: { section: true },
-      select: {
-        id: true,
-        minSubject: true,
-        maxSubject: true,
-        section: { id: true, sectionName: true },
-      },
-      order: { displayOrder: 'ASC' },
-    });
-
-    return result;
-  }
-
-  async getBoardSectionsSubject(
-    boardId: number,
-    streamId?: number,
-  ): Promise<BoardSection[]> {
-    // Base condition for common sections (boardStreamId IS NULL)
-    const whereConditions: Array<{ boardId: number; boardStreamId: any }> = [
-      { boardId, boardStreamId: IsNull() },
-    ];
-
-    if (streamId) {
-      const boardStream = await this.boardStreamRepo.findOne({
-        where: { boardId, streamId },
-        select: ['id'],
-      });
-
-      // If a matching boardStream mapping exists for streamId 2, add it as an OR condition
-      if (boardStream) {
-        whereConditions.push({ boardId, boardStreamId: boardStream.id });
-      }
-    }
-
-    // 2. Fetch both common (null) and exact stream-specific sections in one single query
-    const result = await this.boardSectionRepo.find({
-      where: whereConditions,
+    const board = await this.findBoardById(boardId);
+    const common = { boardId, isActive: true, section: { isActive: true } };
+    const mapping =
+      streamId === undefined
+        ? null
+        : await this.boardStreamRepo.findOne({
+            where: {
+              boardId,
+              streamId,
+              isActive: true,
+              stream: { isActive: true },
+            },
+          });
+    if (streamId !== undefined && !mapping)
+      throw new BadRequestException(
+        'Inactive or invalid stream for this board',
+      );
+    const configuredSections = await this.boardSectionRepo.find({
+      where: [
+        { ...common, boardStreamId: IsNull() },
+        ...(mapping ? [{ ...common, boardStreamId: mapping.id }] : []),
+      ],
       relations: { section: true, sectionSubjects: { subject: true } },
-      select: {
-        id: true,
-        displayOrder: true,
-        minSubject: true,
-        maxSubject: true,
-        isSelectable: true,
-        boardStreamId: true,
-        section: { id: true, sectionName: true },
-        sectionSubjects: {
-          id: true,
-          totalMark: true,
-          subject: { id: true, subjectName: true, subjectCode: true },
-        },
-      },
-      order: { displayOrder: 'ASC' },
+      order: { displayOrder: 'ASC', id: 'ASC' },
     });
-
-    return result;
+    const rows = configuredSections.filter((entry) =>
+      entry.isActive !== false &&
+      !(board.code === 'VHSE' && entry.section.code === 'VOCATIONAL_PRACTICAL'),
+    );
+    if (
+      !rows.length ||
+      new Set(rows.map((x) => x.sectionId)).size !== rows.length
+    )
+      throw new BadRequestException('Missing or overlapping sections');
+    for (const row of rows) {
+      const slots = row.sectionSubjects.filter(
+        (x) => x.isActive && x.subject.isActive,
+      );
+      row.sectionSubjects = slots;
+      const codes = slots.map(
+        (x) => x.subject.equivalentCode ?? x.subject.subjectCode,
+      );
+      if (
+        !slots.length ||
+        new Set(codes).size !== codes.length ||
+        row.minSubject < 0 ||
+        row.maxSubject < 1 ||
+        row.minSubject > row.maxSubject ||
+        row.minSubject > slots.length ||
+        slots.filter((x) => x.isCompulsory).length > row.maxSubject ||
+        slots.some(
+          (x, i) =>
+            !Number.isInteger(x.totalMark) ||
+            x.totalMark < 1 ||
+            (x.isOptional && x.isCompulsory) ||
+            !/^[A-Z][A-Z0-9_]{0,19}$/.test(codes[i]) ||
+            (row.section.code === 'ENGLISH' && codes[i] !== 'ENG') ||
+            (row.section.code === 'ADDITIONAL_LANGUAGE' &&
+              (!x.subject.isLanguage || codes[i] === 'ENG')),
+        )
+      )
+        throw new BadRequestException(
+          'Invalid configuration for section ' + row.section.sectionName,
+        );
+    }
+    return rows;
+  }
+  getBoardSectionsSubject(boardId: number, streamId?: number) {
+    return this.getBoardSections(boardId, streamId);
   }
 
   async getSectionSubjectsBySubjectIds(
@@ -547,7 +548,7 @@ export class AcademicLookupService {
   async getSectionAndSubject(id: number): Promise<SectionSubject | null> {
     return this.sectionSubRepo.findOne({
       where: { id },
-      relations: { boardSection: true, subject: true },
+      relations: { boardSection: { section: true }, subject: true },
     });
   }
 

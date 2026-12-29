@@ -7,29 +7,20 @@ import {
   JoinColumn,
   Index,
   ManyToOne,
+  Unique,
+  OneToOne,
 } from 'typeorm';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
+import { AllotmentRound } from '@/modules/allotment/entities/allotment-round.entity';
+import { boolean } from 'joi';
 
 /**
  * Live vacancy tracker for a published SeatMatrix.
  *
- * One row per SeatMatrix. Created automatically when a SeatMatrix is
- * published — initialized by copying all seat counts from the matrix.
- *
- * During allotment:
- *   - The allotment engine decrements the relevant *_available columns
- *     as candidates are allotted seats.
- *   - Row-level pessimistic locking (SELECT ... FOR UPDATE) is used on
- *     this row during each allotment operation to prevent race conditions.
- *
- * Post-round seat conversion cascade:
- *   After each allotment round the conversion engine runs the prospectus
- *   cascade (SC ↔ ST swap, SEBC → Open etc.) and records each conversion
- *   in the conversion_log JSON column for full auditability.
- *
- * Invariant:
- *   For every quota X:
- *     x_available + x_allotted = x_total  (from SeatMatrix)
+ * One row per college course, round and academic year.
+ * Trial and first rounds use published matrices. Later rounds carry
+ * forward available and allotted counts after reporting closes.
+ * Vacancy preparation preserves reserved seats.
  *
  * NOTE: community_available and management_available are tracked here
  * for completeness but are NOT decremented by the CAP allotment engine —
@@ -37,32 +28,38 @@ import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
  * admin dashboard can show a unified vacancy picture across all quota types.
  */
 @Entity('seat_vacancies')
+@Index('IDX_vacancy_seat_matrix_id', ['seatMatrixId'])
+@Index('IDX_vacancy_round_id', ['roundId'])
+@Unique('UQ_vacancy_course_round_year', [
+  'collegeCourseId',
+  'roundId',
+  'academicYear',
+])
 export class SeatVacancy {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'seat_matrix_id', type: 'uuid', unique: true })
+  @Column({ name: 'seat_matrix_id', type: 'varchar', length: 36 })
   seatMatrixId!: string;
 
-  @Column({ name: 'college_course_id', type: 'uuid' })
-  @Index('IDX_seat_vacancy_college_course')
+  @Column({ name: 'college_course_id', type: 'varchar', length: 36 })
   collegeCourseId!: string;
 
-  @Column({ name: 'round_number', type: 'int' })
-  roundNumber!: number;
+  @Column({ name: 'round_id', type: 'uuid' })
+  roundId!: string;
 
-  @Column({ name: 'admission_year', type: 'varchar', length: 10 })
-  admissionYear!: string;
+  @Column({ name: 'academic_year', type: 'varchar', length: 10 })
+  academicYear!: string;
 
   // ── CAP quota vacancies ───────────────────────────────────────────────────
   // Pair of (available, allotted) for every quota type.
   // available + allotted = total seats from SeatMatrix (invariant).
 
-  @Column({ name: 'open_available', type: 'int', default: 0 })
-  openAvailable!: number;
+  @Column({ name: 'general_available', type: 'int', default: 0 })
+  generalAvailable!: number;
 
-  @Column({ name: 'open_allotted', type: 'int', default: 0 })
-  openAllotted!: number;
+  @Column({ name: 'general_allotted', type: 'int', default: 0 })
+  generalAllotted!: number;
 
   @Column({ name: 'sc_available', type: 'int', default: 0 })
   scAvailable!: number;
@@ -253,6 +250,10 @@ export class SeatVacancy {
   @ManyToOne(() => SeatMatrix, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'seat_matrix_id' })
   seatMatrix!: SeatMatrix;
+
+  @ManyToOne(() => AllotmentRound, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'round_id' })
+  round!: AllotmentRound;
 }
 
 // ── Supporting interfaces ──────────────────────────────────────────────────

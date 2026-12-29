@@ -74,7 +74,7 @@ export class LocationService {
       where: whereConditions,
       select: ['id', 'districtName', 'stateId'],
       order: { districtName: 'ASC' },
-      take: 20,
+      take: stateId ? undefined : 20,
     });
   }
 }

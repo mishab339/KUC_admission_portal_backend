@@ -1,7 +1,9 @@
 import {
+  ArrayNotEmpty,
   IsArray,
   IsUUID,
   IsInt,
+  Max,
   Min,
   ValidateNested,
   IsOptional,
@@ -22,6 +24,7 @@ export class CourseAssignmentItemDto {
 
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   seatsCount!: number; // e.g., 60 seats for this course in this college
 
   @IsOptional()
@@ -31,6 +34,7 @@ export class CourseAssignmentItemDto {
 
 export class AssignCoursesToCollegeDto {
   @IsArray()
+  @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => CourseAssignmentItemDto)
   courses!: CourseAssignmentItemDto[];

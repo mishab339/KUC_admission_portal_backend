@@ -22,4 +22,18 @@ export class Subject {
 
   @OneToMany(() => SectionSubject, (mapping) => mapping.subject)
   boardSection!: SectionSubject[];
+
+  @Column({ name: 'group_codes', type: 'json', nullable: true })
+  groupCodes!: string[] | null;
+
+  @Column({
+    name: 'equivalent_code',
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+  })
+  equivalentCode!: string | null;
+
+  @Column({ name: 'is_active', type: 'tinyint', default: true })
+  isActive!: boolean;
 }

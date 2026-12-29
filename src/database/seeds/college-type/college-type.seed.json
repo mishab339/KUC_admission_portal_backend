@@ -1,0 +1,26 @@
+[
+  {
+    "code": "UG",
+    "name": "Undergraduate",
+    "description": "Undergraduate degree programs such as BA, BSc, BCom, BBA, and BCA.",
+    "isActive": true
+  },
+  {
+    "code": "PG",
+    "name": "Postgraduate",
+    "description": "Postgraduate degree programs such as MA, MSc, MCom, MBA, and MCA.",
+    "isActive": true
+  },
+  {
+    "code": "BED",
+    "name": "Bachelor of Education",
+    "description": "Teacher education programs leading to a Bachelor of Education degree.",
+    "isActive": true
+  },
+  {
+    "code": "DEPT",
+    "name": "Department",
+    "description": "Department-specific courses and academic programs offered by colleges.",
+    "isActive": true
+  }
+]

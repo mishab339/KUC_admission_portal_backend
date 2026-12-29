@@ -16,12 +16,12 @@ import {
   ValueType,
 } from '@/modules/nominee/entities/nominee.entity';
 import { IsCollegeCodeExist } from '@/modules/nominee/decorator/is-college-code-exist.decorator';
-import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 
 export class CreateNomineeDto {
-  @IsEnum(SeatQuotaCategory)
+  @IsEnum(NomineeQuotaCode)
   @IsNotEmpty()
-  code!: SeatQuotaCategory;
+  code!: NomineeQuotaCode;
 
   @IsString()
   @IsNotEmpty()
@@ -39,28 +39,28 @@ export class CreateNomineeDto {
   @IsNotEmpty()
   documentRequired!: string;
 
-  @IsEnum(NomineeScope)
-  @IsOptional()
-  scope?: NomineeScope = NomineeScope.ALL_COLLEGES;
+  // @IsEnum(NomineeScope)
+  // @IsOptional()
+  // scope?: NomineeScope = NomineeScope.ALL_COLLEGES;
 
-  // Only require college codes if the scope is SPECIFIC_COLLEGES
-  @ValidateIf((o) => o.scope === NomineeScope.SPECIFIC_COLLEGES)
-  @IsArray()
-  @IsString({ each: true })
-  @ArrayNotEmpty({
-    message: 'eligibleCollegeCodes cannot be empty for SPECIFIC_COLLEGES scope',
-  })
-  @IsCollegeCodeExist()
-  eligibleCollegeCodes?: string[];
+  // // Only require college codes if the scope is SPECIFIC_COLLEGES
+  // @ValidateIf((o) => o.scope === NomineeScope.SPECIFIC_COLLEGES)
+  // @IsArray()
+  // @IsString({ each: true })
+  // @ArrayNotEmpty({
+  //   message: 'eligibleCollegeCodes cannot be empty for SPECIFIC_COLLEGES scope',
+  // })
+  // @IsCollegeCodeExist()
+  // eligibleCollegeCodes?: string[];
 
   @IsEnum(ValueType)
   @IsOptional()
-  valueType?: ValueType = ValueType.FIXED;
+  valueType?: ValueType;
 
   @IsNumber()
   @Min(1)
   @IsOptional()
-  seatsCount?: number = 1;
+  seatsCount?: number;
 
   @IsBoolean()
   @IsOptional()

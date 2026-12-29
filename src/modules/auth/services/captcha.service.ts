@@ -72,11 +72,11 @@ export class CaptchaService {
     //     'Captcha verification failed. Please try again.',
     //   );
     // }
-    console.log(captchaId,captchaValue)
+
     const storedValue = await this.cacheManager.get<string>(
       `captcha:${captchaId}`,
     );
-    console.log(storedValue)
+
     if (!storedValue) {
       return false;
     }

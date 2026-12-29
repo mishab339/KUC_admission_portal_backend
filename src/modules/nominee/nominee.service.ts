@@ -1,3 +1,4 @@
+import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
 import {
   BadRequestException,
   ConflictException,
@@ -17,6 +18,7 @@ import { Repository } from 'typeorm';
 import { FilterNomineesDto } from '@/modules/nominee/dto/filter-nominee.dto';
 import { PaginatedResult } from '@/common/interfaces/paginated-response.interface';
 import { SeatQuotaCategory } from '@/modules/seat-matrix/enums/seat-matrix.enum';
+import { NomineeQuotaCode } from '@/modules/nominee/enum/nominee.enum';
 
 @Injectable()
 export class NomineeService {
@@ -26,25 +28,9 @@ export class NomineeService {
     private readonly nomineeRepository: Repository<Nominee>,
   ) {}
   async create(createNomineeDto: CreateNomineeDto) {
-    const { scope, eligibleCollegeCodes,code, ...rest } = createNomineeDto;
-    // 1. Business Logic: Sanitize dependent fields based on Scope
-    let sanitizedCollegeCodes = eligibleCollegeCodes ?? null;
-
-    if (scope === NomineeScope.ALL_COLLEGES) {
-      sanitizedCollegeCodes = null;
-    } else if (scope === NomineeScope.SPECIFIC_COLLEGES) {
-      if (!sanitizedCollegeCodes || sanitizedCollegeCodes.length === 0) {
-        throw new BadRequestException(
-          'Specific colleges scope requires at least one eligible college code.',
-        );
-      }
-    }
-
+    const { code, valueType, seatsCount, ...details } = createNomineeDto;
     const nominee = this.nomineeRepository.create({
-      ...rest,
-      code,
-      scope,
-      eligibleCollegeCodes: sanitizedCollegeCodes,
+      ...details, code, SeatValueType: valueType, seatsValue: seatsCount,
     });
 
     try {
@@ -79,7 +65,13 @@ export class NomineeService {
     }
 
     if (scope) {
-      queryBuilder.andWhere('nominee.scope = :scope', { scope });
+      const restricted = [NomineeQuotaCode.KLM, NomineeQuotaCode.ULM];
+      queryBuilder.andWhere(
+        scope === NomineeScope.SPECIFIC_COLLEGES
+          ? 'nominee.code IN (:...restricted)'
+          : 'nominee.code NOT IN (:...restricted)',
+        { restricted },
+      );
     }
 
     if (search) {
@@ -108,11 +100,11 @@ export class NomineeService {
     };
   }
 
-  async findOne(identifier: SeatQuotaCategory | string): Promise<Nominee> {
+  async findOne(identifier: NomineeQuotaCode | string): Promise<Nominee> {
     const normalized = identifier.trim();
 
     const nominee = await this.nomineeRepository.findOne({
-      where: [{ id: normalized }, { code: normalized as SeatQuotaCategory }],
+      where: [{ id: normalized }, { code: normalized as NomineeQuotaCode }],
     });
 
     if (!nominee) {
@@ -128,38 +120,15 @@ export class NomineeService {
     id: string,
     updateNomineeDto: UpdateNomineeDto,
   ): Promise<Nominee> {
-    // 1. Preload combines the existing DB record with the DTO changes
-    const nominee = await this.nomineeRepository.preload({
-      id,
-      ...updateNomineeDto,
-    });
-
-    // 2. Handle Not Found
-    if (!nominee) {
-      throw new NotFoundException(
-        `Nominee category with ID '${id}' not found.`,
-      );
-    }
-
-    // 3. Apply standard formatting
-    if (updateNomineeDto.code) {
-      nominee.code = updateNomineeDto.code;
-    }
-
-    // 4. Re-run Business Logic on the combined entity
-    if (nominee.scope === NomineeScope.ALL_COLLEGES) {
-      // Force clear the colleges if scope was changed to ALL_COLLEGES
-      nominee.eligibleCollegeCodes = null;
-    } else if (nominee.scope === NomineeScope.SPECIFIC_COLLEGES) {
-      if (
-        !nominee.eligibleCollegeCodes ||
-        nominee.eligibleCollegeCodes.length === 0
-      ) {
-        throw new BadRequestException(
-          'Specific colleges scope requires at least one eligible college code.',
-        );
-      }
-    }
+    const nominee = await this.nomineeRepository.findOneBy({ id });
+    if (!nominee) throw new NotFoundException('Nominee not found');
+    const { code, valueType, seatsCount, ...details } = updateNomineeDto;
+    if (code !== undefined && code !== nominee.code)
+      throw new BadRequestException('Nominee codes cannot be changed');
+    if (details.isActive === false && nominee.isActive) await this.checkNomineeUsage(id);
+    this.nomineeRepository.merge(nominee, details);
+    if (valueType !== undefined) nominee.SeatValueType = valueType;
+    if (seatsCount !== undefined) nominee.seatsValue = seatsCount;
     try {
       return await this.nomineeRepository.save(nominee);
     } catch (error: any) {
@@ -176,11 +145,13 @@ export class NomineeService {
     }
   }
 
-  /**
-   * Soft delete: Populates `deletedAt` timestamp without removing the database row.
-   * TypeORM find queries automatically ignore soft-deleted entities by default.
-   */
+  private async checkNomineeUsage(id: string) {
+    if (await this.nomineeRepository.manager.existsBy(ApplicantReservation, { nomineeTypeId: id }))
+      throw new ConflictException('This nominee is linked to an application');
+  }
+
   async softDelete(id: string): Promise<void> {
+    await this.checkNomineeUsage(id);
     const result = await this.nomineeRepository.softDelete(id);
 
     if (result.affected === 0) {
@@ -207,6 +178,7 @@ export class NomineeService {
    * Hard delete: Permanently removes the row from the database table.
    */
   async hardDelete(id: string): Promise<void> {
+    await this.checkNomineeUsage(id);
     const result = await this.nomineeRepository.delete(id);
 
     if (result.affected === 0) {

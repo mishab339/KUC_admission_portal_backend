@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsInt,
@@ -52,6 +53,10 @@ export class CreateApplicantReservationDto {
   @IsBoolean()
   hasScouts!: boolean;
 
+  @IsOptional()
+  @IsBoolean()
+  hasRajyamudraOrNanmamudra?: boolean;
+
   @IsBoolean()
   isExServiceDependent!: boolean;
 
@@ -75,9 +80,10 @@ export class CreateApplicantReservationDto {
   @IsOptional()
   nccCertificateType!: NccCertificateType | null;
   // Misc Details
+  @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true, description: 'Active nominee ID from GET /nominee' })
   @IsOptional()
-  @IsInt()
-  nomineeTypeId?: number;
+  @IsUUID()
+  nomineeTypeId?: string | null;
 
   @IsBoolean()
   prefPrivate!: boolean;

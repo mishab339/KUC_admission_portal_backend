@@ -4,6 +4,7 @@ import {
   Entity,
   Index,
   JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -27,18 +28,24 @@ export class Application {
   @Column({
     name: 'user_id',
     type: 'varchar',
-    unique: true,
   })
   userId!: string;
 
-  @OneToOne(() => User, (user) => user.application, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, (user) => user.applications, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user!: User;
 
   @Column({
     name: 'app_type',
-    type: 'enum',
-    enum: ApplicationType,
+    transformer: {
+      to: (value: number) => String(value),
+      from: (value: string) =>
+        /^\d+$/.test(value)
+          ? Number(value)
+          : ApplicationType[value as keyof typeof ApplicationType],
+    },
+    type: 'varchar',
+    length: 50,
   })
   applicationType!: ApplicationType;
 
@@ -50,25 +57,42 @@ export class Application {
   applicationNumber!: string;
 
   @Column({
-    type: 'enum',
-    enum: ApplicationStatus,
+    type: 'varchar',
+    length: 50,
     default: ApplicationStatus.DRAFT,
+    transformer: {
+      to: (value: ApplicationStatus | string | null | undefined) =>
+        value == null ? value : String(value),
+      from: (value: string | null | undefined) => {
+        if (value == null) return value;
+        return /^\d+$/.test(value)
+          ? Number(value)
+          : ApplicationStatus[value as keyof typeof ApplicationStatus];
+      },
+    },
   })
   status!: ApplicationStatus;
 
   @Column({
     name: 'fee_category',
-    type: 'enum',
-    enum: FeeCategory,
+    type: 'varchar',
+    length: 50,
     default: FeeCategory.GENERAL,
   })
   feeCategory!: FeeCategory;
 
   @Column({
     name: 'current_step',
-    type: 'enum',
-    enum: ApplicationSteps,
+    type: 'varchar',
+    length: 50,
     default: ApplicationSteps.STEP_1_PERSONAL,
+    transformer: {
+      to: (value: number) => String(value),
+      from: (value: string) =>
+        /^\d+$/.test(value)
+          ? Number(value)
+          : ApplicationSteps[value as keyof typeof ApplicationSteps],
+    },
   })
   currentStep!: ApplicationSteps;
 
@@ -85,16 +109,16 @@ export class Application {
   isFrozen!: boolean;
 
   @Column({
-    name:'is_correction_fee_paid',
-    default:false
+    name: 'is_correction_fee_paid',
+    default: false,
   })
-  isCorrectionFeePaid!:boolean
+  isCorrectionFeePaid!: boolean;
 
-    @Column({
-    name:'is_application_fee_paid',
-    default:false
+  @Column({
+    name: 'is_application_fee_paid',
+    default: false,
   })
-  isApplicationFeePaid!:boolean
+  isApplicationFeePaid!: boolean;
 
   @Column({
     name: 'submitted_at',

@@ -1,3 +1,4 @@
+import { Nominee } from '@/modules/nominee/entities/nominee.entity';
 //
 import {
   Entity,
@@ -14,6 +15,22 @@ import { Religion } from '@/modules/reservation/entities/religion.entity';
 import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
 import { Caste } from '@/modules/reservation/entities/caste.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
+
+export function normalizedCreamyLayer(value: string) {
+  return value?.trim().toLowerCase().replace(/[ -]/g, '_').replace(/_layer$/, '');
+}
+
+export function getEligibleCategoryCode(
+  reservation: ApplicantReservation,
+  isKeralite: boolean | undefined,
+): string {
+  if (isKeralite !== true || reservation.isCategoryClaimRejected) return 'GENERAL';
+  const code = reservation.category.code;
+  if ((code === 'SEBC' || code.startsWith('SEBC_')) &&
+      normalizedCreamyLayer(reservation.creamyLayerCategory) !== 'non_creamy')
+    return 'GENERAL';
+  return code;
+}
 
 export enum NccCertificateType {
   A = 'A',
@@ -37,6 +54,9 @@ export class ApplicantReservation {
 
   @Column({ name: 'category_id' })
   categoryId!: number;
+
+  @Column({ name: 'is_category_claim_rejected', default: false })
+  isCategoryClaimRejected!: boolean;
 
   @Column({ name: 'caste_id' })
   casteId!: number;
@@ -75,6 +95,9 @@ export class ApplicantReservation {
   @Column({ name: 'has_scouts', default: false })
   hasScouts!: boolean;
 
+  @Column({ name: 'has_rajyamudra_or_nanmamudra', default: false })
+  hasRajyamudraOrNanmamudra!: boolean;
+
   @Column({ name: 'is_ex_service_dependent', default: false })
   isExServiceDependent!: boolean;
 
@@ -100,7 +123,14 @@ export class ApplicantReservation {
   // 3. MISCELLANEOUS DETAILS
   // ============================================================================
   @Column({ type: 'int', name: 'nominee_type_id', nullable: true })
-  nomineeTypeId!: number | null;
+  legacyNomineeTypeId!: number | null;
+
+  @Column({ type: 'uuid', name: 'nominee_id', nullable: true })
+  nomineeTypeId!: string | null;
+
+  @ManyToOne(() => Nominee, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'nominee_id' })
+  nominee!: Nominee | null;
 
   @Column({ type: 'boolean', name: 'pref_private', default: false })
   prefPrivate!: boolean;

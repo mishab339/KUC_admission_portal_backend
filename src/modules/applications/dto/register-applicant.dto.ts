@@ -5,6 +5,7 @@ import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Matches,
   MaxLength,
@@ -73,14 +74,17 @@ export class RegisterApplicantDto {
   aadhaarNumber!: string;
 
   @ApiProperty({
-    description: 'Fee category of the applicant',
+    description:
+      'Deprecated. Registration fee is derived from reservation details.',
+    required: false,
     enum: FeeCategory,
     example: FeeCategory.SEBC,
   })
+  @IsOptional()
   @IsEnum(FeeCategory, {
     message: 'feeCategory must be one of: general, sc_st, sebc, pwd',
   })
-  feeCategory!: FeeCategory;
+  feeCategory?: FeeCategory;
 
   @ApiProperty({
     description:

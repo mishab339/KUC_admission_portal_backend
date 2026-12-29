@@ -1,3 +1,16 @@
+import { ApplicantRegistrationController } from './applicant-registration.controller';
+import { SectionStaffModule } from '@/modules/section-staffs/section-staffs.module';
+import { SectionApplicationsController } from './section-applications.controller';
+import { PaymentReportController } from './payment-report.controller';
+import { PaymentReportService } from './services/payment-report.service';
+import { AdminApplicationsController } from './admin-applications.controller';
+import { AdminApplicationsService } from './services/admin-applications.service';
+import { ApplicationPrintService } from './services/application-print.service';
+import { ApplicationPaymentController } from './application-payment.controller';
+import { ApplicationPaymentService } from './services/application-payment.service';
+import { ApplicationPayment } from './entities/application-payment.entity';
+import { SubmissionService } from './services/submission.service';
+import { MailModule } from '@/modules/mail/mail.module';
 import { Module } from '@nestjs/common';
 import { ApplicationController } from '@/modules/applications/application.controller';
 import { ApplicationService } from '@/modules/applications/services/application.service';
@@ -24,14 +37,17 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
 
 @Module({
   imports: [
+    SectionStaffModule,
+    MailModule,
     TypeOrmModule.forFeature([
       Application,
+      ApplicationPayment,
       ApplicantAcademic,
       ApplicationSequence,
       ApplicantReservation,
       ApplicantProfile,
       ApplicantDocument,
-      CollegeCourse
+      CollegeCourse,
     ]),
     AuthModule,
     UserModule,
@@ -42,8 +58,24 @@ import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity
     AcademicModule,
     DocumentModule,
   ],
-  controllers: [ApplicationController],
-  providers: [ApplicationService, ApplicationNumberService, EligibilityService],
+  controllers: [
+    AdminApplicationsController,
+    SectionApplicationsController,
+    ApplicationController,
+    ApplicantRegistrationController,
+    ApplicationPaymentController,
+    PaymentReportController,
+  ],
+  providers: [
+    AdminApplicationsService,
+    ApplicationPrintService,
+    ApplicationPaymentService,
+    PaymentReportService,
+    SubmissionService,
+    ApplicationService,
+    ApplicationNumberService,
+    EligibilityService,
+  ],
   exports: [ApplicationService, ApplicationNumberService, EligibilityService],
 })
 export class ApplicationModule {}

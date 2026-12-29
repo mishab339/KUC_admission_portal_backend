@@ -1,18 +1,20 @@
 import { DataSource, Repository } from 'typeorm';
-import { IndexRuleService } from '@/modules/rules/services/course-index.service';
 import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
 import { EligibilityService } from '@/modules/applications/services/eligibility.service';
 import { NotFoundException } from '@nestjs/common';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
+import { IndexCalculationService } from '@/modules/rules/services/index-calculation.service';
+import { ApplicantService } from '@/modules/applicant/applicant.service';
 
 export class IndexMarkService {
   constructor(
-    private readonly indexRuleService: IndexRuleService,
+    private readonly indexCalculationService: IndexCalculationService,
     @InjectRepository(ApplicantOption)
     private readonly optionRepo: Repository<ApplicantOption>,
 
+    private readonly applicantService: ApplicantService,
     private readonly eligibilityService: EligibilityService,
     private readonly dataSource: DataSource,
   ) {}
@@ -20,7 +22,6 @@ export class IndexMarkService {
   async calculateAndSaveIndexMark(
     applicationId: string,
   ): Promise<ApplicantIndex[]> {
-
     const savedOptions = await this.dataSource
       .getRepository(ApplicantOption)
       .find({
@@ -56,14 +57,19 @@ export class IndexMarkService {
       }
 
       const isSameDistrictCollege =
-        academicProfile.districtId ===
-        college.district.id;
+        academicProfile.districtId === college.district.id;
 
-      const calculatedIndexMark = this.indexRuleService.calculateIndexMark(
-        academicProfile,
-        course,
-        isSameDistrictCollege,
-      );
+      const context =
+        await this.applicantService.getApplicantEligibilityAndIndexingData(
+          applicationId,
+        );
+
+      const calculatedIndexMark =
+        await this.indexCalculationService.calculateOptionIndexMark(
+          college.id,
+          course.id,
+          context,
+        );
 
       // indexMarkEntities.push({
       //   applicationId,
@@ -93,7 +99,7 @@ export class IndexMarkService {
         ApplicantIndex,
         indexMarkEntities,
       );
-      
+
       return await entityManager.save(ApplicantIndex, entitiesToSave);
     });
   }

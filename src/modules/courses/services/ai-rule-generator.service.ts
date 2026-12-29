@@ -43,9 +43,9 @@ export class AIRuleGeneratorService {
         },
       );
 
-      console.log(response)
+
       const data = await response.json();
-      console.log(data)
+
       const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (!content) {
@@ -122,7 +122,7 @@ export class AIRuleGeneratorService {
           }),
         },
       );
-      console.log(response)
+
       const data = await response.json();
       const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!content) {

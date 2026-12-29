@@ -1,79 +1,71 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
-import { Permission } from '@/modules/users/enums/permission.enum';
-import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { Logger } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { ActivityStatus } from '@/modules/section-staffs/enum/activity-status.enum';
+import { ActivityType } from '@/modules/section-staffs/enum/activity-type.enum';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Observable } from 'rxjs';
-import { PERMISSION_KEY } from '@/modules/auth/decorator/permissions.decorator';
-
-const ROLE_PERMISSION: Record<UserRole, Permission[]> = {
-  [UserRole.ADMIN]: [...Object.values(Permission)],
-  [UserRole.SECTION]: [
-    Permission.VIEW_COLLEGE,
-    Permission.VIEW_APPLICATION,
-    Permission.APPROVE_APPLICATION,
-    Permission.REJECT_APPLICATION,
-    Permission.VIEW_USER,
-    Permission.VIEW_DEPARTMENT,
-    Permission.VIEW_COURSE,
-    Permission.VIEW_REPORTS,
-  ],
-  [UserRole.COLLEGE]: [
-    Permission.VIEW_COLLEGE,
-    Permission.UPDATE_COLLEGE,
-    Permission.VIEW_APPLICATION,
-    Permission.UPDATE_APPLICATION,
-    Permission.VIEW_DEPARTMENT,
-    Permission.CREATE_DEPARTMENT,
-    Permission.UPDATE_DEPARTMENT,
-    Permission.VIEW_COURSE,
-    Permission.CREATE_COURSE,
-    Permission.UPDATE_COURSE,
-  ],
-  [UserRole.APPLICANT]: [
-    Permission.VIEW_COLLEGE,
-    Permission.CREATE_APPLICATION,
-    Permission.UPDATE_APPLICATION,
-    Permission.VIEW_APPLICATION,
-    Permission.VIEW_COURSE,
-  ],
-};
+import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { PERMISSION_KEY, StaffGrant } from '../decorator/permissions.decorator';
 
 @Injectable()
 export class PermissionGuard implements CanActivate {
-  constructor(private reflector: Reflector) {}
+  private readonly logger = new Logger(PermissionGuard.name);
 
-  canActivate(context: ExecutionContext): boolean {
-    const requiredPermission = this.reflector.getAllAndOverride<Permission[]>(
+  constructor(
+    private reflector: Reflector,
+    private staff: SectionStaffServices,
+  ) {}
+
+  async canActivate(context: ExecutionContext) {
+    const targets = [context.getHandler(), context.getClass()];
+    const grant = this.reflector.getAllAndOverride<StaffGrant>(
       PERMISSION_KEY,
-      [context.getHandler(), context.getClass()],
+      targets,
     );
-
-    if (!requiredPermission || requiredPermission.length === 0) {
-      return true;
-    }
-
-    const { user } = context.switchToHttp().getRequest();
-
-    if (!user) {
-      throw new ForbiddenException('User not authenticated');
-    }
-
-    const userPermission = ROLE_PERMISSION[user.role] || [];
-
-    const hasAllPermission = requiredPermission.every((permission) =>
-      userPermission.includes(permission),
-    );
-
-    if (!hasAllPermission) {
-      throw new ForbiddenException(
-        `User dows not have required permission. Required: ${requiredPermission.join(', ')}`,
+    const user = context.switchToHttp().getRequest().user;
+    // RolesGuard first restricts which roles may enter this route.
+    if (!grant || user?.role === UserRole.ADMIN) return true;
+    if (user?.role !== UserRole.SECTION) {
+      const roles = this.reflector.getAllAndOverride<UserRole[]>(
+        'roles',
+        targets,
       );
+      return !!user && !!roles?.includes(user.role);
     }
-    return true;
+    const http = context.switchToHttp();
+    const request = http.getRequest<Request>();
+    const response = http.getResponse<Response>();
+    const started = Date.now();
+    const operation = context.getClass().name + '.' + context.getHandler().name;
+    response.once('close', () => {
+      const responseCode = response.writableFinished
+        ? response.statusCode
+        : 499;
+      void this.staff
+        .logActivity({
+          staffId: user.staffId,
+          staffName: user.staffName ?? user.email,
+          staffEmail: user.email,
+          module: grant.module,
+          activityType: grant.action as string as ActivityType,
+          status:
+            responseCode < 400 ? ActivityStatus.SUCCESS : ActivityStatus.FAILED,
+          description: operation,
+          requestMethod: request.method,
+          requestUrl: request.route?.path,
+          metadata: { parameters: request.params },
+          ipAddress: request.ip,
+          responseCode,
+          executionTime: Date.now() - started,
+        })
+        .catch(() =>
+          this.logger.error('Unable to record staff activity for ' + operation),
+        );
+    });
+    return (
+      !!user.staffId &&
+      this.staff.hasPermission(user.staffId, grant.module, grant.action)
+    );
   }
 }

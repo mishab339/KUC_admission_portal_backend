@@ -15,6 +15,7 @@ import {
   IsUrl,
   Matches,
   MaxLength,
+  Max,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -24,6 +25,7 @@ import { CollegeCommunityCategory } from '@/modules/colleges/enums/college-commu
 import { CollegeType } from '@/modules/colleges/enums/college-type.enum';
 import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 import { AssignCoursesToCollegeDto } from '@/modules/colleges/dto/assign-course.dto';
+import { string } from 'joi';
 
 // ============================================================================
 // 1. NESTED COLLEGE COURSE DTO
@@ -51,7 +53,8 @@ export class CreateCollegeCourseDto {
       'Seat count for this specific course and category in this college',
   })
   @IsInt()
-  @Min(0)
+  @Min(1)
+  @Max(2147483647)
   seatsCount!: number;
 
   @ApiPropertyOptional({
@@ -108,13 +111,16 @@ export class CreateCollegeDto {
 
   @ApiProperty({
     name: 'collegeTypes',
-    type: [Number],
-    example: [1, 2],
+    type: [String],
+    example: [
+      '550e8400-e29b-41d4-a716-446655440000',
+      '6ba7b810-9dad-41d1-80b4-00c04fd430c8',
+    ],
   })
   @IsArray()
   @ArrayMinSize(1)
-  @IsInt({ each: true })
-  collegeTypes!: number[];
+  @IsString({ each: true })
+  collegeTypes!: string[];
 
   // @ApiPropertyOptional({
   //   example: ['uuid-1', 'uuid-2'],
@@ -188,6 +194,18 @@ export class CreateCollegeDto {
   })
   @IsEnum(CollegeCommunityCategory)
   communityCategory!: CollegeCommunityCategory;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description:
+      'Caste master IDs of the community managing a backward minority aided college',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  managingCommunityCasteIds?: number[];
 
   @ApiProperty({
     example: '+91-495-2721234',

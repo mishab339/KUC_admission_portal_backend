@@ -7,6 +7,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
+  Index,
 } from 'typeorm';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { Course } from '@/modules/courses/entities/course.entity';
@@ -14,6 +15,7 @@ import { CourseCategory } from '@/modules/colleges/enums/course-category.enum';
 
 @Entity('college_courses')
 @Unique(['collegeId', 'courseId', 'category']) // Ensures a college can't add the same course twice
+@Index('IDX_college_courses_course_id', ['courseId'])
 export class CollegeCourse {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -23,18 +25,6 @@ export class CollegeCourse {
 
   @Column({ name: 'course_id', type: 'uuid' })
   courseId!: string;
-
-  @ManyToOne(() => College, (college) => college.collegeCourses, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'college_id' })
-  college!: College;
-
-  @ManyToOne(() => Course, (course) => course.collegeCourses, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'course_id' })
-  course!: Course;
 
   // Distinguishes between Aided vs Unaided seat allocations
   @Column({
@@ -49,7 +39,7 @@ export class CollegeCourse {
   seatsCount!: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
-  collegeSpecificFee!: number;
+  collegeSpecificFee!: number | null;
 
   @Column({ default: true })
   isActive!: boolean;
@@ -59,4 +49,16 @@ export class CollegeCourse {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @ManyToOne(() => College, (college) => college.collegeCourses, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'college_id' })
+  college!: College;
+
+  @ManyToOne(() => Course, (course) => course.collegeCourses, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'course_id' })
+  course!: Course;
 }

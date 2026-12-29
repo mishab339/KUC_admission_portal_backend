@@ -1,69 +1,482 @@
 [
-  { "subjectName": "English", "isLanguage": true },
-  { "subjectName": "Select", "isLanguage": false },
-  { "subjectName": "Arabic", "isLanguage": true },
-  { "subjectName": "French", "isLanguage": true },
-  { "subjectName": "German", "isLanguage": true },
-  { "subjectName": "Hindi", "isLanguage": true },
-  { "subjectName": "Kannada", "isLanguage": true },
-  { "subjectName": "Latin", "isLanguage": true },
-  { "subjectName": "Malayalam", "isLanguage": true },
-  { "subjectName": "Russian", "isLanguage": true },
-  { "subjectName": "Sanskrit", "isLanguage": true },
-  { "subjectName": "Syriac", "isLanguage": true },
-  { "subjectName": "Tamil", "isLanguage": true },
-  { "subjectName": "Urdu", "isLanguage": true },
-  { "subjectName": "Arabic Language & Literature (Afzal-ul-ulama)", "isLanguage": true },
-  { "subjectName": "Biology", "isLanguage": false },
-  { "subjectName": "Chemistry", "isLanguage": false },
-  { "subjectName": "Computer Applications", "isLanguage": false },
-  { "subjectName": "Computer Science", "isLanguage": false },
-  { "subjectName": "Economics", "isLanguage": false },
-  { "subjectName": "Electronics", "isLanguage": false },
-  { "subjectName": "Geology", "isLanguage": false },
-  { "subjectName": "Home Science", "isLanguage": false },
-  { "subjectName": "Mathematics", "isLanguage": false },
-  { "subjectName": "Physics", "isLanguage": false },
-  { "subjectName": "Political Science", "isLanguage": false },
-  { "subjectName": "Psychology", "isLanguage": false },
-  { "subjectName": "Statistics", "isLanguage": false },
-  { "subjectName": "Business Statistics", "isLanguage": false },
-  { "subjectName": "Applied Statistics", "isLanguage": false },
-  { "subjectName": "Anthropology", "isLanguage": false },
-  { "subjectName": "Communicative English", "isLanguage": true },
-  { "subjectName": "English Literature", "isLanguage": false },
-  { "subjectName": "Gandhian Studies", "isLanguage": false },
-  { "subjectName": "Geography", "isLanguage": false },
-  { "subjectName": "History", "isLanguage": false },
-  { "subjectName": "Islamic History and Culture", "isLanguage": false },
-  { "subjectName": "Journalism", "isLanguage": false },
-  { "subjectName": "Music", "isLanguage": false },
-  { "subjectName": "Philosophy", "isLanguage": false },
-  { "subjectName": "Sanskrit Sahithya", "isLanguage": false },
-  { "subjectName": "Sanskrit Sastra", "isLanguage": false },
-  { "subjectName": "Social Work", "isLanguage": false },
-  { "subjectName": "Sociology", "isLanguage": false },
-  { "subjectName": "Arabic (Afzal-ul-ulama)", "isLanguage": true },
-  { "subjectName": "Mohiniyattam", "isLanguage": false },
-  { "subjectName": "Grammer Morphology and Compilation", "isLanguage": false },
-  { "subjectName": "History of Islam and History of Arabic Literature", "isLanguage": false },
-  { "subjectName": "Education", "isLanguage": false },
-  { "subjectName": "Islamic History", "isLanguage": false },
-  { "subjectName": "Fiqh Literature", "isLanguage": false },
-  { "subjectName": "Thadou Kuki", "isLanguage": true },
-  { "subjectName": "Alternative English", "isLanguage": true },
-  { "subjectName": "Bharatanatyam", "isLanguage": false },
-  { "subjectName": "Kuchippudi", "isLanguage": false },
-  { "subjectName": "Nutrition", "isLanguage": false },
-  { "subjectName": "Physical Activity Trainer", "isLanguage": false },
-  { "subjectName": "NIL", "isLanguage": false },
-  { "subjectName": "Accountancy", "isLanguage": false },
-  { "subjectName": "Business Studies", "isLanguage": false },
-  { "subjectName": "Painting", "isLanguage": false },
-  { "subjectName": "Book Keeping and Accountancy", "isLanguage": false },
-  { "subjectName": "Organization of Comm & Mgmt", "isLanguage": false },
-  { "subjectName": "Secretarial Practice", "isLanguage": false },
-  { "subjectName": "Knowledge Tradition & Practises of India", "isLanguage": false },
-  { "subjectName": "Tourism", "isLanguage": false },
-  { "subjectName": "Human Ecology and Family Sciences", "isLanguage": false }
+  {
+    "subjectName": "English",
+    "isLanguage": true,
+    "subjectCode": "ENG",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Arabic",
+    "isLanguage": true,
+    "subjectCode": "ARA",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "French",
+    "isLanguage": true,
+    "subjectCode": "FRE",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "German",
+    "isLanguage": true,
+    "subjectCode": "GER",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Hindi",
+    "isLanguage": true,
+    "subjectCode": "HIN",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Kannada",
+    "isLanguage": true,
+    "subjectCode": "KAN",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Latin",
+    "isLanguage": true,
+    "subjectCode": "LAT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Malayalam",
+    "isLanguage": true,
+    "subjectCode": "MAL",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Russian",
+    "isLanguage": true,
+    "subjectCode": "RUS",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Sanskrit",
+    "isLanguage": true,
+    "subjectCode": "SAN",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Syriac",
+    "isLanguage": true,
+    "subjectCode": "SYR",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Tamil",
+    "isLanguage": true,
+    "subjectCode": "TAM",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Urdu",
+    "isLanguage": true,
+    "subjectCode": "URD",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Arabic Language & Literature (Afzal-ul-ulama)",
+    "isLanguage": true,
+    "subjectCode": "ARA_LIT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Biology",
+    "isLanguage": false,
+    "subjectCode": "BIO",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Chemistry",
+    "isLanguage": false,
+    "subjectCode": "CHEM",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Computer Applications",
+    "isLanguage": false,
+    "subjectCode": "CA",
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Computer Science",
+    "isLanguage": false,
+    "subjectCode": "CS",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Economics",
+    "isLanguage": false,
+    "subjectCode": "ECO",
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Electronics",
+    "isLanguage": false,
+    "subjectCode": "ELEC",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Geology",
+    "isLanguage": false,
+    "subjectCode": "GEOL",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Home Science",
+    "isLanguage": false,
+    "subjectCode": "HOME_SCI",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Mathematics",
+    "isLanguage": false,
+    "subjectCode": "MATH",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Physics",
+    "isLanguage": false,
+    "subjectCode": "PHY",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Political Science",
+    "isLanguage": false,
+    "subjectCode": "POL_SCI",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Psychology",
+    "isLanguage": false,
+    "subjectCode": "PSY",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Statistics",
+    "isLanguage": false,
+    "subjectCode": "STAT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Business Statistics",
+    "isLanguage": false,
+    "subjectCode": "BUS_STAT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Applied Statistics",
+    "isLanguage": false,
+    "subjectCode": "APP_STAT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Anthropology",
+    "isLanguage": false,
+    "subjectCode": "ANTH",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Communicative English",
+    "isLanguage": true,
+    "subjectCode": "COMM_ENG",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "English Literature",
+    "isLanguage": false,
+    "subjectCode": "ENG_LIT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Gandhian Studies",
+    "isLanguage": false,
+    "subjectCode": "GANDHI",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Geography",
+    "isLanguage": false,
+    "subjectCode": "GEO",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "History",
+    "isLanguage": false,
+    "subjectCode": "HIST",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Islamic History and Culture",
+    "isLanguage": false,
+    "subjectCode": "ISLAM_CULT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Journalism",
+    "isLanguage": false,
+    "subjectCode": "JOUR",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Music",
+    "isLanguage": false,
+    "subjectCode": "MUSIC",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Philosophy",
+    "isLanguage": false,
+    "subjectCode": "PHIL",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Sanskrit Sahithya",
+    "isLanguage": false,
+    "subjectCode": "SAN_SAH",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Sanskrit Sastra",
+    "isLanguage": false,
+    "subjectCode": "SAN_SAS",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Social Work",
+    "isLanguage": false,
+    "subjectCode": "SOCIAL_WORK",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Sociology",
+    "isLanguage": false,
+    "subjectCode": "SOC",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Arabic (Afzal-ul-ulama)",
+    "isLanguage": true,
+    "subjectCode": "ARA_AFZ",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Mohiniyattam",
+    "isLanguage": false,
+    "subjectCode": "MOH",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Grammer Morphology and Compilation",
+    "isLanguage": false,
+    "subjectCode": "GRAM",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "History of Islam and History of Arabic Literature",
+    "isLanguage": false,
+    "subjectCode": "ISLAM_ARAB",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Education",
+    "isLanguage": false,
+    "subjectCode": "EDU",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Islamic History",
+    "isLanguage": false,
+    "subjectCode": "ISLAM_HIST",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Fiqh Literature",
+    "isLanguage": false,
+    "subjectCode": "FIQH",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Thadou Kuki",
+    "isLanguage": true,
+    "subjectCode": "KUKI",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Alternative English",
+    "isLanguage": true,
+    "subjectCode": "ALT_ENG",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Bharatanatyam",
+    "isLanguage": false,
+    "subjectCode": "BHAR",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Kuchippudi",
+    "isLanguage": false,
+    "subjectCode": "KUCH",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Nutrition",
+    "isLanguage": false,
+    "subjectCode": "NUTR",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Physical Activity Trainer",
+    "isLanguage": false,
+    "subjectCode": "PAT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Accountancy",
+    "isLanguage": false,
+    "subjectCode": "ACC",
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Business Studies",
+    "isLanguage": false,
+    "subjectCode": "BST",
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Painting",
+    "isLanguage": false,
+    "subjectCode": "PAINT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Book Keeping and Accountancy",
+    "isLanguage": false,
+    "subjectCode": "BOOK_ACC",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Organization of Comm & Mgmt",
+    "isLanguage": false,
+    "subjectCode": "ORG_MGMT",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Secretarial Practice",
+    "isLanguage": false,
+    "subjectCode": "SEC_PRAC",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Knowledge Tradition & Practises of India",
+    "isLanguage": false,
+    "subjectCode": "TRAD_IND",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Tourism",
+    "isLanguage": false,
+    "subjectCode": "TOUR",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Human Ecology and Family Sciences",
+    "isLanguage": false,
+    "subjectCode": "HEFS",
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Logic",
+    "subjectCode": "LOGIC",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Civics",
+    "subjectCode": "CIV",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Informatics Practice",
+    "subjectCode": "IP",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Information Technology",
+    "subjectCode": "IT",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Travel and Tourism",
+    "subjectCode": "TRAVEL",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Catering and Hospitality Management",
+    "subjectCode": "CATER",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Functional English",
+    "subjectCode": "FUNC_ENG",
+    "isLanguage": true,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Media Studies",
+    "subjectCode": "MEDIA",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Management Studies",
+    "subjectCode": "MGMT",
+    "isLanguage": false,
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Auditing",
+    "subjectCode": "AUDIT",
+    "isLanguage": false,
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Banking",
+    "subjectCode": "BANK",
+    "isLanguage": false,
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Income Tax",
+    "subjectCode": "TAX",
+    "isLanguage": false,
+    "groupCodes": ["COMMERCE"]
+  },
+  {
+    "subjectName": "Costume Design",
+    "subjectCode": "COSTUME_DESIGN",
+    "isLanguage": false,
+    "groupCodes": ["COSTUME_DESIGN"]
+  },
+  {
+    "subjectName": "Entrepreneurship Development",
+    "subjectCode": "ENTREPRENEURSHIP",
+    "isLanguage": false,
+    "groupCodes": []
+  },
+  {
+    "subjectName": "Vocational Theory",
+    "subjectCode": "VOCATIONAL_THEORY",
+    "isLanguage": false,
+    "groupCodes": []
+  }
 ]

@@ -1,6 +1,7 @@
 // src/modules/system-settings/enums/setting-keys.enum.ts
 
 export enum SettingKey {
+  MAX_OPTIONS_PER_APPLICATION = 'MAX_OPTIONS_PER_APPLICATION',
   // Option Correction Window Toggles
   OPTION_CORRECTION_WINDOW_ACTIVE = 'OPTION_CORRECTION_WINDOW_ACTIVE',
   OPTION_CORRECTION_START_DATE = 'OPTION_CORRECTION_START_DATE',
@@ -8,7 +9,7 @@ export enum SettingKey {
 
   // Fee Configurations
   OPTION_CORRECTION_FEE_AMOUNT = 'OPTION_CORRECTION_FEE_AMOUNT',
-//   OPTION_CORRECTION_MAX_ALLOWED = 'OPTION_CORRECTION_MAX_ALLOWED', // e.g., Max 2 requests per student
+  //   OPTION_CORRECTION_MAX_ALLOWED = 'OPTION_CORRECTION_MAX_ALLOWED', // e.g., Max 2 requests per student
 }
 
 export enum SettingDataType {

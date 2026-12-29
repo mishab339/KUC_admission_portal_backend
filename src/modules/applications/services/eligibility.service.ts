@@ -2,7 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ApplicantAcademic } from '@/modules/academics/entities/applicant-academic.entity';
-import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
+import {
+  ApplicantReservation,
+  getEligibleCategoryCode,
+} from '@/modules/reservation/entities/applicant-reservation.entity';
 import { ApplicantProfile } from '@/modules/applicant/entities/applicant-profile.entity';
 import { StudentAcademicProfileDto } from '@/modules/applicant/dto/academic-upload.dto';
 
@@ -40,7 +43,10 @@ export class EligibilityService {
           academicStream: true,
         },
       }),
-      this.reservationRepo.findOne({ where: { applicationId } }),
+      this.reservationRepo.findOne({
+        where: { applicationId },
+        relations: { category: true },
+      }),
       this.applicantProfileRepo.findOne({ where: { applicationId } }),
     ]);
 
@@ -72,7 +78,10 @@ export class EligibilityService {
         marksObtained: m.obtainedMarks,
         maxMarks: m.maxMarks,
       })),
-      category: (reservation.category?.code || 'GENERAL') as any,
+      category: getEligibleCategoryCode(
+        reservation,
+        profile.isKeralite,
+      ) as StudentAcademicProfileDto['category'],
       districtId: (profile as any).districtId ?? null,
       prefPrivate: reservation.prefPrivate ?? false,
       hasNss: reservation.hasNss,

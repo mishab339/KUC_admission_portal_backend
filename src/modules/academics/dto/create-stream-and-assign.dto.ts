@@ -1,13 +1,8 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsInt, IsNotEmpty, IsOptional, IsString, Length, Min } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsArray, IsInt, IsOptional, Min } from 'class-validator';
+import { CreateStreamDto } from './create-stream.dto';
 
-export class CreateStreamAndAssignDto {
-  @ApiProperty({ example: 'Science', description: 'Name of the new academic stream' })
-  @IsString()
-  @IsNotEmpty()
-  @Length(2, 100)
-  streamName!: string;
-
+export class CreateStreamAndAssignDto extends CreateStreamDto {
   @ApiPropertyOptional({
     example: [1, 2, 3],
     description: 'IDs of the education boards to assign this stream to',

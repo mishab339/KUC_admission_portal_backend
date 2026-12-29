@@ -1,6 +1,7 @@
 export enum PermissionModule {
   DASHBOARD = 'dashboard',
   COLLEGES = 'colleges',
+  SEAT_MATRIX = 'seat_matrix',
   COURSES = 'courses',
   STUDENTS = 'students',
   APPLICATIONS = 'applications',

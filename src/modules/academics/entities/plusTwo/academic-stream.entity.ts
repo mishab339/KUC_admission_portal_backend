@@ -7,9 +7,15 @@ export class AcademicStream {
   @PrimaryGeneratedColumn('increment')
   id!: number;
 
+  @Column({ type: 'varchar', length: 50, unique: true, update: false })
+  code!: string;
+
   @Column({ name: 'stream_name', type: 'varchar', length: 100 })
   streamName!: string;
 
   @OneToMany(() => BoardStream, (mapping) => mapping.stream)
   boardMappings!: BoardStream[];
+
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive!: boolean;
 }

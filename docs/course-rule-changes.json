@@ -1,0 +1,5196 @@
+[
+  {
+    "courseCode": "BSC-MATHS",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-STAT",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-BIOINFO",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "BIO",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Biology",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-ELEC",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "SCIENCE",
+          {
+            "var": "stream"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.ComputerScience",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "==": [
+          {
+            "var": "stream"
+          },
+          "SCIENCE"
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-COMPMATHS",
+    "before": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            ">=": [
+              {
+                "var": "aggregatePercent"
+              },
+              {
+                "if": [
+                  {
+                    "==": [
+                      {
+                        "var": "category"
+                      },
+                      "SC"
+                    ]
+                  },
+                  60,
+                  {
+                    "if": [
+                      {
+                        "==": [
+                          {
+                            "var": "category"
+                          },
+                          "ST"
+                        ]
+                      },
+                      55,
+                      70
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "and": [
+              {
+                "in": [
+                  "MATH",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                ">=": [
+                  {
+                    "var": "aggregatePercent"
+                  },
+                  {
+                    "if": [
+                      {
+                        "==": [
+                          {
+                            "var": "category"
+                          },
+                          "SC"
+                        ]
+                      },
+                      60,
+                      {
+                        "if": [
+                          {
+                            "==": [
+                              {
+                                "var": "category"
+                              },
+                              "ST"
+                            ]
+                          },
+                          55,
+                          70
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "and": [
+              {
+                "in": [
+                  "Mathematics",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                ">=": [
+                  {
+                    "var": "aggregatePercent"
+                  },
+                  {
+                    "if": [
+                      {
+                        "==": [
+                          {
+                            "var": "category"
+                          },
+                          "SC"
+                        ]
+                      },
+                      60,
+                      {
+                        "if": [
+                          {
+                            "==": [
+                              {
+                                "var": "category"
+                              },
+                              "ST"
+                            ]
+                          },
+                          55,
+                          70
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-FOODTECH",
+    "before": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "Physics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Chemistry",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Physics",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Chemistry",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "PHY",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "CHEM",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "BIO",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "MATH",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.PHY",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.CHEM",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "Physics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Chemistry",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "Biology",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Mathematics",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-GEOINFO",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Geography",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Geology",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Mathematics",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Statistics",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Computer Applications",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.GEO",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.GEOL",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.MATH",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.STAT",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.CA",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Geography",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Geology",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Mathematics",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Statistics",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Computer Application",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-CS",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.ComputerScience",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-CS-AIML",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.ComputerScience",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "ISC-CS-AIML",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.ComputerScience",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BCA",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.ComputerScience",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "eligibilityRule": {
+        "or": [
+          {
+            "in": [
+              "Computer Science",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Computer Application",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Informatics Practice",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "eligibilityRule": {
+        "or": [
+          {
+            "in": [
+              "CS",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "CA",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "IP",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-AIML",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.ComputerScience",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "eligibilityRule": {
+        "in": [
+          "MATH",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-CYBERSEC",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Mathematics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Informatics Practices",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Computer Applications",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Information Technology",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.MATH",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.CS",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.ELEC",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.IP",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.CA",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.IT",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "stream"
+              },
+              "SCIENCE"
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": [
+              "totalMarksObtained",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Mathematics",
+              0
+            ]
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "max": [
+                  {
+                    "var": [
+                      "subjectMarks.Computer Science",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Electronics",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Informatics Practice",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Computer Application",
+                      0
+                    ]
+                  },
+                  {
+                    "var": [
+                      "subjectMarks.Information Technology",
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-MAL",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.Malayalam",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Malayalam",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.MAL",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "MAL",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.Malayalam",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Malayalam",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-HIN",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.Hindi",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Hindi",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.HIN",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "HIN",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.Hindi",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Hindi",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-SANS",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.Sanskrit",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Sanskrit",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.SAN",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "SAN",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.Sanskrit",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Sanskrit",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-KAN",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.Kannada",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Kannada",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.KAN",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "KAN",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.Kannada",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Kannada",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-ARABIC",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.Arabic",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Arabic",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.ARA",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "ARA",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.Arabic",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Arabic",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-AFSALULULAMA",
+    "before": {
+      "indexRule": {
+        "var": "totalMarks"
+      },
+      "isAdmissionOpen": true
+    },
+    "after": {
+      "indexRule": null,
+      "isAdmissionOpen": false
+    }
+  },
+  {
+    "courseCode": "BA-FUNC-HIN",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.Hindi",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Hindi",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.HIN",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "HIN",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "additionalLanguageMarks.Hindi",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Hindi",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-FUNC-ENG",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.English",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Communicative English",
+                      {
+                        "var": "optionalSubject"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Functional English",
+                      {
+                        "var": "optionalSubject"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Journalism",
+                      {
+                        "var": "optionalSubject"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Media Studies",
+                      {
+                        "var": "optionalSubject"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "English Literature",
+                      {
+                        "var": "optionalSubject"
+                      }
+                    ]
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.ENG",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "COMM_ENG",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "FUNC_ENG",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "JOUR",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "MEDIA",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "ENG_LIT",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.English",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Communicative English",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Functional English",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Journalism",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Media Studies",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "English Literature",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BCOM-MARKETING",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "==": [
+                  {
+                    "var": "stream"
+                  },
+                  "COMMERCE"
+                ]
+              },
+              {
+                "min": [
+                  {
+                    "*": [
+                      25,
+                      {
+                        "length": [
+                          {
+                            "var": "optionalSubject"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  75
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "min": [
+              {
+                "*": [
+                  25,
+                  {
+                    "var": "commerceSubjectCount"
+                  }
+                ]
+              },
+              75
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BCOM-COMPAPP",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "==": [
+                  {
+                    "var": "stream"
+                  },
+                  "COMMERCE"
+                ]
+              },
+              {
+                "min": [
+                  {
+                    "*": [
+                      25,
+                      {
+                        "length": [
+                          {
+                            "var": "optionalSubject"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  75
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "min": [
+              {
+                "*": [
+                  25,
+                  {
+                    "var": "commerceSubjectCount"
+                  }
+                ]
+              },
+              75
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BCOM-LOGISTICS",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "==": [
+                  {
+                    "var": "stream"
+                  },
+                  "COMMERCE"
+                ]
+              },
+              {
+                "min": [
+                  {
+                    "*": [
+                      25,
+                      {
+                        "length": [
+                          {
+                            "var": "optionalSubject"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  75
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "min": [
+              {
+                "*": [
+                  25,
+                  {
+                    "var": "commerceSubjectCount"
+                  }
+                ]
+              },
+              75
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BBA-TTM",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "==": [
+                  {
+                    "var": "stream"
+                  },
+                  "COMMERCE"
+                ]
+              },
+              {
+                "min": [
+                  {
+                    "*": [
+                      25,
+                      {
+                        "length": [
+                          {
+                            "var": "optionalSubject"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  75
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "min": [
+              {
+                "*": [
+                  25,
+                  {
+                    "var": "commerceSubjectCount"
+                  }
+                ]
+              },
+              75
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BBA-RETAIL",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "==": [
+                  {
+                    "var": "stream"
+                  },
+                  "COMMERCE"
+                ]
+              },
+              {
+                "min": [
+                  {
+                    "*": [
+                      25,
+                      {
+                        "length": [
+                          {
+                            "var": "optionalSubject"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  75
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "min": [
+              {
+                "*": [
+                  25,
+                  {
+                    "var": "commerceSubjectCount"
+                  }
+                ]
+              },
+              75
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BBA-AVIATION-HOSPITALITY",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Travel and Tourism",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Catering and Hospitality Management",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              75,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "and": [
+                  {
+                    "in": [
+                      {
+                        "var": "board"
+                      },
+                      [
+                        "VHSE",
+                        "CBSE"
+                      ]
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "in": [
+                          "TRAVEL",
+                          {
+                            "var": "subjectsStudied"
+                          }
+                        ]
+                      },
+                      {
+                        "in": [
+                          "CATER",
+                          {
+                            "var": "subjectsStudied"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              75,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "and": [
+                  {
+                    "in": [
+                      {
+                        "var": "board"
+                      },
+                      [
+                        "VHSE",
+                        "CBSE"
+                      ]
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "in": [
+                          "Travel and Tourism",
+                          {
+                            "var": "subjectsStudied"
+                          }
+                        ]
+                      },
+                      {
+                        "in": [
+                          "Catering and Hospitality Management",
+                          {
+                            "var": "subjectsStudied"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              75,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BMMC",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Journalism",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              10,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "JOUR",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              10,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "intermediate": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Journalism",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              10,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-PHY",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Physics",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Physics",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "PHY",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.PHY",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-CHEM",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Chemistry",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Chemistry",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "CHEM",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.CHEM",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-ZOO",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-BOT",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-GEOL",
+    "before": {
+      "eligibilityRule": {
+        "or": [
+          {
+            "in": [
+              "Physics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Chemistry",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Mathematics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Geology",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Statistics",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Geology",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "*": [
+                  0.15,
+                  {
+                    "var": "subjectMarks.Geology"
+                  }
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "or": [
+          {
+            "in": [
+              "PHY",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "CHEM",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "MATH",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "GEOL",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "STAT",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "GEOL",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "*": [
+                  0.15,
+                  {
+                    "var": "subjectMarks.GEOL"
+                  }
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-GEOG",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Geography",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.GEO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-HSC",
+    "before": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "Biology",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Chemistry",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "var": [
+                  "subjectMarks.Home Science",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "BIO",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "CHEM",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.2,
+              {
+                "var": [
+                  "subjectMarks.HOME_SCI",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-POLYCHEM",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Chemistry",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Chemistry",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "CHEM",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.CHEM",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-BIOCHEM",
+    "before": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "Chemistry",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Biology",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Chemistry",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "and": [
+          {
+            "in": [
+              "CHEM",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          },
+          {
+            "in": [
+              "BIO",
+              {
+                "var": "subjectsStudied"
+              }
+            ]
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.CHEM",
+              0
+            ]
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-PSY",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Psychology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.PSY",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-MICRO",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-PLANTSCI",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-FORESTRY",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-BIOTECH",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-LIFESCI-COMPBIO",
+    "before": {
+      "eligibilityRule": {
+        "in": [
+          "Biology",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.Biology",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "eligibilityRule": {
+        "in": [
+          "BIO",
+          {
+            "var": "subjectsStudied"
+          }
+        ]
+      },
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "var": [
+              "subjectMarks.BIO",
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-PSYNEURO",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Psychology",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "*": [
+                  0.15,
+                  {
+                    "var": [
+                      "subjectMarks.Psychology",
+                      0
+                    ]
+                  }
+                ]
+              },
+              {
+                "if": [
+                  {
+                    "in": [
+                      "Biology",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "*": [
+                      0.1,
+                      {
+                        "var": [
+                          "subjectMarks.Biology",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "PSY",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              {
+                "*": [
+                  0.15,
+                  {
+                    "var": [
+                      "subjectMarks.PSY",
+                      0
+                    ]
+                  }
+                ]
+              },
+              {
+                "if": [
+                  {
+                    "in": [
+                      "BIO",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "*": [
+                      0.1,
+                      {
+                        "var": [
+                          "subjectMarks.BIO",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-ECO",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.Economics",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.ECO",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-DEVECO",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.Economics",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.ECO",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-ARABIC-ISLHIST",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Arabic",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Islamic History",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "ARA",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "ISLAM_HIST",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-URDU-ISLHIST",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Urdu",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Islamic History",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "URD",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "ISLAM_HIST",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-HIST",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "History",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "HIST",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-PHIL",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Logic",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Psychology",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "LOGIC",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "PSY",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-POLSCI",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "Political Science",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Civics",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "POL_SCI",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "CIV",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-SS-HIST",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "History",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "HIST",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-SS-ECO",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Economics",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "ECO",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-ENG",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.English",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "English",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              2,
+              {
+                "var": [
+                  "subjectMarks.ENG",
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "ENG",
+                  {
+                    "var": "optionalSubject"
+                  }
+                ]
+              },
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BTTM",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "Tourism",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              75,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "in": [
+                  "TOUR",
+                  {
+                    "var": "subjectsStudied"
+                  }
+                ]
+              },
+              75,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-ECO-A",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.Economics",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.ECO",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-ECO-B",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.Economics",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "*": [
+              0.25,
+              {
+                "var": [
+                  "subjectMarks.ECO",
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BA-SOCSCI",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "History",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Geography",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Political Science",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "Sociology",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      },
+      "isAdmissionOpen": true
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "or": [
+                  {
+                    "in": [
+                      "HIST",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "GEO",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "POL_SCI",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  },
+                  {
+                    "in": [
+                      "SOC",
+                      {
+                        "var": "subjectsStudied"
+                      }
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      },
+      "isAdmissionOpen": false
+    }
+  },
+  {
+    "courseCode": "BSC-CFD",
+    "before": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "==": [
+                  {
+                    "var": "board"
+                  },
+                  "VHSE"
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "indexRule": {
+        "+": [
+          {
+            "var": "totalMarksObtained"
+          },
+          {
+            "if": [
+              {
+                "and": [
+                  {
+                    "==": [
+                      {
+                        "var": "board"
+                      },
+                      "VHSE"
+                    ]
+                  },
+                  {
+                    "var": [
+                      "hasCostumeDesignSpecialization",
+                      false
+                    ]
+                  }
+                ]
+              },
+              50,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "courseCode": "BSC-IDF",
+    "before": {
+      "isAdmissionOpen": true
+    },
+    "after": {
+      "isAdmissionOpen": false
+    }
+  }
+]

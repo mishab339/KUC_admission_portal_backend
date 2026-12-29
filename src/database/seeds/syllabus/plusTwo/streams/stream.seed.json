@@ -1,17 +1,22 @@
 [
   {
+    "code": "SCIENCE",
     "streamName": "Science"
   },
   {
+    "code": "COMMERCE",
     "streamName": "Commerce"
   },
   {
+    "code": "HUMANITIES",
     "streamName": "Humanities"
   },
   {
+    "code": "PHYSICAL_SCIENCE",
     "streamName": "Physical Science"
   },
   {
+    "code": "INTEGRATED_SCIENCE",
     "streamName": "Integrated Science"
   }
 ]

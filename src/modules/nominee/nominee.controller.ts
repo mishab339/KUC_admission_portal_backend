@@ -1,3 +1,5 @@
+import { Roles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   Controller,
   Get,
@@ -29,6 +31,7 @@ import { FilterNomineesDto } from '@/modules/nominee/dto/filter-nominee.dto';
 export class NomineeController {
   constructor(private readonly nomineeService: NomineeService) {}
 
+  @Roles(UserRole.ADMIN)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create a new nominee category' })
@@ -39,7 +42,7 @@ export class NomineeController {
   })
   @ApiBadRequestResponse({
     description:
-      'Invalid input data or missing specific college codes for SPECIFIC_COLLEGES scope.',
+      'Invalid nominee details.',
   })
   @ApiConflictResponse({
     description: 'A nominee category with the specified code already exists.',
@@ -79,6 +82,7 @@ export class NomineeController {
     return this.nomineeService.findOne(identifier);
   }
 
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Update an existing nominee category by ID' })
@@ -92,7 +96,7 @@ export class NomineeController {
   })
   @ApiBadRequestResponse({
     description:
-      'Invalid UUID format, malformed payload, or missing eligible college codes for SPECIFIC_COLLEGES scope.',
+      'Invalid UUID or nominee details.',
   })
   @ApiConflictResponse({
     description:
@@ -105,6 +109,7 @@ export class NomineeController {
     return await this.nomineeService.update(id, updateNomineeDto);
   }
 
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Soft-delete a nominee category by ID' })
@@ -119,6 +124,7 @@ export class NomineeController {
     await this.nomineeService.softDelete(id);
   }
 
+  @Roles(UserRole.ADMIN)
   @Delete(':id/hard')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
@@ -139,6 +145,7 @@ export class NomineeController {
     await this.nomineeService.hardDelete(id);
   }
 
+  @Roles(UserRole.ADMIN)
   @Patch(':id/restore')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Restore a soft-deleted nominee category by ID' })

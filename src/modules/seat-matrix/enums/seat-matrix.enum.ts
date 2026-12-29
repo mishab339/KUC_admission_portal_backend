@@ -1,6 +1,6 @@
 export enum SeatQuotaCategory {
   // ── Merit / CAP-distributed ────────────────────────────────────────────────
-  OPEN_MERIT = 'OPEN_MERIT',
+  GENERAL = 'GENERAL',
   SC = 'SC',
   ST = 'ST',
   EWS = 'EWS',

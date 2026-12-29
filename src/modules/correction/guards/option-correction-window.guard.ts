@@ -20,7 +20,7 @@ export class OptionCorrectionWindowGuard implements CanActivate {
   constructor(
     private readonly settingsService: SystemSettingsService,
     private readonly applicationService: ApplicationService,
-    private readonly systemWindowService:SystemWindowService,
+    private readonly systemWindowService: SystemWindowService,
     private reflector: Reflector,
   ) {}
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -36,9 +36,9 @@ export class OptionCorrectionWindowGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
-   const isActive = this.systemWindowService.isWindowActive(WindowType.OPTION_EDIT)
-
-    console.log(isActive);
+    const isActive = await this.systemWindowService.isWindowActive(
+      WindowType.OPTION_EDIT,
+    );
 
     if (!isActive) {
       throw new ForbiddenException(
@@ -46,30 +46,9 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
-    // const now = new Date();
-    // const startDate = this.settingsService.getDate(
-    //   SettingKey.OPTION_CORRECTION_START_DATE,
-    // );
-    // const endDate = this.settingsService.getDate(
-    //   SettingKey.OPTION_CORRECTION_END_DATE,
-    // );
-
-    // console.log(startDate, endDate);
-
-    // if (startDate && now < startDate) {
-    //   throw new ForbiddenException(
-    //     `Option editing window opens on ${startDate.toISOString()}`,
-    //   );
-    // }
-
-    // if (endDate && now > endDate) {
-    //   throw new ForbiddenException(
-    //     'Option editing window has officially closed.',
-    //   );
-    // }
-
     const application = await this.applicationService.getApplicationByUserId(
       user.id,
+      request.query.applicationId,
     );
 
     // console.log(application);
@@ -80,7 +59,11 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
-    if (!application.isLocked) {
+    if (
+      application.isFrozen ||
+      !application.submittedAt ||
+      !application.isLocked
+    ) {
       throw new ForbiddenException('Initial registration has not ended');
     }
 
@@ -90,25 +73,7 @@ export class OptionCorrectionWindowGuard implements CanActivate {
       );
     }
 
-    // const hasApproval = await this.optionEditRequestService.hasApprovedAccess(
-    //   applicationId,
-    //   activeWindow.id,
-    // );
-    // if (!hasApproval) {
-    //   throw new ForbiddenException(
-    //     'An edit window is open, but you do not have an approved option-edit request for it. Submit a request and wait for admin approval.',
-    //   );
-    // }
-
     request.application = application;
     return true;
-  }
-
-  private async checkActiveCorrectionWindow(): Promise<boolean> {
-    return true;
-  }
-
-  private async fetchStudentApplication(appId: string): Promise<any> {
-    return { isFeePaid: true };
   }
 }

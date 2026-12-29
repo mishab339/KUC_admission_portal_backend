@@ -55,7 +55,7 @@ export class ApplicationNumberService {
       where: { year },
     });
 
-    console.log(saved);
+
     const applicationNumber = `APP${year}${sequence.currentValue.toString().padStart(6, '0')}`;
     return applicationNumber;
   }

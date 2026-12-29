@@ -1,5 +1,10 @@
+import { Roles as RequireRoles } from '@/modules/auth/decorator/role.decorator';
+import { UserRole as Role } from '@/modules/users/enums/user-role.enum';
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
+import { ParseEnumPipe } from '@nestjs/common';
 import {
   Body,
+  Delete,
   Controller,
   Get,
   HttpCode,
@@ -23,6 +28,7 @@ import { PermissionAction } from '@/modules/section-staffs/enum/permission-actio
 import { ChangePasswordDto } from '@/modules/section-staffs/dto/change-password.dto';
 
 @ApiTags('Section Staff Managements')
+@RequireRoles(Role.ADMIN)
 @Controller('section-staff')
 export class SectionStaffController {
   constructor(private readonly sectionStaffServices: SectionStaffServices) {}
@@ -31,15 +37,17 @@ export class SectionStaffController {
   @Post()
   @ApiOperation({ summary: 'Create section staff (Admin only)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Staff created' })
-  async create(@Body() createDto: CreateSectionStaffDto) {
-    const adminId = '1';
+  async create(
+    @Body() createDto: CreateSectionStaffDto,
+    @CurrentUser('id') adminId: string,
+  ) {
     const result = await this.sectionStaffServices.create(createDto, adminId);
 
     return {
       status: HttpStatus.CREATED,
       message: 'Section staff created successfully, Activation Email sent.',
       data: {
-         result,
+        result,
       },
     };
   }
@@ -48,7 +56,7 @@ export class SectionStaffController {
   @ApiOperation({ summary: 'Get all section staff' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Staff list retrieved' })
   async findAll(@Query() filters?: any) {
-    console.log(filters);
+
     const staff = await this.sectionStaffServices.findAll(filters);
     return {
       statusCode: HttpStatus.OK,
@@ -87,9 +95,14 @@ export class SectionStaffController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Staff updated' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') adminId: string,
     @Body() updateDto: UpdateSectionStaffDto,
   ) {
-    const staff = await this.sectionStaffServices.update(id, updateDto);
+    const staff = await this.sectionStaffServices.update(
+      id,
+      updateDto,
+      adminId,
+    );
     return {
       statusCode: HttpStatus.OK,
       message: 'Staff updated successfully',
@@ -102,9 +115,15 @@ export class SectionStaffController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Status updated' })
   async updateStatus(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body('status') status: SectionStaffStatus,
+    @CurrentUser('id') adminId: string,
+    @Body('status', new ParseEnumPipe(SectionStaffStatus))
+    status: SectionStaffStatus,
   ) {
-    const staff = await this.sectionStaffServices.updateStatus(id, status);
+    const staff = await this.sectionStaffServices.updateStatus(
+      id,
+      status,
+      adminId,
+    );
     return {
       statusCode: HttpStatus.OK,
       message: 'Status updated successfully',
@@ -133,22 +152,35 @@ export class SectionStaffController {
 
   @Post(':id/permissions')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Grant permission to staff' })
+  @ApiOperation({ summary: 'Grant and revoke staff permissions in one transaction' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Permission granted' })
   async grantPermissions(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') adminId: string,
     @Body() grantDto: GrantPermissionsDto,
   ) {
     const permission = await this.sectionStaffServices.grantPermission(
       id,
       grantDto,
+      adminId,
     );
 
     return {
       statusCode: HttpStatus.OK,
-      message: 'Permission granted successfully',
+      message: 'Permissions updated successfully',
       data: permission,
     };
+  }
+
+  @Delete(':id/permissions/:permissionId')
+  @ApiOperation({ summary: 'Revoke one staff permission (admin only)' })
+  @ApiResponse({ status: 200, description: 'Permission revoked' })
+  revokePermission(
+    @Param('id', ParseUUIDPipe) staffId: string,
+    @Param('permissionId', ParseUUIDPipe) permissionId: string,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.sectionStaffServices.revokePermission(staffId, permissionId, adminId);
   }
 
   @Get(':id/permissions')
@@ -160,7 +192,7 @@ export class SectionStaffController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Permissions retrieved successfully',
-      data: permission,
+      data: permission.map(grant => ({ ...grant, effective: grant.isValid() })),
     };
   }
 
@@ -247,7 +279,7 @@ export class SectionStaffController {
   // @ApiOperation({ summary: 'Change own password (staff)' })
   // @ApiResponse({ status: HttpStatus.OK, description: 'Password changed' })
   // async changePassword(
-  //   @Param('id', ParseUUIDPipe) staffId: string,
+  //   @CurrentUser('staffId') staffId: string,
   //   @Body() changePasswordDto: ChangePasswordDto,
   // ) {
   //   await this.sectionStaffServices.changePassword(
@@ -262,27 +294,29 @@ export class SectionStaffController {
   //   };
   // }
 
+  @RequireRoles(Role.SECTION)
   @Get('me/permission')
   @ApiOperation({ summary: 'Get own Permission' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Permissions retrieved' })
-  async getMyPermission(@Param('id', ParseUUIDPipe) staffId: string) {
+  async getMyPermission(@CurrentUser('staffId') staffId: string) {
     const permissions =
       await this.sectionStaffServices.getStaffPermissions(staffId);
 
     return {
       statusCode: HttpStatus.OK,
       message: 'Permissions retrieved successfully',
-      data: permissions,
+      data: permissions.filter(grant => grant.isValid()),
     };
   }
 
+  @RequireRoles(Role.SECTION)
   @Get('me/login-history')
   @ApiOperation({ summary: 'Get Own LoginHistory' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Login History retrieved',
   })
-  async getMyLoginHistory(@Param('id', ParseUUIDPipe) staffId: string) {
+  async getMyLoginHistory(@CurrentUser('staffId') staffId: string) {
     const history = await this.sectionStaffServices.getLoginHistory(
       staffId,
       20,

@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AllotmentService } from './allotment.service';
+import { AllotmentService } from './allotment.gemini.service';
 
 describe('AllotmentService', () => {
   let service: AllotmentService;

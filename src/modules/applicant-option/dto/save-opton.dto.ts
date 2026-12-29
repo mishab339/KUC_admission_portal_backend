@@ -2,10 +2,8 @@ import {
   IsArray,
   IsInt,
   IsNotEmpty,
-  Max,
   Min,
   ArrayMinSize,
-  ArrayMaxSize,
   ValidateNested,
   IsNumber,
   IsOptional,
@@ -25,19 +23,17 @@ export class SingleOptionDto {
   collegeCourseId!: string;
 
   @ApiProperty({
-    description: 'Priority rank assigned by student (1 to 20)',
+    description: 'Priority rank assigned by student (starting at 1)',
     example: 1,
     minimum: 1,
-    maximum: 20,
   })
   @IsInt()
   @Min(1, { message: 'Priority number must be at least 1' })
-  @Max(20, { message: 'Priority number cannot exceed 20' })
   priorityNumber!: number;
 
   @ApiPropertyOptional({
     description: 'Calculated index mark for this college course option',
-    example: 850.50,
+    example: 850.5,
   })
   @IsOptional()
   @IsNumber({}, { message: 'Index mark must be a valid number' })
@@ -65,11 +61,11 @@ export class SingleOptionDto {
 export class UploadApplicantOptionsDto {
   @ApiProperty({
     type: [SingleOptionDto],
-    description: 'Array of ranked course preferences (Minimum 1, Maximum 20)',
+    description:
+      'Array of ranked course preferences (minimum 1, maximum from option-limit)',
   })
   @IsArray()
   @ArrayMinSize(1, { message: 'You must select at least 1 option.' })
-  @ArrayMaxSize(20, { message: 'You can select a maximum of 20 options.' })
   @ValidateNested({ each: true })
   @Type(() => SingleOptionDto)
   options!: SingleOptionDto[];

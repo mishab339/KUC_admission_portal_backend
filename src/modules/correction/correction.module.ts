@@ -1,3 +1,4 @@
+import { SectionStaffModule } from '@/modules/section-staffs/section-staffs.module';
 import { Module } from '@nestjs/common';
 import { CorrectionRequestService } from '@/modules/correction/services/correction-request.service';
 import { CorrectionRequestController } from '@/modules/correction/controllers/correction-request.controller';
@@ -23,6 +24,7 @@ import { OptionCorrectionRequestController } from '@/modules/correction/controll
 
 @Module({
   imports: [
+    SectionStaffModule,
     TypeOrmModule.forFeature([
       CorrectionRequest,
       CorrectionRequestMessage,

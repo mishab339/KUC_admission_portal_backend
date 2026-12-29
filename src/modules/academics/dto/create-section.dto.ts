@@ -6,29 +6,43 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   Min,
 } from 'class-validator';
 
 export class CreateSectionDto {
-  @ApiProperty({ example: 'Part 1 - Languages', description: 'Unique section name' })
+  @ApiProperty({
+    example: 'Part 1 - Languages',
+    description: 'Unique section name',
+  })
   @IsString()
   @IsNotEmpty()
   @Length(2, 100)
   sectionName!: string;
 
-  @ApiProperty({ example: 'PART_1', description: 'Unique short code for the section' })
+  @ApiProperty({
+    example: 'ELECTIVE',
+    description:
+      'Permanent code. Use ELECTIVE or ELECTIVE_ followed by a group name for electives.',
+  })
   @IsString()
   @IsNotEmpty()
-  @Length(2, 50)
-  sectionCode!: string;
+  @Matches(/^[A-Z][A-Z0-9_]{0,49}$/)
+  code!: string;
 
-  @ApiPropertyOptional({ example: 1, description: 'Display order for UI sorting' })
+  @ApiPropertyOptional({
+    example: 1,
+    description: 'Display order for UI sorting',
+  })
   @IsOptional()
   @IsInt()
   @Min(1)
   displayOrder?: number;
 
-  @ApiPropertyOptional({ example: true, description: 'Whether section is active' })
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Whether section is active',
+  })
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;

@@ -1,3 +1,5 @@
+import { College } from '@/modules/colleges/entities/college.entity';
+import { UnauthorizedException } from '@nestjs/common';
 import {
   BadRequestException,
   ConflictException,
@@ -12,6 +14,8 @@ import {
   DeepPartial,
   EntityManager,
   IsNull,
+  MoreThan,
+  Not,
   QueryResult,
   Repository,
 } from 'typeorm';
@@ -45,18 +49,15 @@ export class UsersService {
     const entityManager = manager?.getRepository(User) ?? this.userRepo;
 
     try {
-      const existingUser = await entityManager.exists({
+      const emailInUse = await entityManager.exists({
         where: { email: userData.email },
       });
-
-      if (existingUser) {
-        throw new ConflictException('Email already exist');
-      }
+      if (emailInUse) throw new ConflictException('Email already exists');
 
       const user = entityManager.create(userData);
       const savedUser = await entityManager.save(user);
 
-      this.logger.log(`User created: ${savedUser.email}`);
+      this.logger.log(`User created: ${savedUser.id}`);
 
       return savedUser;
     } catch (error) {
@@ -64,7 +65,7 @@ export class UsersService {
         throw error;
       }
       if (error instanceof Error) {
-        this.logger.error(`Error creating user: ${error.message}`);
+        this.logger.error(`Error creating user`);
       }
       throw new BadRequestException('Failed to create user');
     }
@@ -91,7 +92,8 @@ export class UsersService {
         sortOrder = 'DESC',
       } = filterDto;
 
-      const queryBuilder = this.userRepo.createQueryBuilder('user');
+      const queryBuilder = this.userRepo.createQueryBuilder('user')
+        .select(['user.id', 'user.email', 'user.name', 'user.role', 'user.status', 'user.mobileNumber', 'user.isEmailVerified', 'user.createdAt']);
 
       // Filter out deleted users
       queryBuilder.where('user.deletedAt IS NULL');
@@ -99,7 +101,7 @@ export class UsersService {
       // apply filters
       if (search) {
         queryBuilder.andWhere(
-          '(user.email LIKE :search OR user.firstName LIKE :search OR user.lastName :search)',
+          '(user.email LIKE :search OR user.name LIKE :search OR user.role LIKE :search OR user.status LIKE :search)',
           { search: `%${search}%` },
         );
       }
@@ -119,7 +121,7 @@ export class UsersService {
       }
 
       // Sorting
-      queryBuilder.orderBy(`user.${sortBy}`, sortOrder);
+      queryBuilder.orderBy(`user.${sortBy}`, sortOrder).addOrderBy('user.id', 'ASC');
 
       // Pagination
       const skip = (page - 1) * limit;
@@ -136,7 +138,7 @@ export class UsersService {
       };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error fetching users: ${error.message}`);
+        this.logger.error(`Error fetching users`);
       }
       throw new BadRequestException('Failed to fetch users');
     }
@@ -153,18 +155,37 @@ export class UsersService {
     return user;
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findStaffByEmail(email: string): Promise<User | null> {
     return await this.userRepo.findOne({
-      where: { email, deletedAt: IsNull() },
+      where: { email, role: Not(UserRole.APPLICANT), deletedAt: IsNull() },
     });
   }
 
-  async findByApplicationNumber(
-    applicationNumber: string,
-  ): Promise<User | null> {
-    return await this.userRepo.findOne({
-      where: { applicationNumber, deletedAt: IsNull() },
-    });
+  async findByApplicationNumber(applicationNumber: string) {
+    if (typeof applicationNumber !== 'string' || !applicationNumber.trim()) return null;
+    return this.userRepo
+      .createQueryBuilder('account')
+      .innerJoin('account.applications', 'application')
+      .addSelect(['application.id', 'application.applicationNumber'])
+      .where('application.applicationNumber = :applicationNumber', {
+        applicationNumber: applicationNumber.trim(),
+      })
+      .andWhere('account.role = :role', { role: UserRole.APPLICANT })
+      .andWhere('account.deletedAt IS NULL')
+      .getOne();
+  }
+
+  async findApplicationNumbersByEmail(email: string) {
+    return this.userRepo
+      .createQueryBuilder('account')
+      .innerJoin('account.applications', 'application')
+      .select('account.email', 'email')
+      .addSelect('application.applicationNumber', 'applicationNumber')
+      .where('account.email = :email', { email })
+      .andWhere('account.role = :role', { role: UserRole.APPLICANT })
+      .andWhere('account.deletedAt IS NULL')
+      .orderBy('application.applicationNumber', 'ASC')
+      .getRawMany<{ email: string; applicationNumber: string }>();
   }
 
   async findByResetToken(token: string): Promise<User | null> {
@@ -223,12 +244,20 @@ export class UsersService {
         throw error;
       }
       if (error instanceof Error) {
-        this.logger.error(`Error updating user: ${error.message}`);
+        this.logger.error(`Error updating user`);
       }
       throw new BadRequestException('Failed to update user');
     }
   }
 
+
+  async startSession(id:string,refreshToken:string) {
+    await this.userRepo.update(id,{refreshToken});
+  }
+  async rotateSession(id:string,previousDigest:string,refreshToken:string) {
+    const result=await this.userRepo.update({id,refreshToken:previousDigest},{refreshToken});
+    if(result.affected!==1) throw new UnauthorizedException('Session expired');
+  }
   async invalidateSession(id: string): Promise<void> {
     await this.userRepo.update(id, {
       isRevoked: true,
@@ -241,44 +270,48 @@ export class UsersService {
       isRevoked: false,
     });
   }
+
   async updateProfile(id: string, updateDto: UpdateProfileDto): Promise<User> {
-    const user = await this.findById(id);
-
-    // Don't allow updating sensitive fields
-    // delete updateDto.password;
-    // delete updateDto.email;
-    // delete updateDto.role;
-    // delete updateDto.refreshToken;
-    // delete updateDto.emailVerificationToken;
-    // delete updateDto.resetPasswordToken;
-
-    const updateData: Partial<User> = {
-      ...updateDto,
-      // dateOfBirth: updateDto.dateOfBirth
-      //   ? new Date(updateDto.dateOfBirth)
-      //   : user.dateOfBirth,
-    };
-
-    Object.assign(user, updateDto);
-    const savedUser = await this.userRepo.save(user);
-    return savedUser;
+    const { name, phoneNumber } = updateDto;
+    if (name === undefined && phoneNumber === undefined)
+      throw new BadRequestException('Provide a name or phone number');
+    await this.userRepo.update({ id, deletedAt: IsNull() }, { name, mobileNumber: phoneNumber });
+    return this.findById(id);
   }
 
-  async updatePassword(userId: string, newPassword: string): Promise<void> {
-    const user = await this.findById(userId);
-    const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    console.log(hashedPassword, newPassword);
-    user.password = hashedPassword;
-    await this.userRepo.save(user);
-    this.logger.log(`Password updated for user: ${userId}`);
+  async updatePassword(user: User, newPassword: string): Promise<void> {
+    const password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    const result = await this.userRepo.update(
+      { id: user.id, password: user.password, deletedAt: IsNull() },
+      { password, refreshToken: null, resetPasswordToken: null, resetPasswordExpires: null },
+    );
+    if (!result.affected) throw new ConflictException('Password changed. Sign in again.');
   }
 
-  async updateStatus(userId: string, status: UserStatus): Promise<User> {
-    const user = await this.findById(userId);
-    user.status = status;
-    const updatedUser = await this.userRepo.save(user);
-    this.logger.log(`User status updated: ${userId} -> ${status}`);
-    return updatedUser;
+  async updateStatus(userId: string, status: UserStatus, actorRole?: UserRole): Promise<User> {
+    return this.dataSource.transaction(async manager => {
+      const user = await manager.findOne(User, {
+        where: { id: userId, deletedAt: IsNull() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!user) throw new NotFoundException('User not found');
+      const applicant = user.role === UserRole.APPLICANT && user.status !== UserStatus.PENDING_VERIFICATION;
+      const college = user.role === UserRole.COLLEGE && actorRole === UserRole.ADMIN;
+      if ((!applicant && !college) || status === UserStatus.PENDING_VERIFICATION)
+        throw new BadRequestException('Use the dedicated account or verification workflow');
+      if (college && status === UserStatus.ACTIVE) {
+        const linkedCollege = await manager.findOneBy(College, {
+          userId, isActive: true, deletedAt: IsNull(),
+        });
+        if (!linkedCollege) throw new BadRequestException('An active linked college is required');
+      }
+      if (user.status !== status) {
+        user.status = status;
+        user.refreshToken = null;
+        await manager.save(user);
+      }
+      return user;
+    });
   }
 
   async updateRole(userId: string, role: UserRole): Promise<User> {
@@ -306,7 +339,7 @@ export class UsersService {
       }
 
       if (error instanceof Error) {
-        this.logger.error(`Error deleting user: ${error.message}`);
+        this.logger.error(`Error deleting user`);
       }
       throw new BadRequestException('Failed to delete user');
     }
@@ -396,6 +429,34 @@ export class UsersService {
     });
   }
 
+  async consumePasswordReset(digest: string, password: string) {
+    const user = await this.findByResetToken(digest);
+    if (
+      !user ||
+      !user.resetPasswordExpires ||
+      user.resetPasswordExpires <= new Date()
+    ) {
+      throw new BadRequestException('Invalid or expired reset code');
+    }
+    const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const result = await this.userRepo.update(
+      {
+        id: user.id,
+        deletedAt: IsNull(),
+        resetPasswordToken: digest,
+        resetPasswordExpires: MoreThan(new Date()),
+      },
+      {
+        password: hash,
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+        refreshToken: null,
+      },
+    );
+    if (result.affected !== 1)
+      throw new BadRequestException('Invalid or expired reset code');
+  }
+
   async clearPasswordResetToken(userId: string): Promise<void> {
     await this.userRepo.update(userId, {
       resetPasswordToken: null,
@@ -415,13 +476,24 @@ export class UsersService {
   }
 
   // ==================== EMAIL VERIFICATION ====================
-  async verifyEmail(userId: string): Promise<void> {
-    await this.userRepo.update(userId, {
-      isEmailVerified: true,
-      emailVerificationToken: null,
-      emailVerificationExpires: null,
-      status: UserStatus.ACTIVE,
-    });
+  async verifyEmail(userId: string, token: string): Promise<void> {
+    const result = await this.userRepo.update(
+      {
+        id: userId,
+        status: UserStatus.PENDING_VERIFICATION,
+        deletedAt: IsNull(),
+        emailVerificationToken: token,
+        emailVerificationExpires: MoreThan(new Date()),
+      },
+      {
+        isEmailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpires: null,
+        status: UserStatus.ACTIVE,
+      },
+    );
+    if (result.affected !== 1)
+      throw new BadRequestException('Invalid or expired verification code');
     this.logger.log(`Email verified for user:${userId}`);
   }
 
@@ -491,7 +563,7 @@ export class UsersService {
       };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error fetching statistics: ${error.message}`);
+        this.logger.error(`Error fetching statistics`);
       }
       throw new BadRequestException('Failed to fetch statistics');
     }
@@ -520,7 +592,7 @@ export class UsersService {
       return { updated: result.affected || 0 };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error in bulk update: ${error.message}`);
+        this.logger.error(`Error in bulk update`);
       }
       throw new BadRequestException('Failed to bulk update users');
     }
@@ -537,7 +609,7 @@ export class UsersService {
       return { deleted: result.affected || 0 };
     } catch (error) {
       if (error instanceof Error) {
-        this.logger.error(`Error in bulk delete: ${error.message}`);
+        this.logger.error(`Error in bulk delete`);
       }
       throw new BadRequestException('Failed to bulk delete users');
     }
@@ -565,31 +637,7 @@ export class UsersService {
   }
 
   async isEmailAvailable(email: string): Promise<boolean> {
-    const user = await this.findByEmail(email);
-    return !user;
+    return !(await this.userRepo.exists({ where: { email } }));
   }
 
-  //==============================================================
-  //                PRIVATE METHODS
-  //==============================================================
-  private async existEmailAndPhone(email: string, mobileNumber: string) {
-    const existingUser = await this.userRepo.findOne({
-      select: { email: true, mobileNumber: true },
-      where: [{ email }, { mobileNumber }],
-    });
-
-    if (!existingUser) return;
-
-    if (existingUser?.email === email) {
-      throw new ConflictException(
-        'An account with this email address already exists.',
-      );
-    }
-
-    if (existingUser?.mobileNumber === mobileNumber) {
-      throw new ConflictException(
-        'An account with this mobile number already exists.',
-      );
-    }
-  }
 }

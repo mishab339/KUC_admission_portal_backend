@@ -23,6 +23,10 @@ export const COLLEGE_COURSE_UUID_3 = 'f1f2f3f4-f5f6-7890-abcd-503503503503';
 
 export const mockStudentContext: StudentEvaluationContext = {
   applicationId: 'APP-2026-9001',
+  isPwbd: false,
+  commerceSubjectCount: 0,
+  additionalLanguageMarks: {},
+  certificates: { NCC_B: false, NCC_C: false, RajyamudraOrNanmamudra: false },
   board: BoardType.KERALA_HSE,
   stream: StreamType.SCIENCE,
   category: CategoryType.GENERAL,
@@ -32,21 +36,22 @@ export const mockStudentContext: StudentEvaluationContext = {
   totalMarksObtained: 1120,
   totalMaxMarks: 1200,
   aggregatePercent: 93,
+  relaxedAggregatePercent: 93,
   numberOfAppearance: 1,
-  subjectsStudied: ['Mathematics', 'Physics', 'Chemistry', 'English'],
+  subjectsStudied: ['MATH', 'PHY', 'CHEM', 'ENG'],
   subjectMarks: {
-    Mathematics: 195,
-    Physics: 180,
-    Chemistry: 175,
-    English: 170,
+    MATH: 195,
+    PHY: 180,
+    CHEM: 175,
+    ENG: 170,
   },
   subjectMaxMarks: {
-    Mathematics: 200,
-    Physics: 200,
-    Chemistry: 200,
-    English: 200,
+    MATH: 200,
+    PHY: 200,
+    CHEM: 200,
+    ENG: 200,
   },
-  optionalSubject: ['Mathematics', 'Physics', 'Chemistry'],
+  optionalSubject: ['MATH', 'PHY', 'CHEM'],
   hasNss: true,
   hasNcc: false,
   nccCertType: null,
@@ -65,8 +70,8 @@ export const mockCourses: Partial<Course>[] = [
     isAdmissionOpen: true,
     eligibilityRule: {
       and: [
-        { in: ['Mathematics', { var: 'subjectsStudied' }] },
-        { '>=': [{ var: 'subjectMarks.Mathematics' }, 100] },
+        { in: ['MATH', { var: 'subjectsStudied' }] },
+        { '>=': [{ var: 'subjectMarks.MATH' }, 100] },
       ],
     },
   },
@@ -77,7 +82,7 @@ export const mockCourses: Partial<Course>[] = [
     isActive: true,
     isAdmissionOpen: true,
     eligibilityRule: {
-      in: ['Physics', { var: 'subjectsStudied' }],
+      in: ['PHY', { var: 'subjectsStudied' }],
     },
   },
   {
@@ -87,7 +92,7 @@ export const mockCourses: Partial<Course>[] = [
     isActive: true,
     isAdmissionOpen: true,
     eligibilityRule: {
-      in: ['Computer Science', { var: 'subjectsStudied' }],
+      in: ['CS', { var: 'subjectsStudied' }],
     },
   },
 ];

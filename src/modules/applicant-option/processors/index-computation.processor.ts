@@ -20,7 +20,7 @@ export class IndexComputationProcessor extends WorkerHost {
   ): Promise<void> {
     this.logger.log(`Processing job ${job.id}: ${job.name}`);
 
-    const {applicantOptionId, applicationId, collegeCourseId } = job.data;
+    const { applicantOptionId, applicationId, collegeCourseId } = job.data;
 
     this.logger.debug(
       `Computing index: application=${applicationId} collegeCourse=${collegeCourseId} (attempt ${job.attemptsMade + 1})`,
@@ -29,6 +29,7 @@ export class IndexComputationProcessor extends WorkerHost {
       applicantOptionId,
       applicationId,
       collegeCourseId,
+      job.data.computationRequestId,
     );
 
     this.logger.log(`Index computation completed for job ${job.id}`);

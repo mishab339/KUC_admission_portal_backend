@@ -1,4 +1,4 @@
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { User } from '@/modules/users/entities/user.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
@@ -44,7 +44,36 @@ export default class UserSeeder implements Seeder {
       // Fetch all available college courses to pick options from
       const collegeCourses = await dataSource
         .getRepository(CollegeCourse)
-        .find({ select: ['id'] });
+        .find({
+          where: {
+            id: In([
+              '185210b0-ca83-440a-a19a-09b15bf8d7ed',
+              'b202525f-0bc0-420d-a2d6-57b6d32d9ac9',
+              'd609f893-9673-4ae5-8597-6fafa111b2e9',
+              '02812052-a2da-4272-8ab3-90f94b97ee45',
+              '8c648014-db42-44c8-b72d-259ab458b2d2',
+              '00bb75aa-e2a0-4486-90f9-6323ba543e74',
+              'eb353fff-6350-4f6a-adaa-aec7e6d805b1',
+              '3fcca20d-bdd1-42ec-a087-1f202c2acfcf',
+              '65e8c8b7-32fe-4c31-8559-d0f01323ac6e',
+              'ac816e7b-f56c-4c2f-86d4-f7a9de428709',
+              '6ba7d12f-7f10-4867-af75-f37353e963c8',
+              '003c78d6-a243-49fe-8d91-27c4dc33cae6',
+              '81902f9c-6fa7-41dd-a76c-17a799db088e',
+              '70ae0e81-fcb3-4292-af80-d002e9a62c5d',
+              '6f2bcd1e-c427-4312-8225-831fa62d77f2',
+              'ec8b6cd0-8b7f-4c3a-884b-bf96fe333841',
+              '34e659e6-4576-47ff-ac9f-96e6154e7662',
+              '02d50202-8d3d-40cc-a109-03491fefba26',
+              'e3543df1-ccdd-492c-90ec-c32bd6d15361',
+              '61f4dbe2-7205-4d2a-85f2-fb9cf06b9daf',
+              '199b1b9f-9bfa-4a93-a1ea-d709b8f098b2',
+              '57a0aa2e-b865-43ec-8c5a-155847a59880',
+            ]),
+          },
+          select: ['id'],
+          order: { createdAt: 'DESC' },
+        });
 
       if (collegeCourses.length === 0) {
         console.warn(
@@ -68,9 +97,7 @@ export default class UserSeeder implements Seeder {
             );
 
             // B. Create fake User instance in memory
-            const user = await userFactory.make({
-              applicationNumber: appNumber,
-            });
+            const user = await userFactory.make();
 
             // Save User first to generate user.id
             const savedUser = await transactionalEntityManager.save(User, user);
@@ -100,6 +127,7 @@ export default class UserSeeder implements Seeder {
               email: savedUser.email,
               mobileNumber: savedUser.mobileNumber.slice(-10), // Ensure 10 digits max
             });
+
             await transactionalEntityManager.save(ApplicantProfile, profileObj);
 
             // E. Create & Save ApplicantReservation linked to savedApp.id
@@ -107,9 +135,9 @@ export default class UserSeeder implements Seeder {
               ApplicantReservation,
               {
                 applicationId: savedApp.id,
-                religionId: faker.number.int({ min: 1, max: 5 }),
-                categoryId: faker.number.int({ min: 1, max: 6 }),
-                casteId: faker.number.int({ min: 1, max: 20 }),
+                religionId: faker.number.int({ min: 1, max: 4 }),
+                categoryId: faker.number.int({ min: 1, max: 8 }),
+                casteId: faker.number.int({ min: 1, max: 8 }),
                 creamyLayerCategory: 'not_applicable',
                 isEligibleForCommunityReservation: faker.datatype.boolean(),
                 isOec: false,
@@ -164,10 +192,11 @@ export default class UserSeeder implements Seeder {
             );
             // 7. Applicant Options (Select up to 5 unique college course preferences)
             if (collegeCourses.length > 0) {
+              const requiredCourses = collegeCourses.slice(0, 10);
               // Pick up to 5 unique random courses for this applicant
               const selectedCourses = faker.helpers.arrayElements(
-                collegeCourses,
-                Math.min(5, collegeCourses.length),
+                requiredCourses,
+                Math.min(10, collegeCourses.length),
               );
               for (
                 let priority = 0;
@@ -187,6 +216,7 @@ export default class UserSeeder implements Seeder {
                     createdBy: savedUser.id,
                   },
                 );
+
                 const savedOption = await transactionalEntityManager.save(
                   ApplicantOption,
                   optionObj,
@@ -198,6 +228,7 @@ export default class UserSeeder implements Seeder {
                   max: 200,
                   fractionDigits: 2,
                 });
+
                 const bonusMark = faker.helpers.arrayElement([0, 15, 20]);
                 const handicapDeduction = 0;
                 const computedTotalIndex =

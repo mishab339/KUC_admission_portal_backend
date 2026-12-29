@@ -42,9 +42,6 @@ export class GlobalStatutoryQuota {
   @Column({ default: true })
   isActive!: boolean;
 
-  @Column({ length: 10, default: '2025-2026' })
-  academicYear!: string;
-
   @CreateDateColumn()
   createdAt!: Date;
 

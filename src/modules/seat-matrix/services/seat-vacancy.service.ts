@@ -1,0 +1,439 @@
+import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
+import {
+  AllotmentRound,
+  RoundStatus,
+  RoundType,
+} from '@/modules/allotment/entities/allotment-round.entity';
+import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
+import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
+import { SeatMatrixStatus } from '@/modules/seat-matrix/enums/seat-matrix-status.enum';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, EntityManager, Not, Repository } from 'typeorm';
+
+export const QUOTA_COLUMN_PAIRS = [
+  {
+    matrixCol: 'generalSeats',
+    availCol: 'generalAvailable',
+    allotCol: 'generalAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'scSeats',
+    availCol: 'scAvailable',
+    allotCol: 'scAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'stSeats',
+    availCol: 'stAvailable',
+    allotCol: 'stAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'sebcEtbSeats',
+    availCol: 'sebcEtbAvailable',
+    allotCol: 'sebcEtbAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'sebcMuSeats',
+    availCol: 'sebcMuAvailable',
+    allotCol: 'sebcMuAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'sebcObhSeats',
+    availCol: 'sebcObhAvailable',
+    allotCol: 'sebcObhAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'sebcLcSeats',
+    availCol: 'sebcLcAvailable',
+    allotCol: 'sebcLcAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'sebcObxSeats',
+    availCol: 'sebcObxAvailable',
+    allotCol: 'sebcObxAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'ewsSeats',
+    availCol: 'ewsAvailable',
+    allotCol: 'ewsAllotted',
+    isCap: true,
+  },
+  {
+    matrixCol: 'communitySeats',
+    availCol: 'communityAvailable',
+    allotCol: 'communityAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'managementSeats',
+    availCol: 'managementAvailable',
+    allotCol: 'managementAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'pwbdSeats',
+    availCol: 'pwbdAvailable',
+    allotCol: 'pwbdAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'transgenderSeats',
+    availCol: 'transgenderAvailable',
+    allotCol: 'transgenderAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'sportsSeats',
+    availCol: 'sportsAvailable',
+    allotCol: 'sportsAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'childrensHomeSeats',
+    availCol: 'govtHomeAvailable',
+    allotCol: 'govtHomeAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'lakshadweepSeats',
+    availCol: 'lakshadweepAvailable',
+    allotCol: 'lakshadweepAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'jkSeats',
+    availCol: 'jkAvailable',
+    allotCol: 'jkAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'andamanSeats',
+    availCol: 'andamanAvailable',
+    allotCol: 'andamanAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'klmSeats',
+    availCol: 'klmAvailable',
+    allotCol: 'klmAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'ulmSeats',
+    availCol: 'ulmAvailable',
+    allotCol: 'ulmAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'strifeHitSeats',
+    availCol: 'strifeHitAvailable',
+    allotCol: 'strifeHitAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'armedForcesSeats',
+    availCol: 'armedForcesAvailable',
+    allotCol: 'armedForcesAllotted',
+    isCap: false,
+  },
+  {
+    matrixCol: 'kashmiriQuotaSeats',
+    availCol: 'kashmiriMigrantAvailable',
+    allotCol: 'kashmiriMigrantAllotted',
+    isCap: false,
+  },
+] as const;
+
+export interface PrepareVacancyOptions {
+  /** Recompute vacancies if round is still in VACANCY_PREPARED state */
+  forceRegenerate?: boolean;
+  /** Retained for older clients. Only false is accepted. */
+  applyDeReservation?: boolean;
+}
+
+@Injectable()
+export class SeatVacancyService {
+  private readonly logger = new Logger(SeatVacancyService.name);
+  private readonly BATCH_SIZE = 500;
+
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    @InjectRepository(SeatVacancy)
+    private readonly seatVacancyRepo: Repository<SeatVacancy>,
+    @InjectRepository(AllotmentRound)
+    private readonly roundRepo: Repository<AllotmentRound>,
+  ) {}
+
+  /**
+   * Entry point called before running ANY allotment round.
+   * - Trial / Round 1: initializes vacancies from PUBLISHED SeatMatrix rows.
+   * - Round 2+: rolls over vacancies from the previous round (after reporting reconciliation)
+   *   without converting reserved seats.
+   */
+
+  async prepareVacanciesForRound(
+    roundId: string,
+    userId: string,
+    academicYear: string,
+    options: PrepareVacancyOptions = {},
+  ): Promise<{
+    roundId: string;
+    roundNumber: number;
+    coursesPrepared: number;
+  }> {
+    if (options.applyDeReservation) {
+      throw new BadRequestException(
+        'Reserved seats cannot be converted directly to open merit during vacancy preparation.',
+      );
+    }
+
+    return this.dataSource.transaction(async (manager) => {
+      await requireOpenAdmissions(manager);
+      // 1. Lock the target round to prevent concurrent preparation
+      const round = await manager.findOne(AllotmentRound, {
+        where: { id: roundId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!round) {
+        throw new NotFoundException(`AllotmentRound "${roundId}" not found.`);
+      }
+
+      if (round.roundType === RoundType.SPOT_ADMISSION && round.spotStartsAt) {
+        throw new ConflictException('Published spot vacancies cannot be regenerated');
+      }
+
+      // 2. State machine guard
+      if (
+        round.status !== RoundStatus.UPCOMING &&
+        !(
+          round.status === RoundStatus.VACANCY_PREPARED &&
+          options.forceRegenerate
+        )
+      ) {
+        throw new ConflictException(
+          `Cannot prepare vacancies when round is in "${round.status}" status.`,
+        );
+      }
+
+      // Clear any previous draft vacancies for this round if regenerating
+      if (options.forceRegenerate) {
+        await manager.delete(SeatVacancy, {
+          roundId: round.id,
+        });
+      }
+
+      let coursesPrepared = 0;
+
+      if (
+        round.roundType === RoundType.TRIAL ||
+        round.roundType === RoundType.FIRST_ALLOTMENT
+      ) {
+        coursesPrepared = await this.initializeFromBaseMatrices(
+          manager,
+          round,
+          academicYear,
+          userId,
+        );
+      } else {
+        coursesPrepared = await this.rolloverFromPreviousRound(
+          manager,
+          round,
+          academicYear,
+          userId,
+        );
+      }
+      round.status = RoundStatus.VACANCY_PREPARED;
+      await manager.save(AllotmentRound, round);
+
+      this.logger.log(
+        `Prepared ${coursesPrepared} vacancy records for Round #${round.roundNumber} (${round.roundType}, ${academicYear}).`,
+      );
+
+      return {
+        roundId: round.id,
+        roundNumber: round.roundNumber,
+        coursesPrepared,
+      };
+    });
+  }
+
+  private async initializeFromBaseMatrices(
+    manager: EntityManager,
+    round: AllotmentRound,
+    academicYear: string,
+    userId: string,
+  ): Promise<number> {
+    const matrices = await manager.find(SeatMatrix, {
+      where: {
+        academicYear: academicYear,
+        status: SeatMatrixStatus.PUBLISHED,
+      },
+    });
+
+    if (!matrices.length) {
+      throw new BadRequestException(
+        `No PUBLISHED SeatMatrix records found for academic year "${academicYear}".`,
+      );
+    }
+
+    const buffer: SeatVacancy[] = [];
+
+    for (const matrix of matrices) {
+      const vacancy = manager.create(SeatVacancy, {
+        seatMatrixId: matrix.id,
+        collegeCourseId: matrix.collegeCourseId,
+        roundId: round.id,
+        academicYear: academicYear,
+        initializedBy: userId,
+        lastUpdatedBy: userId,
+        conversionLog: null,
+      });
+
+      for (const pair of QUOTA_COLUMN_PAIRS) {
+        const total = matrix[pair.matrixCol];
+        vacancy[pair.availCol] = total;
+        vacancy[pair.allotCol] = 0;
+      }
+
+      this.recomputeTotals(vacancy);
+      if (
+        vacancy.totalCapAvailable !== matrix.totalCapSeats ||
+        vacancy.totalPhysicalAvailable !== matrix.totalPhysicalSeats
+      ) {
+        throw new BadRequestException(
+          `Invalid seat totals for matrix ${matrix.id}.`,
+        );
+      }
+      buffer.push(vacancy);
+
+      if (buffer.length >= this.BATCH_SIZE) {
+        await manager.save(SeatVacancy, buffer);
+        buffer.length = 0;
+      }
+    }
+
+    if (buffer.length > 0) {
+      await manager.save(SeatVacancy, buffer);
+    }
+
+    return matrices.length;
+  }
+
+  // ── Round 2+: Rollover from Previous Round ────────────────────────────────
+  private async rolloverFromPreviousRound(
+    manager: EntityManager,
+    round: AllotmentRound,
+    academicYear: string,
+    userId: string,
+  ): Promise<number> {
+    const prevRound = await manager.findOne(AllotmentRound, {
+      where: {
+        roundNumber: round.roundNumber - 1,
+        roundType: Not(RoundType.TRIAL),
+      },
+    });
+
+    if (!prevRound) {
+      throw new NotFoundException(
+        `Previous round (#${round.roundNumber - 1}) not found for "${academicYear}".`,
+      );
+    }
+
+    if (
+      prevRound.status !== RoundStatus.REPORTING_CLOSED &&
+      prevRound.status !== RoundStatus.COMPLETED
+    ) {
+      throw new ConflictException(
+        `Previous round (#${prevRound.roundNumber}) reporting must be closed before preparing Round #${round.roundNumber}. Current status: ${prevRound.status}`,
+      );
+    }
+
+    const prevVacancies = await manager.find(SeatVacancy, {
+      where: {
+        academicYear: academicYear,
+        roundId: prevRound.id,
+      },
+    });
+
+    if (!prevVacancies.length) {
+      throw new BadRequestException(
+        `No vacancy records found in previous round (#${prevRound.roundNumber}).`,
+      );
+    }
+
+    const buffer: SeatVacancy[] = [];
+
+    for (const prev of prevVacancies) {
+      const next = manager.create(SeatVacancy, {
+        seatMatrixId: prev.seatMatrixId,
+        collegeCourseId: prev.collegeCourseId,
+        roundId: round.id,
+        academicYear: academicYear,
+        initializedBy: userId,
+        lastUpdatedBy: userId,
+        conversionLog: prev.conversionLog ? [...prev.conversionLog] : [],
+      });
+
+      // Carry forward remaining available & occupied (permanent/temporary held) counts
+      for (const pair of QUOTA_COLUMN_PAIRS) {
+        next[pair.availCol] = prev[pair.availCol];
+        next[pair.allotCol] = prev[pair.allotCol];
+      }
+
+      this.recomputeTotals(next);
+      buffer.push(next);
+
+      if (buffer.length >= this.BATCH_SIZE) {
+        await manager.save(SeatVacancy, buffer);
+        buffer.length = 0;
+      }
+    }
+
+    if (buffer.length > 0) {
+      await manager.save(SeatVacancy, buffer);
+    }
+
+    return prevVacancies.length;
+  }
+
+  private recomputeTotals(vacancy: SeatVacancy): void {
+    let capAvailable = 0;
+    let physicalAvailable = 0;
+
+    for (const pair of QUOTA_COLUMN_PAIRS) {
+      const avail = vacancy[pair.availCol];
+      const allotted = vacancy[pair.allotCol];
+      if (
+        !Number.isInteger(avail) ||
+        avail < 0 ||
+        !Number.isInteger(allotted) ||
+        allotted < 0
+      ) {
+        throw new BadRequestException(
+          `Invalid seat count for ${pair.matrixCol}.`,
+        );
+      }
+      physicalAvailable += avail;
+      if (pair.isCap) {
+        capAvailable += avail;
+      }
+    }
+
+    vacancy.totalCapAvailable = capAvailable;
+    vacancy.totalPhysicalAvailable = physicalAvailable;
+  }
+}

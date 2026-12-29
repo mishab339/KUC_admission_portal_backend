@@ -1,32 +1,50 @@
 [
   {
     "sectionName": "Part 1",
-    "sectionCode": "PART_1",
     "displayOrder": 1,
-    "isActive": true
+    "isActive": true,
+    "code": "PART_1"
   },
   {
     "sectionName": "Second Language",
-    "sectionCode": "SECOND_LANGUAGE",
     "displayOrder": 2,
-    "isActive": true
+    "isActive": true,
+    "code": "ADDITIONAL_LANGUAGE"
   },
   {
     "sectionName": "Part 3",
-    "sectionCode": "PART_3",
     "displayOrder": 3,
-    "isActive": true
+    "isActive": true,
+    "code": "PART_3"
   },
   {
     "sectionName": "Compulsory Subject",
-    "sectionCode": "COMPULSORY_SUBJECT",
     "displayOrder": 4,
-    "isActive": true
+    "isActive": true,
+    "code": "COMPULSORY_SUBJECT"
   },
   {
     "sectionName": "Elective Subject",
-    "sectionCode": "ELECTIVE_SUBJECT",
     "displayOrder": 5,
+    "isActive": true,
+    "code": "ELECTIVE"
+  },
+  {
+    "sectionName": "English",
+    "code": "ENGLISH",
+    "displayOrder": 6,
+    "isActive": true
+  },
+  {
+    "sectionName": "Entrepreneurship",
+    "code": "ENTREPRENEURSHIP",
+    "displayOrder": 7,
+    "isActive": true
+  },
+  {
+    "sectionName": "Vocational Theory",
+    "code": "VOCATIONAL_THEORY",
+    "displayOrder": 8,
     "isActive": true
   }
 ]

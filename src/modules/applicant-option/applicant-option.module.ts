@@ -1,3 +1,4 @@
+import { ApplicationOptionsController } from './controllers/application-options.controller';
 import { Inject, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApplicantOptionService } from '@/modules/applicant-option/services/applicant-option.service';
@@ -18,7 +19,6 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ApplicantIndex } from '@/modules/indexMarks/entities/indexMark.entity';
 import { ApplicantIndexService } from '@/modules/applicant-option/services/applicant-index.service';
-import { IndexComputationProcessor } from '@/modules/applicant-option/processors/index-computation.processor';
 
 @Module({
   imports: [
@@ -27,9 +27,9 @@ import { IndexComputationProcessor } from '@/modules/applicant-option/processors
       CollegeCourse,
       ApplicantOption,
       Application,
-      ApplicantIndex
+      ApplicantIndex,
     ]),
-    
+
     BullModule.registerQueue({
       name: INDEX_COMPUTATION_QUEUE,
       defaultJobOptions: {
@@ -43,12 +43,11 @@ import { IndexComputationProcessor } from '@/modules/applicant-option/processors
     ApplicantModule,
     RuleModule, // provides ContextEnricherService
   ],
-  controllers: [ApplicantOptionController],
+  controllers: [ApplicantOptionController, ApplicationOptionsController],
   providers: [
     ApplicantOptionService,
     EvaluationService,
     ApplicantIndexService,
-    IndexComputationProcessor,
     {
       provide: INDEX_COMPUTATION_MODE,
       inject: [ConfigService],
@@ -56,6 +55,6 @@ import { IndexComputationProcessor } from '@/modules/applicant-option/processors
         config.get<string>('INDEX_COMPUTATION_MODE', 'queued'),
     },
   ],
-  exports: [ApplicantOptionService],
+  exports: [ApplicantOptionService, ApplicantIndexService],
 })
 export class ApplicantOptionModule {}

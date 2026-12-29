@@ -1,3 +1,7 @@
+import { FilterNotificationDto } from './dto/filter-notification.dto';
+import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
+import { PermissionModule as GrantModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import {
   Body,
   Controller,
@@ -10,6 +14,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -36,6 +41,7 @@ export class NotificationController {
   // Only admin / staff should be allowed to create notifications.
   // ─────────────────────────────────────────────────────────────
   @Post()
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.CREATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Create notification' })
   @ApiResponse({
@@ -60,6 +66,7 @@ export class NotificationController {
   }
 
   @Put(':id')
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.UPDATE)
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @ApiOperation({ summary: 'Update notification' })
   @ApiResponse({
@@ -104,7 +111,7 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   @Get('unread-count')
   async unreadCount(@Request() req: any) {
-    const userId = req.user?.id ?? 'DEMO_USER';
+    const userId = req.user.id;
     const count = await this.notificationService.unreadCount(userId);
     return { success: true, data: { count } };
   }
@@ -114,9 +121,10 @@ export class NotificationController {
   @Get('all')
   @Roles(UserRole.ADMIN)
   @UseGuards(RolesGuard)
-  async findAll() {
-    const notifications = await this.notificationService.findAll();
-    return { success: true, data: notifications };
+  @ApiOperation({ summary: 'Search and paginate admin notifications' })
+  async findAll(@Query() filters: FilterNotificationDto) {
+    const result = await this.notificationService.findAll(filters);
+    return { success: true, ...result };
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -128,7 +136,7 @@ export class NotificationController {
     @Param('id', ParseUUIDPipe) id: string,
     @Request() req: any,
   ) {
-    const userId = req.user?.id ?? 'DEMO_USER';
+    const userId = req.user.id;
     await this.notificationService.markAsRead(id, userId);
     return { success: true, message: 'Notification marked as read' };
   }
@@ -139,7 +147,7 @@ export class NotificationController {
   @Patch('read-all')
   @HttpCode(HttpStatus.OK)
   async markAllAsRead(@Request() req: any) {
-    const userId = req.user?.id ?? 'DEMO_USER';
+    const userId = req.user.id;
     await this.notificationService.markAllAsRead(userId);
     return { success: true, message: 'All notifications marked as read' };
   }
@@ -149,9 +157,11 @@ export class NotificationController {
   // ─────────────────────────────────────────────────────────────
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.ADMIN, UserRole.SECTION)
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.DELETE)
   async remove(@Param('id', ParseUUIDPipe) id: string, @Request() req: any) {
-    const requesterId = req.user?.id ?? 'DEMO_USER';
-    const requesterRole = req.user?.role ?? 'admin';
+    const requesterId = req.user.id;
+    const requesterRole = req.user.role;
     await this.notificationService.remove(id, requesterId, requesterRole);
     return { success: true, message: 'Notification deleted' };
   }
