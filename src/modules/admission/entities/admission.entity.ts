@@ -31,29 +31,43 @@ export enum AdmissionStatus {
 @Entity({ name: 'admissions', synchronize: false })
 @Index(['collegeCourseId', 'status'])
 export class Admission {
-  @PrimaryGeneratedColumn('uuid') id!: string;
-  @Column({ name: 'user_id', type: 'uuid' }) userId!: string;
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ name: 'user_id', type: 'uuid' })
+  userId!: string;
+
   @Column({ name: 'admission_type', type: 'varchar', length: 16 })
   admissionType!: AdmissionType;
+
   @Column({
     name: 'permanent_admission_date',
     type: 'datetime',
     nullable: true,
   })
   permanentAdmissionDate!: Date | null;
-  @Column({ name: 'application_id', type: 'uuid' }) applicationId!: string;
+
+  @Column({ name: 'application_id', type: 'uuid' })
+  applicationId!: string;
+
   @ManyToOne(() => Application, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'application_id' })
   application!: Application;
+
   @Column({ name: 'allotment_id', type: 'uuid', unique: true })
   allotmentId!: string;
+
   @ManyToOne(() => Allotment, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'allotment_id' })
   allotment!: Allotment;
-  @Column({ name: 'college_course_id', type: 'uuid' }) collegeCourseId!: string;
+
+  @Column({ name: 'college_course_id', type: 'uuid' })
+  collegeCourseId!: string;
+
   @ManyToOne(() => CollegeCourse, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'college_course_id' })
   collegeCourse!: CollegeCourse;
+
   @Column({
     name: 'admission_number',
     length: 64,
@@ -61,14 +75,25 @@ export class Admission {
     nullable: true,
   })
   admissionNumber!: string | null;
+
   @Column({ name: 'admitted_quota', type: 'varchar', length: 50 })
   admittedQuota!: AllotmentQuotaType;
-  @Column({ name: 'admission_date', type: 'datetime' }) admissionDate!: Date;
-  @Column({ name: 'verified_by', type: 'uuid', nullable: true }) verifiedBy!:
-    string | null;
-  @Column({ type: 'varchar', length: 32 }) status!: AdmissionStatus;
+
+  @Column({ name: 'admission_date', type: 'datetime' })
+  admissionDate!: Date;
+
+  @Column({ name: 'verified_by', type: 'uuid', nullable: true })
+  verifiedBy!: string | null;
+
+  @Column({ type: 'varchar', length: 32 })
+  status!: AdmissionStatus;
+
   @Column({ name: 'ended_at', type: 'datetime', nullable: true })
   endedAt!: Date | null;
-  @CreateDateColumn({ name: 'created_at' }) createdAt!: Date;
-  @UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt!: Date;
 }

@@ -1,3 +1,6 @@
+import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
+import { OptionChangeRequest } from '../entities/option-correction-request.entity';
+import { OptionRequestStatus } from '../enums/option-correction-request.enum';
 import { requireCorrectionReviewer } from './correction-review-permissions';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { applyApplicationCorrection } from './apply-application-correction';
@@ -225,6 +228,32 @@ export class CorrectionRequestService {
 
     await this.assertOwnsApplication(request.applicationId, studentUserId);
     return request;
+  }
+
+  async pendingCounts() {
+    const types = [String(ApplicationType.UG), 'UG'];
+    const [corrections, optionChanges] = await Promise.all([
+      this.requestRepo
+        .createQueryBuilder('request')
+        .innerJoin('request.application', 'application')
+        .where('application.applicationType IN (:...types)', { types })
+        .andWhere('request.status IN (:...statuses)', {
+          statuses: [
+            CorrectionRequestStatus.SUBMITTED,
+            CorrectionRequestStatus.UNDER_REVIEW,
+          ],
+        })
+        .getCount(),
+      this.dataSource
+        .createQueryBuilder(OptionChangeRequest, 'request')
+        .innerJoin('request.application', 'application')
+        .where('application.applicationType IN (:...types)', { types })
+        .andWhere('request.status = :status', {
+          status: OptionRequestStatus.PENDING_ADMIN_APPROVAL,
+        })
+        .getCount(),
+    ]);
+    return { corrections, optionChanges };
   }
 
   async listForAdmin(

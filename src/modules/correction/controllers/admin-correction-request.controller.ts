@@ -45,6 +45,17 @@ export class AdminCorrectionRequestController {
     private readonly config: ConfigService,
   ) {}
 
+  @Get('pending-counts')
+  @Roles(UserRole.SECTION)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: 'Count UG corrections and option changes awaiting staff review',
+    description: 'Requires student_verification.view. Returns totals only.',
+  })
+  pendingCounts() {
+    return this.correctionRequestService.pendingCounts();
+  }
+
   @Get()
   @ApiOperation({ summary: 'Search correction tickets by number, application or subject' })
   list(

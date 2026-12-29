@@ -5,7 +5,7 @@ import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
 import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
 import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
-import { AdmissionFeeReportDto } from './dto/payment-report.dto';
+import { AdmissionFeeReportDto, PaymentReportDto } from './dto/payment-report.dto';
 import { PaymentReportService } from './services/payment-report.service';
 
 @ApiTags('Section payment monitoring')
@@ -15,6 +15,17 @@ import { PaymentReportService } from './services/payment-report.service';
 @Controller('section/payments')
 export class SectionPaymentController {
   constructor(private readonly reports: PaymentReportService) {}
+
+  @Get('registration-fees')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: 'Monitor UG registration fees by application and payment attempt',
+    description:
+      'Requires payments.view. Includes applications without an order. Amounts are in paise. The application fee flag is independent of each attempt.',
+  })
+  registrationFees(@Query() filters: PaymentReportDto) {
+    return this.reports.list(filters);
+  }
 
   @Get('admission-fees')
   @Header('Cache-Control', 'private, no-store')
