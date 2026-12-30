@@ -70,6 +70,7 @@ export class Admission {
 
   @Column({
     name: 'admission_number',
+    type: 'varchar',
     length: 64,
     unique: true,
     nullable: true,

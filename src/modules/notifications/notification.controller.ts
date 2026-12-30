@@ -5,8 +5,10 @@ import { PermissionAction as GrantAction } from '@/modules/section-staffs/enum/p
 import {
   Body,
   Controller,
+  ForbiddenException,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -77,12 +79,14 @@ export class NotificationController {
   async update(
     @Param('id') notificationId: string,
     @Body() dto: UpdateNotificationDto,
+    @CurrentUser('role') role: UserRole,
     @CurrentUser('id') userId: string,
   ) {
     const notification = await this.notificationService.updateNotification(
       notificationId,
       dto,
       userId,
+      role,
     );
 
     return {
@@ -116,8 +120,26 @@ export class NotificationController {
     return { success: true, data: { count } };
   }
   // ─────────────────────────────────────────────────────────────
-  // GET /notifications/all   (admin only)
+  // Personal inbox is scoped to the signed-in recipient.
   // ─────────────────────────────────────────────────────────────
+  @Get('inbox')
+  @Roles(UserRole.SECTION)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Search your own incoming notifications' })
+  inbox(@CurrentUser('id') userId: string, @Query() filters: FilterNotificationDto) {
+    return this.notificationService.inbox(userId, filters);
+  }
+
+  @Get('sent')
+  @Permissions(GrantModule.NOTIFICATIONS, GrantAction.VIEW)
+  @Roles(UserRole.SECTION)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Search only notifications you created' })
+  sent(@CurrentUser('id') userId: string, @Query() filters: FilterNotificationDto) {
+    if (!userId) throw new ForbiddenException();
+    return this.notificationService.findAll(filters, userId);
+  }
+
   @Get('all')
   @Roles(UserRole.ADMIN)
   @UseGuards(RolesGuard)

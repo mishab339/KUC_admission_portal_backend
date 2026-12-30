@@ -67,6 +67,13 @@ export class ReportPageDto extends ReportScopeDto {
   @Max(200)
   pageSize = 50;
 }
+export class AdmissionSummaryPageDto extends ReportPageDto {
+  @ApiPropertyOptional({ enum: AdmissionGrouping })
+  @IsOptional()
+  @IsEnum(AdmissionGrouping)
+  groupBy: AdmissionGrouping = AdmissionGrouping.COLLEGE_COURSE;
+}
+
 export class SeatReportDto extends ReportPageDto {
   @ApiPropertyOptional({ enum: AllotmentQuotaType })
   @IsOptional()

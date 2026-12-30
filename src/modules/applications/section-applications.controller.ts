@@ -55,9 +55,9 @@ export class SectionApplicationsController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('staffId') staffId: string,
   ) {
-    const [viewPayments, viewDocuments] = await Promise.all([
-      this.staff.hasPermission(staffId, PermissionModule.PAYMENTS, PermissionAction.VIEW),
-      this.staff.hasPermission(staffId, PermissionModule.DOCUMENTS, PermissionAction.VIEW),
+    const [viewPayments, viewDocuments] = await this.staff.checkPermissions(staffId, [
+      { module: PermissionModule.PAYMENTS, action: PermissionAction.VIEW },
+      { module: PermissionModule.DOCUMENTS, action: PermissionAction.VIEW },
     ]);
     return this.applications.sectionProfile(id, viewPayments, viewDocuments);
   }

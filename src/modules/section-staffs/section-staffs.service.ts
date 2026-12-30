@@ -1,3 +1,5 @@
+import type { StaffGrant } from '@/modules/auth/decorator/permissions.decorator';
+import { synchronizeStaffProfile } from './synchronize-staff-profile';
 import { UnauthorizedException } from '@nestjs/common';
 import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import {
@@ -58,6 +60,9 @@ export class SectionStaffServices {
       //   where: { email: createDto.email },
       // });
       const email = createDto.email.toLowerCase().trim();
+      const staffName = createDto.staffName.trim();
+      if (!staffName) throw new BadRequestException('Name cannot be blank');
+      const phoneNumber = createDto.phoneNumber?.trim();
       const [existingStaff, existingUser] = await Promise.all([
         queryRunner.manager.exists(SectionStaff, {
           where: { email },
@@ -92,9 +97,9 @@ export class SectionStaffServices {
       // const activationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       const user = await queryRunner.manager.create(User, {
-        name: createDto.staffName,
-        email: createDto.email,
-        // sectionName: createDto.sectionName,
+        name: staffName,
+        email,
+        mobileNumber: phoneNumber,
         password,
         role: UserRole.SECTION,
         status: UserStatus.ACTIVE,
@@ -103,6 +108,9 @@ export class SectionStaffServices {
       const savedUser = await queryRunner.manager.save(user);
       const sectionStaff = await queryRunner.manager.create(SectionStaff, {
         ...createDto,
+        email,
+        staffName,
+        phoneNumber,
         // activationToken: hashedToken,
         // activationTokenExpires: activationExpires,
         // mustChangePassword: true,
@@ -318,6 +326,7 @@ export class SectionStaffServices {
   async requireActiveStaff(userId: string) {
     if (!userId) throw new UnauthorizedException();
     const staff = await this.staffRepository.findOne({
+      select: { id: true, staffName: true },
       where: {
         user: { id: userId },
         deletedAt: IsNull(),
@@ -333,16 +342,26 @@ export class SectionStaffServices {
     module: PermissionModule,
     action: PermissionAction,
   ): Promise<boolean> {
-    const staff = await this.findOne(staffId);
-    if (staff.status !== SectionStaffStatus.ACTIVE) {
-      return false;
-    }
+    const [allowed] = await this.checkPermissions(staffId, [{ module, action }]);
+    return allowed;
+  }
 
+  async checkPermissions(staffId: string, requested: StaffGrant[]): Promise<boolean[]> {
+    if (!staffId || !requested.length) return requested.map(() => false);
     const permissions = await this.permissionRepository.find({
-      where: { staffId, module, action, isGranted: true },
+      select: {
+        module: true, action: true, isGranted: true, revokedAt: true,
+        expiresAt: true, constraints: true,
+      },
+      where: requested.map(({ module, action }) => ({
+        staffId, module, action, isGranted: true, revokedAt: IsNull(),
+        staff: { status: SectionStaffStatus.ACTIVE, deletedAt: IsNull() },
+      })),
     });
-
-    return permissions.some((permission) => permission.isValid());
+    const valid = permissions.filter(permission => permission.isValid());
+    return requested.map(({ module, action }) =>
+      valid.some(permission => permission.module === module && permission.action === action),
+    );
   }
   async getStaffPermissions(
     staffId: string,
@@ -499,7 +518,9 @@ export class SectionStaffServices {
   ): Promise<SectionStaff> {
     return this.dataSource.transaction(async (manager) => {
       const staff = await this.lockStaff(manager, id);
-      Object.assign(staff, updateDto, {
+      const { staffName, phoneNumber, ...staffDetails } = updateDto;
+      await synchronizeStaffProfile(manager, staff, { name: staffName, phoneNumber });
+      Object.assign(staff, staffDetails, {
         updatedBy: adminId,
         updatedAt: new Date(),
       });
@@ -524,6 +545,12 @@ export class SectionStaffServices {
     return this.dataSource.transaction(async (manager) => {
       const staff = await this.lockStaff(manager, id);
       const previousStatus = staff.status;
+      if (status !== SectionStaffStatus.ACTIVE) {
+        const account = await manager.findOneOrFail(SectionStaff, {
+          where: { id }, relations: { user: true },
+        });
+        await manager.update(User, account.user.id, { refreshToken: null });
+      }
       staff.status = status;
       staff.updatedBy = adminId || '';
       const updated = await manager.save(staff);

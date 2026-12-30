@@ -20,7 +20,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource, EntityManager, Not } from 'typeorm';
+import { DataSource, EntityManager, Not, SelectQueryBuilder } from 'typeorm';
 import {
   Allotment,
   AllotmentStatus,
@@ -38,6 +38,7 @@ import { QUOTA_COLUMN_PAIRS } from '@/modules/seat-matrix/services/seat-vacancy.
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import {
   AdmissionSummaryDto,
+  AdmissionSummaryPageDto,
   StudentReportDto,
   AllotmentReportDto,
   WithdrawalReportDto,
@@ -113,12 +114,48 @@ export class AdmissionReportService {
       .andWhere("application.applicationType IN ('0','UG')");
   }
 
-  async admissionSummary(viewer: ReportViewer, filters: AdmissionSummaryDto) {
-    const manager = this.dataSource.manager;
-    const seats = this.currentSeats(manager, viewer, filters)
-      .select('seat.collegeCourseId', 'offeringId')
+  private admissionRecords(manager: EntityManager, viewer: ReportViewer, scope: ReportScopeDto) {
+    return this.offerings(manager, viewer, scope)
+      .innerJoin(Admission, 'enrolment', 'enrolment.collegeCourseId = offering.id')
+      .innerJoin('enrolment.application', 'application', 'application.userId = enrolment.userId')
+      .innerJoin('enrolment.allotment', 'seat',
+        'seat.applicationId = application.id AND seat.collegeCourseId = offering.id')
+      .innerJoin('seat.round', 'allocationRound')
+      .andWhere('seat.isTrial = false AND allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
+      .andWhere("application.applicationType IN ('0','UG')")
+      .andWhere('course.courseType = :courseType', { courseType: CourseType.UG });
+  }
+
+  private reportStatuses(manager: EntityManager, viewer: ReportViewer, scope: ReportScopeDto) {
+    // Keep completed exits even if the application later receives another seat.
+    const admissions = this.admissionRecords(manager, viewer, scope)
+      .andWhere('enrolment.status IN (:...recorded)', {
+        recorded: [AdmissionStatus.ACTIVE, AdmissionStatus.WITHDRAWAL_REQUESTED,
+          AdmissionStatus.WITHDRAWN, AdmissionStatus.CANCELLED],
+      })
+      .select('offering.id', 'offeringId')
+      .addSelect("CASE WHEN enrolment.status = 'WITHDRAWN' THEN 'WITHDRAWN' " +
+        "WHEN enrolment.status = 'CANCELLED' THEN 'ADMISSION_CANCELLED' " +
+        "WHEN enrolment.admissionType = 'PERMANENT' THEN 'PERMANENT_ADMITTED' " +
+        "WHEN enrolment.admissionType = 'TEMPORARY' THEN 'TEMPORARY_ADMITTED' END", 'status')
+      .addSelect("CASE WHEN enrolment.status = 'WITHDRAWAL_REQUESTED' THEN enrolment.id END", 'withdrawalId');
+    const offers = this.currentSeats(manager, viewer, scope)
+      .andWhere('course.courseType = :courseType', { courseType: CourseType.UG })
+      .andWhere('seat.status IN (:...offerStatuses)', {
+        offerStatuses: [AllotmentStatus.ALLOTTED, AllotmentStatus.CANCELLED_NON_REPORTING,
+          AllotmentStatus.REJECTED_VERIFICATION, AllotmentStatus.UPGRADED_RELIEVED],
+      })
+      .select('offering.id', 'offeringId')
       .addSelect('seat.status', 'status')
-      .addSelect('withdrawal.id', 'withdrawalId');
+      .addSelect('NULL', 'withdrawalId');
+    return manager.createQueryBuilder()
+      .select('records.*')
+      .from('(' + admissions.getQuery() + ' UNION ALL ' + offers.getQuery() + ')', 'records')
+      .setParameters({ ...admissions.getParameters(), ...offers.getParameters() });
+  }
+
+  private summaryQuery(manager: EntityManager, viewer: ReportViewer, filters: AdmissionSummaryDto) {
+    const seats = this.reportStatuses(manager, viewer, filters);
 
     const query = this.offerings(manager, viewer, filters)
       .leftJoin(
@@ -172,12 +209,41 @@ export class AdmissionReportService {
     }
     const counts = [...Object.keys(statuses), 'pendingWithdrawals'];
     columns.push('admitted', ...counts);
+    return { query, columns, counts };
+  }
+
+  private async groupedPage(manager: EntityManager, query: SelectQueryBuilder<CollegeCourse>, filters: ReportPageDto) {
+    const count = await manager.createQueryBuilder()
+      .select('COUNT(*)', 'total')
+      .from('(' + query.clone().orderBy().getQuery() + ')', 'groupsForReport')
+      .setParameters(query.getParameters())
+      .getRawOne();
+    const items = await query.offset((filters.page - 1) * filters.pageSize)
+      .limit(filters.pageSize).getRawMany();
+    return { items, total: Number(count.total) };
+  }
+
+  summaryPage(viewer: ReportViewer, filters: AdmissionSummaryPageDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      const { query, counts } = this.summaryQuery(manager, viewer, filters);
+      const result = await this.groupedPage(manager, query, filters);
+      this.normalizeSummary(result.items, counts);
+      return result;
+    });
+  }
+
+  async admissionSummary(viewer: ReportViewer, filters: AdmissionSummaryDto) {
+    const { query, columns, counts } = this.summaryQuery(this.dataSource.manager, viewer, filters);
     const items = await query.getRawMany<Record<string, string | number>>();
+    this.normalizeSummary(items, counts);
+    return { columns, items };
+  }
+
+  private normalizeSummary(items: Record<string, string | number>[], counts: string[]) {
     for (const item of items) {
       for (const name of counts) item[name] = Number(item[name]);
       item.admitted = Number(item.permanent) + Number(item.temporary);
     }
-    return { columns, items };
   }
 
   async admissionSummaryCsv(
@@ -193,14 +259,14 @@ export class AdmissionReportService {
 
   overview(viewer: ReportViewer, scope: ReportScopeDto) {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      const rows = await this.currentSeats(manager, viewer, scope)
-        .select('seat.status', 'status')
+      const rows = await this.reportStatuses(manager, viewer, scope)
+        .select('records.status', 'status')
         .addSelect('COUNT(*)', 'total')
         .addSelect(
-          'SUM(CASE WHEN withdrawal.id IS NOT NULL THEN 1 ELSE 0 END)',
+          'COUNT(records.withdrawalId)',
           'pending',
         )
-        .groupBy('seat.status')
+        .groupBy('records.status')
         .getRawMany<{
           status: AllotmentStatus;
           total: string;
@@ -221,8 +287,8 @@ export class AdmissionReportService {
     });
   }
 
-  async rounds(viewer: ReportViewer, scope: ReportScopeDto) {
-    const rows = await this.offerings(this.dataSource.manager, viewer, scope)
+  private roundQuery(manager: EntityManager, viewer: ReportViewer, scope: ReportScopeDto) {
+    return this.offerings(manager, viewer, scope)
       .innerJoin(
         Allotment,
         'seat',
@@ -250,7 +316,27 @@ export class AdmissionReportService {
       .orderBy('allocationRound.roundNumber', 'DESC')
       .addOrderBy('seat.allottedQuota', 'ASC')
       .addOrderBy('seat.status', 'ASC')
-      .getRawMany();
+      .addOrderBy('allocationRound.id', 'ASC');
+  }
+
+  roundsPage(viewer: ReportViewer, filters: ReportPageDto) {
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      const result = await this.groupedPage(manager, this.roundQuery(manager, viewer, filters), filters);
+      const rounds = await this.offerings(manager, viewer, filters)
+        .innerJoin(SeatVacancy, 'vacancy', 'vacancy.collegeCourseId = offering.id')
+        .innerJoin(AllotmentRound, 'allocationRound', 'allocationRound.id = vacancy.roundId')
+        .andWhere('allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
+        .andWhere('course.courseType = :courseType', { courseType: CourseType.UG })
+        .select('allocationRound.id', 'roundId')
+        .addSelect('allocationRound.roundNumber', 'roundNumber')
+        .addSelect('allocationRound.roundType', 'roundType')
+        .distinct(true).orderBy('allocationRound.roundNumber', 'DESC').getRawMany();
+      return { ...result, rounds };
+    });
+  }
+
+  async rounds(viewer: ReportViewer, scope: ReportScopeDto) {
+    const rows = await this.roundQuery(this.dataSource.manager, viewer, scope).getRawMany();
     return rows.map((row) => ({ ...row, total: Number(row.total) }));
   }
 
@@ -655,6 +741,12 @@ export class AdmissionReportService {
         'vacancy.collegeCourseId = offering.id AND vacancy.roundId = :roundId',
         { roundId },
       );
+      query.andWhere('course.courseType = :courseType', { courseType: CourseType.UG });
+      const available = (capOnly: boolean) => QUOTA_COLUMN_PAIRS
+        .filter(pair => !capOnly || pair.isCap)
+        .map(pair => 'COALESCE(vacancy.' + pair.availCol + ', 0)').join(' + ');
+      const cap = available(true);
+      const physical = available(false);
       const closed = await admissionsAreClosed(manager);
       // These seats stay outside the round's available inventory.
       const withdrawalsAfterClosure = await this.offerings(
@@ -667,6 +759,11 @@ export class AdmissionReportService {
           'withdrawn',
           'withdrawn.collegeCourseId = offering.id',
         )
+        .innerJoin('withdrawn.round', 'exitRound')
+        .innerJoin('withdrawn.application', 'exitApplication')
+        .andWhere("exitApplication.applicationType IN ('0','UG')")
+        .andWhere('course.courseType = :courseType', { courseType: CourseType.UG })
+        .andWhere('withdrawn.roundId = :roundId AND withdrawn.isTrial = false AND exitRound.roundType <> :trial', { roundId, trial: RoundType.TRIAL })
         .andWhere('withdrawn.status = :withdrawnStatus', {
           withdrawnStatus: AllotmentStatus.WITHDRAWN,
         })
@@ -678,15 +775,15 @@ export class AdmissionReportService {
       const totals = await query
         .clone()
         .select('COUNT(*)', 'total')
-        .addSelect('SUM(vacancy.totalCapAvailable)', 'capAvailable')
-        .addSelect('SUM(vacancy.totalPhysicalAvailable)', 'physicalAvailable')
+        .addSelect('SUM(' + cap + ')', 'capAvailable')
+        .addSelect('SUM(' + physical + ')', 'physicalAvailable')
         .getRawOne();
       query
         .select('offering.id', 'collegeCourseId')
         .addSelect('college.collegeName', 'college')
         .addSelect('course.courseName', 'course')
-        .addSelect('vacancy.totalCapAvailable', 'capAvailable')
-        .addSelect('vacancy.totalPhysicalAvailable', 'physicalAvailable');
+        .addSelect(cap, 'capAvailable')
+        .addSelect(physical, 'physicalAvailable');
       for (const quota of QUOTA_COLUMN_PAIRS) {
         query
           .addSelect('vacancy.' + quota.availCol, quota.availCol)
@@ -707,7 +804,7 @@ export class AdmissionReportService {
         total: Number(totals.total),
         admissionsClosed: closed,
         withdrawalsAfterClosure: Number(withdrawalsAfterClosure.total),
-        openForAllotment: closed ? 0 : Number(totals.capAvailable),
+        openForAllotment: !closed && round.status === RoundStatus.VACANCY_PREPARED ? Number(totals.capAvailable) : 0,
         capAvailable: Number(totals.capAvailable),
         physicalAvailable: Number(totals.physicalAvailable),
         items,
@@ -770,24 +867,21 @@ export class AdmissionReportService {
       .select('seat.id', 'id')
       .limit(1)
       .getRawOne();
-    if (pending)
+    const temporary = await this.admissionRecords(manager, viewer, scope)
+      .andWhere('enrolment.status IN (:...active)', { active: [AdmissionStatus.ACTIVE, AdmissionStatus.WITHDRAWAL_REQUESTED] })
+      .andWhere('enrolment.admissionType = :temporary', { temporary: AdmissionType.TEMPORARY })
+      .getExists();
+    if (pending || temporary)
       throw new ConflictException(
         'Resolve outstanding offers and temporary admissions first',
       );
   }
 
   private finalRegisterQuery(manager: EntityManager, viewer: ReportViewer, scope: ReportScopeDto) {
-    return this.offerings(manager, viewer, scope)
-      .innerJoin(
-        Admission,
-        'enrolment',
-        'enrolment.collegeCourseId = offering.id',
-      )
-      .innerJoin('enrolment.application', 'application')
-      .innerJoin('enrolment.allotment', 'seat')
-      .innerJoin('seat.round', 'allocationRound')
+    return this.admissionRecords(manager, viewer, scope)
       .leftJoin('application.applicantProfile', 'profile')
-      .andWhere('seat.isTrial = false AND allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
+      .leftJoin('application.user', 'account')
+      .andWhere('seat.status = :admittedStatus', { admittedStatus: AllotmentStatus.PERMANENT_ADMITTED })
       .andWhere('enrolment.admissionType = :permanent', { permanent: AdmissionType.PERMANENT })
       .andWhere('enrolment.status IN (:...active)', {
         active: [
@@ -800,7 +894,7 @@ export class AdmissionReportService {
       .addSelect("DATE_FORMAT(enrolment.permanentAdmissionDate, '%Y-%m-%d')", 'admissionDate')
       .addSelect('enrolment.status', 'admissionStatus')
       .addSelect('application.applicationNumber', 'applicationNumber')
-      .addSelect('profile.fullName', 'studentName')
+      .addSelect("COALESCE(NULLIF(profile.fullName, ''), account.name)", 'studentName')
       .addSelect('college.collegeName', 'college')
       .addSelect('course.courseName', 'course')
       .addSelect('offering.id', 'collegeCourseId')

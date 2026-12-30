@@ -31,6 +31,7 @@ import {
 } from '../services/admission-report.service';
 import {
   AdmissionSummaryDto,
+  AdmissionSummaryPageDto,
   StudentReportDto,
   AllotmentReportDto,
   WithdrawalReportDto,
@@ -270,11 +271,25 @@ export class AdmissionReportController {
     return this.reports.vacancies(viewer, roundId, filters);
   }
 
+  @Get('summary/page')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Page through grouped UG admission counts' })
+  summaryPage(@CurrentUser() viewer: ReportViewer, @Query() filters: AdmissionSummaryPageDto) {
+    return this.reports.summaryPage(viewer, filters);
+  }
+
+  @Get('rounds/page')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Page through non-trial round results and list available vacancy rounds' })
+  roundsPage(@CurrentUser() viewer: ReportViewer, @Query() filters: ReportPageDto) {
+    return this.reports.roundsPage(viewer, filters);
+  }
+
   @Get('summary')
   @ApiOperation({
     summary: 'Group UG admissions by college, course or both',
     description:
-      'Uses the latest non-trial seat per application. Admitted includes permanent and temporary students. Pending withdrawals are counted within admissions until approved. Colleges see their own data only.',
+      'Uses admission records for admissions and exits, and the latest non-trial seat for outstanding offers. Admitted includes permanent and temporary students. Pending withdrawals are counted within admissions until approved. Colleges see their own data only.',
   })
   @ApiResponse({
     status: 200,
@@ -292,7 +307,7 @@ export class AdmissionReportController {
   @Permissions(PermissionModule.REPORTS, PermissionAction.EXPORT)
   @ApiOperation({
     summary:
-      'Download the grouped UG admission summary. Section staff need reports.export.',
+      'Download the grouped UG admission summary. Section staff need reports.view and reports.export.',
   })
   @ApiResponse({
     status: 200,
@@ -323,7 +338,7 @@ export class AdmissionReportController {
   @ApiOperation({
     summary: 'Export final permanent admissions',
     description:
-      'Access for ADMIN, SECTION, COLLEGE. Section staff need reports.export. College accounts can only access their own records. Close reporting and resolve outstanding offers, and temporary seats before export. Pending withdrawals remain listed until approval.',
+      'Access for ADMIN, SECTION, COLLEGE. Section staff need reports.view and reports.export. College accounts can only access their own records. Close reporting and resolve outstanding offers, and temporary seats before export. Pending withdrawals remain listed until approval.',
   })
   @ApiResponse({
     status: 200,

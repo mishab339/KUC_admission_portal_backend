@@ -140,6 +140,9 @@ export class AdminApplicationsService {
         subjects: academic.subjectMarks.map((mark) => ({
           sectionSubjectId: mark.sectionSubjectId,
           name: mark.sectionSubject.subject.subjectName,
+          sectionName: mark.sectionSubject.boardSection.section.sectionName,
+          sectionOrder: mark.sectionSubject.boardSection.displayOrder,
+          includeInQualifyingTotal: mark.sectionSubject.includeInQualifyingTotal,
           obtained: mark.obtainedMarks,
           maximum: mark.maxMarks,
         })),

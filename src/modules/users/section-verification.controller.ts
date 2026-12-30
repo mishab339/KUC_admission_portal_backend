@@ -1,5 +1,5 @@
 import { College } from '@/modules/colleges/entities/college.entity';
-import { BadRequestException, Body, ConflictException, Controller, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, ForbiddenException, Controller, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { ArrayNotEmpty, ArrayUnique, IsArray, IsIn, IsUUID, Length, Matches } from 'class-validator';
 import { DataSource, IsNull } from 'typeorm';
@@ -7,6 +7,11 @@ import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { SectionStaffPermission } from '@/modules/section-staffs/entities/section-staff-permission.entity';
+import { SectionStaffStatus } from '@/modules/section-staffs/enum/section-staff-status.enum';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
 import { UserRole } from './enums/user-role.enum';
 import { UserStatus } from './enums/user-status.enum';
 import { User } from './entities/user.entity';
@@ -37,8 +42,8 @@ class VerificationRequest {
 export class SectionVerificationController {
   constructor(private readonly database: DataSource) {}
 
-  private activeRecipients(ids?: string[]) {
-    const query = this.database.getRepository(User).createQueryBuilder('account')
+  private activeRecipients(ids?: string[], manager = this.database.manager) {
+    const query = manager.getRepository(User).createQueryBuilder('account')
       .leftJoin('account.Staff', 'staff')
       .leftJoin(College, 'college', 'college.userId = account.id AND college.deletedAt IS NULL')
       .select('account.id', 'id')
@@ -87,13 +92,51 @@ export class SectionVerificationController {
 
   @Patch(':id/approve')
   @Roles(UserRole.SECTION, UserRole.COLLEGE)
-  @ApiOperation({ summary: 'Approve a pending request assigned to the signed-in account' })
-  async approve(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') recipientId: string) {
-    if (!(await this.activeRecipients([recipientId])).length)
-      throw new ConflictException('Recipient account is inactive');
-    const result = await this.database.getRepository(SectionVerification)
-      .update({ id, recipientId, approvedAt: IsNull() }, { approvedAt: new Date() });
-    if (!result.affected) throw new ConflictException('No pending request assigned to you');
-    return { approved: true };
+  @ApiOperation({
+    summary: 'Approve a pending request assigned to the signed-in account',
+    description: 'Section staff need applications.view for student data or colleges.view for college data.',
+  })
+  async approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') recipientId: string,
+    @CurrentUser('role') role: UserRole,
+  ) {
+    if (!recipientId || (role !== UserRole.SECTION && role !== UserRole.COLLEGE))
+      throw new ForbiddenException('An assigned recipient is required');
+
+    return this.database.transaction(async manager => {
+      const pending = { id, recipientId, approvedAt: IsNull() };
+      const request = await manager.findOne(SectionVerification, {
+        where: pending,
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!request) throw new ConflictException('No pending request assigned to you');
+
+      if (role === UserRole.SECTION) {
+        // Permission and status changes take a write lock on this staff row.
+        const staff = await manager.findOne(SectionStaff, {
+          where: {
+            user: { id: recipientId, role, status: UserStatus.ACTIVE, deletedAt: IsNull() },
+            status: SectionStaffStatus.ACTIVE, deletedAt: IsNull(),
+          },
+          lock: { mode: 'pessimistic_read' },
+        });
+        if (!staff) throw new ForbiddenException('Staff account is inactive');
+        if (request.type !== 'student' && request.type !== 'college')
+          throw new ForbiddenException('Unknown verification type');
+        const module = request.type === 'student' ? PermissionModule.APPLICATIONS : PermissionModule.COLLEGES;
+        const grants = await manager.find(SectionStaffPermission, {
+          where: { staffId: staff.id, module, action: PermissionAction.VIEW, isGranted: true },
+        });
+        if (!grants.some(grant => grant.isValid()))
+          throw new ForbiddenException('You need permission to view this data before approving it');
+      } else if (!(await this.activeRecipients([recipientId], manager)).length) {
+        throw new ConflictException('Recipient account is inactive');
+      }
+
+      const result = await manager.update(SectionVerification, pending, { approvedAt: new Date() });
+      if (!result.affected) throw new ConflictException('No pending request assigned to you');
+      return { approved: true };
+    });
   }
 }

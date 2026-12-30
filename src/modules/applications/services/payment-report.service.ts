@@ -1,11 +1,12 @@
-import { AdmissionPayment } from '@/modules/admission/entities/admission-payment.entity';
+import { Admission, AdmissionStatus } from '@/modules/admission/entities/admission.entity';
+import { AdmissionPayment, AdmissionPaymentStatus } from '@/modules/admission/entities/admission-payment.entity';
 import { Allotment } from '@/modules/allotment/entities/allotment.gemini.entity';
 import { RoundType } from '@/modules/allotment/entities/allotment-round.entity';
 import { AdmissionFeeReportDto } from '../dto/payment-report.dto';
 import { Injectable, Optional } from '@nestjs/common';
 import { Brackets, DataSource } from 'typeorm';
 import { Application } from '../entities/application.entity';
-import { ApplicationPayment } from '../entities/application-payment.entity';
+import { ApplicationPayment, ApplicationPaymentStatus } from '../entities/application-payment.entity';
 import { ApplicationType } from '../enum/application-type.enum';
 import { FeeCategory } from '../enum/fee-category.enum';
 import { PaymentReportDto } from '../dto/payment-report.dto';
@@ -28,7 +29,8 @@ export class PaymentReportService {
           'seat.id=fee.allotmentId AND seat.applicationId=fee.applicationId',
         )
         .innerJoin('seat.round', 'allocationRound')
-        .innerJoin('seat.application', 'application')
+        .innerJoin('seat.application', 'application', 'application.userId = fee.userId')
+        .leftJoin('application.user', 'account')
         .leftJoin('application.applicantProfile', 'profile')
         .innerJoin('seat.collegeCourse', 'offering')
         .innerJoin('offering.college', 'college')
@@ -39,18 +41,45 @@ export class PaymentReportService {
         .andWhere('application.applicationType IN (:...types)', {
           types: [String(ApplicationType.UG), 'UG'],
         });
+      // One row per original order, even when the account has changed seats.
+      const currentAdmission = query.subQuery()
+        .select('candidate.id')
+        .from(Admission, 'candidate')
+        .where('candidate.userId = fee.userId')
+        .andWhere('candidate.status IN (:...activeStatuses)', {
+          activeStatuses: [AdmissionStatus.ACTIVE, AdmissionStatus.WITHDRAWAL_REQUESTED],
+        })
+        .orderBy('candidate.admissionDate', 'DESC')
+        .addOrderBy('candidate.id', 'DESC')
+        .limit(1)
+        .getQuery();
+      query.leftJoin(Admission, 'currentAdmission', 'currentAdmission.id = ' + currentAdmission)
+        .leftJoin('currentAdmission.application', 'currentApplication')
+        .leftJoin('currentAdmission.collegeCourse', 'currentOffering')
+        .leftJoin('currentOffering.college', 'currentCollege')
+        .leftJoin('currentOffering.course', 'currentCourse');
       if (status) query.andWhere('fee.status = :status', { status });
       if (search?.trim())
         query.andWhere(
-          '(application.applicationNumber LIKE :term OR profile.fullName LIKE :term OR fee.transactionId LIKE :term)',
-          { term: '%' + search.trim() + '%' },
+          '(application.applicationNumber LIKE :term OR currentApplication.applicationNumber LIKE :term OR profile.fullName LIKE :term OR account.name LIKE :term OR fee.transactionId LIKE :term OR fee.id = :orderId)',
+          { term: '%' + search.trim() + '%', orderId: search.trim() },
         );
       const total = await query.getCount();
       const items = await query
         .select('fee.id', 'id')
         .addSelect('fee.amountPaise', 'amountPaise')
         .addSelect('application.applicationNumber', 'applicationNumber')
-        .addSelect('profile.fullName', 'studentName')
+         .addSelect("COALESCE(NULLIF(profile.fullName, ''), account.name)", 'studentName')
+        .addSelect('currentApplication.applicationNumber', 'currentApplicationNumber')
+        .addSelect('currentAdmission.admissionType', 'admissionType')
+        .addSelect('currentAdmission.status', 'admissionStatus')
+        .addSelect('currentCollege.collegeName', 'currentCollege')
+        .addSelect('currentCourse.courseName', 'currentCourse')
+        .addSelect(subquery => subquery.select('COUNT(*)').from(AdmissionPayment, 'otherFee')
+          .where('otherFee.userId = fee.userId')
+          .andWhere('otherFee.status <> :failed', { failed: AdmissionPaymentStatus.FAILED }), 'openFeeCount')
+        .addSelect(subquery => subquery.select('COUNT(*)').from(ApplicationPayment, 'registration')
+          .where('registration.transactionId = fee.transactionId'), 'sharedReferenceCount')
         .addSelect('college.collegeName', 'college')
         .addSelect('course.courseName', 'course')
         .addSelect('allocationRound.roundNumber', 'roundNumber')
@@ -63,7 +92,7 @@ export class PaymentReportService {
         .offset((page - 1) * pageSize)
         .limit(pageSize)
         .getRawMany();
-      return { items, total };
+      return { items, total, gatewayConfigured: !!this.gateway?.admissionFeePaise };
     });
   }
 
@@ -145,6 +174,11 @@ export class PaymentReportService {
         .select('application.id', 'applicationId')
         .addSelect('application.applicationNumber', 'applicationNumber')
         .addSelect('application.isApplicationFeePaid', 'feePaid')
+        .addSelect(subquery => subquery.select('COUNT(*)').from(ApplicationPayment, 'paidOrder')
+          .where('paidOrder.applicationId = application.id')
+          .andWhere('paidOrder.status = :confirmed', { confirmed: ApplicationPaymentStatus.PAID }), 'paidOrderCount')
+        .addSelect(subquery => subquery.select('COUNT(*)').from(AdmissionPayment, 'admissionFee')
+          .where('admissionFee.transactionId = payment.transactionId'), 'sharedReferenceCount')
         .addSelect(studentName, 'studentName')
         .addSelect(category, 'feeCategory')
         .addSelect('payment.isOec', 'isOec')
@@ -161,7 +195,7 @@ export class PaymentReportService {
         .offset((page - 1) * pageSize)
         .limit(pageSize)
         .getRawMany();
-      return { page, pageSize, total: Number(count.total), items };
+      return { page, pageSize, total: Number(count.total), items, gatewayConfigured: !!this.gateway };
     });
   }
 }

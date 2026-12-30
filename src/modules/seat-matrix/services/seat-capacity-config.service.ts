@@ -38,7 +38,6 @@ export class SeatCapacityConfigService {
     collegeCourseId: string,
     dto: UpsertSeatCapacityConfigDto,
   ): Promise<SeatCapacityConfig> {
-    const config = await this.prepareCapacity(collegeCourseId, dto);
     return this.dataSource.transaction(async (manager) => {
       await requireOpenAdmissions(manager);
       const matrix = await manager.findOne(SeatMatrix, {
@@ -47,7 +46,10 @@ export class SeatCapacityConfigService {
       });
       if (matrix && matrix.status !== SeatMatrixStatus.DRAFT)
         throw new BadRequestException('Only draft matrices can be modified.');
-      return manager.save(SeatCapacityConfig, config);
+      const config = await this.prepareCapacity(collegeCourseId, dto);
+      const saved = await manager.save(SeatCapacityConfig, config);
+      if (matrix) await manager.update(SeatMatrix, matrix.id, { updatedAt: new Date() });
+      return saved;
     });
   }
 
@@ -143,19 +145,15 @@ export class SeatCapacityConfigService {
       const updated: SeatCapacityConfig[] = [];
       const skipped: { collegeCourseId: string; reason: string }[] = [];
       for (const cc of courses) {
-        const published = await manager.findOne(SeatMatrix, {
-          where: {
-            collegeCourseId: cc.id,
-            academicYear,
-            status: In([SeatMatrixStatus.APPROVED, SeatMatrixStatus.PUBLISHED, SeatMatrixStatus.LOCKED]),
-          },
-          select: { id: true, status: true },
+        const matrix = await manager.findOne(SeatMatrix, {
+          where: { collegeCourseId: cc.id, academicYear },
+          lock: { mode: 'pessimistic_write' },
         });
 
-        if (published) {
+        if (matrix && matrix.status !== SeatMatrixStatus.DRAFT) {
           skipped.push({
             collegeCourseId: cc.id,
-            reason: `SeatMatrix is already ${published.status}`,
+            reason: `SeatMatrix is already ${matrix.status}`,
           });
           continue;
         }
@@ -185,6 +183,7 @@ export class SeatCapacityConfigService {
         });
 
         updated.push(await manager.save(SeatCapacityConfig, config));
+        if (matrix) await manager.update(SeatMatrix, matrix.id, { updatedAt: new Date() });
       }
       return { updatedCount: updated.length, skipped };
     });

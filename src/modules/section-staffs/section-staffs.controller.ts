@@ -7,6 +7,7 @@ import {
   Delete,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -296,6 +297,7 @@ export class SectionStaffController {
 
   @RequireRoles(Role.SECTION)
   @Get('me/permission')
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get own Permission' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Permissions retrieved' })
   async getMyPermission(@CurrentUser('staffId') staffId: string) {

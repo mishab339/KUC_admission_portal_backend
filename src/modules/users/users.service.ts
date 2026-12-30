@@ -1,3 +1,6 @@
+import { synchronizeStaffProfile } from '@/modules/section-staffs/synchronize-staff-profile';
+import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
+import { SectionStaffStatus } from '@/modules/section-staffs/enum/section-staff-status.enum';
 import { College } from '@/modules/colleges/entities/college.entity';
 import { UnauthorizedException } from '@nestjs/common';
 import {
@@ -220,17 +223,12 @@ export class UsersService {
     try {
       const user = await this.findById(id);
 
-      // Check if email is being updated and if it already exists
-      //       if (updateUserDto.email && updateUserDto.email !== user.email) {
-      //     const existingUser = await this.findByEmail(updateUserDto.email);
-      //     if (existingUser) {
-      //       throw new ConflictException('Email already exists');
-      //     }
-      //   }
-
-      // Don't allow password update through this method
-      //   delete updateUserDto.password;
-
+      if (user.role === UserRole.SECTION &&
+          (updateUserDto.name !== undefined || updateUserDto.phoneNumber !== undefined)) {
+        if (updateUserDto.role !== undefined || updateUserDto.status !== undefined)
+          throw new ConflictException('Save section profile changes separately from role or status changes');
+        return await this.updateSectionProfile(id, updateUserDto, false);
+      }
       Object.assign(user, updateUserDto);
       const updatedUser = await this.userRepo.save(user);
 
@@ -251,23 +249,43 @@ export class UsersService {
   }
 
 
-  async startSession(id:string,refreshToken:string) {
-    await this.userRepo.update(id,{refreshToken});
-  }
-  async rotateSession(id:string,previousDigest:string,refreshToken:string) {
-    const result=await this.userRepo.update({id,refreshToken:previousDigest},{refreshToken});
-    if(result.affected!==1) throw new UnauthorizedException('Session expired');
-  }
-  async invalidateSession(id: string): Promise<void> {
-    await this.userRepo.update(id, {
-      isRevoked: true,
-      refreshToken: null,
-    });
+  async startSession(id: string, refreshToken: string) {
+    const result = await this.userRepo.update(
+      { id, status: UserStatus.ACTIVE, deletedAt: IsNull() },
+      { refreshToken, isRevoked: false },
+    );
+    if (result.affected !== 1) throw new UnauthorizedException();
   }
 
-  async reactivateSession(userId: string): Promise<void> {
-    await this.userRepo.update(userId, {
-      isRevoked: false,
+  async rotateSession(id: string, previousDigest: string, refreshToken: string) {
+    const result = await this.userRepo.update(
+      { id, refreshToken: previousDigest, status: UserStatus.ACTIVE, deletedAt: IsNull(), isRevoked: false },
+      { refreshToken },
+    );
+    if (result.affected !== 1) throw new UnauthorizedException('Session expired');
+  }
+
+  async invalidateSession(id: string, currentDigest: string): Promise<void> {
+    const result = await this.userRepo.update(
+      { id, refreshToken: currentDigest },
+      { isRevoked: true, refreshToken: null },
+    );
+    if (result.affected !== 1) throw new UnauthorizedException('Session expired');
+  }
+
+  private updateSectionProfile(id: string, changes: UpdateProfileDto, selfService: boolean) {
+    return this.dataSource.transaction(async manager => {
+      const staff = await manager.findOne(SectionStaff, {
+        where: { user: { id }, deletedAt: IsNull() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!staff) throw new ConflictException('No linked staff record found');
+      if (selfService && staff.status !== SectionStaffStatus.ACTIVE)
+        throw new UnauthorizedException('Staff account is inactive');
+
+      const account = await synchronizeStaffProfile(manager, staff, changes);
+      await manager.save(staff);
+      return account;
     });
   }
 
@@ -275,6 +293,9 @@ export class UsersService {
     const { name, phoneNumber } = updateDto;
     if (name === undefined && phoneNumber === undefined)
       throw new BadRequestException('Provide a name or phone number');
+    const user = await this.findById(id);
+    if (user.role === UserRole.SECTION)
+      return this.updateSectionProfile(id, updateDto, true);
     await this.userRepo.update({ id, deletedAt: IsNull() }, { name, mobileNumber: phoneNumber });
     return this.findById(id);
   }
@@ -384,23 +405,13 @@ export class UsersService {
     });
   }
 
-  async logLoginActivity(
-    userId: string,
-    ipAddress: string,
-    userAgent: string,
-  ): Promise<void> {
-    await this.updateLastLogin(userId, ipAddress);
-    this.logger.log(
-      `Login activity - User: ${userId}, IP: ${ipAddress},Agent: ${userAgent}`,
-    );
-  }
 
   // ==================== LOGIN ATTEMPTS ====================
 
   async incrementLoginAttempt(userId: string): Promise<void> {
     const user = await this.findById(userId);
     user.incrementLoginAttempt();
-    await this.userRepo.save(user);
+    await this.userRepo.update(userId, { loginAttempts: user.loginAttempts, lockedUntil: user.lockedUntil });
 
     if (user.isLocked()) {
       this.logger.warn(`User account locked: ${userId}`);
@@ -410,7 +421,7 @@ export class UsersService {
   async resetLoginAttempts(userId: string): Promise<void> {
     const user = await this.findById(userId);
     user.resetLoginAttempts();
-    await this.userRepo.save(user);
+    await this.userRepo.update(userId, { loginAttempts: user.loginAttempts, lockedUntil: user.lockedUntil });
   }
 
   // ==================== TOKEN MANAGEMENT ====================

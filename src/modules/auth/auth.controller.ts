@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Patch,
   Post,
   Request,
@@ -24,7 +25,6 @@ import { IpAddress } from '@/modules/auth/decorator/ip-address.decorator';
 import { string } from 'joi';
 import { LocalAuthGuard } from '@/modules/auth/guards/local-auth.guard';
 import { LoginDto } from '@/modules/auth/dto/login.dto';
-import { UserAgent } from '@/modules/auth/decorator/user-agent.decorator';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { JwtRefreshAuthGuard } from '@/modules/auth/guards/jwt-refresh-auth.guard';
@@ -65,12 +65,11 @@ export class AuthController {
   async login(
     @Request() req,
     @IpAddress() ipAddress: string,
-    @UserAgent() userAgent: string,
   ) {
     const result = await this.authService.login(req.user);
 
     // Log login activity
-    await this.userService.logLoginActivity(req.user.id, ipAddress, userAgent);
+    await this.userService.updateLastLogin(req.user.id, ipAddress);
 
     return {
       statusCode: HttpStatus.OK,
@@ -95,12 +94,11 @@ export class AuthController {
   async applicantLogin(
     @Request() req,
     @IpAddress() ipAddress: string,
-    @UserAgent() userAgent: string,
   ) {
     const result = await this.authService.login(req.user);
 
     // Log login activity
-    await this.userService.logLoginActivity(req.user.id, ipAddress, userAgent);
+    await this.userService.updateLastLogin(req.user.id, ipAddress);
 
     return {
       statusCode: HttpStatus.OK,
@@ -118,8 +116,8 @@ export class AuthController {
     status: HttpStatus.OK,
     description: 'Logout successful',
   })
-  async logout(@CurrentUser('id') userId: string) {
-    await this.authService.logout(userId);
+  async logout(@CurrentUser('id') userId: string, @CurrentUser('sid') sid: string) {
+    await this.authService.logout(userId, sid);
     return {
       statusCode: HttpStatus.OK,
       message: 'Logout successful',
@@ -370,13 +368,13 @@ export class AuthController {
   @Get('sessions')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get all active sessions for current user' })
+  @ApiOperation({ summary: 'Get the current session and its revocation reference' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Sessions retrieved successfully',
   })
-  async getSessions(@CurrentUser('id') userId: string) {
-    const sessions = await this.authService.getUserSessions(userId);
+  async getSessions(@CurrentUser('id') userId: string, @CurrentUser('sid') sid: string) {
+    const sessions = await this.authService.getUserSessions(userId, sid);
     return {
       statusCode: HttpStatus.OK,
       message: 'Sessions retrieved successfully',
@@ -389,16 +387,17 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Revoke a specific session' })
+  @ApiOperation({ summary: 'Revoke the current session using the reference returned by GET /auth/sessions' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Session revoked successfully',
   })
   async revokeSession(
     @CurrentUser('id') userId: string,
-    @Body('sessionId') sessionId: string,
+    @CurrentUser('sid') sid: string,
+    @Param('sessionId') sessionId: string,
   ) {
-    await this.authService.revokeSession(userId, sessionId);
+    await this.authService.revokeSession(userId, sid, sessionId);
     return {
       statusCode: HttpStatus.OK,
       message: 'Session revoked successfully',
@@ -410,7 +409,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Revoke all sessions except current' })
+  @ApiOperation({ summary: 'Revoke all sessions including the current session' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'All sessions revoked successfully',
@@ -419,7 +418,7 @@ export class AuthController {
     await this.authService.revokeAllSessions(userId);
     return {
       statusCode: HttpStatus.OK,
-      message: 'All other sessions have been revoked',
+      message: 'All sessions have been revoked',
     };
   }
 

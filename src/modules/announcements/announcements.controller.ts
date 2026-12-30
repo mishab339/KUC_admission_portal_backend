@@ -1,3 +1,4 @@
+import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
@@ -118,7 +119,7 @@ export class AnnouncementsController {
   @ApiOperation({ summary: 'Get single news by ID (public)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News retrieved' })
   async findOnePublic(@Param('id', ParseUUIDPipe) id: string) {
-    const news = await this.announcementsService.findOne(id);
+    const news = await this.announcementsService.findOnePublic(id);
 
     // Increment view count
     await this.announcementsService.incrementViewCount(id, 'anonymous');
@@ -148,8 +149,8 @@ export class AnnouncementsController {
   @ApiResponse({ status: HttpStatus.CREATED, description: 'News created' })
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.CREATE)
-  async create(@Body() createDto: CreateAnnouncementDto) {
-    const announcement = await this.announcementsService.create(createDto);
+  async create(@Body() createDto: CreateAnnouncementDto, @CurrentUser('id') userId: string) {
+    const announcement = await this.announcementsService.create(createDto, userId);
     return {
       statusCode: HttpStatus.CREATED,
       message: 'News created successfully',
@@ -210,8 +211,9 @@ export class AnnouncementsController {
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateDto: UpdateAnnouncementsDto,
+    @CurrentUser('id') userId: string,
   ) {
-    const announcement = await this.announcementsService.update(id, updateDto);
+    const announcement = await this.announcementsService.update(id, updateDto, userId);
     return {
       statusCode: HttpStatus.OK,
       message: 'Announcement updated successfully',

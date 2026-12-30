@@ -1,3 +1,5 @@
+import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
+import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
 import { Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ActivityStatus } from '@/modules/section-staffs/enum/activity-status.enum';
@@ -63,9 +65,18 @@ export class PermissionGuard implements CanActivate {
           this.logger.error('Unable to record staff activity for ' + operation),
         );
     });
-    return (
-      !!user.staffId &&
-      this.staff.hasPermission(user.staffId, grant.module, grant.action)
-    );
+    if (!user.staffId) return false;
+    const requiresView =
+      grant.action !== PermissionAction.VIEW &&
+      (grant.module === PermissionModule.NOTIFICATIONS ||
+        grant.module === PermissionModule.FLASH_NEWS ||
+        grant.module === PermissionModule.SEAT_MATRIX ||
+        (grant.module === PermissionModule.REPORTS && grant.action === PermissionAction.EXPORT));
+    if (!requiresView) return this.staff.hasPermission(user.staffId, grant.module, grant.action);
+    const [canView, canPerformAction] = await this.staff.checkPermissions(user.staffId, [
+      { module: grant.module, action: PermissionAction.VIEW },
+      grant,
+    ]);
+    return canView && canPerformAction;
   }
 }

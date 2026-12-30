@@ -1,7 +1,6 @@
 import {
   Injectable,
   ExecutionContext,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
@@ -20,21 +19,5 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       return true;
     }
     return super.canActivate(context);
-  }
-
-  handleRequest<TUser = any>(
-    err: any,
-    user: any,
-    info: any,
-  ): TUser {
-    console.log(err,user,info)
-    if (err || !user) {
-      const authError =
-        info?.message ||
-        err?.message ||
-        'Invalid token or user not authenticated';
-      throw err || new UnauthorizedException(authError);
-    }
-    return user;
   }
 }

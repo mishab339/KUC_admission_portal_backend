@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
 import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
 import { PermissionAction } from '@/modules/section-staffs/enum/permission-action.enum';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -58,14 +58,20 @@ export class AdminCorrectionRequestController {
 
   @Get()
   @ApiOperation({ summary: 'Search correction tickets by number, application or subject' })
+  @ApiQuery({ name: 'marksApplicationNumber', required: false, type: String,
+    description: 'Exact UG application number for marks correction tickets only' })
+  @ApiQuery({ name: 'profileApplicationNumber', required: false, type: String,
+    description: 'Exact UG application number for personal, contact and other profile tickets' })
   list(
     @Query('status') status: CorrectionRequestStatus | undefined,
     @Query('search') search: string | undefined,
     @Query('page', new ParseIntPipe({ optional: true })) page = 1,
     @Query('limit', new ParseIntPipe({ optional: true })) limit = 25,
+    @Query('profileApplicationNumber') profileApplicationNumber?: string,
+    @Query('marksApplicationNumber') marksApplicationNumber?: string,
   ) {
     return this.correctionRequestService.listForAdmin(
-      { status, search },
+      { status, search, profileApplicationNumber, marksApplicationNumber },
       page,
       limit,
     );
@@ -95,8 +101,20 @@ export class AdminCorrectionRequestController {
   }
 
   @Get(':requestId')
-  getThread(@Param('requestId', new ParseUUIDPipe()) requestId: string) {
-    return this.correctionRequestService.getThreadForAdmin(requestId);
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'View a correction conversation with permitted change history and attachments' })
+  async getThread(
+    @Param('requestId', new ParseUUIDPipe()) requestId: string,
+    @CurrentUser('role') role: UserRole,
+    @CurrentUser('staffId') staffId: string,
+  ) {
+    if (role === UserRole.ADMIN)
+      return this.correctionRequestService.getThreadForAdmin(requestId, true, true);
+    const [canViewApplication, canViewDocuments] = await this.staff.checkPermissions(staffId, [
+      { module: PermissionModule.APPLICATIONS, action: PermissionAction.VIEW },
+      { module: PermissionModule.DOCUMENTS, action: PermissionAction.VIEW },
+    ]);
+    return this.correctionRequestService.getThreadForAdmin(requestId, canViewApplication, canViewDocuments);
   }
 
 
@@ -118,7 +136,7 @@ export class AdminCorrectionRequestController {
     );
   }
 
-  @ApiOperation({summary:'Review a correction or apply corrected values and mark it fixed',description:'For fixed status, provide corrected marks, profile fields or a document attachment from the same request. Changes are recorded in the request history.'})
+  @ApiOperation({summary:'Review a correction or apply corrected values and mark it fixed',description:'For fixed status, provide corrected marks, profile fields or a document attachment from the same request. Profile and marks changes require applications.view. Document replacements require documents.view. Changes are recorded in the request history.'})
   @Roles(UserRole.SECTION)
   @Permissions(PermissionModule.STUDENT_VERIFICATION, PermissionAction.UPDATE)
   @Patch(':requestId/status')

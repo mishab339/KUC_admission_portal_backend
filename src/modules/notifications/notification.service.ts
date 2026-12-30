@@ -128,7 +128,8 @@ export class NotificationService {
   async updateNotification(
     id: string,
     dto: UpdateNotificationDto,
-    updatedBy?: string,
+    updatedBy: string,
+    role: UserRole,
   ): Promise<Notification> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -142,6 +143,9 @@ export class NotificationService {
       if (!notification) {
         throw new NotFoundException(`Notification is not found`);
       }
+
+      if (role !== UserRole.ADMIN && (!updatedBy || notification.createdBy !== updatedBy))
+        throw new ForbiddenException('You can only edit your own notifications.');
 
       const newTargetType = dto.targetType ?? notification.targetType;
       const newTargetValue = newTargetType === NotificationTargetType.ALL
@@ -235,7 +239,7 @@ export class NotificationService {
         `Failed to update notification "${id}": ${error.message}`,
         error.stack,
       );
-      if (error instanceof NotFoundException) {
+      if (error instanceof NotFoundException || error instanceof ForbiddenException) {
         throw error;
       }
       throw new InternalServerErrorException(
@@ -314,7 +318,28 @@ export class NotificationService {
     await this.notificationRepo.remove(notification);
   }
 
-  async findAll({ page = 1, limit = 10, search }: FilterNotificationDto) {
+  async inbox(userId: string, { page = 1, limit = 10, search }: FilterNotificationDto) {
+    if (!userId) throw new ForbiddenException();
+    const query = this.userMapRepo.createQueryBuilder('recipient')
+      .innerJoinAndSelect('recipient.notification', 'notification')
+      .where('recipient.userId = :userId', { userId });
+    if (search?.trim()) {
+      query.andWhere('(notification.title LIKE :term OR notification.description LIKE :term)', {
+        term: '%' + search.trim() + '%',
+      });
+    }
+    const [rows, totalItems] = await query.orderBy('recipient.createdAt', 'DESC')
+      .addOrderBy('recipient.id', 'DESC').skip((page - 1) * limit).take(limit).getManyAndCount();
+    return {
+      data: rows.map(({notification, isRead}) => ({
+        id: notification.id, title: notification.title, description: notification.description,
+        createdAt: notification.createdAt, isRead,
+      })),
+      meta: { totalItems, totalPages: Math.ceil(totalItems / limit) },
+    };
+  }
+
+  async findAll({ page = 1, limit = 10, search }: FilterNotificationDto, createdBy?: string) {
     const query = this.notificationRepo.createQueryBuilder('notification');
     if (search?.trim()) {
       const conditions = ['title', 'description', 'targetType', 'targetValue'].map(
@@ -324,6 +349,7 @@ export class NotificationService {
         search: search.trim().toLowerCase(),
       });
     }
+    if (createdBy !== undefined) query.andWhere('notification.createdBy = :createdBy', { createdBy });
     const [data, totalItems] = await query
       .orderBy('notification.createdAt', 'DESC')
       .addOrderBy('notification.id', 'ASC')

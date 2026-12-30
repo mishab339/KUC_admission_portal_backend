@@ -257,7 +257,7 @@ export class CorrectionRequestService {
   }
 
   async listForAdmin(
-    filters: { status?: CorrectionRequestStatus; search?: string },
+    filters: { status?: CorrectionRequestStatus; search?: string; profileApplicationNumber?: string; marksApplicationNumber?: string },
     page = 1,
     limit = 25,
   ) {
@@ -269,6 +269,23 @@ export class CorrectionRequestService {
     const query = this.requestRepo.createQueryBuilder('request')
       .innerJoin('request.application', 'application')
       .addSelect(['application.id', 'application.applicationNumber']);
+    const marksOnly = filters.marksApplicationNumber !== undefined;
+    if (marksOnly && filters.profileApplicationNumber !== undefined)
+      throw new BadRequestException('Choose either profile or marks corrections');
+    if (marksOnly || filters.profileApplicationNumber !== undefined) {
+      const applicationNumber = marksOnly ? filters.marksApplicationNumber : filters.profileApplicationNumber;
+      if (typeof applicationNumber !== 'string' || !applicationNumber.trim())
+        throw new BadRequestException('Enter an application number');
+      query.andWhere('application.applicationNumber = :applicationNumber', { applicationNumber: applicationNumber.trim() })
+        .andWhere('application.applicationType IN (:...types)', { types: [String(ApplicationType.UG), 'UG'] })
+        .andWhere('request.category IN (:...categories)', {
+          categories: marksOnly ? [CorrectionRequestCategory.MARKS_CORRECTION] : [
+            CorrectionRequestCategory.PERSONAL_DETAILS,
+            CorrectionRequestCategory.CONTACT_DETAILS,
+            CorrectionRequestCategory.OTHER,
+          ],
+        });
+    }
     const search = filters.search?.trim().toLowerCase();
     if (search) {
       query.andWhere(
@@ -316,7 +333,7 @@ export class CorrectionRequestService {
     return file;
   }
 
-  async getThreadForAdmin(requestId: string) {
+  async getThreadForAdmin(requestId: string, canViewApplication: boolean, canViewDocuments: boolean) {
     const request = await this.requestRepo.findOne({
       where: { id: requestId },
       relations: ['messages', 'messages.attachments'],
@@ -324,6 +341,14 @@ export class CorrectionRequestService {
     });
     if (!request)
       throw new NotFoundException(`Correction request ${requestId} not found`);
+    const documentRequest = request.category === CorrectionRequestCategory.PHOTO_SIGNATURE ||
+      request.category === CorrectionRequestCategory.CATEGORY_CERTIFICATE;
+    const canViewChanges = documentRequest ? canViewDocuments : canViewApplication;
+    for (const message of request.messages) {
+      if (!canViewDocuments) message.attachments = [];
+      if (!canViewChanges && message.newStatus === CorrectionRequestStatus.FIXED)
+        message.body = 'Correction applied. Additional permission is required to view the changes.';
+    }
     return request;
   }
 
@@ -427,7 +452,7 @@ export class CorrectionRequestService {
           `Correction request ${requestId} not found`,
         );
 
-      await requireCorrectionReviewer(manager, reviewerUserId, newStatus);
+      await requireCorrectionReviewer(manager, reviewerUserId, newStatus, dto.correction);
       this.assertValidTransition(request.status, newStatus);
 
       if (newStatus === CorrectionRequestStatus.FIXED) {

@@ -172,9 +172,11 @@ export class AuthService {
 
   // ==================== LOGOUT ====================
 
-  async logout(userId: string) {
-    await this.userService.invalidateSession(userId);
-    this.logger.log(`User logged out: ${userId}`);
+  async logout(userId: string, sid: string) {
+    const user = await this.userService.findById(userId);
+    if (!user.refreshToken || createHash('sha256').update(user.refreshToken).digest('hex') !== sid)
+      throw new UnauthorizedException('Session expired');
+    await this.userService.invalidateSession(userId, user.refreshToken);
     return { message: 'Logged out successfully' };
   }
 
@@ -364,13 +366,11 @@ export class AuthService {
   }
 
   // ==================== SESSION MANAGEMENT ====================
-  async getUserSessions(userId: string) {
-    // This is a placeholder - implement actual session tracking if needed
-    // You might want to store sessions in Redis or a database table
+  async getUserSessions(userId: string, sid: string) {
     const user = await this.userService.findById(userId);
-
     return {
       currentSession: {
+        sessionId: this.sessionReference(sid),
         userId: user.id,
         email: user.email,
         lastLogin: user.lastLoginAt,
@@ -379,17 +379,19 @@ export class AuthService {
     };
   }
 
-  async revokeSession(userId: string, _sessionId: string) {
-    // Placeholder for session revocation
-    // Implement based on your session storage mechanism
-    this.logger.log(`Session revoked for user: ${userId}`);
-    return { message: 'Session revoked' };
+  // Keep the JWT session identifier out of request URLs.
+  private sessionReference(sid: string) {
+    return createHash('sha256').update(sid).digest('hex');
+  }
+
+  async revokeSession(userId: string, sid: string, sessionId: string) {
+    if (sessionId !== this.sessionReference(sid))
+      throw new NotFoundException('Session not found');
+    await this.logout(userId, sid);
   }
 
   async revokeAllSessions(userId: string) {
-    // Invalidate refresh token to logout from all devices
     await this.userService.updateRefreshToken(userId, null);
-    this.logger.log(`All sessions revoked for user: ${userId}`);
     return { message: 'All sessions revoked' };
   }
 }

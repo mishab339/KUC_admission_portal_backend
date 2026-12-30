@@ -21,7 +21,7 @@ export class SectionPaymentController {
   @ApiOperation({
     summary: 'Monitor UG registration fees by application and payment attempt',
     description:
-      'Requires payments.view. Includes applications without an order. Amounts are in paise. The application fee flag is independent of each attempt.',
+      'Requires payments.view. Includes applications without an order. Amounts are in paise. The paid order count is per application across all attempts. Shared references also appear in admission fees.',
   })
   registrationFees(@Query() filters: PaymentReportDto) {
     return this.reports.list(filters);
@@ -32,7 +32,7 @@ export class SectionPaymentController {
   @ApiOperation({
     summary: 'View UG admission fee records by original payment order',
     description:
-      'Requires payments.view. Failed attempts are shown separately from the current account fee.',
+      'Requires payments.view. Shows original order and current admission separately. The account fee count excludes failed attempts.',
   })
   admissionFees(@Query() filters: AdmissionFeeReportDto) {
     return this.reports.admissionFees(filters);

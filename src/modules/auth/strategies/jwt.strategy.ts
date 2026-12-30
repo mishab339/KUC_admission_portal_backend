@@ -5,7 +5,6 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { JwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserStatus } from '@/modules/users/enums/user-status.enum';
-import { first } from 'rxjs';
 import { UsersService } from '@/modules/users/users.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { CollegeService } from '@/modules/colleges/services/colleges.service';
@@ -26,8 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
   async validate(payload: JwtPayload) {
-    console.log(payload);
-    if (!payload?.sub || !payload.role || payload.kind !== 'access')
+    if (typeof payload?.sub !== 'string' || !payload.sub || !payload.role || payload.kind !== 'access' || !payload.sid || !Number.isFinite(payload.exp))
       throw new UnauthorizedException();
 
     const user = await this.usersService.findById(payload.sub);
@@ -41,10 +39,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Account or session is no longer active');
     }
     if (
-      process.env.NODE_ENV !== 'development' &&
-      (!user.refreshToken ||
+      !user.refreshToken ||
         payload.sid !==
-          createHash('sha256').update(user.refreshToken).digest('hex'))
+          createHash('sha256').update(user.refreshToken).digest('hex')
     ) {
       throw new UnauthorizedException('Session expired');
     }
@@ -54,6 +51,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         : undefined;
     return {
       id: user.id,
+      sid: payload.sid,
       email: user.email,
       role: user.role,
       staffId: staff?.id,

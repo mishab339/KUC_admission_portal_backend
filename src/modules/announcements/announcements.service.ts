@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Announcements } from '@/modules/announcements/entities/announcement.entity';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, LessThanOrEqual, MoreThanOrEqual, Or, Repository } from 'typeorm';
 import { CreateAnnouncementDto } from '@/modules/announcements/dto/create-announcement.dto';
 import { maxLength } from 'class-validator';
 import { AnnouncementStatus } from '@/modules/announcements/enums/announcement-status.enum';
@@ -66,7 +66,7 @@ export class AnnouncementsService {
     }
   }
   // ==================== READ ====================
-  async findAll(filterDto: FilterAnnouncementDto): Promise<{
+  async findAll(filterDto: FilterAnnouncementDto, publicOnly = false): Promise<{
     data: Announcements[];
     total: number;
     page: number;
@@ -96,6 +96,8 @@ export class AnnouncementsService {
 
       //filter soft deleted
       queryBuilder.where('announcements.deletedAt IS NULL');
+
+      if (publicOnly) queryBuilder.andWhere(this.publicAnnouncementConditions());
 
       if (search) {
         queryBuilder.andWhere(
@@ -194,6 +196,24 @@ export class AnnouncementsService {
     }
     return announcement;
   }
+  private publicAnnouncementConditions() {
+    const now = new Date();
+    return {
+      status: AnnouncementStatus.PUBLISHED,
+      deletedAt: IsNull(),
+      publishedAt: LessThanOrEqual(now),
+      expiresAt: Or(IsNull(), MoreThanOrEqual(now)),
+    };
+  }
+
+  async findOnePublic(id: string): Promise<Announcements> {
+    const announcement = await this.announcementRepository.findOne({
+      where: { id, ...this.publicAnnouncementConditions() },
+    });
+    if (!announcement) throw new NotFoundException('News not found');
+    return announcement;
+  }
+
   async findPublic(filterDto: FilterAnnouncementDto): Promise<{
     data: Announcements[];
     total: number;
@@ -201,28 +221,14 @@ export class AnnouncementsService {
     limit: number;
     totalPage: number;
   }> {
-    // Only return published and active news for public
-    const modifiedFilter = {
-      ...filterDto,
-      status: AnnouncementStatus.PUBLISHED,
-    };
- 
-    console.log(modifiedFilter)
-    const result = await this.findAll(modifiedFilter);
-
-    // Filter out expired news
-    result.data = result.data.filter((announcements) => announcements.isActive);
-    // console.log(result)
-    result.total = result.data.length;
-    return result;
+    return this.findAll({ ...filterDto, status: AnnouncementStatus.PUBLISHED }, true);
   }
 
   async getPopupNews(): Promise<Announcements[]> {
     return await this.announcementRepository.find({
       where: {
-        status: AnnouncementStatus.PUBLISHED,
+        ...this.publicAnnouncementConditions(),
         isPopup: true,
-        deletedAt: IsNull(),
       },
       order: { priority: 'DESC', publishedAt: 'DESC' },
       take: 5,
@@ -232,9 +238,8 @@ export class AnnouncementsService {
   async getMarqueeNews(): Promise<Announcements[]> {
     return await this.announcementRepository.find({
       where: {
-        status: AnnouncementStatus.PUBLISHED,
+        ...this.publicAnnouncementConditions(),
         isMarquee: true,
-        deletedAt: IsNull(),
       },
       order: { priority: 'DESC', publishedAt: 'DESC' },
       take: 10,
@@ -243,7 +248,7 @@ export class AnnouncementsService {
 
   // ==================== UPDATE ====================
   async incrementViewCount(id: string, userType?: string): Promise<void> {
-    const announcement = await this.findOne(id);
+    const announcement = await this.findOnePublic(id);
     announcement.viewCount += 1;
     // Update viewer stats
     if (userType && announcement.viewStatus) {
@@ -253,11 +258,17 @@ export class AnnouncementsService {
       else if (userType === 'college') announcement.viewStatus.colleges += 1;
       else announcement.viewStatus.anonymous += 1;
     }
-    await this.announcementRepository.save(announcement);
+    await this.announcementRepository.update(
+      { id, ...this.publicAnnouncementConditions() },
+      { viewCount: announcement.viewCount, viewStatus: announcement.viewStatus },
+    );
   }
 
   async incrementClickCount(id: string): Promise<void> {
-    await this.announcementRepository.increment({ id }, 'clickCount', 1);
+    const result = await this.announcementRepository.increment(
+      { id, ...this.publicAnnouncementConditions() }, 'clickCount', 1,
+    );
+    if (!result.affected) throw new NotFoundException('News not found');
   }
 
   async update(
