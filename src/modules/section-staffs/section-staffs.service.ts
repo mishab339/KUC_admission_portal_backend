@@ -11,7 +11,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SectionStaff } from '@/modules/section-staffs/entities/section-staff.entity';
-import { DataSource, EntityManager, IsNull, Repository } from 'typeorm';
+import { SystemWindow } from '@/modules/system-settings/entities/system-windows.entity';
+import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
+import { DataSource, EntityManager, In, IsNull, Repository } from 'typeorm';
 import { SectionStaffPermission } from '@/modules/section-staffs/entities/section-staff-permission.entity';
 import { LoginHistory } from '@/modules/section-staffs/entities/login-history.entity';
 import { ActivityLog } from '@/modules/section-staffs/entities/activity-log.entity';
@@ -72,12 +74,6 @@ export class SectionStaffServices {
         }),
       ]);
 
-      // console.log(existing);
-
-      // if (existing) {
-      //   throw new ConflictException('Email already exist');
-      // }
-
       if (existingStaff) {
         throw new ConflictException('Section staff email already exists.');
       }
@@ -86,15 +82,6 @@ export class SectionStaffServices {
         throw new ConflictException('User with this email already exists.');
       }
       const password = await this.generateTemporaryPassword();
-      // const saltOrRounds = 10;
-      // const hashedPassword = await bcrypt.hash(temporaryPassword, saltOrRounds);
-
-      // const activationToken = crypto.randomBytes(30).toString('hex');
-      // const hashedToken = crypto
-      //   .createHash('sha256')
-      //   .update(activationToken)
-      //   .digest('hex');
-      // const activationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       const user = await queryRunner.manager.create(User, {
         name: staffName,
@@ -111,9 +98,6 @@ export class SectionStaffServices {
         email,
         staffName,
         phoneNumber,
-        // activationToken: hashedToken,
-        // activationTokenExpires: activationExpires,
-        // mustChangePassword: true,
         user,
         createdBy: adminId,
         status: SectionStaffStatus.PENDING_ACTIVATION,
@@ -127,6 +111,21 @@ export class SectionStaffServices {
       });
 
       const savedStaff = await queryRunner.manager.save(sectionStaff);
+      const defaultModules = [
+        PermissionModule.COLLEGES,
+        PermissionModule.COURSES,
+        PermissionModule.SEAT_MATRIX,
+      ];
+      await queryRunner.manager.insert(
+        SectionStaffPermission,
+        defaultModules.map(module => ({
+          staffId: savedStaff.id,
+          module,
+          action: PermissionAction.VIEW,
+          grantedBy: adminId,
+          isGranted: true,
+        })),
+      );
 
       this.logger.log(`Section staff created: ${savedStaff.id}`);
 
@@ -136,13 +135,13 @@ export class SectionStaffServices {
         savedStaff.id,
         ActivityType.CREATE,
         'Created section staff',
+        { permissions: defaultModules.map(module => module + '.view') },
       );
       await queryRunner.commitTransaction();
       void this.mailService.sendActivationEmail(
         savedUser.email,
         savedUser.name,
         password,
-        // activationToken,
         sectionStaff.sectionName,
       );
 
@@ -322,6 +321,14 @@ export class SectionStaffServices {
   }
 
   // ==================== CHECK PERMISSION ====================
+
+  admissionSchedule() {
+    return this.dataSource.getRepository(SystemWindow).find({
+      select: { key: true, label: true, startsAt: true, endsAt: true },
+      where: { key: In(Object.values(WindowType)), isActive: true },
+      order: { startsAt: 'ASC' },
+    });
+  }
 
   async requireActiveStaff(userId: string) {
     if (!userId) throw new UnauthorizedException();

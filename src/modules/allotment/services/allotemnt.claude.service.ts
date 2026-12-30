@@ -1,3 +1,4 @@
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
@@ -41,6 +42,46 @@ const n = (v: unknown) => Number(v ?? 0);
 @Injectable()
 export class AllotmentClaudeService {
   private readonly logger = new Logger(AllotmentClaudeService.name);
+
+  async publishedResults(page: number, search: string) {
+    if (!Number.isInteger(page) || page < 1 || page > 1000000 ||
+        typeof search !== 'string' || search.length > 120) {
+      throw new BadRequestException('Invalid published result filters');
+    }
+    const results = this.allotmentRepo.createQueryBuilder('seat')
+      .innerJoin('seat.round', 'allocationRound')
+      .innerJoin('seat.application', 'application')
+      .innerJoin('seat.collegeCourse', 'offering')
+      .innerJoin('offering.college', 'college')
+      .innerJoin('offering.course', 'course')
+      .where('seat.isTrial = false AND allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
+      .andWhere('allocationRound.status IN (:...published)', {
+        published: [RoundStatus.ALLOTMENT_PUBLISHED, RoundStatus.REPORTING_OPEN,
+          RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+      })
+      .andWhere("application.applicationType IN ('0','UG')")
+      .andWhere('course.courseType = :ug', { ug: CourseType.UG });
+    if (search.trim()) {
+      results.andWhere(
+        '(application.applicationNumber LIKE :term OR college.collegeName LIKE :term OR course.courseName LIKE :term)',
+        { term: '%' + search.trim() + '%' },
+      );
+    }
+    const total = await results.getCount();
+    const items = await results
+      .select('allocationRound.roundNumber', 'roundNumber')
+      .addSelect('application.applicationNumber', 'applicationNumber')
+      .addSelect('college.collegeName', 'college')
+      .addSelect('course.courseName', 'course')
+      .addSelect('seat.generalRank', 'generalRank')
+      .orderBy('allocationRound.roundNumber', 'DESC')
+      .addOrderBy('college.collegeName', 'ASC')
+      .addOrderBy('course.courseName', 'ASC')
+      .addOrderBy('seat.generalRank', 'ASC')
+      .addOrderBy('seat.id', 'ASC')
+      .offset((page - 1) * 10).limit(10).getRawMany();
+    return { items, total };
+  }
 
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,

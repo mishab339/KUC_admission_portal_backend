@@ -25,11 +25,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
   async validate(payload: JwtPayload) {
-    if (typeof payload?.sub !== 'string' || !payload.sub || !payload.role || payload.kind !== 'access' || !payload.sid || !Number.isFinite(payload.exp))
+    const isProduction =
+      this.configService.get<string>('NODE_ENV') === 'production';
+    if (
+      typeof payload?.sub !== 'string' ||
+      !payload.sub ||
+      !payload.role ||
+      payload.kind !== 'access' ||
+      !payload.sid ||
+      (isProduction && !Number.isFinite(payload.exp))
+    )
       throw new UnauthorizedException();
 
     const user = await this.usersService.findById(payload.sub);
-
     if (
       !user ||
       user.status !== UserStatus.ACTIVE ||
@@ -40,8 +48,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
     if (
       !user.refreshToken ||
-        payload.sid !==
-          createHash('sha256').update(user.refreshToken).digest('hex')
+      payload.sid !==
+        createHash('sha256').update(user.refreshToken).digest('hex')
     ) {
       throw new UnauthorizedException('Session expired');
     }

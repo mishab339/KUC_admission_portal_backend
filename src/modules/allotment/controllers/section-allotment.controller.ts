@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Controller, Get, Header, ParseIntPipe, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
@@ -18,6 +18,16 @@ export class SectionAllotmentController {
     private readonly rounds: AllotmentRoundService,
     private readonly allotments: AllotmentClaudeService,
   ) {}
+
+  @Get('published')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Read published UG seat results without applicant profiles or internal status' })
+  published(
+    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query('search') search = '',
+  ) {
+    return this.allotments.publishedResults(page, search);
+  }
 
   @Get('monitor')
   @Permissions(PermissionModule.ALLOTMENT, PermissionAction.VIEW)

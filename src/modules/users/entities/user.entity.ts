@@ -54,18 +54,6 @@ export class User {
 
   @OneToOne(() => SectionStaff, (staff) => staff.user)
   Staff!: SectionStaff;
-  // For college users
-  // @Column({ nullable: true })
-  // collegeId!: string;
-
-  // @Column({ nullable: true })
-  // collegeName!: string;
-
-  // @Column({ nullable: true })
-  // sectionName!: string;
-
-  // @Column({ nullable: true })
-  // designation!: string;
 
   @Column({ default: false })
   isEmailVerified!: boolean;
@@ -82,9 +70,6 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   resetPasswordExpires!: Date | null;
 
-  //   @OneToOne(() => Application, (application) => application.user)
-  //   applications: Application;
-
   // Refresh token for JWT
   @Column({ type: 'varchar', nullable: true })
   // @Exclude()
@@ -96,24 +81,6 @@ export class User {
   // Profile information
   @Column({ nullable: true })
   profilePicture!: string;
-
-  // @Column({ type: 'text', nullable: true })
-  // address!: string;
-
-  // @Column({ length: 100, nullable: true })
-  // city!: string;
-
-  // @Column({ length: 100, nullable: true })
-  // state!: string;
-
-  // @Column({ length: 10, nullable: true })
-  // pincode!: string;
-
-  // @Column({ type: 'date', nullable: true })
-  // dateOfBirth!: Date;
-
-  // @Column({ length: 20, nullable: true })
-  // gender!: string;
 
   // Login tracking
   @Column({ nullable: true })

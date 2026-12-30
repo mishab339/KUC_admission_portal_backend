@@ -86,9 +86,6 @@ export class MailServices {
   private async loadTemplate(
     templateName: string,
   ): Promise<HandlebarsTemplateDelegate> {
-    // if (this.templateCache.has(templateName)) {
-    //   return this.templateCache.get(templateName);
-    // }
     const cached = this.templateCache.get(templateName);
     if (cached) {
       return cached;
