@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   ParseEnumPipe,
   ParseUUIDPipe,
@@ -64,6 +65,19 @@ export class CollegeQuotaController {
     @CurrentUser('id') userId: string,
   ) {
     return this.service.read(course, CollegeQuota.SPORTS, userId, true);
+  }
+
+  @Roles(UserRole.COLLEGE)
+  @Get(':collegeCourseId/:quota/rounds')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiParam({ name: 'quota', enum: CollegeQuota })
+  @ApiOperation({ summary: 'Available college quota windows, seats and waiting candidates' })
+  offerRounds(
+    @Param('collegeCourseId', ParseUUIDPipe) course: string,
+    @Param('quota', new ParseEnumPipe(CollegeQuota)) quota: CollegeQuota,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.service.offerRounds(course, quota, userId);
   }
 
   @Roles(UserRole.COLLEGE)

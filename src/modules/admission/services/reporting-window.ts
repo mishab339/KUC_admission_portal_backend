@@ -48,12 +48,15 @@ export async function requireSeatReportingWindow(
   quota: AllotmentQuotaType,
 ) {
   const collegeQuota = [AllotmentQuotaType.MANAGEMENT, AllotmentQuotaType.COMMUNITY, AllotmentQuotaType.SPORTS].includes(quota);
-  if (!collegeQuota || round.status === RoundStatus.REPORTING_OPEN)
-    return requireReportingWindow(round);
+  if (!collegeQuota || round.status === RoundStatus.REPORTING_OPEN) {
+    requireReportingWindow(round);
+    return { startsAt: round.reportingStartDate, endsAt: round.reportingEndDate };
+  }
   if (![RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED].includes(round.status) ||
       await manager.existsBy(AllotmentRound, {
         roundNumber: MoreThan(round.roundNumber), roundType: Not(RoundType.TRIAL),
       }))
     throw new BadRequestException('Use the latest completed round for late college admissions');
-  await requireWindow(manager, WindowType.ADMISSION);
+  const window = await requireWindow(manager, WindowType.ADMISSION);
+  return { startsAt: window.startsAt, endsAt: window.endsAt };
 }

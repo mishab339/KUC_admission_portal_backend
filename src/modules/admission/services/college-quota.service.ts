@@ -5,7 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource, EntityManager, In } from 'typeorm';
+import { DataSource, EntityManager, In, Not } from 'typeorm';
+import { Admission, AdmissionStatus } from '../entities/admission.entity';
+import { lockAdmissionAccount } from './record-admission';
+import { AllotmentRound, RoundStatus, RoundType } from '@/modules/allotment/entities/allotment-round.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
 import { ApplicationStatus } from '@/modules/applications/enum/application-status.enum';
 import { ApplicationType } from '@/modules/applications/enum/application-type.enum';
@@ -33,7 +36,7 @@ import {
   CollegeQuotaList,
 } from '../entities/college-quota-list.entity';
 import { CollegeSelectionDto } from '../dto/college-quota.dto';
-import { requireOpenAdmissions } from './admission-closure';
+import { admissionsAreClosed, requireOpenAdmissions } from './admission-closure';
 import {
   lockReportingRound,
   requireSeatReportingWindow,
@@ -105,6 +108,25 @@ export function compareCommunityMerit(
     first.applicationNumber.localeCompare(second.applicationNumber)
   );
 }
+
+export interface QuotaOfferRound {
+  id: string;
+  roundNumber: number;
+  status: RoundStatus;
+  startsAt: Date | null;
+  endsAt: Date | null;
+  sanctioned: number;
+  available: number;
+  allotted: number;
+  physicalAvailable: number;
+  availableApplicationIds: string[];
+}
+
+const sanctionedColumns = {
+  MANAGEMENT: 'managementSeats',
+  COMMUNITY: 'communitySeats',
+  SPORTS: 'sportsSeats',
+} as const;
 
 const seatColumns = {
   MANAGEMENT: ['managementAvailable', 'managementAllotted'],
@@ -421,6 +443,83 @@ export class CollegeQuotaService {
     });
   }
 
+  private async availableCandidates(
+    manager: EntityManager,
+    list: CollegeQuotaList,
+    roundId: string,
+  ) {
+    const waiting = list.entries.filter(entry => !entry.offeredRoundId && !entry.declinedAt);
+    if (!waiting.length) return [];
+
+    // Even a cancelled seat occupies the unique application/round key.
+    const candidates = await manager.createQueryBuilder(Application, 'candidate')
+      .leftJoin(Allotment, 'seat',
+        'seat.applicationId = candidate.id AND (seat.roundId = :roundId OR ' +
+        '(seat.isTrial = false AND seat.status IN (:...occupied)))', {
+          roundId,
+          occupied: [AllotmentStatus.ALLOTTED, AllotmentStatus.TEMPORARY_ADMITTED,
+            AllotmentStatus.PERMANENT_ADMITTED],
+        })
+      .leftJoin(Admission, 'admission',
+        'admission.userId = candidate.userId AND admission.status IN (:...active)', {
+          active: [AdmissionStatus.ACTIVE, AdmissionStatus.WITHDRAWAL_REQUESTED],
+        })
+      .where('candidate.id IN (:...ids)', { ids: waiting.map(entry => entry.applicationId) })
+      .andWhere('seat.id IS NULL AND admission.id IS NULL')
+      .select('candidate.id', 'id')
+      .getRawMany<{ id: string }>();
+    const available = new Set(candidates.map(candidate => candidate.id));
+    return waiting.filter(entry => available.has(entry.applicationId));
+  }
+
+  async offerRounds(collegeCourseId: string, quota: CollegeQuota, userId: string) {
+    return this.database.transaction(async manager => {
+      if (await admissionsAreClosed(manager)) return [];
+      await this.offering(manager, collegeCourseId, userId, quota);
+      const list = await manager.findOneBy(CollegeQuotaList, { collegeCourseId, quota });
+      if (!list?.finalizedAt) return [];
+      const latest = await manager.findOne(AllotmentRound, {
+        where: { roundType: Not(RoundType.TRIAL) },
+        order: { roundNumber: 'DESC' },
+        select: { id: true },
+      });
+      if (!latest) return [];
+      const vacancies = await manager.find(SeatVacancy, {
+        where: [
+          { collegeCourseId, round: { status: RoundStatus.REPORTING_OPEN, roundType: Not(RoundType.TRIAL) } },
+          { collegeCourseId, roundId: latest.id, round: { status: In([RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED]) } },
+        ],
+        relations: { round: true, seatMatrix: true },
+        order: { round: { roundNumber: 'DESC' } },
+      });
+      const [available, allotted] = seatColumns[quota];
+      const rounds: QuotaOfferRound[] = [];
+      for (const vacancy of vacancies) {
+        const round = vacancy.round;
+        let window: Awaited<ReturnType<typeof requireSeatReportingWindow>>;
+        try {
+          window = await requireSeatReportingWindow(manager, round, AllotmentQuotaType[quota]);
+        } catch (error) {
+          if (error instanceof BadRequestException || error instanceof ForbiddenException) continue;
+          throw error;
+        }
+        const candidates = await this.availableCandidates(manager, list, round.id);
+        rounds.push({
+          id: round.id,
+          roundNumber: round.roundNumber,
+          status: round.status,
+          ...window,
+          sanctioned: vacancy.seatMatrix[sanctionedColumns[quota]],
+          available: vacancy[available],
+          allotted: vacancy[allotted],
+          physicalAvailable: vacancy.totalPhysicalAvailable,
+          availableApplicationIds: candidates.map(entry => entry.applicationId),
+        });
+      }
+      return rounds;
+    });
+  }
+
   async offer(
     collegeCourseId: string,
     quota: CollegeQuota,
@@ -428,7 +527,7 @@ export class CollegeQuotaService {
     roundId: string,
     applicationId: string,
   ) {
-    return this.database.transaction(async (manager) => {
+    return this.database.transaction('READ COMMITTED', async (manager) => {
       await requireOpenAdmissions(manager);
       await requireSeatReportingWindow(
         manager,
@@ -464,37 +563,17 @@ export class CollegeQuotaService {
       )
         throw new ConflictException('No vacancy for this quota');
       const { rules, deadline } = await this.criteria(manager);
-      const waiting = list.entries.filter(
-        (item) => !item.offeredRoundId && !item.declinedAt,
-      );
-      const occupied = await manager.find(Allotment, {
-        where: {
-          applicationId: In(waiting.map((item) => item.applicationId)),
-          isTrial: false,
-          status: In([
-            AllotmentStatus.ALLOTTED,
-            AllotmentStatus.TEMPORARY_ADMITTED,
-            AllotmentStatus.PERMANENT_ADMITTED,
-          ]),
-        },
-        select: { applicationId: true },
+      const application = await manager.findOneOrFail(Application, {
+        where: { id: applicationId },
+        select: { userId: true },
       });
-      const busy = new Set(occupied.map((item) => item.applicationId));
-      if (
-        busy.has(applicationId) ||
-        (await manager.existsBy(Allotment, { roundId, applicationId }))
-      )
-        throw new ConflictException(
-          'Application already holds a seat or has a record in this round',
-        );
-      if (
-        quota !== CollegeQuota.MANAGEMENT &&
-        waiting.find((item) => !busy.has(item.applicationId))?.applicationId !==
-          applicationId
-      )
-        throw new ConflictException(
-          'Offer the next available candidate in merit order',
-        );
+      // Serialize with admission confirmation across all applications of this account.
+      await lockAdmissionAccount(manager, application.userId);
+      const candidates = await this.availableCandidates(manager, list, roundId);
+      if (!candidates.some(candidate => candidate.applicationId === applicationId))
+        throw new ConflictException('Candidate already has an admission, a seat or a record in this round');
+      if (quota !== CollegeQuota.MANAGEMENT && candidates[0]?.applicationId !== applicationId)
+        throw new ConflictException('Offer the next available candidate in merit order');
       const current = await this.evaluate(
         manager,
         offering,
