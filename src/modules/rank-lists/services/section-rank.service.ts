@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
 
 @Injectable()
@@ -25,6 +25,7 @@ export class SectionRankService {
     page: number,
     search: string,
     runId?: string,
+    manager: EntityManager = this.dataSource.manager,
   ) {
     if (
       page < 1 ||
@@ -66,11 +67,11 @@ export class SectionRankService {
     const order = runId
       ? 'entry.rank_general, application.application_no'
       : 'application.application_no';
-    const [count] = await this.dataSource.query(
+    const [count] = await manager.query(
       'SELECT COUNT(*) AS total ' + filtered,
       parameters,
     );
-    const data = await this.dataSource.query(
+    const data = await manager.query(
       'SELECT application.application_no AS applicationNumber, ' +
         fields +
         ' ' +
@@ -80,6 +81,6 @@ export class SectionRankService {
         ' LIMIT 10 OFFSET ?',
       [...parameters, (page - 1) * 10],
     );
-    return { data, totalPages: Math.ceil(Number(count.total) / 10) };
+    return { data, total: Number(count.total), totalPages: Math.ceil(Number(count.total) / 10) };
   }
 }
