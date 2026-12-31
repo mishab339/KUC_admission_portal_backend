@@ -198,6 +198,12 @@ export class TransferCertificateService {
         ? new Date(dto.dateOfLeaving)
         : now;
 
+      const leavingDay = dateOfLeaving.toISOString().slice(0, 10);
+      if (leavingDay < new Date(tc.dateOfAdmission).toISOString().slice(0, 10) ||
+          leavingDay > now.toISOString().slice(0, 10)) {
+        throw new BadRequestException('Leaving date must be between admission and today');
+      }
+
       const snapshot: Record<string, unknown> = {
         tcNumber,
         applicationNumber: tc.application.applicationNumber,
@@ -278,6 +284,7 @@ export class TransferCertificateService {
       });
       if (
         !original ||
+        original.isDuplicate ||
         original.status !== TcStatus.ISSUED ||
         !original.snapshotData
       ) {
@@ -294,10 +301,15 @@ export class TransferCertificateService {
         );
       }
 
-      const duplicateSerial = `${original.tcNumber}-DUP-${Date.now().toString().slice(-4)}`;
+      const duplicateNumber = await this.sequenceService.nextValue(
+        'TC-DUP:' + original.id,
+        manager,
+      );
+      const duplicateSerial = original.tcNumber + '-DUP-' + duplicateNumber;
       const now = new Date();
       const snapshot = {
         ...original.snapshotData,
+        tcNumber: duplicateSerial,
         originalTcNumber: original.tcNumber,
         duplicateIssuedAt: now.toISOString().slice(0, 10),
       };
@@ -308,7 +320,7 @@ export class TransferCertificateService {
           Parameters<PdfGeneratorService['renderTransferCertificate']>[0],
           'issuedAt' | 'isDuplicate' | 'documentHash'
         >),
-        tcNumber: original.tcNumber!,
+        tcNumber: duplicateSerial,
         issuedAt: now.toISOString().slice(0, 10),
         isDuplicate: true,
         documentHash,

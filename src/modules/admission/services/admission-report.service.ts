@@ -1,5 +1,5 @@
 import { AdmissionPayment } from '../entities/admission-payment.entity';
-import { CollegeAdmittedListDto, CollegeTransferListDto, CollegeExitListDto } from '../dto/admission-report.dto';
+import { CollegeCertificateListDto, CollegeAdmittedListDto, CollegeTransferListDto, CollegeExitListDto } from '../dto/admission-report.dto';
 import { TransferCertificate, TcStatus } from '@/modules/official-documents/entities/transfer-certificate.entity';
 import { CourseConductCertificate, ConductCertificateStatus } from '@/modules/official-documents/entities/course-conduct-certificate.entity';
 import { Gender } from '@/modules/applicant/enum/applicant.enum';
@@ -126,6 +126,77 @@ export class AdmissionReportService {
       .andWhere('seat.isTrial = false AND allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
       .andWhere("application.applicationType IN ('0','UG')")
       .andWhere('course.courseType = :courseType', { courseType: CourseType.UG });
+  }
+
+  collegeCertificates(viewer: ReportViewer, collegeId: string, filters: CollegeCertificateListDto) {
+    if (viewer?.role !== UserRole.COLLEGE || !collegeId) throw new ForbiddenException();
+    const { page, collegeCourseId, search } = filters;
+    const pageSize = 10;
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      const quotas = [AllotmentQuotaType.MANAGEMENT, AllotmentQuotaType.COMMUNITY, AllotmentQuotaType.SPORTS];
+      const query = this.admissionRecords(manager, viewer, { collegeId })
+        .andWhere('allocationRound.status IN (:...published)', {
+          published: [RoundStatus.ALLOTMENT_PUBLISHED, RoundStatus.REPORTING_OPEN,
+            RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+        })
+        .andWhere(filters.scope === 'quota'
+          ? 'seat.allottedQuota IN (:...quotas)' : 'seat.allottedQuota NOT IN (:...quotas)', { quotas });
+
+      if (filters.pending) {
+        const pending = query.subQuery().select('1')
+          .from(filters.pending === 'TC' ? TransferCertificate : CourseConductCertificate, 'document')
+          .where('document.allotmentId = seat.id');
+        if (filters.pending === 'TC') {
+          pending.andWhere('document.collegeId = college.id AND document.applicationId = application.id')
+            .andWhere('document.isDuplicate = false AND document.status NOT IN (:...finished)', {
+              finished: [TcStatus.ISSUED, TcStatus.REVOKED],
+            });
+        } else {
+          pending.andWhere('document.status = :requested', { requested: ConductCertificateStatus.REQUESTED });
+        }
+        query.andWhere('EXISTS ' + pending.getQuery());
+      }
+
+      const programmes = await query.clone().select('offering.id', 'id')
+        .addSelect('course.courseName', 'name')
+        .addSelect('offering.category', 'funding')
+        .distinct(true).orderBy('course.courseName', 'ASC').addOrderBy('offering.category', 'ASC').getRawMany();
+      if (collegeCourseId) query.andWhere('offering.id = :collegeCourseId', { collegeCourseId });
+      const name = "COALESCE(NULLIF(profile.fullName, ''), account.name)";
+      query.leftJoin('application.applicantProfile', 'profile').innerJoin('application.user', 'account');
+      if (search?.trim()) {
+        query.andWhere('(LOCATE(:term, application.applicationNumber) > 0 OR LOCATE(:term, ' + name + ') > 0)',
+          { term: search.trim() });
+      }
+      const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
+      const items = await query.select('seat.id', 'allotmentId')
+        .addSelect('application.id', 'applicationId')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect(name, 'studentName').addSelect('course.courseName', 'course')
+        .addSelect('seat.status', 'seatStatus').addSelect('seat.allottedQuota', 'quota')
+        .orderBy('enrolment.createdAt', 'DESC').addOrderBy('enrolment.id', 'DESC')
+        .offset((page - 1) * pageSize).limit(pageSize).getRawMany();
+      const total = Number(count.total);
+      const result = { programmes, total, totalPages: Math.ceil(total / pageSize) };
+      if (!items.length) return { ...result, items: [] };
+
+      // Fetch certificate history after pagination so duplicate TCs never multiply admissions.
+      const ids = items.map(item => item.allotmentId);
+      const transfers = await manager.createQueryBuilder(TransferCertificate, 'tc')
+        .select(['tc.id', 'tc.applicationId', 'tc.allotmentId', 'tc.status', 'tc.tcNumber',
+          'tc.issuedAt', 'tc.isDuplicate', 'tc.reason'])
+        .where('tc.collegeId = :collegeId AND tc.allotmentId IN (:...ids)', { collegeId, ids })
+        .orderBy('tc.createdAt', 'DESC').getMany();
+      const conduct = await manager.createQueryBuilder(CourseConductCertificate, 'cc')
+        .select(['cc.id', 'cc.allotmentId', 'cc.status', 'cc.certificateNumber', 'cc.issuedAt'])
+        .where('cc.allotmentId IN (:...ids)', { ids })
+        .orderBy('cc.createdAt', 'DESC').getMany();
+      return { ...result, items: items.map(item => ({
+        ...item,
+        transfers: transfers.filter(tc => tc.allotmentId === item.allotmentId && tc.applicationId === item.applicationId),
+        conduct: conduct.filter(cc => cc.allotmentId === item.allotmentId),
+      })) };
+    });
   }
 
   collegeExits(viewer: ReportViewer, collegeId: string, filters: CollegeExitListDto) {

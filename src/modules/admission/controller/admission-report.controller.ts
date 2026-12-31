@@ -31,6 +31,7 @@ import {
 } from '../services/admission-report.service';
 import {
   CollegeAdmittedListDto,
+  CollegeCertificateListDto,
   CollegeTransferListDto,
   CollegeExitListDto,
   AdmissionSummaryDto,
@@ -60,6 +61,18 @@ import {
 @Permissions(PermissionModule.REPORTS, PermissionAction.VIEW)
 export class AdmissionReportController {
   constructor(private readonly reports: AdmissionReportService) {}
+
+  @Get('college-certificates')
+  @Roles(UserRole.COLLEGE)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'List college UG admissions and their TC and CC requests' })
+  collegeCertificates(
+    @CurrentUser() viewer: ReportViewer,
+    @CurrentUser('college') college: { id: string },
+    @Query() filters: CollegeCertificateListDto,
+  ) {
+    return this.reports.collegeCertificates(viewer, college?.id, filters);
+  }
 
   @Get('college-exits')
   @Roles(UserRole.COLLEGE)

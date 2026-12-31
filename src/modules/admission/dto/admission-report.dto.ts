@@ -53,6 +53,17 @@ export class CollegeTransferListDto extends PickType(CollegeAdmittedListDto, [
   'page', 'collegeCourseId', 'search',
 ] as const) {}
 
+export class CollegeCertificateListDto extends CollegeTransferListDto {
+  @ApiPropertyOptional({ enum: ['regular', 'quota'] })
+  @IsIn(['regular', 'quota'])
+  scope: 'regular' | 'quota' = 'regular';
+
+  @ApiPropertyOptional({ enum: ['TC', 'CC'] })
+  @IsOptional()
+  @IsIn(['TC', 'CC'])
+  pending?: 'TC' | 'CC';
+}
+
 export class ReportScopeDto {
   @ApiPropertyOptional({
     format: 'uuid',
