@@ -63,6 +63,13 @@ import {
   ReportPageDto,
 } from '../dto/admission-report.dto';
 
+const publishedRoundStatuses = [
+  RoundStatus.ALLOTMENT_PUBLISHED,
+  RoundStatus.REPORTING_OPEN,
+  RoundStatus.REPORTING_CLOSED,
+  RoundStatus.COMPLETED,
+];
+
 export type ReportViewer = { id: string; role: UserRole };
 
 @Injectable()
@@ -94,6 +101,18 @@ export class AdmissionReportService {
     return query;
   }
 
+  private restrictCollegeRounds(
+    query: SelectQueryBuilder<CollegeCourse>,
+    viewer: ReportViewer,
+  ) {
+    if (viewer.role === UserRole.COLLEGE) {
+      query.andWhere('allocationRound.status IN (:...published)', {
+        published: publishedRoundStatuses,
+      });
+    }
+    return query;
+  }
+
   private currentSeats(
     manager: EntityManager,
     viewer: ReportViewer,
@@ -109,7 +128,13 @@ export class AdmissionReportService {
         trial: RoundType.TRIAL,
       })
       .groupBy('history.applicationId');
-    return this.offerings(manager, viewer, scope)
+    // An unpublished round must not displace the last published seat.
+    if (viewer?.role === UserRole.COLLEGE) {
+      latest.andWhere('previousRound.status IN (:...published)', {
+        published: publishedRoundStatuses,
+      });
+    }
+    const query = this.offerings(manager, viewer, scope)
       .innerJoin(
         Allotment,
         'seat',
@@ -133,6 +158,7 @@ export class AdmissionReportService {
         "withdrawal.allotmentId = seat.id AND withdrawal.status = 'PENDING'",
       )
       .andWhere("application.applicationType IN ('0','UG')");
+    return this.restrictCollegeRounds(query, viewer);
   }
 
   private admissionRecords(
@@ -140,7 +166,7 @@ export class AdmissionReportService {
     viewer: ReportViewer,
     scope: ReportScopeDto,
   ) {
-    return this.offerings(manager, viewer, scope)
+    const query = this.offerings(manager, viewer, scope)
       .innerJoin(
         Admission,
         'enrolment',
@@ -165,6 +191,7 @@ export class AdmissionReportService {
       .andWhere('course.courseType = :courseType', {
         courseType: CourseType.UG,
       });
+    return this.restrictCollegeRounds(query, viewer);
   }
 
   collegeCertificates(
@@ -183,14 +210,6 @@ export class AdmissionReportService {
         AllotmentQuotaType.SPORTS,
       ];
       const query = this.admissionRecords(manager, viewer, { collegeId })
-        .andWhere('allocationRound.status IN (:...published)', {
-          published: [
-            RoundStatus.ALLOTMENT_PUBLISHED,
-            RoundStatus.REPORTING_OPEN,
-            RoundStatus.REPORTING_CLOSED,
-            RoundStatus.COMPLETED,
-          ],
-        })
         .andWhere(
           filters.scope === 'quota'
             ? 'seat.allottedQuota IN (:...quotas)'
@@ -349,6 +368,7 @@ export class AdmissionReportService {
         .innerJoin('application.user', 'account')
         .andWhere("application.applicationType IN ('0','UG')")
         .andWhere('course.courseType = :ug', { ug: CourseType.UG });
+      this.restrictCollegeRounds(query, viewer);
       if (cancellations) {
         query.andWhere('seat.status = :cancelled', {
           cancelled: AllotmentStatus.ADMISSION_CANCELLED,
@@ -454,12 +474,7 @@ export class AdmissionReportService {
           finished: [RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
         })
         .andWhere('upgradeRound.status IN (:...published)', {
-          published: [
-            RoundStatus.ALLOTMENT_PUBLISHED,
-            RoundStatus.REPORTING_OPEN,
-            RoundStatus.REPORTING_CLOSED,
-            RoundStatus.COMPLETED,
-          ],
+          published: publishedRoundStatuses,
         });
 
       const programmes = await query
@@ -582,14 +597,6 @@ export class AdmissionReportService {
           current: [
             AdmissionStatus.ACTIVE,
             AdmissionStatus.WITHDRAWAL_REQUESTED,
-          ],
-        })
-        .andWhere('allocationRound.status IN (:...published)', {
-          published: [
-            RoundStatus.ALLOTMENT_PUBLISHED,
-            RoundStatus.REPORTING_OPEN,
-            RoundStatus.REPORTING_CLOSED,
-            RoundStatus.COMPLETED,
           ],
         });
       if (collegeCourseId)
@@ -855,7 +862,7 @@ export class AdmissionReportService {
     viewer: ReportViewer,
     scope: ReportScopeDto,
   ) {
-    return this.offerings(manager, viewer, scope)
+    const query = this.offerings(manager, viewer, scope)
       .innerJoin(
         Allotment,
         'seat',
@@ -884,6 +891,7 @@ export class AdmissionReportService {
       .addOrderBy('seat.allottedQuota', 'ASC')
       .addOrderBy('seat.status', 'ASC')
       .addOrderBy('allocationRound.id', 'ASC');
+    return this.restrictCollegeRounds(query, viewer);
   }
 
   roundsPage(viewer: ReportViewer, filters: ReportPageDto) {
@@ -893,7 +901,7 @@ export class AdmissionReportService {
         this.roundQuery(manager, viewer, filters),
         filters,
       );
-      const rounds = await this.offerings(manager, viewer, filters)
+      const vacancyRounds = this.offerings(manager, viewer, filters)
         .innerJoin(
           SeatVacancy,
           'vacancy',
@@ -914,8 +922,8 @@ export class AdmissionReportService {
         .addSelect('allocationRound.roundNumber', 'roundNumber')
         .addSelect('allocationRound.roundType', 'roundType')
         .distinct(true)
-        .orderBy('allocationRound.roundNumber', 'DESC')
-        .getRawMany();
+        .orderBy('allocationRound.roundNumber', 'DESC');
+      const rounds = await this.restrictCollegeRounds(vacancyRounds, viewer).getRawMany();
       return { ...result, rounds };
     });
   }
@@ -1355,7 +1363,8 @@ export class AdmissionReportService {
         id: roundId,
         roundType: Not(RoundType.TRIAL),
       });
-      if (!round) throw new NotFoundException('Non-trial round not found');
+      if (!round || (viewer?.role === UserRole.COLLEGE && !publishedRoundStatuses.includes(round.status)))
+        throw new NotFoundException('Round unavailable');
       const query = this.offerings(manager, viewer, filters).innerJoin(
         SeatVacancy,
         'vacancy',
@@ -1407,6 +1416,8 @@ export class AdmissionReportService {
         .addSelect('SUM(' + cap + ')', 'capAvailable')
         .addSelect('SUM(' + physical + ')', 'physicalAvailable')
         .getRawOne();
+      if (viewer.role === UserRole.COLLEGE && !Number(totals.total))
+        throw new NotFoundException('Round unavailable');
       query
         .select('offering.id', 'collegeCourseId')
         .addSelect('college.collegeName', 'college')
