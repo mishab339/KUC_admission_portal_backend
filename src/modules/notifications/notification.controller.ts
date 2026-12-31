@@ -123,7 +123,7 @@ export class NotificationController {
   // Personal inbox is scoped to the signed-in recipient.
   // ─────────────────────────────────────────────────────────────
   @Get('inbox')
-  @Roles(UserRole.SECTION)
+  @Roles(UserRole.SECTION, UserRole.COLLEGE)
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Search your own incoming notifications' })
   inbox(@CurrentUser('id') userId: string, @Query() filters: FilterNotificationDto) {

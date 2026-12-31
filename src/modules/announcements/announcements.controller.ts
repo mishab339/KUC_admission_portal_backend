@@ -30,6 +30,7 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { AnnouncementsService } from '@/modules/announcements/announcements.service';
 import { CreateAnnouncementDto } from '@/modules/announcements/dto/create-announcement.dto';
+import { FilterNotificationDto } from '@/modules/notifications/dto/filter-notification.dto';
 import { FilterAnnouncementDto } from '@/modules/announcements/dto/filter-announcement.dto';
 import { UpdateAnnouncementsDto } from '@/modules/announcements/dto/update-announcement.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -73,6 +74,13 @@ export class AnnouncementsController {
   constructor(private readonly announcementsService: AnnouncementsService) {}
 
   // ==================== PUBLIC ENDPOINTS ====================
+  @Get('college')
+  @Roles(UserRole.COLLEGE)
+  @ApiOperation({ summary: 'Published announcements for colleges and all audiences' })
+  collegeAnnouncements(@Query() filters: FilterNotificationDto) {
+    return this.announcementsService.collegeAnnouncements(filters);
+  }
+
   @Get('public')
   @ApiOperation({ summary: 'Get published news for public view' })
   @ApiResponse({

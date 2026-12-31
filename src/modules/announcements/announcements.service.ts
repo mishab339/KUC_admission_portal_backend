@@ -9,6 +9,8 @@ import { Announcements } from '@/modules/announcements/entities/announcement.ent
 import { IsNull, LessThanOrEqual, MoreThanOrEqual, Or, Repository } from 'typeorm';
 import { CreateAnnouncementDto } from '@/modules/announcements/dto/create-announcement.dto';
 import { maxLength } from 'class-validator';
+import { AnnouncementAudience } from './enums/announcement-audience.enum';
+import { FilterNotificationDto } from '@/modules/notifications/dto/filter-notification.dto';
 import { AnnouncementStatus } from '@/modules/announcements/enums/announcement-status.enum';
 import { FilterAnnouncementDto } from '@/modules/announcements/dto/filter-announcement.dto';
 import { UpdateAnnouncementsDto } from '@/modules/announcements/dto/update-announcement.dto';
@@ -212,6 +214,25 @@ export class AnnouncementsService {
     });
     if (!announcement) throw new NotFoundException('News not found');
     return announcement;
+  }
+
+  async collegeAnnouncements({ page = 1, limit = 10, search }: FilterNotificationDto) {
+    const query = this.announcementRepository.createQueryBuilder('announcement')
+      .select(['announcement.id', 'announcement.title', 'announcement.content',
+        'announcement.publishedAt', 'announcement.isPinned', 'announcement.websiteLinks'])
+      .where(this.publicAnnouncementConditions())
+      .andWhere('announcement.targetAudience IN (:...audiences)', {
+        audiences: [AnnouncementAudience.ALL, AnnouncementAudience.COLLEGES],
+      });
+    if (search?.trim()) {
+      query.andWhere('(announcement.title LIKE :term OR announcement.content LIKE :term)', {
+        term: '%' + search.trim() + '%',
+      });
+    }
+    const [data, totalItems] = await query.orderBy('announcement.isPinned', 'DESC')
+      .addOrderBy('announcement.publishedAt', 'DESC').addOrderBy('announcement.id', 'ASC')
+      .skip((page - 1) * limit).take(limit).getManyAndCount();
+    return { data, meta: { totalItems, totalPages: Math.ceil(totalItems / limit) } };
   }
 
   async findPublic(filterDto: FilterAnnouncementDto): Promise<{
