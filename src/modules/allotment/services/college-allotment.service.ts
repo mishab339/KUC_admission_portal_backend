@@ -1,11 +1,12 @@
 import { DefectMemo, DefectMemoStatus } from '@/modules/official-documents/entities/defect-memo.entity';
+import { documentReviewWindow } from '@/modules/admission/services/reporting-window';
 import { admissionsAreClosed } from '@/modules/admission/services/admission-closure';
 import { admissionReminders, loadApplicationDocuments } from '@/modules/applications/services/application-checklist';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, Not } from 'typeorm';
 import { Admission, AdmissionStatus, AdmissionType } from '@/modules/admission/entities/admission.entity';
 import { CourseType } from '@/modules/courses/enum/course-type.enum';
-import { Allotment, AllotmentStatus } from '../entities/allotment.gemini.entity';
+import { Allotment, AllotmentQuotaType, AllotmentStatus } from '../entities/allotment.gemini.entity';
 import { RoundStatus, RoundType } from '../entities/allotment-round.entity';
 
 @Injectable()
@@ -36,18 +37,39 @@ export class CollegeAllotmentService {
         .andWhere('seat.id = :allotmentId', { allotmentId })
         .select('seat.applicationId', 'applicationId')
         .addSelect('seat.roundId', 'roundId')
+        .addSelect('seat.allottedQuota', 'quota')
         .addSelect('seat.status', 'status')
         .addSelect('seat.collegeVerifiedAt', 'verifiedAt')
         .addSelect('application.applicationNumber', 'applicationNumber')
-        .getRawOne<{ applicationId: string; applicationNumber: string; roundId: string; status: string; verifiedAt: Date | null }>();
+        .getRawOne<{ applicationId: string; applicationNumber: string; roundId: string; quota: AllotmentQuotaType; status: string; verifiedAt: Date | null }>();
       if (!seat) throw new NotFoundException('Allotted applicant unavailable');
+
+      const admissionsClosed = await admissionsAreClosed(manager);
+      const reviewWindow = admissionsClosed
+        ? { blockedReason: 'Admissions are closed.', endsAt: null }
+        : seat.status !== AllotmentStatus.ALLOTTED
+          ? { blockedReason: 'This seat is no longer awaiting admission.', endsAt: null }
+          : await documentReviewWindow(manager, seat.roundId, seat.quota);
+      const unresolved = await manager.find(DefectMemo, {
+        where: { applicationId: seat.applicationId, status: Not(DefectMemoStatus.VERIFIED_CLEARED) },
+        select: { allotmentId: true, snapshotData: true },
+      });
+      const memoDocumentCodes = unresolved
+        .filter(memo => memo.allotmentId === allotmentId)
+        .map(memo => memo.snapshotData?.documentCode)
+        .filter((code): code is string => typeof code === 'string');
 
       const { profile, academic, reservation, category, checklist, uploads } =
         await loadApplicationDocuments(manager, seat.applicationId);
       return {
         applicationNumber: seat.applicationNumber,
         applicationId: seat.applicationId, roundId: seat.roundId, status: seat.status, verifiedAt: seat.verifiedAt,
-        admissionsClosed: await admissionsAreClosed(manager),
+        admissionsClosed,
+        documentReview: {
+          ...reviewWindow,
+          hasUnresolvedMemo: unresolved.length > 0,
+          memoDocumentCodes,
+        },
         boardCode: academic?.educationBoard?.code,
         personal: profile ? {
           name: profile.fullName,

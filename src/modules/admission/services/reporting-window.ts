@@ -2,7 +2,7 @@ import { MoreThan, Not } from 'typeorm';
 import { requireWindow } from '@/modules/applications/services/application-state';
 import { WindowType } from '@/modules/system-settings/enums/system-window.enum';
 import { AllotmentQuotaType } from '@/modules/allotment/entities/allotment.gemini.entity';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import {
   AllotmentRound,
@@ -38,6 +38,31 @@ export function requireReportingWindow(
     now >= round.reportingEndDate
   )
     throw new BadRequestException('Reporting is not open for this round');
+}
+
+// Preview only. Mutations recheck the window with the round locked.
+export async function documentReviewWindow(
+  manager: EntityManager,
+  roundId: string,
+  quota: AllotmentQuotaType,
+) {
+  const round = await manager.findOneByOrFail(AllotmentRound, { id: roundId });
+  try {
+    const window = await requireSeatReportingWindow(manager, round, quota);
+    return { blockedReason: null, endsAt: window.endsAt };
+  } catch (error) {
+    if (!(error instanceof BadRequestException || error instanceof ForbiddenException)) throw error;
+    let blockedReason = 'Reporting is not open for this round.';
+    if (error instanceof ForbiddenException)
+      blockedReason = 'The late quota admission window is closed.';
+    else if (round.status === RoundStatus.ALLOTMENT_PUBLISHED ||
+      (round.reportingStartDate && new Date() < round.reportingStartDate))
+      blockedReason = 'Reporting has not started.';
+    else if (round.status === RoundStatus.REPORTING_CLOSED || round.status === RoundStatus.COMPLETED ||
+      (round.reportingEndDate && new Date() >= round.reportingEndDate))
+      blockedReason = 'Reporting has ended for this round.';
+    return { blockedReason, endsAt: null };
+  }
 }
 
 // College selections can continue after the last CAP reporting deadline.

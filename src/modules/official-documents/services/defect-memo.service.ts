@@ -5,6 +5,7 @@ import { AdmissionClaim } from '@/modules/admission/dto/create-admission.dto';
 import {
   lockReportingRound,
   requireReportingWindow,
+  requireSeatReportingWindow,
 } from '@/modules/admission/services/reporting-window';
 import {
   BadRequestException,
@@ -205,12 +206,12 @@ export class DefectMemoService {
         );
       }
       if (allotment) {
-        requireReportingWindow(
-          await lockReportingRound(manager, allotment.roundId),
-        );
+        const round = await lockReportingRound(manager, allotment.roundId);
+        if (actor.role !== UserRole.COLLEGE) requireReportingWindow(round);
         const current = await manager.findOne(Allotment, {
           where: {
             id: allotment.id,
+            roundId: round.id,
             applicationId: application.id,
             isTrial: false,
           },
@@ -222,6 +223,7 @@ export class DefectMemoService {
         if (actor.role === UserRole.COLLEGE) {
           if (current.collegeCourse.college.userId !== actor.id)
             throw new ForbiddenException();
+          await requireSeatReportingWindow(manager, round, current.allottedQuota);
           const code = documentCode ?? 'RECOGNITION';
           const existing = await manager.find(DefectMemo, {
             where: { allotmentId: current.id },
