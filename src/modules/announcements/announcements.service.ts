@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Announcements } from '@/modules/announcements/entities/announcement.entity';
-import { IsNull, LessThanOrEqual, MoreThanOrEqual, Or, Repository } from 'typeorm';
+import { In, IsNull, LessThanOrEqual, MoreThan, Or, Repository } from 'typeorm';
 import { CreateAnnouncementDto } from '@/modules/announcements/dto/create-announcement.dto';
-import { maxLength } from 'class-validator';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { AnnouncementAudience } from './enums/announcement-audience.enum';
 import { FilterNotificationDto } from '@/modules/notifications/dto/filter-notification.dto';
 import { AnnouncementStatus } from '@/modules/announcements/enums/announcement-status.enum';
@@ -17,7 +17,26 @@ import { UpdateAnnouncementsDto } from '@/modules/announcements/dto/update-annou
 import * as fs from 'fs';
 import * as path from 'path';
 
-Injectable();
+const attachmentDirectory = path.resolve('uploads', 'flash-news');
+
+function visibleAudiences(role?: UserRole) {
+  const audiences = [AnnouncementAudience.ALL];
+  if (role === UserRole.COLLEGE) audiences.push(AnnouncementAudience.COLLEGES);
+  if (role === UserRole.APPLICANT) audiences.push(AnnouncementAudience.APPLICANTS);
+  if (role === UserRole.SECTION || role === UserRole.ADMIN) audiences.push(AnnouncementAudience.STAFF);
+  return audiences;
+}
+
+function publishedNotice(announcement: Announcements) {
+  return {
+    ...announcement,
+    attachments: (announcement.attachments ?? []).map(({ filename, originalName, size }) => ({
+      filename, originalName, size,
+    })),
+  };
+}
+
+@Injectable()
 export class AnnouncementsService {
   private readonly logger = new Logger(AnnouncementsService.name);
 
@@ -68,7 +87,7 @@ export class AnnouncementsService {
     }
   }
   // ==================== READ ====================
-  async findAll(filterDto: FilterAnnouncementDto, publicOnly = false): Promise<{
+  async findAll(filterDto: FilterAnnouncementDto, publicOnly = false, role?: UserRole): Promise<{
     data: Announcements[];
     total: number;
     page: number;
@@ -99,7 +118,7 @@ export class AnnouncementsService {
       //filter soft deleted
       queryBuilder.where('announcements.deletedAt IS NULL');
 
-      if (publicOnly) queryBuilder.andWhere(this.publicAnnouncementConditions());
+      if (publicOnly) queryBuilder.andWhere(this.publicAnnouncementConditions(role));
 
       if (search) {
         queryBuilder.andWhere(
@@ -198,32 +217,42 @@ export class AnnouncementsService {
     }
     return announcement;
   }
-  private publicAnnouncementConditions() {
+  private publicAnnouncementConditions(role?: UserRole) {
     const now = new Date();
     return {
       status: AnnouncementStatus.PUBLISHED,
       deletedAt: IsNull(),
       publishedAt: LessThanOrEqual(now),
-      expiresAt: Or(IsNull(), MoreThanOrEqual(now)),
+      expiresAt: Or(IsNull(), MoreThan(now)),
+      targetAudience: In(visibleAudiences(role)),
     };
   }
 
-  async findOnePublic(id: string): Promise<Announcements> {
+  async findOnePublic(id: string, role?: UserRole) {
     const announcement = await this.announcementRepository.findOne({
-      where: { id, ...this.publicAnnouncementConditions() },
+      where: { id, ...this.publicAnnouncementConditions(role) },
     });
     if (!announcement) throw new NotFoundException('News not found');
-    return announcement;
+    return publishedNotice(announcement);
+  }
+
+  async downloadAttachment(id: string, filename: string, role: UserRole) {
+    const announcement = await this.findOnePublic(id, role);
+    const attachment = announcement.attachments.find(file => file.filename === filename);
+    if (!attachment || !/^file-\d+-\d+(\.[a-z0-9]+)?$/i.test(filename))
+      throw new NotFoundException('Attachment unavailable');
+    // Use the upload directory and server-generated filename, never a client-supplied path.
+    const location = path.join(attachmentDirectory, filename);
+    const info = await fs.promises.lstat(location).catch(() => null);
+    if (!info?.isFile()) throw new NotFoundException('Attachment unavailable');
+    return { stream: fs.createReadStream(location), name: attachment.originalName };
   }
 
   async collegeAnnouncements({ page = 1, limit = 10, search }: FilterNotificationDto) {
     const query = this.announcementRepository.createQueryBuilder('announcement')
       .select(['announcement.id', 'announcement.title', 'announcement.content',
-        'announcement.publishedAt', 'announcement.isPinned', 'announcement.websiteLinks'])
-      .where(this.publicAnnouncementConditions())
-      .andWhere('announcement.targetAudience IN (:...audiences)', {
-        audiences: [AnnouncementAudience.ALL, AnnouncementAudience.COLLEGES],
-      });
+        'announcement.publishedAt', 'announcement.isPinned', 'announcement.websiteLinks', 'announcement.attachments'])
+      .where(this.publicAnnouncementConditions(UserRole.COLLEGE));
     if (search?.trim()) {
       query.andWhere('(announcement.title LIKE :term OR announcement.content LIKE :term)', {
         term: '%' + search.trim() + '%',
@@ -232,44 +261,41 @@ export class AnnouncementsService {
     const [data, totalItems] = await query.orderBy('announcement.isPinned', 'DESC')
       .addOrderBy('announcement.publishedAt', 'DESC').addOrderBy('announcement.id', 'ASC')
       .skip((page - 1) * limit).take(limit).getManyAndCount();
-    return { data, meta: { totalItems, totalPages: Math.ceil(totalItems / limit) } };
+    return { data: data.map(publishedNotice), meta: { totalItems, totalPages: Math.ceil(totalItems / limit) } };
   }
 
-  async findPublic(filterDto: FilterAnnouncementDto): Promise<{
-    data: Announcements[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPage: number;
-  }> {
-    return this.findAll({ ...filterDto, status: AnnouncementStatus.PUBLISHED }, true);
+  async findPublic(filterDto: FilterAnnouncementDto, role?: UserRole) {
+    const result = await this.findAll({ ...filterDto, status: AnnouncementStatus.PUBLISHED }, true, role);
+    return { ...result, data: result.data.map(publishedNotice) };
   }
 
-  async getPopupNews(): Promise<Announcements[]> {
-    return await this.announcementRepository.find({
+  async getPopupNews(role?: UserRole) {
+    const notices = await this.announcementRepository.find({
       where: {
-        ...this.publicAnnouncementConditions(),
+        ...this.publicAnnouncementConditions(role),
         isPopup: true,
       },
       order: { priority: 'DESC', publishedAt: 'DESC' },
       take: 5,
     });
+    return notices.map(publishedNotice);
   }
 
-  async getMarqueeNews(): Promise<Announcements[]> {
-    return await this.announcementRepository.find({
+  async getMarqueeNews(role?: UserRole) {
+    const notices = await this.announcementRepository.find({
       where: {
-        ...this.publicAnnouncementConditions(),
+        ...this.publicAnnouncementConditions(role),
         isMarquee: true,
       },
       order: { priority: 'DESC', publishedAt: 'DESC' },
       take: 10,
     });
+    return notices.map(publishedNotice);
   }
 
   // ==================== UPDATE ====================
-  async incrementViewCount(id: string, userType?: string): Promise<void> {
-    const announcement = await this.findOnePublic(id);
+  async incrementViewCount(id: string, userType?: string, role?: UserRole): Promise<void> {
+    const announcement = await this.findOnePublic(id, role);
     announcement.viewCount += 1;
     // Update viewer stats
     if (userType && announcement.viewStatus) {
@@ -280,14 +306,14 @@ export class AnnouncementsService {
       else announcement.viewStatus.anonymous += 1;
     }
     await this.announcementRepository.update(
-      { id, ...this.publicAnnouncementConditions() },
+      { id, ...this.publicAnnouncementConditions(role) },
       { viewCount: announcement.viewCount, viewStatus: announcement.viewStatus },
     );
   }
 
-  async incrementClickCount(id: string): Promise<void> {
+  async incrementClickCount(id: string, role?: UserRole): Promise<void> {
     const result = await this.announcementRepository.increment(
-      { id, ...this.publicAnnouncementConditions() }, 'clickCount', 1,
+      { id, ...this.publicAnnouncementConditions(role) }, 'clickCount', 1,
     );
     if (!result.affected) throw new NotFoundException('News not found');
   }

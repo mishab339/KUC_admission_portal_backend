@@ -10,6 +10,8 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
+  StreamableFile,
   HttpCode,
   HttpStatus,
   Param,
@@ -75,20 +77,39 @@ export class AnnouncementsController {
 
   // ==================== PUBLIC ENDPOINTS ====================
   @Get('college')
+  @Header('Cache-Control', 'private, no-store')
   @Roles(UserRole.COLLEGE)
   @ApiOperation({ summary: 'Published announcements for colleges and all audiences' })
   collegeAnnouncements(@Query() filters: FilterNotificationDto) {
     return this.announcementsService.collegeAnnouncements(filters);
   }
 
+  @Get('public/:id/attachments/:filename')
+  @Roles(UserRole.COLLEGE, UserRole.APPLICANT, UserRole.ADMIN, UserRole.SECTION)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @ApiOperation({ summary: 'Download an attachment from a published announcement for your audience' })
+  async downloadAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('filename') filename: string,
+    @CurrentUser('role') role: UserRole,
+  ) {
+    const file = await this.announcementsService.downloadAttachment(id, filename, role);
+    return new StreamableFile(file.stream, {
+      type: 'application/octet-stream',
+      disposition: "attachment; filename*=UTF-8''" + encodeURIComponent(file.name),
+    });
+  }
+
   @Get('public')
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get published news for public view' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Announcements retrieved',
   })
-  async findPublic(@Query() filterDto: FilterAnnouncementDto) {
-    const result = await this.announcementsService.findPublic(filterDto);
+  async findPublic(@Query() filterDto: FilterAnnouncementDto, @CurrentUser('role') role: UserRole) {
+    const result = await this.announcementsService.findPublic(filterDto, role);
     return {
       statusCode: HttpStatus.OK,
       message: 'News retrieved successfully',
@@ -97,11 +118,11 @@ export class AnnouncementsController {
   }
 
   @Get('public/marquee')
-  // @Public()
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get news for marquee display' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Marquee news retrieved' })
-  async getMarqueeNews() {
-    const news = await this.announcementsService.getMarqueeNews();
+  async getMarqueeNews(@CurrentUser('role') role: UserRole) {
+    const news = await this.announcementsService.getMarqueeNews(role);
     return {
       statusCode: HttpStatus.OK,
       message: 'Marquee news retrieved successfully',
@@ -110,11 +131,11 @@ export class AnnouncementsController {
   }
 
   @Get('public/popup')
-  // @Public()
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get news for popup display' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Popup news retrieved' })
-  async getPopupNews() {
-    const news = await this.announcementsService.getPopupNews();
+  async getPopupNews(@CurrentUser('role') role: UserRole) {
+    const news = await this.announcementsService.getPopupNews(role);
     return {
       statusCode: HttpStatus.OK,
       message: 'Popup news retrieved successfully',
@@ -123,14 +144,14 @@ export class AnnouncementsController {
   }
 
   @Get('public/:id')
-  // @Public()
+  @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get single news by ID (public)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News retrieved' })
-  async findOnePublic(@Param('id', ParseUUIDPipe) id: string) {
-    const news = await this.announcementsService.findOnePublic(id);
+  async findOnePublic(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('role') role: UserRole) {
+    const news = await this.announcementsService.findOnePublic(id, role);
 
     // Increment view count
-    await this.announcementsService.incrementViewCount(id, 'anonymous');
+    await this.announcementsService.incrementViewCount(id, role, role);
 
     return {
       statusCode: HttpStatus.OK,
@@ -140,11 +161,11 @@ export class AnnouncementsController {
   }
 
   @Post('public/:id/click')
-  // @Public()
+  @Header('Cache-Control', 'private, no-store')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Track link click' })
-  async trackClick(@Param('id', ParseUUIDPipe) id: string) {
-    await this.announcementsService.incrementClickCount(id);
+  async trackClick(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('role') role: UserRole) {
+    await this.announcementsService.incrementClickCount(id, role);
     return {
       statusCode: HttpStatus.OK,
       message: 'Click tracked',

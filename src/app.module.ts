@@ -30,7 +30,7 @@ import { AuditLogModule } from './modules/audit-logs/audit-log.module';
 import { AuditLogGuard } from './modules/audit-logs/audit-log.guard';
 import { AuditLogController } from './modules/audit-logs/audit-log.controller';
 import { AIModule } from '@/common/ai/ai.module';
-import { join, resolve } from 'path';
+import { resolve } from 'path';
 import { ApplicantModule } from '@/modules/applicant/applicant.module';
 import { DocumentModule } from '@/modules/documents/documents.module';
 import { AcademicModule } from '@/modules/academics/academics.module';
@@ -64,14 +64,12 @@ const ENV = process.env.NODE_ENV;
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const uploads = config.get<string>('UPLOAD_PATH', './uploads');
-        if (config.get('NODE_ENV') !== 'production')
-          return [{ rootPath: join(__dirname, '..', 'uploads'), serveRoot: '/uploads' }];
-        // Public notices only. Never expose the entire applicant upload directory.
-        return ['announcements', 'flash-news', 'notice'].map(folder => ({
-          rootPath: resolve(uploads, folder),
-          serveRoot: '/uploads/' + folder,
+        // Announcement files require an audience and publication check on every download.
+        return [{
+          rootPath: resolve(uploads, 'notice'),
+          serveRoot: '/uploads/notice',
           serveStaticOptions: { index: false as const, redirect: false },
-        }));
+        }];
       },
     }),
 
