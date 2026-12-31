@@ -1,3 +1,4 @@
+import { CollegeStaffDetailsDto } from '../dto/college-staff-details.dto';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { Permissions } from '@/modules/auth/decorator/permissions.decorator';
 import { PermissionModule } from '@/modules/section-staffs/enum/permission-module.enum';
@@ -5,6 +6,7 @@ import { PermissionAction } from '@/modules/section-staffs/enum/permission-actio
 import {
   Body,
   Controller,
+  Put,
   ForbiddenException,
   Delete,
   Get,
@@ -50,6 +52,25 @@ export class CollegeController {
 
   private checkCollegeAccess(college: Pick<College, 'id' | 'collegeCode'> | undefined, id: string) {
     if (college && college.id !== id) throw new ForbiddenException('Access limited to your college');
+  }
+
+  @Get('me/staff-details')
+  @Roles(UserRole.COLLEGE)
+  @ApiOperation({ summary: 'View the signed-in college profile and staff contacts' })
+  getStaffDetails(@CurrentUser('id') userId: string, @CurrentUser('college') college: Pick<College, 'id'>) {
+    return this.collegeService.getStaffDetails(userId, college.id);
+  }
+
+  @Put('me/staff-details')
+  @Roles(UserRole.COLLEGE)
+  @ApiOperation({ summary: 'Replace office and staff contacts without changing login credentials' })
+  @ApiResponse({ status: 409, description: 'College email is already in use' })
+  updateStaffDetails(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('college') college: Pick<College, 'id'>,
+    @Body() details: CollegeStaffDetailsDto,
+  ) {
+    return this.collegeService.updateStaffDetails(userId, college.id, details);
   }
 
   @Get('options')

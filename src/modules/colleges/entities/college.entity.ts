@@ -1,3 +1,4 @@
+import type { CollegeStaffDetailsDto } from '../dto/college-staff-details.dto';
 import {
   Column,
   CreateDateColumn,
@@ -76,6 +77,9 @@ export class College {
 
   @Column({ length: 20, nullable: true })
   contactNumber!: string;
+
+  @Column({ name: 'staff_contacts', type: 'json', nullable: true, select: false })
+  staffContacts!: Omit<CollegeStaffDetailsDto, 'collegePhone' | 'collegeEmail'> | null;
 
   @Column({ length: 255, unique: true })
   email!: string;

@@ -1,3 +1,5 @@
+import { CollegeStaffDetailsDto } from '../dto/college-staff-details.dto';
+import { QueryFailedError } from 'typeorm';
 import { ApplicantOption } from '@/modules/applicant-option/entities/applicant-option.entity';
 import { SeatMatrix } from '@/modules/seat-matrix/entities/seat-matrix.entity';
 import { SeatVacancy } from '@/modules/seat-matrix/entities/seat-vacancy.entity';
@@ -186,6 +188,50 @@ export class CollegeService {
       where: { deletedAt: IsNull() },
       order: { collegeName: 'ASC', id: 'ASC' },
     });
+  }
+
+  private staffProfileScope(userId: string, collegeId: string) {
+    if (!userId || !collegeId) throw new UnauthorizedException('College account required');
+    return { id: collegeId, userId, isActive: true, deletedAt: IsNull() };
+  }
+
+  async getStaffDetails(userId: string, collegeId: string) {
+    const college = await this.collegeRepository.findOne({
+      where: this.staffProfileScope(userId, collegeId),
+      select: {
+        collegeName: true, collegeCode: true, collegeAddress: true, pincode: true,
+        contactNumber: true, email: true, staffContacts: true,
+      },
+    });
+    if (!college) throw new NotFoundException('Active college not found');
+    return {
+      collegeName: college.collegeName,
+      collegeCode: college.collegeCode,
+      collegeAddress: college.collegeAddress,
+      pincode: college.pincode,
+      contacts: {
+        ...college.staffContacts,
+        collegePhone: college.contactNumber ?? '',
+        collegeEmail: college.email,
+      },
+    };
+  }
+
+  async updateStaffDetails(userId: string, collegeId: string, details: CollegeStaffDetailsDto) {
+    const { collegePhone, collegeEmail, ...staffContacts } = details;
+    try {
+      const result = await this.collegeRepository.update(
+        this.staffProfileScope(userId, collegeId),
+        { contactNumber: collegePhone, email: collegeEmail.toLowerCase(), staffContacts, updatedBy: userId },
+      );
+      if (!result.affected) throw new NotFoundException('Active college not found');
+    } catch (error) {
+      if (error instanceof QueryFailedError && error.driverError.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('Another college already uses this email address.');
+      }
+      throw error;
+    }
+    return this.getStaffDetails(userId, collegeId);
   }
 
   async requireActiveCollege(userId: string) {
