@@ -1,4 +1,5 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { admissionReminders, loadApplicationDocuments } from '@/modules/applications/services/application-checklist';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { Admission } from '@/modules/admission/entities/admission.entity';
 import { CourseType } from '@/modules/courses/enum/course-type.enum';
@@ -25,6 +26,71 @@ export class CollegeAllotmentService {
         published: [RoundStatus.ALLOTMENT_PUBLISHED, RoundStatus.REPORTING_OPEN,
           RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
       });
+  }
+
+  profile(userId: string, collegeId: string, allotmentId: string) {
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      const seat = await this.publishedSeats(manager, userId, collegeId)
+        .andWhere('seat.id = :allotmentId', { allotmentId })
+        .select('seat.applicationId', 'applicationId')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .getRawOne<{ applicationId: string; applicationNumber: string }>();
+      if (!seat) throw new NotFoundException('Allotted applicant unavailable');
+
+      const { profile, academic, reservation, category, checklist, uploads } =
+        await loadApplicationDocuments(manager, seat.applicationId);
+      return {
+        applicationNumber: seat.applicationNumber,
+        personal: profile ? {
+          name: profile.fullName,
+          dateOfBirth: profile.dateOfBirth,
+          gender: profile.gender,
+          guardian: profile.guardianName,
+          mobile: profile.mobileNumber,
+          email: profile.email,
+          isKeralite: profile.isKeralite,
+          district: profile.district?.districtName,
+          state: profile.state?.stateName,
+        } : null,
+        academic: academic ? {
+          board: academic.educationBoard?.name,
+          stream: academic.academicStream?.streamName,
+          registerNumber: academic.registerNumber,
+          passed: academic.passingMonthYear,
+          appearances: academic.numberOfAppearance,
+          obtained: academic.totalObtainedMark,
+          maximum: academic.totalMaxMark,
+          subjects: academic.subjectMarks.map(mark => ({
+            id: mark.sectionSubjectId,
+            name: mark.sectionSubject?.subject?.subjectName,
+            obtained: mark.obtainedMarks,
+            maximum: mark.maxMarks,
+          })),
+        } : null,
+        claims: reservation ? {
+          claimedCategory: reservation.category?.code,
+          eligibleCategory: category,
+          rejected: reservation.isCategoryClaimRejected,
+          community: reservation.isEligibleForCommunityReservation,
+          oec: reservation.isOec,
+          ews: reservation.isEws,
+          pwbd: reservation.isPwbd,
+          sports: reservation.isSportsQuota,
+          nomination: reservation.nominee?.name ??
+            (reservation.nomineeTypeId || reservation.legacyNomineeTypeId != null ? 'Claimed' : null),
+          ncc: reservation.hasNcc,
+          nccType: reservation.nccCertificateType,
+          nss: reservation.hasNss,
+          spc: reservation.hasSpc,
+          scouts: reservation.hasScouts,
+          award: reservation.hasRajyamudraOrNanmamudra,
+          exServiceDependent: reservation.isExServiceDependent,
+        } : null,
+        checklist,
+        uploads,
+        reminders: admissionReminders,
+      };
+    });
   }
 
   rounds(userId: string, collegeId: string) {

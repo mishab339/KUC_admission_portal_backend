@@ -12,6 +12,17 @@ import { CollegeAllotmentService } from '../services/college-allotment.service';
 export class CollegeAllotmentController {
   constructor(private readonly allotments: CollegeAllotmentService) {}
 
+  @Get(':allotmentId/profile')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'View the allotted UG applicant and required admission documents' })
+  profile(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('college') college: { id: string },
+    @Param('allotmentId', ParseUUIDPipe) allotmentId: string,
+  ) {
+    return this.allotments.profile(userId, college?.id, allotmentId);
+  }
+
   @Get('rounds')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Published UG rounds with allotments at this college' })
