@@ -10,6 +10,7 @@ import { randomInt } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  UnauthorizedException,
   Injectable,
   Logger,
   NotFoundException,
@@ -187,10 +188,25 @@ export class CollegeService {
     });
   }
 
+  async requireActiveCollege(userId: string) {
+    if (!userId) throw new UnauthorizedException('Missing college account');
+    const colleges = await this.collegeRepository.find({
+      where: { userId, deletedAt: IsNull() },
+      select: { id: true, collegeCode: true, collegeName: true, isActive: true },
+      take: 2,
+    });
+    if (colleges.length !== 1 || !colleges[0].isActive) {
+      throw new UnauthorizedException('Contact the university to check your college account mapping.');
+    }
+    const { id, collegeCode, collegeName } = colleges[0];
+    return { id, collegeCode, collegeName };
+  }
+
   async findAll(
     filterCollegeDto: FilterCollegeDto,
     includeInactive = false,
     includeCourses = true,
+    authorizedCollegeId?: string,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
     try {
       const {
@@ -236,6 +252,9 @@ export class CollegeService {
         .leftJoin('college.state', 'state')
         .leftJoin('college.district', 'district');
 
+      if (authorizedCollegeId) {
+        queryBuilder.andWhere('college.id = :authorizedCollegeId', { authorizedCollegeId });
+      }
       if (!includeInactive) queryBuilder.andWhere('college.isActive = :active', { active: true });
 
       if (search) {
@@ -641,8 +660,9 @@ export class CollegeService {
     return courses;
   }
 
-  async getAllCollegeCourses(): Promise<CollegeCourse[]> {
+  async getAllCollegeCourses(authorizedCollegeId?: string): Promise<CollegeCourse[]> {
     const collegeCourses = await this.collegeCourseRepository.find({
+      where: authorizedCollegeId ? { collegeId: authorizedCollegeId } : {},
       relations: { college: true, course: true },
     });
 

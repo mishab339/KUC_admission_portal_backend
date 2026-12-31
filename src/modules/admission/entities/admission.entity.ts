@@ -14,6 +14,7 @@ import {
 } from '@/modules/allotment/entities/allotment.gemini.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
 import { CollegeCourse } from '@/modules/colleges/entities/college-course.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
 export enum AdmissionType {
   TEMPORARY = 'TEMPORARY',
@@ -28,7 +29,7 @@ export enum AdmissionStatus {
   CANCELLED = 'CANCELLED',
 }
 
-@Entity({ name: 'admissions', synchronize: false })
+@Entity({ name: 'admissions' })
 @Index(['collegeCourseId', 'status'])
 export class Admission {
   @PrimaryGeneratedColumn('uuid')
@@ -37,7 +38,16 @@ export class Admission {
   @Column({ name: 'user_id', type: 'uuid' })
   userId!: string;
 
-  @Column({ name: 'admission_type', type: 'varchar', length: 16 })
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
+
+  @Column({
+    name: 'admission_type',
+    type: 'varchar',
+    length: 16,
+    default: AdmissionType.PERMANENT,
+  })
   admissionType!: AdmissionType;
 
   @Column({
@@ -91,6 +101,34 @@ export class Admission {
 
   @Column({ name: 'ended_at', type: 'datetime', nullable: true })
   endedAt!: Date | null;
+
+  @Column({
+    name: 'active_application_id',
+    type: 'varchar',
+    length: 36,
+    nullable: true,
+    unique: true,
+    generatedType: 'STORED',
+    asExpression:
+      "CASE WHEN status IN ('ACTIVE','WITHDRAWAL_REQUESTED') THEN application_id ELSE NULL END",
+    insert: false,
+    update: false,
+  })
+  activeApplicationId!: string | null;
+
+  @Column({
+    name: 'active_user_id',
+    type: 'varchar',
+    length: 36,
+    nullable: true,
+    unique: true,
+    generatedType: 'STORED',
+    asExpression:
+      "CASE WHEN status IN ('ACTIVE','WITHDRAWAL_REQUESTED') THEN user_id ELSE NULL END",
+    insert: false,
+    update: false,
+  })
+  activeUserId!: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

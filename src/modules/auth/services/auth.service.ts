@@ -16,6 +16,7 @@ import { UserStatus } from '@/modules/users/enums/user-status.enum';
 import { StringValue } from 'ms';
 import { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
 import { User } from '@/modules/users/entities/user.entity';
+import { CollegeService } from '@/modules/colleges/services/colleges.service';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { JwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 
@@ -23,6 +24,7 @@ import { JwtPayload } from '@/modules/auth/interface/jwt-payload.interface';
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   constructor(
+    private readonly collegeService: CollegeService,
     private readonly staff: SectionStaffServices,
     private readonly verificationMail: MailServices,
     private userService: UsersService,
@@ -124,6 +126,9 @@ export class AuthService {
     if (user.status !== UserStatus.ACTIVE) throw new UnauthorizedException();
     if (user.role === UserRole.SECTION)
       await this.staff.requireActiveStaff(user.id);
+    const college = user.role === UserRole.COLLEGE
+      ? await this.collegeService.requireActiveCollege(user.id)
+      : undefined;
     const { accessToken, refreshToken, digest } = this.issueTokens(user);
     await this.userService.startSession(user.id, digest);
     return {
@@ -131,6 +136,7 @@ export class AuthService {
       refreshToken,
       user: {
         id: user.id,
+        ...(college && { college }),
         ...(user.role === UserRole.APPLICANT && {
           applicationId: user.applicationId,
           applicationNumber: user.applicationNumber,
@@ -196,6 +202,8 @@ export class AuthService {
       await this.staff.requireActiveStaff(user.id);
     const previous = createHash('sha256').update(refreshToken).digest('hex');
     if (previous !== user.refreshToken) throw new UnauthorizedException();
+    if (user.role === UserRole.COLLEGE)
+      await this.collegeService.requireActiveCollege(user.id);
     const next = this.issueTokens(user);
     await this.userService.rotateSession(user.id, previous, next.digest);
     return { accessToken: next.accessToken, refreshToken: next.refreshToken };

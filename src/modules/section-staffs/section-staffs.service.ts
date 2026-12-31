@@ -32,6 +32,7 @@ import { LoginMethod } from '@/modules/section-staffs/enum/login-method.enum';
 import { LoginStatus } from '@/modules/section-staffs/enum/login-status.enum';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class SectionStaffServices {
@@ -46,6 +47,7 @@ export class SectionStaffServices {
     private readonly loginHistoryRepository: Repository<LoginHistory>,
     @InjectRepository(ActivityLog)
     private readonly activityLogRepository: Repository<ActivityLog>,
+    private readonly configService: ConfigService,
     private readonly mailService: MailServices,
     private readonly dataSource: DataSource,
   ) {}
@@ -81,7 +83,13 @@ export class SectionStaffServices {
       if (existingUser) {
         throw new ConflictException('User with this email already exists.');
       }
-      const password = await this.generateTemporaryPassword();
+      
+      const isDevelopment =
+        this.configService.get<string>('NODE_ENV') === 'development';
+
+      const password = isDevelopment
+        ? 'section@123'
+        : this.generateTemporaryPassword();
 
       const user = await queryRunner.manager.create(User, {
         name: staffName,
@@ -118,7 +126,7 @@ export class SectionStaffServices {
       ];
       await queryRunner.manager.insert(
         SectionStaffPermission,
-        defaultModules.map(module => ({
+        defaultModules.map((module) => ({
           staffId: savedStaff.id,
           module,
           action: PermissionAction.VIEW,
@@ -135,7 +143,7 @@ export class SectionStaffServices {
         savedStaff.id,
         ActivityType.CREATE,
         'Created section staff',
-        { permissions: defaultModules.map(module => module + '.view') },
+        { permissions: defaultModules.map((module) => module + '.view') },
       );
       await queryRunner.commitTransaction();
       void this.mailService.sendActivationEmail(
@@ -220,12 +228,27 @@ export class SectionStaffServices {
       if (!grantDto.permissions.length && !revokeIds.length)
         throw new BadRequestException('Select at least one permission change');
       if (grantDto.replaceExisting && revokeIds.length)
-        throw new BadRequestException('Cannot combine replacement and individual revocations');
+        throw new BadRequestException(
+          'Cannot combine replacement and individual revocations',
+        );
       for (const id of revokeIds) {
-        const grant = await permissions.findOneBy({ id, staffId, isGranted: true });
-        if (!grant) throw new ConflictException('Permissions changed. Reload before saving.');
+        const grant = await permissions.findOneBy({
+          id,
+          staffId,
+          isGranted: true,
+        });
+        if (!grant)
+          throw new ConflictException(
+            'Permissions changed. Reload before saving.',
+          );
         await permissions.update(
-          { staffId, module: grant.module, action: grant.action, isGranted: true }, revoked,
+          {
+            staffId,
+            module: grant.module,
+            action: grant.action,
+            isGranted: true,
+          },
+          revoked,
         );
       }
       if (grantDto.replaceExisting)
@@ -233,20 +256,40 @@ export class SectionStaffServices {
       const granted: SectionStaffPermission[] = [];
       const requested = new Set<string>();
       for (const permission of grantDto.permissions) {
-        if (permission.expiresAt && Date.parse(permission.expiresAt) <= Date.now())
-          throw new BadRequestException('Permission expiry must be in the future');
+        if (
+          permission.expiresAt &&
+          Date.parse(permission.expiresAt) <= Date.now()
+        )
+          throw new BadRequestException(
+            'Permission expiry must be in the future',
+          );
         const constraints = permission.constraints;
-        if (constraints && Object.keys(constraints).some(key => key !== 'dateRange'))
-          throw new BadRequestException('Only date range restrictions are supported');
+        if (
+          constraints &&
+          Object.keys(constraints).some((key) => key !== 'dateRange')
+        )
+          throw new BadRequestException(
+            'Only date range restrictions are supported',
+          );
         if (constraints && 'dateRange' in constraints) {
           const range = constraints.dateRange;
-          if (!(Date.parse(range?.from) < Date.parse(range?.to)) || Date.parse(range.to) <= Date.now())
+          if (
+            !(Date.parse(range?.from) < Date.parse(range?.to)) ||
+            Date.parse(range.to) <= Date.now()
+          )
             throw new BadRequestException('Invalid permission date range');
         }
         for (const action of permission.actions) {
           const module = permission.module;
-          if (module === PermissionModule.STUDENT_VERIFICATION &&
-              ![PermissionAction.VIEW, PermissionAction.UPDATE, PermissionAction.APPROVE, PermissionAction.REJECT].includes(action))
+          if (
+            module === PermissionModule.STUDENT_VERIFICATION &&
+            ![
+              PermissionAction.VIEW,
+              PermissionAction.UPDATE,
+              PermissionAction.APPROVE,
+              PermissionAction.REJECT,
+            ].includes(action)
+          )
             throw new BadRequestException('Unsupported correction permission');
           const key = module + '.' + action;
           if (requested.has(key))
@@ -349,25 +392,41 @@ export class SectionStaffServices {
     module: PermissionModule,
     action: PermissionAction,
   ): Promise<boolean> {
-    const [allowed] = await this.checkPermissions(staffId, [{ module, action }]);
+    const [allowed] = await this.checkPermissions(staffId, [
+      { module, action },
+    ]);
     return allowed;
   }
 
-  async checkPermissions(staffId: string, requested: StaffGrant[]): Promise<boolean[]> {
+  async checkPermissions(
+    staffId: string,
+    requested: StaffGrant[],
+  ): Promise<boolean[]> {
     if (!staffId || !requested.length) return requested.map(() => false);
     const permissions = await this.permissionRepository.find({
       select: {
-        module: true, action: true, isGranted: true, revokedAt: true,
-        expiresAt: true, constraints: true,
+        module: true,
+        action: true,
+        isGranted: true,
+        revokedAt: true,
+        expiresAt: true,
+        constraints: true,
       },
       where: requested.map(({ module, action }) => ({
-        staffId, module, action, isGranted: true, revokedAt: IsNull(),
+        staffId,
+        module,
+        action,
+        isGranted: true,
+        revokedAt: IsNull(),
         staff: { status: SectionStaffStatus.ACTIVE, deletedAt: IsNull() },
       })),
     });
-    const valid = permissions.filter(permission => permission.isValid());
+    const valid = permissions.filter((permission) => permission.isValid());
     return requested.map(({ module, action }) =>
-      valid.some(permission => permission.module === module && permission.action === action),
+      valid.some(
+        (permission) =>
+          permission.module === module && permission.action === action,
+      ),
     );
   }
   async getStaffPermissions(
@@ -381,7 +440,8 @@ export class SectionStaffServices {
     for (const grant of grants) {
       const key = grant.module + '.' + grant.action;
       const current = unique.get(key);
-      if (!current || (!current.isValid() && grant.isValid())) unique.set(key, grant);
+      if (!current || (!current.isValid() && grant.isValid()))
+        unique.set(key, grant);
     }
     return [...unique.values()];
   }
@@ -526,7 +586,10 @@ export class SectionStaffServices {
     return this.dataSource.transaction(async (manager) => {
       const staff = await this.lockStaff(manager, id);
       const { staffName, phoneNumber, ...staffDetails } = updateDto;
-      await synchronizeStaffProfile(manager, staff, { name: staffName, phoneNumber });
+      await synchronizeStaffProfile(manager, staff, {
+        name: staffName,
+        phoneNumber,
+      });
       Object.assign(staff, staffDetails, {
         updatedBy: adminId,
         updatedAt: new Date(),
@@ -554,7 +617,8 @@ export class SectionStaffServices {
       const previousStatus = staff.status;
       if (status !== SectionStaffStatus.ACTIVE) {
         const account = await manager.findOneOrFail(SectionStaff, {
-          where: { id }, relations: { user: true },
+          where: { id },
+          relations: { user: true },
         });
         await manager.update(User, account.user.id, { refreshToken: null });
       }

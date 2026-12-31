@@ -53,6 +53,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     ) {
       throw new UnauthorizedException('Session expired');
     }
+    const college = user.role === UserRole.COLLEGE
+      ? await this.collegeService.requireActiveCollege(user.id)
+      : undefined;
     const staff =
       user.role === UserRole.SECTION
         ? await this.sectionStaffService.requireActiveStaff(user.id)
@@ -62,6 +65,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       sid: payload.sid,
       email: user.email,
       role: user.role,
+      college,
       staffId: staff?.id,
       staffName: staff?.staffName,
     };

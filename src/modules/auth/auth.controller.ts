@@ -159,15 +159,19 @@ export class AuthController {
     status: HttpStatus.OK,
     description: 'User retrieved successfully',
   })
-  async getCurrentUser(@CurrentUser('id') userId: string) {
+  async getCurrentUser(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('college') college?: { id: string; collegeCode: string; collegeName: string },
+  ) {
     const user = await this.userService.findById(userId);
 
     return {
       statusCode: HttpStatus.OK,
       message: 'User retrieved successfully',
-      data: plainToInstance(MeResponseDto, user, {
-        excludeExtraneousValues: true,
-      }),
+      data: {
+        ...plainToInstance(MeResponseDto, user, { excludeExtraneousValues: true }),
+        ...(college && { college }),
+      },
     };
   }
 

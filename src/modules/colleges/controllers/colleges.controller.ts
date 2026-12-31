@@ -5,6 +5,7 @@ import { PermissionAction } from '@/modules/section-staffs/enum/permission-actio
 import {
   Body,
   Controller,
+  ForbiddenException,
   Delete,
   Get,
   HttpCode,
@@ -46,6 +47,10 @@ import { UpdateCollegeCourseDto } from '@/modules/colleges/dto/update-college-co
 @Controller('colleges')
 export class CollegeController {
   constructor(private readonly collegeService: CollegeService) {}
+
+  private checkCollegeAccess(college: Pick<College, 'id' | 'collegeCode'> | undefined, id: string) {
+    if (college && college.id !== id) throw new ForbiddenException('Access limited to your college');
+  }
 
   @Get('options')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -98,10 +103,11 @@ export class CollegeController {
   })
   async findAll(
     @Query() filterCollegeDto: FilterCollegeDto,
+    @CurrentUser('college') college: Pick<College, 'id'> | undefined,
     @CurrentUser('role') role: UserRole,
   ): Promise<PaginatedResult<CollegeResponseDto>> {
     const section = role === UserRole.SECTION;
-    return this.collegeService.findAll(filterCollegeDto, section || role === UserRole.ADMIN, !section);
+    return this.collegeService.findAll(filterCollegeDto, section || role === UserRole.ADMIN, !section, college?.id);
   }
 
   @Roles(UserRole.ADMIN, UserRole.SECTION, UserRole.COLLEGE, UserRole.APPLICANT)
@@ -112,7 +118,11 @@ export class CollegeController {
     status: HttpStatus.OK,
     description: 'College Retrieved Successfully',
   })
-  async findOne(@Param('id', ParseUUIDPipe) id: string) {
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('college') college?: Pick<College, 'id' | 'collegeCode'>,
+  ) {
+    this.checkCollegeAccess(college, id);
     return this.collegeService.getCollegeDetails(id);
   }
 
@@ -122,7 +132,11 @@ export class CollegeController {
     status: HttpStatus.OK,
     description: 'College retrieved successfully',
   })
-  async findByCode(@Param('code') code: string) {
+  async findByCode(
+    @Param('code') code: string,
+    @CurrentUser('college') college?: Pick<College, 'collegeCode'>,
+  ) {
+    if (college && college.collegeCode !== code) throw new ForbiddenException('Access limited to your college');
     return this.collegeService.findByCollegeCode(code);
   }
 
@@ -261,7 +275,9 @@ export class CollegeController {
   })
   async GetCollegeWithCourses(
     @Param('collegeId', ParseUUIDPipe) collegeId: string,
+    @CurrentUser('college') college?: Pick<College, 'id' | 'collegeCode'>,
   ): Promise<College> {
+    this.checkCollegeAccess(college, collegeId);
     return this.collegeService.getCollegeWithCourses(collegeId);
   }
 
@@ -299,8 +315,10 @@ export class CollegeController {
     description: 'All college-course mappings retrieved',
     type: [CollegeCourse],
   })
-  async getAllCollegeCourses(): Promise<CollegeCourse[]> {
-    return this.collegeService.getAllCollegeCourses();
+  async getAllCollegeCourses(
+    @CurrentUser('college') college?: Pick<College, 'id'>,
+  ): Promise<CollegeCourse[]> {
+    return this.collegeService.getAllCollegeCourses(college?.id);
   }
 
   @Patch('bulk/update')

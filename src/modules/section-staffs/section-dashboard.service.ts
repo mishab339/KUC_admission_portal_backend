@@ -1,5 +1,7 @@
 import { DataSource, IsNull } from 'typeorm';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { SectionVerification } from '@/modules/users/entities/section-verification.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
 import { ApplicationPayment } from '@/modules/applications/entities/application-payment.entity';
@@ -29,9 +31,23 @@ const undergraduate = "application.applicationType IN ('0','UG')";
 
 @Injectable()
 export class SectionDashboardService {
-  constructor(private readonly database: DataSource, private readonly staff: SectionStaffServices) {}
+  constructor(
+    private readonly database: DataSource,
+    private readonly staff: SectionStaffServices,
+    @Inject(CACHE_MANAGER) private readonly cache: Cache,
+  ) {}
 
-  overview() {
+  async overview(refresh = false) {
+    const key = 'section-dashboard:ug:overview';
+    if (refresh) await this.cache.del(key);
+    const [totals, closure] = await Promise.all([
+      this.cache.wrap(key, () => this.loadOverview(), 30_000),
+      this.database.manager.findOneBy(SystemSetting, { key: admissionClosureKey }),
+    ]);
+    return { ...totals, closed: closure?.value === 'true' };
+  }
+
+  private loadOverview() {
     return this.database.transaction('REPEATABLE READ', async manager => {
       const applications = await manager.createQueryBuilder(Application, 'application')
         .where(undergraduate)
@@ -65,6 +81,7 @@ export class SectionDashboardService {
       const round = await manager.createQueryBuilder(AllotmentRound, 'allocationRound')
         .where('allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
         .andWhere('allocationRound.status <> :upcoming', { upcoming: RoundStatus.UPCOMING })
+        .select(['allocationRound.id', 'allocationRound.roundNumber', 'allocationRound.status'])
         .orderBy('allocationRound.roundNumber', 'DESC').getOne();
       let vacancies: number | null = null;
       if (round && round.status !== RoundStatus.ALLOTMENT_RUNNING) {
@@ -74,9 +91,7 @@ export class SectionDashboardService {
           .select('SUM(' + physical + ')', 'remaining').getRawOne();
         if (counts.remaining != null) vacancies = Number(counts.remaining);
       }
-      const closure = await manager.findOneBy(SystemSetting, { key: admissionClosureKey });
       return {
-        closed: closure?.value === 'true',
         students: Number(applications.students), applications: Number(applications.total),
         submitted: Number(applications.submitted), paid: Number(applications.paid),
         colleges: Number(capacity.colleges), courses: Number(capacity.courses),
@@ -86,23 +101,46 @@ export class SectionDashboardService {
     });
   }
 
-  async work(userId: string, staffId: string) {
+  async work(userId: string, staffId: string, refresh = false) {
     if (!staffId || !userId) throw new UnauthorizedException();
     const [corrections, documents, reports, payments, seats, approve] = await this.staff.checkPermissions(staffId, [
       ...[PermissionModule.STUDENT_VERIFICATION, PermissionModule.DOCUMENTS, PermissionModule.REPORTS,
         PermissionModule.PAYMENTS, PermissionModule.SEAT_MATRIX].map(module => ({ module, action: PermissionAction.VIEW })),
       { module: PermissionModule.SEAT_MATRIX, action: PermissionAction.APPROVE },
     ]);
+    const verifications = await this.database.manager.countBy(SectionVerification, {
+      recipientId: userId,
+      approvedAt: IsNull(),
+    });
+    const allowed = { corrections, documents, reports, payments, matrices: seats && approve };
+    const groups = Object.entries(allowed).filter(([, enabled]) => enabled).map(([name]) => name);
+    if (!groups.length) return { verifications };
+
+    // Separate permitted queues and reset the daily correction count at midnight IST.
+    const day = corrections ? Math.floor((Date.now() + 330 * 60000) / 86400000) : '';
+    const key = 'section-dashboard:ug:work:' + groups.join(',') + ':' + day;
+    if (refresh) await this.cache.del(key);
+    const shared = await this.cache.wrap(key, () => this.loadSharedWork(allowed), 15_000);
+    return { ...shared, verifications };
+  }
+
+  private loadSharedWork(allowed: {
+    corrections: boolean;
+    documents: boolean;
+    reports: boolean;
+    payments: boolean;
+    matrices: boolean;
+  }) {
+    const { corrections, documents, reports, payments, matrices } = allowed;
     return this.database.transaction('REPEATABLE READ', async manager => {
       const counts: Record<string, number> = {};
-      counts.verifications = await manager.countBy(SectionVerification, { recipientId: userId, approvedAt: IsNull() });
       if (corrections) {
         const requests = manager.createQueryBuilder(CorrectionRequest, 'request')
           .innerJoin('request.application', 'application');
-        counts.staffAction = await applyCorrectionQueue(requests.clone(), 'staff_action').getCount();
+        counts.unresolved = await applyCorrectionQueue(requests.clone(), 'unresolved').getCount();
         counts.staffReplied = await applyCorrectionQueue(requests.clone(), 'staff_replied').getCount();
         counts.resolvedToday = await applyCorrectionQueue(requests.clone(), 'resolved_today').getCount();
-        counts.unresolved = counts.staffAction + counts.staffReplied;
+        counts.staffAction = counts.unresolved - counts.staffReplied;
         counts.options = await manager.createQueryBuilder(OptionChangeRequest, 'request')
           .innerJoin('request.application', 'application').where(undergraduate)
           .andWhere('request.status = :pending', { pending: OptionRequestStatus.PENDING_ADMIN_APPROVAL }).getCount();
@@ -119,7 +157,7 @@ export class SectionDashboardService {
           .andWhere('(memo.id IS NULL OR memo.status IN (:...pending))', { pending: [DefectMemoStatus.OPEN, DefectMemoStatus.RECTIFIED_SUBMITTED] })
           .select('COUNT(*)', 'total').getRawOne().then(row => Number(row.total));
       }
-      if (seats && approve) {
+      if (matrices) {
         counts.matrices = await manager.countBy(SeatMatrix, { status: SeatMatrixStatus.DRAFT });
       }
       if (reports) {
