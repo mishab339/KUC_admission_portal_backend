@@ -1,3 +1,4 @@
+import { CollegeDefectController } from './controllers/college-defect.controller';
 import { SectionDefectMemoController } from './controllers/section-defect-memo.controller';
 import { SectionDefectMemoService } from './services/section-defect-memo.service';
 import { RecognitionCertificateService } from '@/modules/official-documents/services/recognition-certificate.service';
@@ -49,7 +50,7 @@ import {CourseConductCertificateService} from './services/course-conduct-certifi
       SectionStaff,
     ]),
   ],
-  controllers: [OfficialDocumentsController, SectionDefectMemoController],
+  controllers: [CollegeDefectController, OfficialDocumentsController, SectionDefectMemoController],
   providers: [
     SectionDefectMemoService,
     RecognitionCertificateService,

@@ -1,8 +1,11 @@
+import { AdmissionType } from '../entities/admission.entity';
+import { AdmissionPaymentStatus } from '../entities/admission-payment.entity';
 import { Gender } from '@/modules/applicant/enum/applicant.enum';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsString,
+  IsIn,
   MaxLength,
   IsEnum,
   IsInt,
@@ -15,6 +18,40 @@ import {
   AllotmentQuotaType,
   AllotmentStatus,
 } from '@/modules/allotment/entities/allotment.gemini.entity';
+
+export class CollegeAdmittedListDto {
+  @ApiPropertyOptional({ default: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000000)
+  page = 1;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  collegeCourseId?: string;
+
+  @ApiPropertyOptional({ enum: AdmissionType })
+  @IsOptional()
+  @IsEnum(AdmissionType)
+  admissionType?: AdmissionType;
+
+  @ApiPropertyOptional({ enum: [...Object.values(AdmissionPaymentStatus), 'MISSING'] })
+  @IsOptional()
+  @IsIn([...Object.values(AdmissionPaymentStatus), 'MISSING'])
+  feeStatus?: AdmissionPaymentStatus | 'MISSING';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+}
+
+export class CollegeTransferListDto extends PickType(CollegeAdmittedListDto, [
+  'page', 'collegeCourseId', 'search',
+] as const) {}
 
 export class ReportScopeDto {
   @ApiPropertyOptional({
@@ -86,6 +123,12 @@ export enum WithdrawalReportStatus {
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
   CANCELLED = 'CANCELLED',
+}
+
+export class CollegeExitListDto extends CollegeTransferListDto {
+  @ApiPropertyOptional({ enum: ['ALL', 'ADMISSION_CANCELLED', ...Object.values(WithdrawalReportStatus)] })
+  @IsIn(['ALL', 'ADMISSION_CANCELLED', ...Object.values(WithdrawalReportStatus)])
+  view = 'PENDING';
 }
 
 export class WithdrawalReportDto extends SeatReportDto {

@@ -55,7 +55,7 @@ export class SectionDefectMemoService {
       .getRawMany<{ college: string; course: string }>();
   }
 
-  async list(page: number, view: string, search = '', status = '', college = '', course = '') {
+  async list(page: number, view: string, search = '', status = '', college = '', course = '', scope?: { userId: string; collegeId: string; programme: string }) {
     const pageSize = 10;
     if (!Number.isSafeInteger(page * pageSize) || page < 1 ||
         !['memos', 'reconsideration'].includes(view) ||
@@ -65,6 +65,13 @@ export class SectionDefectMemoService {
     }
     const reconsideration = view === 'reconsideration';
     const query = this.rows(reconsideration);
+    if (scope) {
+      if (!scope.userId || !scope.collegeId || typeof scope.programme !== 'string')
+        throw new BadRequestException('College account and programme filter required');
+      query.andWhere('college.id = :collegeId AND college.userId = :owner AND college.isActive = true',
+        { collegeId: scope.collegeId, owner: scope.userId });
+      if (scope.programme) query.andWhere('mapping.id = :programme', { programme: scope.programme });
+    }
     if (status === 'pending') {
       query.andWhere('(memo.id IS NULL OR memo.status IN (:...pending))', { pending: [DefectMemoStatus.OPEN, DefectMemoStatus.RECTIFIED_SUBMITTED] });
     } else if (status) query.andWhere('memo.status = :status', { status });

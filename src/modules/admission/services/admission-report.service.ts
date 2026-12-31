@@ -1,3 +1,5 @@
+import { AdmissionPayment } from '../entities/admission-payment.entity';
+import { CollegeAdmittedListDto, CollegeTransferListDto, CollegeExitListDto } from '../dto/admission-report.dto';
 import { TransferCertificate, TcStatus } from '@/modules/official-documents/entities/transfer-certificate.entity';
 import { CourseConductCertificate, ConductCertificateStatus } from '@/modules/official-documents/entities/course-conduct-certificate.entity';
 import { Gender } from '@/modules/applicant/enum/applicant.enum';
@@ -124,6 +126,183 @@ export class AdmissionReportService {
       .andWhere('seat.isTrial = false AND allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
       .andWhere("application.applicationType IN ('0','UG')")
       .andWhere('course.courseType = :courseType', { courseType: CourseType.UG });
+  }
+
+  collegeExits(viewer: ReportViewer, collegeId: string, filters: CollegeExitListDto) {
+    if (viewer?.role !== UserRole.COLLEGE || !collegeId) throw new ForbiddenException();
+    const { page, search, collegeCourseId, view } = filters;
+    const pageSize = 10;
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      const closed = await admissionsAreClosed(manager);
+      const cancellations = view === 'ADMISSION_CANCELLED';
+      const query = this.offerings(manager, viewer, { collegeId })
+        .innerJoin(Allotment, 'seat', 'seat.collegeCourseId = offering.id AND seat.isTrial = false')
+        .innerJoin('seat.round', 'allocationRound', 'allocationRound.roundType <> :trial', { trial: RoundType.TRIAL })
+        .innerJoin('seat.application', 'application')
+        .leftJoin('application.applicantProfile', 'profile')
+        .innerJoin('application.user', 'account')
+        .andWhere("application.applicationType IN ('0','UG')")
+        .andWhere('course.courseType = :ug', { ug: CourseType.UG });
+      if (cancellations) {
+        query.andWhere('seat.status = :cancelled', { cancelled: AllotmentStatus.ADMISSION_CANCELLED });
+      } else {
+        query.innerJoin(WithdrawalRequest, 'request',
+          'request.allotmentId = seat.id AND request.applicationId = application.id');
+        if (view !== 'ALL') query.andWhere('request.status = :view', { view });
+      }
+      if (collegeCourseId) query.andWhere('offering.id = :collegeCourseId', { collegeCourseId });
+      const name = "COALESCE(NULLIF(profile.fullName, ''), account.name)";
+      if (search?.trim()) {
+        query.andWhere('(LOCATE(:term, application.applicationNumber) > 0 OR LOCATE(:term, ' + name + ') > 0)',
+          { term: search.trim() });
+      }
+      const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
+      query.select('seat.id', 'allotmentId')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect(name, 'studentName')
+        .addSelect('course.courseName', 'course')
+        .addSelect('offering.category', 'funding')
+        .addSelect('seat.status', 'seatStatus');
+      if (cancellations) {
+        query.addSelect("JSON_UNQUOTE(JSON_EXTRACT(seat.admissionExit, '$.reason'))", 'reason')
+          .addSelect("JSON_UNQUOTE(JSON_EXTRACT(seat.admissionExit, '$.recordedAt'))", 'reviewedAt')
+          .orderBy('reviewedAt', 'DESC').addOrderBy('seat.id', 'DESC');
+      } else {
+        query.addSelect('request.id', 'requestId')
+          .addSelect('request.status', 'status')
+          .addSelect('request.requestedAt', 'requestedAt')
+          .addSelect('request.reviewedAt', 'reviewedAt')
+          .addSelect('request.reason', 'reason')
+          .addSelect('request.remarks', 'remarks')
+          .orderBy('request.requestedAt', 'DESC').addOrderBy('request.id', 'DESC');
+      }
+      const items = await query.offset((page - 1) * pageSize).limit(pageSize).getRawMany();
+      return { items, total: Number(count.total), pageSize, closed };
+    });
+  }
+
+  collegeTransfers(viewer: ReportViewer, collegeId: string, filters: CollegeTransferListDto) {
+    if (viewer?.role !== UserRole.COLLEGE || !collegeId) throw new ForbiddenException();
+    const pageSize = 10;
+    const { page, collegeCourseId, search } = filters;
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      // The engine relieves the previous round's hold only when the same application upgrades.
+      const query = this.admissionRecords(manager, viewer, { collegeId })
+        .innerJoin(AllotmentRound, 'upgradeRound',
+          'upgradeRound.roundNumber = allocationRound.roundNumber + 1 AND upgradeRound.roundType <> :trial')
+        .innerJoin(Allotment, 'upgradeSeat',
+          'upgradeSeat.roundId = upgradeRound.id AND upgradeSeat.applicationId = application.id ' +
+          'AND upgradeSeat.isTrial = false AND upgradeSeat.collegeCourseId <> offering.id')
+        .innerJoin('upgradeSeat.collegeCourse', 'destination')
+        .leftJoin('destination.course', 'localCourse', 'destination.collegeId = college.id')
+        .andWhere('enrolment.status = :upgraded AND enrolment.admissionType = :temporary', {
+          upgraded: AdmissionStatus.UPGRADED, temporary: AdmissionType.TEMPORARY,
+        })
+        .andWhere('seat.status = :released', { released: AllotmentStatus.UPGRADED_RELIEVED })
+        .andWhere('allocationRound.status IN (:...finished)', {
+          finished: [RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+        })
+        .andWhere('upgradeRound.status IN (:...published)', {
+          published: [RoundStatus.ALLOTMENT_PUBLISHED, RoundStatus.REPORTING_OPEN,
+            RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+        });
+
+      const programmes = await query.clone().select('offering.id', 'id')
+        .addSelect('course.courseName', 'name')
+        .addSelect('offering.category', 'funding')
+        .distinct(true).orderBy('course.courseName', 'ASC').addOrderBy('offering.category', 'ASC').getRawMany();
+      if (collegeCourseId) query.andWhere('offering.id = :collegeCourseId', { collegeCourseId });
+      const name = "COALESCE(NULLIF(profile.fullName, ''), account.name)";
+      query.leftJoin('application.applicantProfile', 'profile').innerJoin('application.user', 'account');
+      if (search?.trim()) {
+        query.andWhere('(LOCATE(:term, application.applicationNumber) > 0 OR LOCATE(:term, ' + name + ') > 0)',
+          { term: search.trim() });
+      }
+      const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
+      const items = await query.select('enrolment.id', 'id')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect(name, 'studentName')
+        .addSelect('course.courseName', 'courseName')
+        .addSelect('offering.category', 'funding')
+        .addSelect('enrolment.admittedQuota', 'quota')
+        .addSelect('enrolment.admissionDate', 'admissionDate')
+        .addSelect('enrolment.endedAt', 'releasedAt')
+        .addSelect('allocationRound.roundNumber', 'previousRound')
+        .addSelect('upgradeRound.roundNumber', 'upgradeRound')
+        .addSelect("CASE WHEN destination.collegeId = college.id THEN 'INTERNAL' ELSE 'EXTERNAL' END", 'transferType')
+        .addSelect('localCourse.courseName', 'localCourseName')
+        .addSelect('CASE WHEN destination.collegeId = college.id THEN destination.category END', 'localFunding')
+        .addSelect(subquery => subquery.select('certificate.status')
+          .from(TransferCertificate, 'certificate')
+          .where('certificate.allotmentId = seat.id AND certificate.collegeId = college.id')
+          .andWhere('certificate.applicationId = application.id AND certificate.isDuplicate = false')
+          .orderBy('certificate.createdAt', 'DESC').addOrderBy('certificate.id', 'DESC')
+          .limit(1), 'transferCertificateStatus')
+        .orderBy('enrolment.endedAt', 'DESC').addOrderBy('enrolment.id', 'ASC')
+        .offset((page - 1) * pageSize).limit(pageSize).getRawMany();
+      return { items, programmes, total: Number(count.total), pageSize };
+    });
+  }
+
+  collegeAdmitted(viewer: ReportViewer, collegeId: string, filters: CollegeAdmittedListDto) {
+    if (viewer?.role !== UserRole.COLLEGE || !collegeId) throw new ForbiddenException();
+    const pageSize = 10;
+    const { page, collegeCourseId, admissionType, feeStatus, search } = filters;
+    return this.dataSource.transaction('REPEATABLE READ', async manager => {
+      // A student may have paid on a previous application. Failed attempts must not duplicate a seat.
+      const fees = manager.createQueryBuilder(AdmissionPayment, 'payment')
+        .select('payment.userId', 'ownerId')
+        .addSelect("COUNT(CASE WHEN payment.status <> 'FAILED' THEN 1 END)", 'currentCount')
+        .addSelect("MAX(CASE WHEN payment.status <> 'FAILED' THEN payment.status END)", 'currentStatus')
+        .addSelect("MAX(CASE WHEN payment.status <> 'FAILED' THEN payment.amountPaise END)", 'amountPaise')
+        .addSelect("MAX(CASE WHEN payment.status = 'PAID' THEN payment.paidAt END)", 'paidAt')
+        .groupBy('payment.userId');
+      const status = `CASE WHEN fee.ownerId IS NULL THEN 'MISSING'
+        WHEN fee.currentCount = 0 THEN 'FAILED'
+        WHEN fee.currentCount > 1 THEN 'REVIEW'
+        ELSE fee.currentStatus END`;
+      const query = this.admissionRecords(manager, viewer, { collegeId })
+        .leftJoin('(' + fees.getQuery() + ')', 'fee', 'fee.ownerId = enrolment.userId')
+        .leftJoin('application.applicantProfile', 'profile')
+        .innerJoin('application.user', 'account')
+        .andWhere('enrolment.status IN (:...current)', {
+          current: [AdmissionStatus.ACTIVE, AdmissionStatus.WITHDRAWAL_REQUESTED],
+        })
+        .andWhere('allocationRound.status IN (:...published)', {
+          published: [RoundStatus.ALLOTMENT_PUBLISHED, RoundStatus.REPORTING_OPEN,
+            RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+        });
+      if (collegeCourseId) query.andWhere('offering.id = :collegeCourseId', { collegeCourseId });
+      if (admissionType) query.andWhere('enrolment.admissionType = :admissionType', { admissionType });
+      if (feeStatus) query.andWhere('(' + status + ') = :feeStatus', { feeStatus });
+      const name = "COALESCE(NULLIF(profile.fullName, ''), account.name)";
+      if (search?.trim()) {
+        query.andWhere('(LOCATE(:term, application.applicationNumber) > 0 OR ' +
+          'LOCATE(:term, enrolment.admissionNumber) > 0 OR LOCATE(:term, ' + name + ') > 0)',
+          { term: search.trim() });
+      }
+      const count = await query.clone().select('COUNT(*)', 'total').getRawOne();
+      const items = await query.select('enrolment.id', 'id')
+        .addSelect('seat.id', 'allotmentId')
+        .addSelect('application.applicationNumber', 'applicationNumber')
+        .addSelect(name, 'studentName')
+        .addSelect('course.courseName', 'courseName')
+        .addSelect('offering.category', 'funding')
+        .addSelect('enrolment.admissionNumber', 'admissionNumber')
+        .addSelect('enrolment.admissionDate', 'admissionDate')
+        .addSelect('enrolment.permanentAdmissionDate', 'permanentAdmissionDate')
+        .addSelect('enrolment.admissionType', 'admissionType')
+        .addSelect('enrolment.status', 'admissionStatus')
+        .addSelect('enrolment.admittedQuota', 'quota')
+        .addSelect('seat.indexMark', 'indexMark')
+        .addSelect(status, 'feeStatus')
+        .addSelect('CASE WHEN fee.currentCount = 1 THEN fee.amountPaise END', 'amountPaise')
+        .addSelect('CASE WHEN fee.currentCount = 1 THEN fee.paidAt END', 'paidAt')
+        .orderBy('enrolment.admissionDate', 'DESC')
+        .addOrderBy('enrolment.id', 'ASC')
+        .offset((page - 1) * pageSize).limit(pageSize).getRawMany();
+      return { items, total: Number(count.total), pageSize };
+    });
   }
 
   private reportStatuses(manager: EntityManager, viewer: ReportViewer, scope: ReportScopeDto) {

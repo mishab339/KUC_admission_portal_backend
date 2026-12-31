@@ -40,7 +40,8 @@ export class CollegeAllotmentController {
     @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,
     @Query('page', new ParseIntPipe({ optional: true })) page = 1,
     @Query('search') search = '',
+    @Query('stage') stage = '',
   ) {
-    return this.allotments.students(userId, college?.id, roundId, collegeCourseId, page, search);
+    return this.allotments.students(userId, college?.id, roundId, collegeCourseId, page, search, stage);
   }
 }

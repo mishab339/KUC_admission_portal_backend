@@ -30,6 +30,9 @@ import {
   type ReportViewer,
 } from '../services/admission-report.service';
 import {
+  CollegeAdmittedListDto,
+  CollegeTransferListDto,
+  CollegeExitListDto,
   AdmissionSummaryDto,
   AdmissionSummaryPageDto,
   StudentReportDto,
@@ -57,6 +60,42 @@ import {
 @Permissions(PermissionModule.REPORTS, PermissionAction.VIEW)
 export class AdmissionReportController {
   constructor(private readonly reports: AdmissionReportService) {}
+
+  @Get('college-exits')
+  @Roles(UserRole.COLLEGE)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'List UG withdrawal requests or cancelled admissions for this college' })
+  collegeExits(
+    @CurrentUser() viewer: ReportViewer,
+    @CurrentUser('college') college: { id: string },
+    @Query() filters: CollegeExitListDto,
+  ) {
+    return this.reports.collegeExits(viewer, college?.id, filters);
+  }
+
+  @Get('college-transfers')
+  @Roles(UserRole.COLLEGE)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Released temporary admissions after published UG upgrades at the signed-in college' })
+  collegeTransfers(
+    @CurrentUser() viewer: ReportViewer,
+    @CurrentUser('college') college: { id: string },
+    @Query() filters: CollegeTransferListDto,
+  ) {
+    return this.reports.collegeTransfers(viewer, college?.id, filters);
+  }
+
+  @Get('college-admitted')
+  @Roles(UserRole.COLLEGE)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Current UG admissions and account-level fee status for the signed-in college' })
+  collegeAdmitted(
+    @CurrentUser() viewer: ReportViewer,
+    @CurrentUser('college') college: { id: string },
+    @Query() filters: CollegeAdmittedListDto,
+  ) {
+    return this.reports.collegeAdmitted(viewer, college?.id, filters);
+  }
 
   @Roles(UserRole.ADMIN)
   @Get('college-statistics')

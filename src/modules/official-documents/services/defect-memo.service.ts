@@ -1,3 +1,4 @@
+import { loadApplicationDocuments } from '@/modules/applications/services/application-checklist';
 import { admissionsAreClosed, requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import { ClaimRemovalService } from '@/modules/admission/services/claim-removal.service';
 import { AdmissionClaim } from '@/modules/admission/dto/create-admission.dto';
@@ -124,16 +125,44 @@ export class DefectMemoService {
     return this.createMemo(dto, actor);
   }
 
-  issueCollegeMemo(dto: CreateDefectMemoDto, actor: AuthActor) {
-    if (actor.role !== UserRole.COLLEGE || !actor.id || !dto.allotmentId)
-      throw new ForbiddenException();
-    return this.createMemo(dto, actor, true);
+  async issueCollegeMemo(
+    allotmentId: string,
+    dto: { documentCode: string; defectCategory: DefectCategory; reason: string; dueDate: string },
+    actor: AuthActor,
+  ) {
+    if (actor.role !== UserRole.COLLEGE || !actor.id) throw new ForbiddenException();
+    const seat = await this.allotmentRepo.findOneBy({
+      id: allotmentId, isTrial: false, collegeCourse: { college: { userId: actor.id } },
+    });
+    if (!seat) throw new NotFoundException('Allotment unavailable');
+    const documents = await loadApplicationDocuments(this.dataSource.manager, seat.applicationId);
+    const item = documents.checklist.find(entry => entry.code === dto.documentCode);
+    if (!item || item.code === 'RECOGNITION') throw new BadRequestException('Use a current checklist item or the recognition review');
+    const claims = new Map<string, AdmissionClaim>([
+      ['COMMUNITY', AdmissionClaim.CATEGORY], ['NON_CREAMY', AdmissionClaim.CATEGORY],
+      ['EWS', AdmissionClaim.EWS], ['PWBD', AdmissionClaim.PWBD], ['NCC', AdmissionClaim.NCC],
+      ['NSS', AdmissionClaim.NSS], ['SPC', AdmissionClaim.SPC], ['SCOUTS', AdmissionClaim.SCOUTS],
+      ['SERVICE', AdmissionClaim.EX_SERVICE],
+    ]);
+    const types = new Map<string, DocumentType>([
+      ['MARK_LIST', DocumentType.PLUS_TWO], ['TRANSFER', DocumentType.TRANSFER_CERTIFICATE],
+      ['CONDUCT', DocumentType.CONDUCT_CERTIFICATE], ['NATIVITY', DocumentType.NATIVITY_CERTIFICATE],
+      ['COMMUNITY', DocumentType.CASTE_CERTIFICATE], ['IDENTITY', DocumentType.PHOTO],
+    ]);
+    return this.createMemo({
+      applicationId: seat.applicationId, allotmentId, dueDate: dto.dueDate, claim: claims.get(item.code),
+      items: [{
+        documentType: types.get(item.code) ?? DocumentType.OTHER,
+        defectCategory: dto.defectCategory,
+        staffNote: item.label.slice(0, 240) + ' - ' + dto.reason.trim(),
+      }],
+    }, actor, item.code);
   }
 
   private async createMemo(
     dto: CreateDefectMemoDto,
     actor: AuthActor,
-    collegeDocumentReview = false,
+    documentCode?: string,
   ): Promise<DefectMemo> {
     const dueDate = new Date(dto.dueDate);
     if (Number.isNaN(dueDate.getTime()) || dueDate <= new Date()) {
@@ -193,8 +222,16 @@ export class DefectMemoService {
         if (actor.role === UserRole.COLLEGE) {
           if (current.collegeCourse.college.userId !== actor.id)
             throw new ForbiddenException();
+          const code = documentCode ?? 'RECOGNITION';
+          const existing = await manager.find(DefectMemo, {
+            where: { allotmentId: current.id },
+            select: { status: true, snapshotData: true },
+          });
+          if (existing.some(memo => memo.status !== DefectMemoStatus.VERIFIED_CLEARED &&
+            memo.snapshotData?.documentCode === code))
+            throw new BadRequestException('This document already has an unresolved memo');
           if (
-            !collegeDocumentReview &&
+            !documentCode &&
             (!current.recognitionReview ||
               !['MISSING', 'INVALID'].includes(
                 current.recognitionReview.decision,
@@ -219,6 +256,7 @@ export class DefectMemoService {
       const memoNumber = this.sequenceService.formatSerial('DM', year, seq);
 
       const snapshot: Record<string, unknown> = {
+        ...(actor.role === UserRole.COLLEGE && { documentCode: documentCode ?? 'RECOGNITION' }),
         claim: dto.claim ?? null,
         memoNumber,
         applicationId: application.id,
@@ -408,6 +446,7 @@ export class DefectMemoService {
         relations: { items: true },
         lock: { mode: 'pessimistic_write' },
       });
+      await this.checkCollegeOwner(memo, actor, manager);
       const removedCategoryClaim =
         memo.status === DefectMemoStatus.VERIFIED_CLEARED &&
         memo.snapshotData?.claim === AdmissionClaim.CATEGORY &&
@@ -557,6 +596,14 @@ export class DefectMemoService {
     });
   }
 
+  private async checkCollegeOwner(memo: DefectMemo, actor: AuthActor, manager = this.dataSource.manager) {
+    if (actor.role !== UserRole.COLLEGE) return;
+    if (!actor.id || !memo.allotmentId || !await manager.existsBy(Allotment, {
+      id: memo.allotmentId, applicationId: memo.applicationId, isTrial: false,
+      collegeCourse: { college: { userId: actor.id, isActive: true } },
+    })) throw new ForbiddenException('Memo unavailable for this college');
+  }
+
   async getMemoPdf(
     memoId: string,
     actor: AuthActor,
@@ -576,6 +623,7 @@ export class DefectMemoService {
       throw new ForbiddenException('You can only access your own defect memo');
     }
 
+    await this.checkCollegeOwner(memo, actor);
     const buffer = await this.storageHelper.readStoredPdf(memo.file);
     await this.auditService.log({
       documentType: OfficialDocumentType.DEFECT_MEMO,
@@ -606,8 +654,11 @@ export class DefectMemoService {
       throw new ForbiddenException('Forbidden');
     }
 
+    if (actor.role === UserRole.COLLEGE && !actor.id) throw new ForbiddenException();
     return this.memoRepo.find({
-      where: { applicationId },
+      where: actor.role === UserRole.COLLEGE
+        ? { applicationId, allotment: { applicationId, isTrial: false, collegeCourse: { college: { userId: actor.id, isActive: true } } } }
+        : { applicationId },
       relations: ['items'],
       order: { createdAt: 'DESC' },
     });

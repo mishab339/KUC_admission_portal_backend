@@ -1,3 +1,4 @@
+import { lockReportingRound, requireSeatReportingWindow } from '@/modules/admission/services/reporting-window';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
@@ -76,6 +77,10 @@ export class RecognitionCertificateService {
       throw new ForbiddenException();
     return this.dataSource.transaction(async (manager) => {
       await requireOpenAdmissions(manager);
+      const seat = await manager.findOneBy(Allotment, { id: allotmentId, isTrial: false });
+      if (!seat) throw new NotFoundException('Allotment not found');
+      const round = await lockReportingRound(manager, seat.roundId);
+      await requireSeatReportingWindow(manager, round, seat.allottedQuota);
       const allotment = await manager.findOne(Allotment, {
         where: { id: allotmentId },
         relations: { collegeCourse: { college: true } },
@@ -107,7 +112,7 @@ export class RecognitionCertificateService {
         reviewedBy: actor.id,
         reviewedAt: new Date().toISOString(),
       };
-      await manager.update(Allotment, allotment.id, { recognitionReview });
+      await manager.update(Allotment, allotment.id, { recognitionReview, collegeVerifiedAt: null, collegeVerifiedBy: null });
       return { recognitionReview, requiresDefectMemo };
     });
   }

@@ -85,6 +85,8 @@ export async function endAdmission(
   )
     throw new ConflictException('Only an active admission can be ended');
   const pending = await pendingWithdrawal(manager, allotmentId);
+  if (pending && source === 'COLLEGE')
+    throw new ConflictException('Review the pending student withdrawal request first');
   const awaitingReview = !!pending;
   async function updateAdmission(status: AdmissionStatus) {
     const expectedStatus = awaitingReview
