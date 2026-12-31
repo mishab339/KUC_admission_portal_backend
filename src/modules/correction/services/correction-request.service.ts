@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
+import { applyCorrectionQueue, correctionQueues } from './correction-queues';
 import { CorrectionRequest } from '@/modules/correction/entities/correction-request.entity';
 import { CorrectionRequestMessage } from '@/modules/correction/entities/correction-request-message.entity';
 import { Application } from '@/modules/applications/entities/application.entity';
@@ -261,9 +262,10 @@ export class CorrectionRequestService {
     page = 1,
     limit = 25,
   ) {
+    const queue = filters.status && correctionQueues.includes(filters.status) ? filters.status : undefined;
     if (page < 1 || limit < 1 || limit > 100 || !Number.isSafeInteger(page * limit) ||
         (filters.search !== undefined && typeof filters.search !== 'string') ||
-        (filters.status && !Object.values(CorrectionRequestStatus).includes(filters.status))) {
+        (filters.status && !queue && !Object.values(CorrectionRequestStatus).includes(filters.status))) {
       throw new BadRequestException('Invalid ticket filters or pagination');
     }
     const query = this.requestRepo.createQueryBuilder('request')
@@ -308,13 +310,14 @@ export class CorrectionRequestService {
         unresolved += Number(row.count);
       }
     }
-    if (filters.status) query.andWhere('request.status = :status', { status: filters.status });
+    if (queue) applyCorrectionQueue(query, queue);
+    else if (filters.status) query.andWhere('request.status = :status', { status: filters.status });
     const items = await query.orderBy('request.lastActivityAt', 'DESC')
       .addOrderBy('request.id', 'DESC')
       .skip((page - 1) * limit)
       .take(limit)
       .getMany();
-    const total = filters.status
+    const total = queue ? await query.clone().skip(undefined).take(undefined).getCount() : filters.status
       ? Number(counts.find(row => row.status === filters.status)?.count ?? 0)
       : totalTickets;
     return { items, total, page, limit, totalTickets, unresolved };

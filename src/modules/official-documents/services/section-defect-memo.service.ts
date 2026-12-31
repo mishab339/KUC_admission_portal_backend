@@ -60,12 +60,14 @@ export class SectionDefectMemoService {
     if (!Number.isSafeInteger(page * pageSize) || page < 1 ||
         !['memos', 'reconsideration'].includes(view) ||
         ![search, status, college, course].every(value => typeof value === 'string') ||
-        (status && !Object.values(DefectMemoStatus).includes(status as DefectMemoStatus))) {
+        (status && !(view === 'reconsideration' && status === 'pending') && !Object.values(DefectMemoStatus).includes(status as DefectMemoStatus))) {
       throw new BadRequestException('Invalid memo filters or page');
     }
     const reconsideration = view === 'reconsideration';
     const query = this.rows(reconsideration);
-    if (status) query.andWhere('memo.status = :status', { status });
+    if (status === 'pending') {
+      query.andWhere('(memo.id IS NULL OR memo.status IN (:...pending))', { pending: [DefectMemoStatus.OPEN, DefectMemoStatus.RECTIFIED_SUBMITTED] });
+    } else if (status) query.andWhere('memo.status = :status', { status });
     if (college) query.andWhere('college.collegeName = :college', { college });
     if (course) query.andWhere('course.courseName = :course', { course });
     if (search.trim()) {

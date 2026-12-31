@@ -1,3 +1,5 @@
+import { SectionDashboardController } from './section-dashboard.controller';
+import { SectionDashboardService } from './section-dashboard.service';
 import { Module } from '@nestjs/common';
 import { SectionStaffController } from '@/modules/section-staffs/section-staffs.controller';
 import { SectionStaffServices } from '@/modules/section-staffs/section-staffs.service';
@@ -21,8 +23,8 @@ import { MailModule } from '@/modules/mail/mail.module';
     ]),
     MailModule
   ],
-  controllers: [SectionStaffController],
-  providers: [SectionStaffServices],
+  controllers: [SectionStaffController, SectionDashboardController],
+  providers: [SectionStaffServices, SectionDashboardService],
   exports: [SectionStaffServices],
 })
 export class SectionStaffModule {}
