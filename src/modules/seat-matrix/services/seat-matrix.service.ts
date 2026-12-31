@@ -1,8 +1,12 @@
+import { RoundStatus, RoundType } from '@/modules/allotment/entities/allotment-round.entity';
+import { CourseType } from '@/modules/courses/enum/course-type.enum';
+import { QUOTA_COLUMN_PAIRS } from './seat-vacancy.service';
 import { SeatCapacityConfigService } from './seat-capacity-config.service';
 import { UpsertSeatCapacityConfigDto } from '../dto/seat-capacity-config.dto';
 import { requireOpenAdmissions } from '@/modules/admission/services/admission-closure';
 import {
   BadRequestException,
+  ForbiddenException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -351,6 +355,72 @@ export class SeatMatrixService {
       await manager.save(SeatMatrix, matrix);
 
       return { success: true, message: 'successfully published seat matrix' };
+    });
+  }
+
+  async getPublishedCollegeMatrices(userId: string, collegeId: string) {
+    if (!userId || !collegeId) throw new ForbiddenException('College account required');
+
+    const matrices = await this.seatMatrixRepo.createQueryBuilder('matrix')
+      .innerJoin('matrix.collegeCourse', 'mapping')
+      .innerJoin('mapping.college', 'college')
+      .innerJoin('mapping.course', 'course')
+      .addSelect(['mapping.id', 'mapping.category', 'course.id', 'course.courseName', 'course.courseCode'])
+      .where('college.id = :collegeId AND college.userId = :userId', { collegeId, userId })
+      .andWhere('college.isActive = true AND mapping.isActive = true AND course.isActive = true')
+      .andWhere('course.courseType = :type', { type: CourseType.UG })
+      .andWhere('matrix.status = :published', { published: SeatMatrixStatus.PUBLISHED })
+      .orderBy('matrix.academicYear', 'DESC')
+      .addOrderBy('course.courseName', 'ASC')
+      .addOrderBy('mapping.category', 'ASC')
+      .getMany();
+
+    if (!matrices.length) return [];
+
+    const vacancies = await this.seatVacancyRepo.createQueryBuilder('vacancy')
+      .innerJoin('vacancy.seatMatrix', 'matrix',
+        'matrix.collegeCourseId = vacancy.collegeCourseId AND matrix.academicYear = vacancy.academicYear')
+      .innerJoin('vacancy.round', 'round')
+      .addSelect(['round.id', 'round.roundNumber'])
+      .where('vacancy.seatMatrixId IN (:...ids)', { ids: matrices.map(matrix => matrix.id) })
+      .andWhere('round.roundType <> :trial', { trial: RoundType.TRIAL })
+      .andWhere('round.status IN (:...statuses)', {
+        statuses: [RoundStatus.ALLOTMENT_PUBLISHED, RoundStatus.REPORTING_OPEN,
+          RoundStatus.REPORTING_CLOSED, RoundStatus.COMPLETED],
+      })
+      .orderBy('round.roundNumber', 'DESC')
+      .getMany();
+
+    const roundsByMatrix = new Map<string, SeatVacancy[]>();
+    for (const vacancy of vacancies) {
+      const rounds = roundsByMatrix.get(vacancy.seatMatrixId) ?? [];
+      rounds.push(vacancy);
+      roundsByMatrix.set(vacancy.seatMatrixId, rounds);
+    }
+
+    return matrices.map(matrix => {
+      const { course, category } = matrix.collegeCourse;
+      return {
+        id: matrix.id,
+        academicYear: matrix.academicYear,
+        courseName: course.courseName,
+        courseCode: course.courseCode,
+        funding: category,
+        sanctionedSeats: matrix.sanctionedSeats,
+        totalSeats: matrix.totalPhysicalSeats,
+        categories: QUOTA_COLUMN_PAIRS.map(pair => ({
+          code: pair.matrixCol,
+          seats: matrix[pair.matrixCol],
+        })),
+        rounds: (roundsByMatrix.get(matrix.id) ?? []).map(vacancy => ({
+          roundNumber: vacancy.round.roundNumber,
+          categories: QUOTA_COLUMN_PAIRS.map(pair => ({
+            code: pair.matrixCol,
+            allotted: vacancy[pair.allotCol],
+            vacant: vacancy[pair.availCol],
+          })),
+        })),
+      };
     });
   }
 

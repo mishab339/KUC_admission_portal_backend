@@ -33,6 +33,16 @@ import {
 export class SeatMatrixController {
   constructor(private readonly seatMatrixService: SeatMatrixService) {}
 
+  @Get('me/published')
+  @Roles(UserRole.COLLEGE)
+  @ApiOperation({ summary: 'View own published UG seat matrices and non-trial published round counts' })
+  getPublishedCollegeMatrices(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('college') college?: { id: string },
+  ) {
+    return this.seatMatrixService.getPublishedCollegeMatrices(userId, college?.id ?? '');
+  }
+
   @Get('preview/:collegeCourseId')
   preview(
     @Param('collegeCourseId', ParseUUIDPipe) collegeCourseId: string,
