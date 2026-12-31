@@ -2,6 +2,9 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TcReason } from '@/modules/official-documents/entities/transfer-certificate.entity';
 import {
   IsBoolean,
+  IsInt,
+  Min,
+  Matches,
   IsDateString,
   IsEnum,
   IsOptional,
@@ -38,7 +41,8 @@ export class IssueTcDto {
   duesCleared!: boolean;
 
   @IsOptional()
-  @IsDateString()
+  @IsDateString({ strict: true })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
   @ApiPropertyOptional({ format: 'date', example: '2026-08-20' })
   dateOfLeaving?: string;
 
@@ -53,6 +57,14 @@ export class IssueTcDto {
       'Omit this field. Seat release is handled by withdrawal or cancellation.',
   })
   releaseSeat?: boolean;
+}
+
+export class DuplicateTcDto {
+  @ApiPropertyOptional({ minimum: 0, default: 0, description: 'Number of previous duplicates shown for this original, including revoked copies.' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  expectedDuplicateCount?: number;
 }
 
 export class RevokeTcDto {

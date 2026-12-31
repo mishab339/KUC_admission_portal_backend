@@ -1,3 +1,4 @@
+import { certificateAdmissionDate, certificateDate } from './certificate-date';
 import { pendingWithdrawal } from '@/modules/admission/entities/withdrawal-request.entity';
 import {
   BadRequestException,
@@ -171,6 +172,8 @@ export class TransferCertificateService {
         AllotmentStatus.ADMISSION_CANCELLED,
         AllotmentStatus.UPGRADED_RELIEVED,
       ].includes(tc.allotment.status);
+      if (!ended && !ADMITTED_STATUSES.has(tc.allotment.status))
+        throw new ConflictException("An admission is required for a TC");
       if (
         !ended &&
         (dto.releaseSeat ||
@@ -182,7 +185,8 @@ export class TransferCertificateService {
           'Complete the withdrawal review before issuing a leaving certificate',
         );
       const now = new Date();
-      const year = now.getFullYear();
+      const issuedAt = certificateDate(now);
+      const year = Number(issuedAt.slice(0, 4));
       const seq = await this.sequenceService.nextValue(
         `TC:${year}:${tc.collegeId}`,
         manager,
@@ -194,13 +198,9 @@ export class TransferCertificateService {
         tc.college.collegeCode,
       );
 
-      const dateOfLeaving = dto.dateOfLeaving
-        ? new Date(dto.dateOfLeaving)
-        : now;
-
-      const leavingDay = dateOfLeaving.toISOString().slice(0, 10);
-      if (leavingDay < new Date(tc.dateOfAdmission).toISOString().slice(0, 10) ||
-          leavingDay > now.toISOString().slice(0, 10)) {
+      const dateOfAdmission = await certificateAdmissionDate(manager, tc.allotment);
+      const dateOfLeaving = dto.dateOfLeaving ?? issuedAt;
+      if (dateOfLeaving < dateOfAdmission || dateOfLeaving > issuedAt) {
         throw new BadRequestException('Leaving date must be between admission and today');
       }
 
@@ -217,10 +217,8 @@ export class TransferCertificateService {
         collegeName: tc.college.collegeName,
         courseCode: tc.course.courseCode,
         courseName: tc.course.courseName,
-        dateOfAdmission: new Date(tc.dateOfAdmission)
-          .toISOString()
-          .slice(0, 10),
-        dateOfLeaving: dateOfLeaving.toISOString().slice(0, 10),
+        dateOfAdmission,
+        dateOfLeaving,
         reason: tc.reason,
         duesCleared: true,
         issuedByStaffName: 'Principal / Authorized Signatory',
@@ -232,7 +230,7 @@ export class TransferCertificateService {
           Parameters<PdfGeneratorService['renderTransferCertificate']>[0],
           'issuedAt' | 'isDuplicate' | 'documentHash'
         >),
-        issuedAt: now.toISOString().slice(0, 10),
+        issuedAt,
         isDuplicate: false,
         documentHash,
       });
@@ -247,6 +245,7 @@ export class TransferCertificateService {
       tc.tcNumber = tcNumber;
       tc.status = TcStatus.ISSUED;
       tc.duesCleared = true;
+      tc.dateOfAdmission = dateOfAdmission;
       tc.dateOfLeaving = dateOfLeaving;
       tc.issuedByUserId = actor.id;
       tc.issuedAt = now;
@@ -275,11 +274,13 @@ export class TransferCertificateService {
   async issueDuplicateTc(
     originalTcId: string,
     actor: AuthActor,
+    expectedDuplicateCount = 0,
   ): Promise<TransferCertificate> {
     return this.dataSource.transaction(async (manager) => {
       const txTcRepo = manager.getRepository(TransferCertificate);
       const original = await txTcRepo.findOne({
         where: { id: originalTcId },
+        lock: { mode: 'pessimistic_write' },
         relations: ['college'],
       });
       if (
@@ -301,6 +302,11 @@ export class TransferCertificateService {
         );
       }
 
+      // The original is locked so two submissions from the same history cannot both issue a copy.
+      const duplicateCount = await txTcRepo.countBy({ parentTcId: original.id });
+      if (duplicateCount !== expectedDuplicateCount)
+        throw new ConflictException('Duplicate history changed. Refresh and check the existing PDFs first.');
+
       const duplicateNumber = await this.sequenceService.nextValue(
         'TC-DUP:' + original.id,
         manager,
@@ -311,7 +317,7 @@ export class TransferCertificateService {
         ...original.snapshotData,
         tcNumber: duplicateSerial,
         originalTcNumber: original.tcNumber,
-        duplicateIssuedAt: now.toISOString().slice(0, 10),
+        duplicateIssuedAt: certificateDate(now),
       };
       const documentHash = this.cryptoService.computeSnapshotHash(snapshot);
 
@@ -321,7 +327,7 @@ export class TransferCertificateService {
           'issuedAt' | 'isDuplicate' | 'documentHash'
         >),
         tcNumber: duplicateSerial,
-        issuedAt: now.toISOString().slice(0, 10),
+        issuedAt: certificateDate(now),
         isDuplicate: true,
         documentHash,
       });

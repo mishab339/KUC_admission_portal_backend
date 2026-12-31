@@ -1,3 +1,4 @@
+import { certificateAdmissionDate } from './certificate-date';
 import { EntityManager, Not } from 'typeorm';
 import { Allotment } from '@/modules/allotment/entities/allotment.gemini.entity';
 import {
@@ -44,7 +45,7 @@ export async function ensureTransferCertificate(
       status: TcStatus.REQUESTED,
       reason,
       reasonDetails: reasonDetails ?? null,
-      dateOfAdmission: admission.decisionSubmittedAt ?? admission.createdAt,
+      dateOfAdmission: await certificateAdmissionDate(manager, admission),
       duesCleared: false,
       isDuplicate: false,
     }),

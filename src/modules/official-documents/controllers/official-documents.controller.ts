@@ -58,6 +58,7 @@ import {
   ReviewDefectMemoDto,
 } from '@/modules/official-documents/dto/defect-memo.dto';
 import {
+  DuplicateTcDto,
   IssueTcDto,
   RequestTcDto,
   RevokeTcDto,
@@ -529,8 +530,9 @@ export class OfficialDocumentsController {
   issueDuplicateTc(
     @Param('tcId', new ParseUUIDPipe()) tcId: string,
     @CurrentUser() actor: AuthActor,
+    @Body() dto: DuplicateTcDto,
   ) {
-    return this.tcService.issueDuplicateTc(tcId, actor);
+    return this.tcService.issueDuplicateTc(tcId, actor, dto?.expectedDuplicateCount);
   }
 
   @Roles(UserRole.ADMIN)

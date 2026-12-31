@@ -1,3 +1,4 @@
+import { certificateDate } from '@/modules/official-documents/services/certificate-date';
 import { AdmissionPayment } from '../entities/admission-payment.entity';
 import {
   CollegeCertificateListDto,
@@ -278,6 +279,8 @@ export class AdmissionReportService {
         .addSelect(name, 'studentName')
         .addSelect('course.courseName', 'course')
         .addSelect('seat.status', 'seatStatus')
+        .addSelect('enrolment.status', 'admissionStatus')
+        .addSelect('enrolment.admissionDate', 'admissionDate')
         .addSelect('seat.allottedQuota', 'quota')
         .orderBy('enrolment.createdAt', 'DESC')
         .addOrderBy('enrolment.id', 'DESC')
@@ -304,6 +307,7 @@ export class AdmissionReportService {
           'tc.tcNumber',
           'tc.issuedAt',
           'tc.isDuplicate',
+          'tc.parentTcId',
           'tc.reason',
         ])
         .where('tc.collegeId = :collegeId AND tc.allotmentId IN (:...ids)', {
@@ -328,6 +332,7 @@ export class AdmissionReportService {
         ...result,
         items: items.map((item) => ({
           ...item,
+          admissionDate: certificateDate(item.admissionDate),
           transfers: transfers.filter(
             (tc) =>
               tc.allotmentId === item.allotmentId &&

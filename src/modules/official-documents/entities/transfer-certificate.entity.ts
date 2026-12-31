@@ -78,10 +78,10 @@ export class TransferCertificate {
   reasonDetails!: string | null;
 
   @Column({ name: 'date_of_admission', type: 'date' })
-  dateOfAdmission!: Date;
+  dateOfAdmission!: string;
 
   @Column({ name: 'date_of_leaving', type: 'date', nullable: true })
-  dateOfLeaving!: Date | null;
+  dateOfLeaving!: string | null;
 
   // Historical TCs only. New assessments belong to the CC.
   @Column({name:'conduct_and_character',type:'varchar',length:100,nullable:true,select:false})

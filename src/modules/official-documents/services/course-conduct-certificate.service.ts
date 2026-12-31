@@ -1,3 +1,4 @@
+import { certificateAdmissionDate, certificateDate } from './certificate-date';
 import { pendingWithdrawal } from '@/modules/admission/entities/withdrawal-request.entity';
 import {
   BadRequestException,
@@ -62,6 +63,17 @@ export class CourseConductCertificateService {
     throw new ForbiddenException();
   }
 
+  private requireAdmission(admission: Allotment) {
+    if (admission.isTrial || ![
+      AllotmentStatus.WITHDRAWN,
+      AllotmentStatus.ADMISSION_CANCELLED,
+      AllotmentStatus.UPGRADED_RELIEVED,
+      AllotmentStatus.PERMANENT_ADMITTED,
+      AllotmentStatus.TEMPORARY_ADMITTED,
+    ].includes(admission.status))
+      throw new BadRequestException('An admission is required');
+  }
+
   request(allotmentId: string, actor: AuthActor) {
     return this.dataSource.transaction(async (manager) => {
       const admission = await manager.findOne(Allotment, {
@@ -71,16 +83,7 @@ export class CourseConductCertificateService {
       });
       if (!admission) throw new NotFoundException('Admission not found');
       this.checkAccess(admission, actor);
-      if (
-        ![
-          AllotmentStatus.WITHDRAWN,
-          AllotmentStatus.ADMISSION_CANCELLED,
-          AllotmentStatus.UPGRADED_RELIEVED,
-          AllotmentStatus.PERMANENT_ADMITTED,
-          AllotmentStatus.TEMPORARY_ADMITTED,
-        ].includes(admission.status)
-      )
-        throw new BadRequestException('An admission is required');
+      this.requireAdmission(admission);
       const certificate = await ensureConductCertificate(manager, allotmentId);
       return {
         id: certificate.id,
@@ -105,6 +108,7 @@ export class CourseConductCertificateService {
       if (!certificate) throw new NotFoundException('CC not found');
       const admission = certificate.allotment;
       this.checkAccess(admission, actor, true);
+      this.requireAdmission(admission);
       if (certificate.status !== ConductCertificateStatus.REQUESTED)
         throw new ConflictException('Only a pending CC can be issued');
       if (await pendingWithdrawal(manager, admission.id))
@@ -112,12 +116,8 @@ export class CourseConductCertificateService {
       const { college, course } = admission.collegeCourse;
       const studentName = admission.application.applicantProfile?.fullName;
       const now = new Date();
-      const dateOfAdmission = (
-        admission.decisionSubmittedAt ?? admission.createdAt
-      )
-        .toISOString()
-        .slice(0, 10);
-      const issuedAt = now.toISOString().slice(0, 10);
+      const dateOfAdmission = await certificateAdmissionDate(manager, admission);
+      const issuedAt = certificateDate(now);
       if (
         !studentName ||
         !dto.conductAndCharacter?.trim() ||
@@ -127,7 +127,7 @@ export class CourseConductCertificateService {
         throw new BadRequestException(
           'Check the student name, conduct and period of study',
         );
-      const year = now.getFullYear();
+      const year = Number(issuedAt.slice(0, 4));
       const sequence = await this.sequence.nextValue(
         'CC:' + year + ':' + college.id,
         manager,
