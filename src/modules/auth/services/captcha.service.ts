@@ -40,9 +40,10 @@ export class CaptchaService {
     await this.cacheManager.set(
       `captcha:${captchaId}`,
       captchaValue.text,
+      5 * 60 * 1000,
     );
     
-    return { captchaId, svg: captchaValue };
+    return { captchaId, svg: { data: captchaValue.data } };
   }
 
   async verify(captchaId: string, captchaValue: string): Promise<boolean> {
@@ -73,6 +74,7 @@ export class CaptchaService {
     //   );
     // }
 
+    if (typeof captchaId !== "string" || typeof captchaValue !== "string") return false;
     const storedValue = await this.cacheManager.get<string>(
       `captcha:${captchaId}`,
     );

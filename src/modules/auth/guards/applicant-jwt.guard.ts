@@ -11,10 +11,9 @@ export class ApplicantAuthGuard extends AuthGuard(APPLICANT_LOCAL_STRATEGY) {
   }
   async canActivate(context: ExecutionContext):Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const { captcha, captchaKey } = request.body;
+    const { captchaId, captchaValue } = request.body ?? {};
 
-    // 3. This now works smoothly with Type safety
-    const isValidCaptcha = await this.captchaService.verify(captchaKey, captcha);
+    const isValidCaptcha = await this.captchaService.verify(captchaId, captchaValue);
     
     if (!isValidCaptcha) {
       throw new BadRequestException('Invalid or expired Captcha');
