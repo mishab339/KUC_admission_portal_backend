@@ -1,6 +1,12 @@
 import { registrationCategory } from './submission.service';
 import { ApplicantReservation } from '@/modules/reservation/entities/applicant-reservation.entity';
-import { selectedApplicationCriteria, lockDraft, lockDraftWithWindow, requireApplicationWindow, requireWindow } from './application-state';
+import {
+  selectedApplicationCriteria,
+  lockDraft,
+  lockDraftWithWindow,
+  requireApplicationWindow,
+  requireWindow,
+} from './application-state';
 import { validateSayResult } from '@/modules/academics/services/say-examination';
 import { FeeCategory } from '../enum/fee-category.enum';
 import { MailServices } from '@/modules/mail/mail.service';
@@ -111,22 +117,33 @@ export class ApplicationService {
     userId: string,
     status: ApplicationStatus,
   ) {
-    return this.create({
-      userId,
-      applicationNumber: await this.appNumberService.generate(manager),
-      applicationType: ApplicationType.UG,
-      currentStep: ApplicationSteps.STEP_1_PERSONAL,
-      status,
-      feeCategory: FeeCategory.GENERAL,
-    }, manager);
+    return this.create(
+      {
+        userId,
+        applicationNumber: await this.appNumberService.generate(manager),
+        applicationType: ApplicationType.UG,
+        currentStep: ApplicationSteps.STEP_1_PERSONAL,
+        status,
+        feeCategory: FeeCategory.GENERAL,
+      },
+      manager,
+    );
   }
 
-  private async verifyExistingApplicant(manager: EntityManager, user: User, password: string) {
+  private async verifyExistingApplicant(
+    manager: EntityManager,
+    user: User,
+    password: string,
+  ) {
     if (user.role !== UserRole.APPLICANT || user.deletedAt || user.isLocked()) {
-      throw new ForbiddenException('This account cannot register another application');
+      throw new ForbiddenException(
+        'This account cannot register another application',
+      );
     }
     if (user.status !== UserStatus.ACTIVE || !user.isEmailVerified) {
-      throw new ForbiddenException('An active, verified applicant account is required');
+      throw new ForbiddenException(
+        'An active, verified applicant account is required',
+      );
     }
 
     const passwordMatches = await user.validatePassword(password);
@@ -142,11 +159,15 @@ export class ApplicationService {
 
   async register(dto: RegisterApplicantDto, managementOnly = false) {
     if (dto.password !== dto.confirmPassword) {
-      throw new BadRequestException('Password and confirm password do not match.');
+      throw new BadRequestException(
+        'Password and confirm password do not match.',
+      );
     }
 
     const email = dto.email.trim().toLowerCase();
-    const status = managementOnly ? ApplicationStatus.MANAGEMENT_DRAFT : ApplicationStatus.DRAFT;
+    const status = managementOnly
+      ? ApplicationStatus.MANAGEMENT_DRAFT
+      : ApplicationStatus.DRAFT;
     const registration = await this.dataSource.transaction(async (manager) => {
       await requireApplicationWindow(manager, status);
       let user = await manager.findOne(User, {
@@ -155,43 +176,68 @@ export class ApplicationService {
       });
       let verificationCode: string | undefined;
       if (user) {
-        const verified = await this.verifyExistingApplicant(manager, user, dto.password);
+        const verified = await this.verifyExistingApplicant(
+          manager,
+          user,
+          dto.password,
+        );
         // Commit the failed attempt without creating a draft.
         if (!verified) return null;
       } else {
         verificationCode = randomBytes(32).toString('hex');
-        user = await this.userService.create({
-          name: dto.fullName,
-          email,
-          mobileNumber: dto.mobileNumber,
-          password: dto.password,
-          role: UserRole.APPLICANT,
-          emailVerificationToken: createHash('sha256').update(verificationCode).digest('hex'),
-          emailVerificationExpires: new Date(Date.now() + 86400000),
-        }, manager);
+        user = await this.userService.create(
+          {
+            name: dto.fullName,
+            email,
+            mobileNumber: dto.mobileNumber,
+            password: dto.password,
+            role: UserRole.APPLICANT,
+            emailVerificationToken: createHash('sha256')
+              .update(verificationCode)
+              .digest('hex'),
+            emailVerificationExpires: new Date(Date.now() + 86400000),
+          },
+          manager,
+        );
       }
 
-      const application = await this.createApplicationDraft(manager, user.id, status);
-      await this.applicantService.create({
-        applicationId: application.id,
-        fullName: dto.fullName,
-        dateOfBirth: dto.dateOfBirth,
-        gender: dto.gender,
-        email: user.email,
-        mobileNumber: dto.mobileNumber,
-        aadhaarNumber: dto.aadhaarNumber,
-      }, manager);
-      return { applicationNumber: application.applicationNumber, verificationCode };
+      const application = await this.createApplicationDraft(
+        manager,
+        user.id,
+        status,
+      );
+      await this.applicantService.create(
+        {
+          applicationId: application.id,
+          fullName: dto.fullName,
+          dateOfBirth: dto.dateOfBirth,
+          gender: dto.gender,
+          email: user.email,
+          mobileNumber: dto.mobileNumber,
+          aadhaarNumber: dto.aadhaarNumber,
+        },
+        manager,
+      );
+      return {
+        applicationNumber: application.applicationNumber,
+        verificationCode,
+      };
     });
 
     if (!registration) {
-      throw new UnauthorizedException('Incorrect account password. Use Forgot Password to reset it.');
+      throw new UnauthorizedException(
+        'Incorrect account password. Use Forgot Password to reset it.',
+      );
     }
     const { applicationNumber, verificationCode } = registration;
     const verificationSent = verificationCode
-      ? await this.verificationMail.sendVerificationCode(email, verificationCode)
+      ? await this.verificationMail.sendVerificationCode(
+          email,
+          verificationCode,
+        )
       : false;
-    let nextStep = 'Sign in with your new application number and existing password';
+    let nextStep =
+      'Sign in with your new application number and existing password';
     if (verificationCode) {
       nextStep = verificationSent
         ? 'Verify your email before signing in'
@@ -201,18 +247,24 @@ export class ApplicationService {
       applicationNumber,
       verificationRequired: !!verificationCode,
       verificationSent,
-      message: 'Registration successful. Your application number is ' + applicationNumber,
+      message:
+        'Registration successful. Your application number is ' +
+        applicationNumber,
       nextStep,
     };
   }
 
-  listMyApplications(userId: string) {
+  async listMyApplications(userId: string) {
     if (!userId) throw new ForbiddenException();
-    return this.applicationRepo.find({
+    return await this.applicationRepo.find({
       where: { userId, applicationType: ApplicationType.UG },
       select: {
-        id: true, applicationNumber: true, status: true,
-        currentStep: true, isApplicationFeePaid: true, createdAt: true,
+        id: true,
+        applicationNumber: true,
+        status: true,
+        currentStep: true,
+        isApplicationFeePaid: true,
+        createdAt: true,
       },
       order: { createdAt: 'ASC', applicationNumber: 'ASC' },
     });
@@ -228,27 +280,45 @@ export class ApplicationService {
         relations: { applicantProfile: true },
       });
       const profile = original?.applicantProfile;
-      if (!profile) throw new NotFoundException('Original applicant profile not found');
+      if (!profile)
+        throw new NotFoundException('Original applicant profile not found');
 
-      const application = await this.createApplicationDraft(manager, userId, ApplicationStatus.DRAFT);
+      const application = await this.createApplicationDraft(
+        manager,
+        userId,
+        ApplicationStatus.DRAFT,
+      );
 
       // Reuse registration details only. Each application has its own profile and payment.
-      await manager.save(ApplicantProfile, manager.create(ApplicantProfile, {
-        applicationId: application.id,
-        fullName: profile.fullName,
-        dateOfBirth: profile.dateOfBirth,
-        gender: profile.gender,
-        email: profile.email,
-        mobileNumber: profile.mobileNumber,
-        aadhaarNumber: profile.aadhaarNumber,
-        submissionStatus: SubmissionStatus.PENDING,
-      }));
-      return { id: application.id, applicationNumber: application.applicationNumber };
+      await manager.save(
+        ApplicantProfile,
+        manager.create(ApplicantProfile, {
+          applicationId: application.id,
+          fullName: profile.fullName,
+          dateOfBirth: profile.dateOfBirth,
+          gender: profile.gender,
+          email: profile.email,
+          mobileNumber: profile.mobileNumber,
+          aadhaarNumber: profile.aadhaarNumber,
+          submissionStatus: SubmissionStatus.PENDING,
+        }),
+      );
+      return {
+        id: application.id,
+        applicationNumber: application.applicationNumber,
+      };
     });
   }
 
-  async getApplicationByUserId(userId: string, applicationId?: string): Promise<Application> {
-    const where = await selectedApplicationCriteria(this.dataSource.manager, userId, applicationId);
+  async getApplicationByUserId(
+    userId: string,
+    applicationId?: string,
+  ): Promise<Application> {
+    const where = await selectedApplicationCriteria(
+      this.dataSource.manager,
+      userId,
+      applicationId,
+    );
     const application = await this.applicationRepo.findOne({
       where,
       relations: { applicantProfile: true },

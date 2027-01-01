@@ -52,18 +52,26 @@ export class SubmitApplicantProfileDto {
 
   @IsString()
   @MaxLength(200)
+  @Matches(/^(?!\d+$).+/, { message: 'houseName cannot be only numbers' })
   houseName!: string;
 
   @IsString()
   @MaxLength(200)
+  @Matches(/^(?!\d+$).+/, { message: 'street cannot be only numbers' })
   street!: string;
 
   @IsString()
   @MaxLength(150)
+  @Matches(/^[A-Za-z\s.'-]+$/, {
+    message: 'place must contain only letters and spaces',
+  })
   place!: string;
 
   @IsString()
   @MaxLength(150)
+  @Matches(/^[A-Za-z\s.'-]+$/, {
+    message: 'postOffice must contain only letters and spaces',
+  })
   postOffice!: string;
 
   @IsString()

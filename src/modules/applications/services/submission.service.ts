@@ -210,6 +210,8 @@ export class SubmissionService {
       : null;
     if (!feeCategory)
       blockers.push('Complete reservation details with an active category');
+    const personalComplete = blockers.length === 0;
+    const academicStart = blockers.length;
     const records = await manager.find(ApplicantAcademic, {
       where: { applicationId, levelType: AcademicLevel.HIGHER_SECONDARY },
       relations: { subjectMarks: true },
@@ -242,6 +244,8 @@ export class SubmissionService {
         blockers.push('Enter a valid SAY passing month for the current admission year');
       }
     }
+    const academicComplete = blockers.length === academicStart;
+    const documentStart = blockers.length;
     const documents = await manager.find(ApplicantDocument, {
       where: {
         applicationId,
@@ -259,17 +263,28 @@ export class SubmissionService {
       )
         blockers.push('Upload a valid ' + type);
     }
+    const documentsComplete = blockers.length === documentStart;
+    const optionsStart = blockers.length;
+    const optionsRequired = app.status !== ApplicationStatus.MANAGEMENT_DRAFT &&
+      app.status !== ApplicationStatus.MANAGEMENT_SUBMITTED;
     try {
-      if (app.status !== ApplicationStatus.MANAGEMENT_DRAFT && app.status !== ApplicationStatus.MANAGEMENT_SUBMITTED) await checkOptions(manager, applicationId);
+      if (optionsRequired) await checkOptions(manager, applicationId);
     } catch (error) {
       if (!(error instanceof BadRequestException)) throw error;
       blockers.push(error.message);
     }
+    const optionsComplete = blockers.length === optionsStart;
     if (!app.isApplicationFeePaid)
       blockers.push('Registration payment has not been confirmed');
     if (app.isApplicationFeePaid && feeCategory !== app.feeCategory)
       blockers.push('Payment category requires reconciliation');
-    return { blockers, feeCategory };
+    return {
+      blockers, feeCategory,
+      progress: {
+        personalComplete, academicComplete, documentsComplete, optionsRequired, optionsComplete,
+        paymentComplete: app.isApplicationFeePaid && !!feeCategory && feeCategory === app.feeCategory,
+      },
+    };
   }
 
   readiness(userId: string, applicationId?: string) {
@@ -278,12 +293,13 @@ export class SubmissionService {
       const app = await lockApplication(manager, criteria);
       const window = await findApplicationWindow(manager, app.status);
       const open = !!window;
-      const { blockers, feeCategory } = await this.inspect(manager, app, window);
+      const { blockers, feeCategory, progress } = await this.inspect(manager, app, window);
       if (!open) blockers.push('Registration is closed');
       if (!isEditableDraft(app))
         blockers.push('Application is not an editable draft');
       return {
         ...this.receipt(app),
+        progress,
         registrationOpen: open,
         registrationWindow: window?.key ?? null,
         canEdit: open && isEditableDraft(app),

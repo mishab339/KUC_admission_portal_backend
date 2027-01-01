@@ -60,7 +60,7 @@ const fileFilter = (req: any, file: any, callback: any) => {
     'image/jpg',
   ];
 
-  if (allowedMimes.includes(file.mimetype)) {  
+  if (allowedMimes.includes(file.mimetype)) {
     callback(null, true);
   } else {
     callback(
@@ -80,7 +80,9 @@ export class AnnouncementsController {
   @Get('college')
   @Header('Cache-Control', 'private, no-store')
   @Roles(UserRole.COLLEGE)
-  @ApiOperation({ summary: 'Published announcements for colleges and all audiences' })
+  @ApiOperation({
+    summary: 'Published announcements for colleges and all audiences',
+  })
   collegeAnnouncements(@Query() filters: FilterNotificationDto) {
     return this.announcementsService.collegeAnnouncements(filters);
   }
@@ -89,16 +91,24 @@ export class AnnouncementsController {
   @Roles(UserRole.COLLEGE, UserRole.APPLICANT, UserRole.ADMIN, UserRole.SECTION)
   @Header('Cache-Control', 'private, no-store')
   @Header('X-Content-Type-Options', 'nosniff')
-  @ApiOperation({ summary: 'Download an attachment from a published announcement for your audience' })
+  @ApiOperation({
+    summary:
+      'Download an attachment from a published announcement for your audience',
+  })
   async downloadAttachment(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('filename') filename: string,
     @CurrentUser('role') role: UserRole,
   ) {
-    const file = await this.announcementsService.downloadAttachment(id, filename, role);
+    const file = await this.announcementsService.downloadAttachment(
+      id,
+      filename,
+      role,
+    );
     return new StreamableFile(file.stream, {
       type: 'application/octet-stream',
-      disposition: "attachment; filename*=UTF-8''" + encodeURIComponent(file.name),
+      disposition:
+        "attachment; filename*=UTF-8''" + encodeURIComponent(file.name),
     });
   }
 
@@ -109,12 +119,23 @@ export class AnnouncementsController {
   async loginNotices(@Query('page') page?: string) {
     const pageNumber = Number(page ?? 1);
     const result = await this.announcementsService.findPublic({
-      page: Number.isSafeInteger(pageNumber) && pageNumber > 0 && pageNumber <= 100000 ? pageNumber : 1,
+      page:
+        Number.isSafeInteger(pageNumber) &&
+        pageNumber > 0 &&
+        pageNumber <= 100000
+          ? pageNumber
+          : 1,
       limit: 5,
     });
+
+    console.log(result);
+
     return {
       data: result.data.map(({ id, title, content, publishedAt }) => ({
-        id, title, content, publishedAt,
+        id,
+        title,
+        content,
+        publishedAt,
       })),
       totalPage: result.totalPage,
     };
@@ -127,7 +148,10 @@ export class AnnouncementsController {
     status: HttpStatus.OK,
     description: 'Announcements retrieved',
   })
-  async findPublic(@Query() filterDto: FilterAnnouncementDto, @CurrentUser('role') role: UserRole) {
+  async findPublic(
+    @Query() filterDto: FilterAnnouncementDto,
+    @CurrentUser('role') role: UserRole,
+  ) {
     const result = await this.announcementsService.findPublic(filterDto, role);
     return {
       statusCode: HttpStatus.OK,
@@ -166,7 +190,10 @@ export class AnnouncementsController {
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Get single news by ID (public)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'News retrieved' })
-  async findOnePublic(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('role') role: UserRole) {
+  async findOnePublic(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('role') role: UserRole,
+  ) {
     const news = await this.announcementsService.findOnePublic(id, role);
 
     // Increment view count
@@ -183,7 +210,10 @@ export class AnnouncementsController {
   @Header('Cache-Control', 'private, no-store')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Track link click' })
-  async trackClick(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('role') role: UserRole) {
+  async trackClick(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('role') role: UserRole,
+  ) {
     await this.announcementsService.incrementClickCount(id, role);
     return {
       statusCode: HttpStatus.OK,
@@ -197,8 +227,14 @@ export class AnnouncementsController {
   @ApiResponse({ status: HttpStatus.CREATED, description: 'News created' })
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.CREATE)
-  async create(@Body() createDto: CreateAnnouncementDto, @CurrentUser('id') userId: string) {
-    const announcement = await this.announcementsService.create(createDto, userId);
+  async create(
+    @Body() createDto: CreateAnnouncementDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    const announcement = await this.announcementsService.create(
+      createDto,
+      userId,
+    );
     return {
       statusCode: HttpStatus.CREATED,
       message: 'News created successfully',
@@ -261,7 +297,11 @@ export class AnnouncementsController {
     @Body() updateDto: UpdateAnnouncementsDto,
     @CurrentUser('id') userId: string,
   ) {
-    const announcement = await this.announcementsService.update(id, updateDto, userId);
+    const announcement = await this.announcementsService.update(
+      id,
+      updateDto,
+      userId,
+    );
     return {
       statusCode: HttpStatus.OK,
       message: 'Announcement updated successfully',
@@ -337,7 +377,6 @@ export class AnnouncementsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('filename') filename: string,
   ) {
-
     const announcement = await this.announcementsService.deleteAttachment(
       id,
       filename,
@@ -356,7 +395,6 @@ export class AnnouncementsController {
   @Roles(UserRole.ADMIN, UserRole.SECTION)
   @Permissions(PermissionModule.FLASH_NEWS, PermissionAction.UPDATE)
   async bulkUpdateStatus(@Body() bulkUpdateDto: BulkUpdateStatusDto) {
-
     const result = await this.announcementsService.bulkUpdateStatus(
       bulkUpdateDto.announcementIds,
       bulkUpdateDto.status,

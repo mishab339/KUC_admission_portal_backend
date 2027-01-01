@@ -14,8 +14,9 @@ export async function admissionsAreClosed(manager: EntityManager) {
 }
 
 export async function requireOpenAdmissions(manager: EntityManager) {
-  if (await admissionsAreClosed(manager))
+  if (await admissionsAreClosed(manager)) {
     throw new ConflictException('UG admissions are closed');
+  }
 }
 
 export async function changeAdmissionClosure(
