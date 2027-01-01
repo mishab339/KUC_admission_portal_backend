@@ -20,7 +20,7 @@ export class LocationService {
     // countryId?: number,
     searchTerm?: string,
   ): Promise<State[]> {
-    const whereCondition: FindOptionsWhere<State> = {};
+    const whereCondition: FindOptionsWhere<State> = { isActive: true };
 
     // if (countryId) {
     //   whereCondition.countryId = countryId;
@@ -60,7 +60,7 @@ export class LocationService {
     stateId?: number,
     searchTerm?: string,
   ): Promise<District[]> {
-    const whereConditions: FindOptionsWhere<District> = {};
+    const whereConditions: FindOptionsWhere<District> = { isActive: true };
 
     if (stateId) {
       whereConditions.stateId = stateId;

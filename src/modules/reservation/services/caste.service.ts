@@ -1,3 +1,5 @@
+import { District } from '@/modules/location/entities/district.entity';
+import { isOecCommunity } from './reservation-eligibility';
 import { Caste } from '@/modules/reservation/entities/caste.entity';
 import { Religion } from '@/modules/reservation/entities/religion.entity';
 import { ReservationCategory } from '@/modules/reservation/entities/reservation-category.entity';
@@ -37,7 +39,7 @@ export class CasteService {
     });
   }
 
-  async getCastes(categoryId: number, religionId?: number) {
+  async getCastes(categoryId: number, religionId?: number, districtId?: number) {
     const category = await this.categoryRepo.findOneBy({ id: categoryId, isActive: true });
     if (!category || (religionId && category.religionId && religionId !== category.religionId)) return [];
     religionId = religionId ?? category.religionId ?? undefined;
@@ -48,9 +50,15 @@ export class CasteService {
         ]
       : [{ categoryId, isActive: true }];
 
-    return this.casteRepository.find({
+    const castes = await this.casteRepository.find({
       where: whereCondition,
       order: { name: 'ASC' },
     });
+    if (!districtId) return castes;
+    const district = await this.casteRepository.manager.findOneBy(District, { id: districtId });
+    return castes.map(caste => ({
+      ...caste,
+      eligibleForOec: isOecCommunity(caste.name, district?.districtName),
+    }));
   }
 }

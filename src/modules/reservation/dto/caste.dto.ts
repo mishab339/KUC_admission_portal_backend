@@ -12,4 +12,10 @@ export class GetCastesQueryDto {
   @IsInt()
   @Min(1)
   religionId?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  districtId?: number;
 }

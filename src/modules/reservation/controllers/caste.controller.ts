@@ -24,6 +24,6 @@ export class ReservationMasterController {
   // GET /reservation-master/castes?categoryId=1&religionId=2
   @Get('castes')
   getCastes(@Query() query: GetCastesQueryDto) {
-    return this.casteService.getCastes(query.categoryId, query.religionId);
+    return this.casteService.getCastes(query.categoryId, query.religionId, query.districtId);
   }
 }

@@ -211,7 +211,7 @@ export class ApplicantService {
     }
 
     if (dto.districtId) {
-      checks.push(this.assertDistrictExists(dto.districtId));
+      checks.push(this.assertDistrictExists(dto.districtId, dto.stateId));
     }
 
     await Promise.all(checks);
@@ -226,13 +226,13 @@ export class ApplicantService {
     }
   }
 
-  private async assertDistrictExists(districtId: number): Promise<void> {
+  private async assertDistrictExists(districtId: number, stateId?: number): Promise<void> {
     const district = await this.districtRepo.findOne({
-      where: { id: districtId, isActive: true },
+      where: { id: districtId, stateId, isActive: true },
     });
     if (!district) {
       throw new BadRequestException(
-        `District with ID ${districtId} does not exist.`,
+        'Select an active district in the selected state.',
       );
     }
   }
