@@ -39,19 +39,22 @@ export async function endAdmission(
   reason: string,
   review?: ReviewWithdrawalDto,
 ) {
-  if (!actorId || source === 'TRANSFER_CERTIFICATE')
+  if (!actorId || source === 'TRANSFER_CERTIFICATE') {
     throw new ForbiddenException();
+  }
   if (
     source !== 'COLLEGE_APPROVAL' &&
     (typeof reason !== 'string' || !reason.trim() || reason.length > 1000)
-  )
+  ) {
     throw new BadRequestException('Provide a reason of up to 1000 characters');
+  }
 
   const closed = await admissionsAreClosed(manager);
-  if (closed && source !== 'APPLICANT' && source !== 'COLLEGE_APPROVAL')
+  if (closed && source !== 'APPLICANT' && source !== 'COLLEGE_APPROVAL') {
     throw new ConflictException(
       'After closure, use the student withdrawal process',
     );
+  }
   // Lock rounds before reading the current admission so vacancy rollover cannot race the release.
   const rounds = await manager
     .createQueryBuilder(AllotmentRound, 'round')
@@ -62,19 +65,23 @@ export async function endAdmission(
     .orderBy('round.roundNumber', 'DESC')
     .setLock('pessimistic_write')
     .getMany();
+
   const admission = await manager.findOne(Allotment, {
     where: { id: allotmentId, isTrial: false },
     relations: { application: true, collegeCourse: { college: true } },
     lock: { mode: 'pessimistic_write' },
   });
+
   if (!admission) throw new NotFoundException('Admission not found');
-  if (source === 'APPLICANT' && admission.application.userId !== actorId)
+  if (source === 'APPLICANT' && admission.application.userId !== actorId) {
     throw new ForbiddenException();
+  }
   if (
     (source === 'COLLEGE' || source === 'COLLEGE_APPROVAL') &&
     admission.collegeCourse.college.userId !== actorId
-  )
+  ) {
     throw new ForbiddenException();
+  }
   const previousStatus = admission.status;
   if (
     admission.admissionExit ||
@@ -82,11 +89,15 @@ export async function endAdmission(
       AllotmentStatus.PERMANENT_ADMITTED,
       AllotmentStatus.TEMPORARY_ADMITTED,
     ].includes(previousStatus)
-  )
+  ) {
     throw new ConflictException('Only an active admission can be ended');
+  }
   const pending = await pendingWithdrawal(manager, allotmentId);
-  if (pending && source === 'COLLEGE')
-    throw new ConflictException('Review the pending student withdrawal request first');
+  if (pending && source === 'COLLEGE') {
+    throw new ConflictException(
+      'Review the pending student withdrawal request first',
+    );
+  }
   const awaitingReview = !!pending;
   async function updateAdmission(status: AdmissionStatus) {
     const expectedStatus = awaitingReview
@@ -100,10 +111,9 @@ export async function endAdmission(
       { allotmentId, status: expectedStatus },
       { status, endedAt: ended ? new Date() : null },
     );
-    if (result.affected !== 1)
-      throw new ConflictException(
-        'Admission missing or inconsistent',
-      );
+    if (result.affected !== 1) {
+      throw new ConflictException('Admission missing or inconsistent');
+    }
   }
   const latest = await manager
     .createQueryBuilder(Allotment, 'seat')
@@ -114,16 +124,18 @@ export async function endAdmission(
     .orderBy('admissionRound.roundNumber', 'DESC')
     .setLock('pessimistic_write')
     .getOne();
-  if (latest?.id !== allotmentId)
+  if (latest?.id !== allotmentId) {
     throw new ConflictException(
       'Use the latest allotment for this application',
     );
+  }
 
   if (source === 'APPLICANT') {
-    if (pending)
+    if (pending) {
       throw new ConflictException(
         'Withdrawal is already awaiting college approval',
       );
+    }
     const withdrawalRequest = {
       id: randomUUID(),
       status: 'WITHDRAWAL_REQUESTED' as const,
@@ -144,17 +156,22 @@ export async function endAdmission(
     });
     return { allotmentId, status: withdrawalRequest.status, withdrawalRequest };
   }
+
   if (source === 'COLLEGE_APPROVAL') {
-    if (!pending || !review || review.requestId !== pending.id)
+    if (!pending || !review || review.requestId !== pending.id) {
       throw new ConflictException('No matching pending withdrawal');
-    if (typeof review.approve !== 'boolean')
+    }
+    if (typeof review.approve !== 'boolean') {
       throw new BadRequestException('Choose approve or reject');
-    if (!review.approve && !review.remarks?.trim())
+    }
+    if (!review.approve && !review.remarks?.trim()) {
       throw new BadRequestException('Explain why the request was rejected');
-    if (review.approve && review.duesCleared !== true)
+    }
+    if (review.approve && review.duesCleared !== true) {
       throw new BadRequestException(
         'Confirm clearance of dues before approval',
       );
+    }
     pending.reviewedBy = actorId;
     pending.reviewedAt = new Date();
     pending.remarks = review.remarks?.trim() ?? null;
@@ -184,17 +201,19 @@ export async function endAdmission(
     !current ||
     current.roundNumber < original.roundNumber ||
     current.status === RoundStatus.ALLOTMENT_RUNNING
-  )
+  ) {
     throw new ConflictException('Cannot release a seat during allocation');
+  }
   const affected = closed
     ? []
     : rounds.filter((round) => round.roundNumber >= current.roundNumber);
   const releasedRoundIds: string[] = [];
   for (const round of affected) {
-    if (round.status === RoundStatus.VACANCY_PREPARED && round.spotStartsAt)
+    if (round.status === RoundStatus.VACANCY_PREPARED && round.spotStartsAt) {
       throw new ConflictException(
         'Spot vacancies are frozen until allocation finishes',
       );
+    }
     const vacancy = await manager.findOne(SeatVacancy, {
       where: { roundId: round.id, collegeCourseId: admission.collegeCourseId },
       lock: { mode: 'pessimistic_write' },

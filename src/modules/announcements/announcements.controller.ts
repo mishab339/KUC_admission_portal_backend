@@ -1,3 +1,4 @@
+import { Public } from '@/modules/auth/decorator/public.decorator';
 import { CurrentUser } from '@/modules/auth/decorator/current-user.decorator';
 import { Roles } from '@/modules/auth/decorator/role.decorator';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
@@ -99,6 +100,24 @@ export class AnnouncementsController {
       type: 'application/octet-stream',
       disposition: "attachment; filename*=UTF-8''" + encodeURIComponent(file.name),
     });
+  }
+
+  @Public()
+  @Get('login/notices')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Public notices for the applicant login page' })
+  async loginNotices(@Query('page') page?: string) {
+    const pageNumber = Number(page ?? 1);
+    const result = await this.announcementsService.findPublic({
+      page: Number.isSafeInteger(pageNumber) && pageNumber > 0 && pageNumber <= 100000 ? pageNumber : 1,
+      limit: 5,
+    });
+    return {
+      data: result.data.map(({ id, title, content, publishedAt }) => ({
+        id, title, content, publishedAt,
+      })),
+      totalPage: result.totalPage,
+    };
   }
 
   @Get('public')
